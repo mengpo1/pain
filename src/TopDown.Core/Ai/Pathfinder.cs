@@ -10,7 +10,8 @@ namespace TopDown.Core.Ai;
 /// <remarks>
 /// A start or a goal can lie in a blocked tile: in the open part of a thin wall's tile, beside a prop.
 /// Such a tile touches both sides of the obstacle, so the search only leaves it, or only ends next to
-/// it, through the neighbours that a straight line from the actual position reaches.
+/// it, through the neighbours that a straight line from the actual position reaches. A start with no
+/// such neighbour gets no path rather than one through the obstacle.
 /// </remarks>
 public sealed class Pathfinder
 {
@@ -61,37 +62,54 @@ public sealed class Pathfinder
         (int startX, int startY) = _map.TileAt(from);
         (int goalX, int goalY) = _map.TileAt(to);
         bool exactGoal = IsWalkable(goalX, goalY);
-        // A goal in the open part of a blocked tile: end next to it on its side, then walk to it.
-        bool besideGoal = !exactGoal && TryOpenNeighbour(to, ref goalX, ref goalY, startX, startY);
+        // A goal in the open part of a blocked tile: the path ends on one of the neighbours a straight
+        // line from the goal reaches (its side of the obstacle), the cheapest to get to, then at the goal.
+        int goalSides = exactGoal ? 0 : StraightNeighbours(to, goalX, goalY, 0f);
+        bool besideGoal = goalSides != 0;
         if (!exactGoal && !besideGoal && !TryNearestWalkable(ref goalX, ref goalY, startX, startY)) return false;
         if (!_map.InBounds(startX, startY)) return false;
 
         int width = _map.Width;
         int start = startY * width + startX;
         int goal = goalY * width + goalX;
-        if (start == goal)
+        if (besideGoal ? IsGoalSide(startX, startY, goalX, goalY, goalSides) : start == goal)
         {
-            result.Add(exactGoal ? to : _map.TileCenter(goalX, goalY));
+            result.Add(exactGoal ? to : _map.TileCenter(startX, startY));
             if (besideGoal) result.Add(to);
             return true;
         }
 
-        // A start in a blocked tile only leaves it toward the neighbours reached in a straight line.
-        int exits = IsWalkable(startX, startY) ? 0 : StraightExits(from, startX, startY, radius);
+        // A start in a blocked tile only leaves it toward the neighbours the walker reaches in a straight
+        // line: with its size, else with its centre. None: it is shut in, no path.
+        int exits = 0;
+        if (!IsWalkable(startX, startY) && _canWalkStraight is not null)
+        {
+            exits = StraightNeighbours(from, startX, startY, radius);
+            if (exits == 0 && radius > 0f) exits = StraightNeighbours(from, startX, startY, 0f);
+            if (exits == 0) return false;
+        }
 
+        // Several possible ends: the estimate stays below the distance to the nearest one.
+        float slack = besideGoal ? 1.4142f : 0f;
         _currentStamp++;
         _open.Clear();
         Visit(start, 0f, -1);
-        _open.Enqueue(start, Heuristic(startX, startY, goalX, goalY));
+        _open.Enqueue(start, Estimate(startX, startY, goalX, goalY, slack));
 
+        int reached = -1;
         int expanded = 0;
         while (_open.TryDequeue(out int node, out float priority))
         {
-            if (node == goal) break;
             int x = node % width;
             int y = node / width;
+            if (besideGoal ? IsGoalSide(x, y, goalX, goalY, goalSides) : node == goal)
+            {
+                reached = node;
+                break;
+            }
+
             // Skip stale queue entries (a cheaper route was found after this one was queued).
-            if (priority - Heuristic(x, y, goalX, goalY) > _cost[node] + 0.001f) continue;
+            if (priority - Estimate(x, y, goalX, goalY, slack) > _cost[node] + 0.001f) continue;
             if (++expanded > MaxExpandedNodes) return false;
 
             for (int i = 0; i < Neighbours.Length; i++)
@@ -111,14 +129,14 @@ public sealed class Pathfinder
                 float cost = _cost[node] + stepCost;
                 if (_stamp[next] == _currentStamp && cost >= _cost[next]) continue;
                 Visit(next, cost, node);
-                _open.Enqueue(next, cost + Heuristic(nx, ny, goalX, goalY));
+                _open.Enqueue(next, cost + Estimate(nx, ny, goalX, goalY, slack));
             }
         }
 
-        if (_stamp[goal] != _currentStamp) return false;
+        if (reached < 0) return false;
 
         _reversed.Clear();
-        for (int node = goal; node != start; node = _parent[node]) _reversed.Add(node);
+        for (int node = reached; node != start; node = _parent[node]) _reversed.Add(node);
         for (int i = _reversed.Count - 1; i >= 0; i--)
         {
             int node = _reversed[i];
@@ -131,54 +149,39 @@ public sealed class Pathfinder
     }
 
     /// <summary>
-    /// Neighbours of a blocked start tile that the walker reaches in a straight line from
-    /// <paramref name="from"/>, as a bit mask over <see cref="Neighbours"/>: with its size, else with its
-    /// centre only. 0 when there is none: then every neighbour, as without the straight move test.
+    /// Walkable neighbours of tile (<paramref name="x"/>, <paramref name="y"/>) whose centre a straight
+    /// move of the given size from <paramref name="from"/> reaches, as a bit mask over
+    /// <see cref="Neighbours"/>. 0 without the straight move test.
     /// </summary>
-    private int StraightExits(Vector2 from, int x, int y, float radius)
+    private int StraightNeighbours(Vector2 from, int x, int y, float size)
     {
         if (_canWalkStraight is null) return 0;
-        int exits = 0;
-        foreach (float size in (ReadOnlySpan<float>)[radius, 0f])
+        int mask = 0;
+        for (int i = 0; i < Neighbours.Length; i++)
         {
-            for (int i = 0; i < Neighbours.Length; i++)
-            {
-                int nx = x + Neighbours[i].Dx;
-                int ny = y + Neighbours[i].Dy;
-                if (IsWalkable(nx, ny) && _canWalkStraight(from, _map.TileCenter(nx, ny), size)) exits |= 1 << i;
-            }
-
-            if (exits != 0 || size <= 0f) break;
+            int nx = x + Neighbours[i].Dx;
+            int ny = y + Neighbours[i].Dy;
+            if (IsWalkable(nx, ny) && _canWalkStraight(from, _map.TileCenter(nx, ny), size)) mask |= 1 << i;
         }
 
-        return exits;
+        return mask;
     }
 
-    /// <summary>
-    /// Walkable neighbour of a blocked goal tile that a straight line from <paramref name="goal"/> reaches
-    /// (the goal stands in the open part of the tile, on that side), the closest to the start.
-    /// </summary>
-    private bool TryOpenNeighbour(Vector2 goal, ref int x, ref int y, int fromX, int fromY)
+    /// <summary>Whether tile (x, y) is one of the goal tile's neighbours in <paramref name="sides"/>.</summary>
+    private static bool IsGoalSide(int x, int y, int goalX, int goalY, int sides)
     {
-        if (_canWalkStraight is null) return false;
-        int bestX = 0, bestY = 0, bestDistance = int.MaxValue;
-        foreach ((int dx, int dy, _) in Neighbours)
+        int dx = x - goalX;
+        int dy = y - goalY;
+        for (int i = 0; i < Neighbours.Length; i++)
         {
-            int nx = x + dx;
-            int ny = y + dy;
-            if (!IsWalkable(nx, ny) || !_canWalkStraight(goal, _map.TileCenter(nx, ny), 0f)) continue;
-            int distance = (nx - fromX) * (nx - fromX) + (ny - fromY) * (ny - fromY);
-            if (distance >= bestDistance) continue;
-            bestDistance = distance;
-            bestX = nx;
-            bestY = ny;
+            if (Neighbours[i].Dx == dx && Neighbours[i].Dy == dy) return (sides & (1 << i)) != 0;
         }
 
-        if (bestDistance == int.MaxValue) return false;
-        x = bestX;
-        y = bestY;
-        return true;
+        return false;
     }
+
+    private static float Estimate(int x, int y, int goalX, int goalY, float slack) =>
+        MathF.Max(0f, Heuristic(x, y, goalX, goalY) - slack);
 
     private void Visit(int node, float cost, int parent)
     {

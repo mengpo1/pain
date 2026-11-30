@@ -191,6 +191,136 @@ public class ThinWallNavigationTests
         "TTTTTTTTTT",
     ];
 
+    // ------------------------------------------------------------------ no exit for the body (review R1)
+
+    /// <summary>
+    /// No straight exit at all: a body fits in a slot between a wall (row 3) and a long bench under it
+    /// (22 units), in the wall's tile. Its walkable neighbours are all behind the band, the bench covers the
+    /// others. The grid cannot follow a slot narrower than a tile: no path, rather than one through the band.
+    /// </summary>
+    [Fact]
+    public void A_start_with_no_straight_exit_gets_no_path_rather_than_one_through_a_wall()
+    {
+        GameWorld world = World(WallEnd, level => level.Props.Add(new LevelProp
+        {
+            Sprite = "bench", Position = new Vector2(4f, 4.3125f), Size = new Vector2(5f, 1f),
+        }), Enemy("thug", 1, 5, facing: 0f));
+        Prop bench = Assert.Single(world.Props);
+        Assert.Equal(3 * Tile + Margin + Band + 22f, bench.Bounds.Top, 3);
+        Vector2 slot = new(4.5f * Tile, 3 * Tile + Margin + Band + 11f);
+        Assert.Equal((4, 3), world.Map.TileAt(slot));
+        List<(int X, int Y)> walkable = Neighbours(4, 3).Where(n => world.Pathfinder.IsWalkable(n.X, n.Y)).ToList();
+        Assert.Equal([(4, 2), (3, 2), (5, 2)], walkable.OrderBy(n => n.Y).ThenBy(n => n.X != 4).ThenBy(n => n.X));
+        Assert.All(walkable, n => Assert.False(world.Physics.CanWalkStraight(slot, world.Map.TileCenter(n.X, n.Y), 0f)));
+
+        var path = new List<Vector2>();
+        Assert.False(world.Pathfinder.FindPath(slot, TileCenter(4, 1), path, Radius));
+        Assert.False(world.Pathfinder.FindPath(slot, TileCenter(9, 5), path, Radius));
+
+        // A thug in the slot hunting the player behind the wall never heads into the band.
+        Chase chase = Hunt(world, TileCenter(4, 1), slot, 2f);
+        Assert.Equal(0, chase.StepsHeadingThroughObstacles);
+    }
+
+    /// <summary>The warehouse jam, rebuilt: a wall (row 3) meeting a wall going down (column 5), a box in the corner.</summary>
+    private static readonly string[] JamCorner =
+    [
+        "TTTTTTTTTT",
+        "T........T",
+        "T........T",
+        "TTTTTTTTTT",
+        "T....T...T",
+        "T....T...T",
+        "T........T",
+        "TTTTTTTTTT",
+    ];
+
+    /// <summary>
+    /// An exit only for the centre: a 19.2-unit box 18.4 units from both walls of a corner (as in
+    /// warehouse and offices) leaves gaps narrower than a body, and physics holds a body squeezed in one, in
+    /// the wall's tile. No straight move of the whole body reaches a neighbour; the centre's reaches one. The
+    /// path leaves that way and the thug does get out, sliding off the box, never heading through anything.
+    /// </summary>
+    [Fact]
+    public void A_squeezed_start_leaves_the_way_its_centre_sees_and_gets_out()
+    {
+        GameWorld world = World(JamCorner, level => level.Props.Add(new LevelProp
+        {
+            Sprite = "box", Position = new Vector2(4f, 4f), Size = new Vector2(0.6f, 0.6f),
+        }), Enemy("thug", 1, 1, facing: 0f));
+        Prop box = Assert.Single(world.Props);
+        Assert.Equal(3 * Tile + Margin + Band + 18.4f, box.Bounds.Top, 3);
+        Assert.Equal(5 * Tile + Margin - 18.4f, box.Bounds.Right, 3);
+        // The position the player took in warehouse, at the same place of its tile.
+        Vector2 jam = new(4 * Tile + 24.18f, 3 * Tile + 28.4f);
+        world.Player.Position = world.Player.PreviousPosition = jam;
+        Run(world, 0.25f, new PlayerCommands { AimTarget = jam + Vector2.UnitX });
+        Assert.True(Vector2.Distance(jam, world.Player.Position) < 0.5f, $"physics moved the body to {world.Player.Position}");
+        Assert.DoesNotContain(Neighbours(4, 3), n => world.Pathfinder.IsWalkable(n.X, n.Y) && world.Physics.CanWalkStraight(jam, world.Map.TileCenter(n.X, n.Y), Radius));
+        Assert.Contains(Neighbours(4, 3), n => world.Pathfinder.IsWalkable(n.X, n.Y) && world.Physics.CanWalkStraight(jam, world.Map.TileCenter(n.X, n.Y), 0f));
+
+        List<Vector2> path = FindPath(world, jam, TileCenter(2, 6));
+        AssertLegsClear(world, jam, path);
+
+        AssertReached(Hunt(world, TileCenter(2, 6), jam, 3f), 1f);
+    }
+
+    private static IEnumerable<(int X, int Y)> Neighbours(int x, int y)
+    {
+        for (int dy = -1; dy <= 1; dy++)
+        for (int dx = -1; dx <= 1; dx++)
+        {
+            if (dx != 0 || dy != 0) yield return (x + dx, y + dy);
+        }
+    }
+
+    // ------------------------------------------------------------------ several ends (review R2)
+
+    /// <summary>
+    /// The player stands under a small box in a corridor (row 1), in the box's tile. Both corridor tiles beside
+    /// it are on its side, but the left one is a dead end on the grid: the box tile is its only link. A hunter
+    /// in the room below is closer to the left one as the crow flies; the path must end on the right one,
+    /// which it can reach through the opening (10, 2).
+    /// </summary>
+    [Fact]
+    public void A_target_beside_two_open_tiles_is_reached_through_the_one_that_leads_there()
+    {
+        string[] map =
+        [
+            "TTTTTTTTTTTT",
+            "T..........T",
+            "TTTTTTTTTT.T",
+            "T..........T",
+            "T..........T",
+            "T..........T",
+            "TTTTTTTTTTTT",
+        ];
+        GameWorld world = World(map, level => level.Props.Add(new LevelProp
+        {
+            Sprite = "box", Position = new Vector2(3f, 0.375f), Size = new Vector2(0.5f, 0.5f),
+        }), Enemy("thug", 1, 5, facing: 0f));
+        Vector2 target = new(3.5f * Tile, 1.75f * Tile);
+        Assert.Equal((3, 1), world.Map.TileAt(target));
+        Assert.False(world.Pathfinder.IsWalkable(3, 1));
+        // The player fits there: physics leaves it in place.
+        world.Player.Position = world.Player.PreviousPosition = target;
+        Run(world, 0.25f, new PlayerCommands { AimTarget = target + Vector2.UnitX });
+        Assert.Equal(target, world.Player.Position);
+        // Both corridor tiles are in straight sight; on the grid, only the right one is reachable from below.
+        Assert.True(world.Physics.CanWalkStraight(target, TileCenter(2, 1), 0f));
+        Assert.True(world.Physics.CanWalkStraight(target, TileCenter(4, 1), 0f));
+        var gridOnly = new Pathfinder(world.Map, world.Pathfinder.IsWalkable);
+        Assert.False(gridOnly.FindPath(TileCenter(2, 4), TileCenter(2, 1), new List<Vector2>()));
+        Assert.True(gridOnly.FindPath(TileCenter(2, 4), TileCenter(4, 1), new List<Vector2>()));
+
+        List<Vector2> path = FindPath(world, TileCenter(2, 4), target);
+
+        AssertLegsClear(world, TileCenter(2, 4), path);
+        Assert.Equal(TileCenter(4, 1), path[^2]);
+        Assert.Equal(target, path[^1]);
+        AssertReached(Hunt(world, target, TileCenter(2, 4), 6f), 4f);
+    }
+
     // ------------------------------------------------------------------ chases
 
     private sealed record Chase(float? ReachTime, int StepsHeadingThroughObstacles, int Reversals);

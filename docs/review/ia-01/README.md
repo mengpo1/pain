@@ -110,12 +110,14 @@ Fichiers : `src/TopDown.Core/Ai/Pathfinder.cs`, plus une ligne dans `World/GameW
 - **Départ dans une tuile bloquée.**
   - La recherche n'en sort que vers les voisines praticables atteintes en ligne droite, d'abord avec la
     taille du marcheur, sinon avec son seul centre.
-  - Si aucune ne l'est, rien ne change.
+  - Si aucune ne l'est : pas de chemin, plutôt qu'un chemin à travers l'obstacle (revue R1).
   - Ce test remplace la règle des diagonales pour cette seule tuile : c'est ce qui permet de sortir d'un
     angle.
 - **Arrivée dans une tuile bloquée.**
-  - Le chemin finit sur la voisine praticable atteinte en ligne droite depuis la cible. Parmi elles, il
-    prend la plus proche du départ, puis va jusqu'à la cible exacte.
+  - Le chemin finit sur une voisine praticable atteinte en ligne droite depuis la cible, puis va jusqu'à
+    la cible exacte.
+  - Parmi ces voisines, il prend la moins coûteuse **à atteindre** : la recherche les vise toutes à la
+    fois (revue R2).
   - Si aucune ne l'est, rien ne change : anneau le plus proche, sans la cible exacte.
 - **Taille du marcheur.** `EnemyBrain.Repath` transmet le rayon de l'ennemi.
 - **Ce qui ne change pas.**
@@ -124,15 +126,15 @@ Fichiers : `src/TopDown.Core/Ai/Pathfinder.cs`, plus une ligne dans `World/GameW
   - Le pas fixe à 120 Hz, le déterminisme (aucun aléa) et les replis existants.
 - **Coût.**
   - Au plus 16 tests en ligne droite par recherche, seulement depuis ou vers une tuile bloquée.
-  - Mesuré depuis une tuile bloquée : 3 à 9 µs de plus qu'avant, pour une recherche de 25 à 80 µs.
-    Mesures bruitées.
+  - Mesuré : une recherche depuis une tuile bloquée prend de 25 à 80 µs, avant comme après. Mesures
+    bruitées.
   - Une recherche a lieu au plus toutes les 0,45 s par ennemi, pour un pas de 8,3 ms.
 
 ## Tests
 
 ### Nouveaux tests
 
-`tests/TopDown.Tests/ThinWallNavigationTests.cs`, 29 tests :
+`tests/TopDown.Tests/ThinWallNavigationTests.cs`, 32 tests :
 
 - **Chemins :**
   - départ plaqué contre un mur, des deux côtés ;
@@ -143,7 +145,10 @@ Fichiers : `src/TopDown.Core/Ai/Pathfinder.cs`, plus une ligne dans `World/GameW
   - une porte verrouillée n'est pas une sortie, ni depuis le mur à côté, ni depuis l'embrasure devant
     elle ;
   - un bureau à 12 unités du mur ne laisse pas de passage. Ce test passait déjà avant : il vérifie que
-    l'espace trop étroit reste refusé.
+    l'espace trop étroit reste refusé ;
+  - revue R1 : un départ sans aucune sortie en ligne droite n'a pas de chemin ; un départ coincé dont
+    seul le centre voit une sortie en sort vraiment ;
+  - revue R2 : une cible entre deux voisines, dont une en cul-de-sac, est atteinte par l'autre.
 - **Poursuites**, avec à chaque pas : pas de point de passage visé à travers un obstacle, au plus un
   demi-tour :
   - deux personnages plaqués contre le même mur (`thug` et `brawler`) ;
@@ -161,11 +166,12 @@ Fichiers : `src/TopDown.Core/Ai/Pathfinder.cs`, plus une ligne dans `World/GameW
   - Copie des tests sans l'argument de rayon, qui n'existe pas encore.
   - Les 8 qui passent déjà : les 6 tests « chemins identiques », le bureau, et le balayage de `tunnels`
     (aucune place concernée).
-- **Après, les 29 passent.**
+- **Sur le HEAD précédent de la PR (`dc96462`), les tests R1 « sans sortie » et R2 échouent.**
+- **Après, les 32 passent.**
 
 ### Non-régression
 
-- **Suite complète en Release : 355 tests.**
+- **Suite complète en Release : 358 tests.**
   - Elle comprend les anciens tests d'IA, de groupes, de portes et de murs fins, l'étalonnage, et
     l'instantané des profils thermiques.
   - Compilation sans avertissement (avertissements traités comme erreurs).
@@ -180,6 +186,12 @@ Fichiers : `src/TopDown.Core/Ai/Pathfinder.cs`, plus une ligne dans `World/GameW
 
 - **Le balayage échantillonne.** Il prend une place tous les 3 unités (8 dans le test automatique), pas
   toutes.
+- **Un couloir plus étroit qu'une tuile n'existe pas pour la grille.**
+  - Exemple : une fente entre un mur et un banc. Un personnage qui s'y trouve n'a pas de chemin, même si
+    elle s'ouvre plus loin.
+  - Il ne pousse plus contre le mur, mais il reste où il est tant que sa cible n'est pas en ligne droite.
+  - Un petit meuble à cheval sur quatre tuiles crée aussi de tels îlots. C'est le cas de 95 positions
+    plaquées dans `demo`, déjà sans chemin sur `main`.
 - **L'arrivée ignore la taille de l'ennemi.**
   - Elle choisit le côté avec le seul centre de la cible.
   - Un ennemi plus large que la cible (brute, rayon 14) s'arrête contre le mur, à quelques unités d'elle.
@@ -191,17 +203,117 @@ Fichiers : `src/TopDown.Core/Ai/Pathfinder.cs`, plus une ligne dans `World/GameW
   - Ce n'est pas un défaut démontré en jeu, et ce n'est pas modifié.
 - **La grille reste celle des centres de tuiles.** Les détours d'au plus une tuile en bout de mur sont
   inchangés.
-- **Changement de comportement dans `noct` et `signal`.**
-  - Le correctif suit la géométrie et non le type de tuile. Il change donc aussi le comportement de ces
-    profils, à côté des meubles et des portes verrouillées : leurs chemins y traversaient un obstacle
-    (tableau ci-dessus).
-  - Leurs données sont inchangées.
-  - Pour garder ces profils strictement identiques, il faudrait limiter la correction aux tuiles de murs
-    fins (une condition). Mais le défaut resterait alors aussi à côté des meubles du pack action.
+- **Changement de comportement dans `noct` et `signal`.** Voir « Revue d'orchestration », R3 : quelques
+  blocages corrigés à côté des meubles, aucune régression mesurée, et un arbitrage à rendre.
 - **macOS.**
   - Les essais ont été faits sous Linux, dans un conteneur.
   - La CI macOS se lance avec l'étiquette `macos`.
   - La vérification manuelle ci-dessous reste à faire sur macOS.
+
+## Revue d'orchestration (R1 à R3)
+
+### R1 — Départ bloqué sans sortie praticable pour le corps
+
+- **Mesure sur positions réelles.**
+  - Le joueur est poussé par la vraie physique dans 16 directions, depuis chaque tuile praticable des
+    9 niveaux livrés.
+  - Sur environ 18 000 positions dans une tuile bloquée, plus de 99 % ont une sortie praticable avec le
+    rayon du corps.
+  - Les autres sont de deux sortes :
+    - *aucune sortie*, même pour le centre : recoins entre un meuble et un mur, 95 dans `demo` ;
+    - *centre seul* : corps coincé dans un écart de 18,4 unités entre un meuble et une bande, plus étroit
+      qu'un corps, dans `warehouse`, `offices` et `installation`.
+- **Défaut confirmé.** Le repli « toutes les voisines » de la version précédente livrait parfois un
+  premier tronçon à travers un obstacle :
+
+  | Niveau | Premiers tronçons traversant un obstacle |
+  |---|---|
+  | `demo` | 25 |
+  | `warehouse` | 2 |
+  | `offices` | 1 |
+  | `first_night` | 1 |
+
+- **Trois politiques comparées**, avec un voyou placé sur chaque position spéciale (sorti de sa tuile en
+  3 s ou non) :
+
+  | Repli | Premiers tronçons traversant un obstacle | Sorties effectives (demo / offices / warehouse / installation / first_night) |
+  |---|---|---|
+  | précédent : rayon, centre, puis toutes les voisines | 29 | 9 / 4 / 4 / 3 / 2 |
+  | rayon seul, sinon pas de chemin | 0 | 6 / 0 / 0 / 0 / 0 |
+  | **retenu : rayon, puis centre, sinon pas de chemin** | **0** | **9 / 4 / 4 / 3 / 2** |
+
+- **Correction.** Plus de repli « toutes les voisines » quand le test en ligne droite est disponible.
+  Sans fonction géométrique, le comportement historique reste inchangé.
+- **Le repli sur le centre est justifié par le déplacement effectif.**
+  - Chaque chemin « centre seul » mène à une sortie réelle.
+  - Supprimer ce repli ferait perdre ces sorties : le corps glisse le long du coin du meuble.
+- **Tests :**
+  - `A_start_with_no_straight_exit_gets_no_path_rather_than_one_through_a_wall` : fente de 22 unités
+    entre un mur et un banc. Aucune sortie en ligne droite, ni pour le corps ni pour le centre : pas de
+    chemin, et le voyou ne vise jamais la bande. Échoue sur `dc96462` et sur `main`.
+  - `A_squeezed_start_leaves_the_way_its_centre_sees_and_gets_out` : le coincement de `warehouse`
+    reconstruit à l'identique.
+    - La physique y maintient le corps.
+    - Aucune sortie pour le corps, une seule pour le centre.
+    - Le voyou en sort et atteint sa cible en moins de 1 s, sans viser à travers un obstacle.
+
+### R2 — Une seule voisine d'arrivée choisie trop tôt
+
+- **Reproduit.**
+  - Le joueur est sous une petite caisse, dans un couloir. Les deux tuiles du couloir de part et d'autre
+    sont de son côté. La gauche est un cul-de-sac pour la grille.
+  - Le chasseur, dans la pièce du dessous, est plus près de la gauche à vol d'oiseau.
+  - L'ancien choix « la plus proche du départ » visait la gauche : aucun chemin.
+  - C'était déjà le cas sur `main`.
+- **Correction.**
+  - La recherche vise toutes les voisines du bon côté à la fois. L'estimation reste admissible : distance
+    à la tuile de la cible, moins une diagonale.
+  - Elle s'arrête sur la première atteinte, donc la moins coûteuse.
+  - Une seule recherche, pas de nouvelle structure.
+  - Sans voisine atteinte en ligne droite : repli historique inchangé.
+- **Test.** `A_target_beside_two_open_tiles_is_reached_through_the_one_that_leads_there`. Il vérifie :
+  - que la cible tient physiquement à cet endroit ;
+  - que la voisine gauche est inaccessible sur la grille et la droite accessible ;
+  - que le chemin passe par la droite ;
+  - que le voyou atteint la cible en moins de 4 s.
+
+  Il échoue sur `dc96462` et sur `main`.
+
+### R3 — Profils thermiques : ce qui change, et l'arbitrage
+
+- **Inchangé.**
+  - Données et réglages : instantané thermique identique.
+  - Chemins entre deux tuiles praticables : test sur les 4 niveaux thermiques.
+  - Mission Noct jouée par le pilote automatique : même résultat.
+- **Seul cas modifié.** Départ ou arrivée dans une tuile bloquée par un **meuble** ou une **porte
+  verrouillée**. Les murs y sont pleins : un corps n'est jamais dans leur tuile.
+- **Mesure en jeu.**
+  - Le joueur est poussé par la physique contre chaque meuble et chaque porte verrouillée.
+  - Deux poursuites par position, l'ancien pathfinder contre le nouveau :
+    - une créature qui part du point de départ du joueur et va vers la position ;
+    - une créature placée sur la position, qui va vers le point de départ du joueur.
+
+  | Niveau (créature) | Positions plaquées | Cas simulés | Identiques | Améliorés | Régressions |
+  |---|---|---|---|---|---|
+  | `noct_demo` (scavenger) | 322, meubles | 104 | 102 | 2 (atteint en 4,5 et 5,1 s au lieu de jamais) | 0 |
+  | `installation` (scavenger) | 421, meubles | 130 | 127 | 3 (atteint en 1,45 à 4,68 s au lieu de jamais) | 0 |
+  | `outpost` (husk) | 8, porte verrouillée | 12 | 12 | 0 | 0 |
+  | `tunnels` | 0 | — | — | — | — |
+
+  Quand les deux versions atteignent la cible, l'écart moyen est de 0,005 à 0,015 s.
+- **Options.**
+  - **A — garder la correction générique** (état actuel de la PR, recommandé).
+    - Elle corrige le même défaut partout où il existe, y compris à côté des meubles du pack action
+      (tests R1, R2 et balayages).
+    - Dans les profils thermiques, l'effet mesuré se limite à quelques blocages supprimés, sans régression
+      mesurée.
+  - **B — limiter la correction aux tuiles de murs fins.**
+    - Il suffit d'une condition `TileMap.IsThin` sur la tuile de départ et sur celle d'arrivée.
+    - Les profils thermiques n'ont pas de murs fins : leur IA redevient strictement identique, par
+      construction.
+    - En contrepartie, le défaut reste à côté des meubles et des portes verrouillées dans tous les profils.
+      Le test R2 et une partie des balayages devraient être retirés ou réduits.
+- **À vous de choisir.** La PR reste en A jusqu'à votre décision.
 
 ## Vérification manuelle sur macOS
 
