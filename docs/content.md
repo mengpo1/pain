@@ -225,12 +225,15 @@ la même forme (`TileMap.Solids`).
 
 ```json
 { "id": "door_wood", "spriteId": "door.wood", "thickness": 6, "maxAngleDegrees": 90,
-  "pushSpeedDegrees": 620, "damping": 2.2, "closeSpring": 0,
+  "pushSpeedDegrees": 1100, "damping": 2.2, "closeSpring": 0, "bounce": 0,
   "knockdownSpeedDegrees": 240, "knockdownDuration": 2.6,
   "blocksVision": true, "blocksProjectiles": true, "hitNoiseRadius": 220, "hitSound": "sound.door" }
 ```
 
-Une porte poussée assez vite renverse ceux qui se trouvent derrière.
+Une porte poussée assez vite renverse ceux qui se trouvent derrière. `bounce` (0 à 1, par défaut 0,25) :
+part de sa vitesse qu'une porte garde, en sens inverse, quand elle bute grande ouverte. À 0, elle reste
+ouverte contre la butée (porte en bois du pack action) ; plus haut, elle revient en partie et peut se
+remettre en travers du passage. `closeSpring` la ramène vers la position fermée.
 
 ## Modificateurs (`modifiers/`)
 

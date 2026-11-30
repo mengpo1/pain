@@ -4,8 +4,10 @@
     "spriteId": "door.wood",
     "thickness": 6,
     "maxAngleDegrees": 90,
-    // Kicked open, it swings 90° in ~0.09 s (2–3 frames in the reference video, 08:49.37–.47).
+    // Kicked open, it swings 90° in ~0.09 s (2–3 frames in the reference video, 08:49.37–.47), then
+    // stays open against its stop: swinging back at that speed, it closed again in the player's way.
     "pushSpeedDegrees": 1100,
+    "bounce": 0,
     "damping": 2.2,
     "knockdownSpeedDegrees": 240,
     "knockdownDuration": 2.6,

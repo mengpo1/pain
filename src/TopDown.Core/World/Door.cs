@@ -69,7 +69,7 @@ public sealed class Door
         if (Angle > max || Angle < -max)
         {
             Angle = Math.Clamp(Angle, -max, max);
-            AngularVelocity = -AngularVelocity * 0.25f;
+            AngularVelocity = -AngularVelocity * Definition.Bounce;
         }
 
         if (!IsMoving) LastPusher = null;

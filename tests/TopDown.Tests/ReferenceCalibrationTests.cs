@@ -338,7 +338,8 @@ public class ReferenceCalibrationTests
         Assert.Equal(0.12f, bareHanded.StrikeInterval);
         Assert.Equal(0.6f, bareHanded.AutoStrikeDelay);
         Assert.Equal(0.09f, Load(mod).Game.Feel.FallDuration);
-        if (mod == "noct_prototype") Assert.Equal(620f, Load(mod).Definitions.Doors["door_wood"].PushSpeedDegrees);
+        Assert.Equal(620f, definitions.Doors["door_wood"].PushSpeedDegrees);
+        Assert.Equal(0.25f, definitions.Doors["door_wood"].Bounce);
         Assert.False(definitions.Tiles["glass"].Thickness > 0f);
         if (usesGuards) Assert.False(definitions.Tiles["wall_plaster"].Thickness > 0f);
         if (usesGuards) Assert.Equal(0.4f, definitions.Actors["guard"].GetUpDuration);

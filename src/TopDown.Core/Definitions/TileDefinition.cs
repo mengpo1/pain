@@ -77,6 +77,12 @@ public sealed class DoorDefinition
     /// <summary>Pulls the door back toward closed. 0 = stays where it is.</summary>
     public float CloseSpring { get; set; }
 
+    /// <summary>
+    /// Part of its speed a door keeps, reversed, when it hits its fully open stop: 0 stays open against
+    /// the stop, 0.25 swings back part of the way.
+    /// </summary>
+    public float Bounce { get; set; } = 0.25f;
+
     /// <summary>A door swinging faster than this knocks characters down (degrees/s).</summary>
     public float KnockdownSpeedDegrees { get; set; } = 250f;
     public float KnockdownDuration { get; set; } = 2.5f;

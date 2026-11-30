@@ -161,6 +161,48 @@ n'est pas régulière. Sur une vraie machine, il alterne toutes les 1/30 s.
   facilement. Les tests des portes sont inchangés et passent.
 - **Vérifier en jeu.** Scène `cal_door` : foncer dans la porte, l'ennemi derrière tombe.
 
+#### Correction après l'essai sur macOS (30 novembre) : la porte se refermait dans le passage
+
+- **Problème.** Le porteur a constaté qu'une porte poussée s'ouvrait puis se refermait en partie, au point
+  de gêner le passage.
+- **Reproduction.** Simulation de la porte (10, 12) de `first_night` et de la scène `cal_door`, le joueur la
+  poussant à pleine course, avec l'angle relevé toutes les 1/30 s :
+  - la porte atteint −83° en 0,07 s ;
+  - elle repart dans l'autre sens à +213 à +260°/s ;
+  - elle revient à −44° à +0,3 s, puis −7° à +0,6 s, et **0°** ensuite, dans les deux sens de passage.
+
+  Le joueur qui fonce tout droit passait encore, mais la porte se refermait derrière lui. Arrêté ou entrant
+  de biais, il la prenait de face.
+- **Cause.** À la butée de 90°, une porte repartait en arrière avec le quart de sa vitesse
+  (`Door.Integrate`). À 620°/s, il lui restait ≈ 420°/s en butée et elle revenait vers 45°. À 1100°/s
+  (correction 6), il lui reste ≈ 910°/s et elle revient jusqu'à se refermer. La correction 6 avait donc
+  aggravé un rebond qui existait déjà.
+- **Modification.**
+  - Le rebond en butée devient un réglage de la porte, `bounce` (0 à 1), qui vaut par défaut 0,25 :
+    l'ancien comportement, contrôlé par le validateur.
+  - La porte en bois du pack action passe à **0** : elle reste ouverte contre la butée, comme dans la
+    vidéo, et ne se rabat plus sur le joueur.
+  - Rien d'autre ne change : vitesse d'ouverture, renversement, pousseur protégé, portes verrouillées,
+    camps et immunités, IA.
+  - La porte métallique (rebond par défaut, 480°/s) n'est pas modifiée. D'après le calcul, elle revient d'environ 17° et reste ouverte vers 73°.
+  - Les packs thermiques gardent `bounce` 0,25 (figé dans leurs mods, contrôlé par l'instantané).
+- **Tests** (`ShippedDoorTests`, contenu livré et murs fins) :
+  - *passage dégagé, dans les deux sens* : la porte de `first_night` reste à 85° ou plus après son
+    ouverture, et le joueur passe la porte en un temps égal à celui de sa course (au plus un pas perdu au
+    moment de la poussée) ;
+  - *pousseur protégé* : le joueur n'est jamais renversé par sa propre porte ;
+  - *renversement par contact* : dans `cal_door`, l'ennemi juste derrière la porte est renversé par elle ;
+  - *pas de contact, pas de renversement* : un ennemi hors de la course de la porte reste debout ;
+  - *porte verrouillée* : elle ne bouge pas et le joueur ne passe pas ;
+  - *porte à rappel* (`closeSpring`) : elle se referme toujours derrière le joueur.
+  - Les règles de camp et les immunités restent couvertes par les tests existants (`DoorTests`,
+    `GroupFightTests`).
+  - Avec l'ancien rebond, le test de passage échoue (« the door swung back to 0° ») ; avec le nouveau, il
+    passe.
+- **Vérifier sur macOS.** Dans `first_night`, foncer dans une porte puis s'arrêter juste après :
+  la porte doit rester ouverte contre le mur. Revenir sur ses pas : le passage doit être libre. Scène
+  `cal_door` : l'ennemi derrière la porte tombe toujours.
+
 ### 7. Chute et relevé
 
 - **Problème.**
@@ -339,7 +381,7 @@ animation dure 0,355 s ; le fusil, le pistolet-mitrailleur, le revolver, la batt
 | Vérification | Résultat |
 |---|---|
 | `dotnet build TopDown.slnx -c Release` | réussi, 0 avertissement (`TreatWarningsAsErrors`) |
-| `dotnet test tests/TopDown.Tests` | **320 réussis**, 0 échec. 50 nouveaux cas : 28 dans `ReferenceCalibrationTests`, 13 dans `ThinWallTests`, 5 dans `ThermalProfileTests`, 3 cas de cadence dans `ResponsivenessTests`, 1 dans `GameplayTests` (et 1 test complété) |
+| `dotnet test tests/TopDown.Tests` | **326 réussis**, 0 échec. 56 nouveaux cas : 28 dans `ReferenceCalibrationTests`, 13 dans `ThinWallTests`, 6 dans `ShippedDoorTests`, 5 dans `ThermalProfileTests`, 3 cas de cadence dans `ResponsivenessTests`, 1 dans `GameplayTests` (et 1 test complété) |
 | Avant correction | sur le commit de départ, 12 des 15 premiers tests d'étalonnage échouaient, avec les valeurs « avant » citées plus haut |
 | Jeu réel, pilote automatique | avec les murs fins : `action/first_night`, `warehouse`, `offices` (300 images), `demo`, `arena` (600), `signal/outpost`, `tunnels` (300), `noct/installation` (mission entière, 4200), `noct/noct_demo` (600). Code de retour 0, aucun avertissement |
 | Scènes d'étalonnage | les 5 scènes chargent et tournent (`The_calibration_scenes_load_and_play`) |

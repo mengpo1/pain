@@ -92,6 +92,7 @@ internal static class ContentValidator
         {
             Sprite(assets, d, $"door:{door.Id}", door.SpriteId);
             Sound(assets, d, $"door:{door.Id}", door.HitSound);
+            if (door.Bounce is < 0f or > 1f) d.Error($"door:{door.Id}", "'bounce' must be between 0 and 1.");
         }
 
         foreach (ModifierDefinition modifier in defs.Modifiers.Values)
