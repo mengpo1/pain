@@ -251,13 +251,16 @@
       "size": [2, 1]
     },
     {
+      // Top-left corner of the open office: 12 units (0.375 tile) closer to both walls, 6.4 units from their bands
+      // as it was from the full walls (LEVEL-02).
       "sprite": "prop.plant",
-      "position": [10, 1],
+      "position": [9.625, 0.625],
       "size": [0.6, 0.6]
     },
     {
+      // Bottom-right corner of the open office: same correction, toward the bottom and right walls (LEVEL-02).
       "sprite": "prop.plant",
-      "position": [42, 12],
+      "position": [42.375, 12.375],
       "size": [0.6, 0.6]
     }
   ],
