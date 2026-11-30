@@ -1,0 +1,7 @@
+{
+  // Only for this check scene: knockdowns score 100 points. A proposal to try, not a validated value
+  // (docs/review/score-01). The shipped action pack gives knockdowns no points until it is decided.
+  "rules": {
+    "score": { "points": { "knockdown": 100 } }
+  }
+}

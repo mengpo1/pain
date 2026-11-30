@@ -26,6 +26,9 @@ public sealed class Hud
     private readonly List<(System.Numerics.Vector2 Position, string Text, float Age)> _points = new();
     private const float PointsLifetime = 1.1f;
     private int _lastCombo;
+    /// <summary>"COMBO x3: 2400 pts" where the combo counter was, once a combo has run out.</summary>
+    private (string Text, float Age)? _comboSummary;
+    private const float ComboSummaryLifetime = 1.6f;
 
     public Hud(UiContext ui, InputBindings bindings, bool survival = false)
     {
@@ -49,6 +52,7 @@ public sealed class Hud
     {
         _messages.Clear();
         _points.Clear();
+        _comboSummary = null;
         _transmissions.Clear();
         _transmission = null;
     }
@@ -104,6 +108,13 @@ public sealed class Hud
         if (world.Score.Combo > _lastCombo) _comboPulse = 1f;
         _lastCombo = world.Score.Combo;
         _comboPulse = MathF.Max(0f, _comboPulse - dt * 3f);
+
+        // A new kill starts the next combo: the summary of the last one gives way at once.
+        if (_comboSummary is { } summary)
+        {
+            bool over = summary.Age + dt >= ComboSummaryLifetime || world.Score.Combo > 0 || world.Outcome != WorldOutcome.Playing;
+            _comboSummary = over ? null : summary with { Age = summary.Age + dt };
+        }
     }
 
     public void Draw(SpriteBatch batch, GameWorld world, Rectangle screen, float time, string levelName)
@@ -221,7 +232,17 @@ public sealed class Hud
     {
         float right = screen.Width - margin;
         _ui.Text(batch, T.Format("hud.score", ("points", world.Score.Total)), new Vector2(right, margin), 24f, C.Text, Align.Right);
-        if (world.Score.Combo < 2) return;
+        if (world.Score.Combo < 2)
+        {
+            if (_comboSummary is { } summary)
+            {
+                float fade = Math.Clamp((ComboSummaryLifetime - summary.Age) / 0.3f, 0f, 1f);
+                _ui.Text(batch, summary.Text, new Vector2(right, margin + 32f * _ui.Scale), 26f, C.Accent * fade, Align.Right);
+            }
+
+            return;
+        }
+
         float size = 30f + _comboPulse * 12f;
         _ui.Text(batch, T.Format("hud.combo", ("count", world.Score.Combo)), new Vector2(right, margin + 32f * _ui.Scale), size, C.Accent, Align.Right);
         float fraction = world.Score.ComboTimeLeft / MathF.Max(0.01f, world.Score.ComboWindow);
@@ -297,7 +318,11 @@ public sealed class Hud
     /// Detection markers of the surveillance feed: brackets on the creatures hunting the subject ("?" on the
     /// merely suspicious ones), and a notch on the edge of the image for hunters out of frame.
     /// </summary>
-    /// <summary>Points earned for a kill, shown where the victim fell.</summary>
+    /// <summary>The combo that has just run out, in place of the combo counter (score enabled only).</summary>
+    public void ShowComboSummary(int count, int points) =>
+        _comboSummary = (T.Format("hud.comboEnd", ("count", count), ("points", points)), 0f);
+
+    /// <summary>Points earned for a kill or a knockdown, shown where the victim fell.</summary>
     public void ShowPoints(System.Numerics.Vector2 position, int points)
     {
         if (points <= 0) return;

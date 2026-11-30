@@ -48,8 +48,17 @@ public sealed record ActorWounded(Actor Target, Actor? Source, Vector2 Direction
 public sealed record ActorKilled(Actor Victim, Actor? Killer, Vector2 Direction, HitMethod Method, string DamageType,
     WeaponDefinition? Weapon = null, IReadOnlyList<int>? Severed = null) : GameEvent;
 
-/// <summary>Points the player earned for a kill (score enabled only), where the victim fell.</summary>
-public sealed record PointsScored(Vector2 Position, int Points, int Combo, HitMethod Method) : GameEvent;
+/// <summary>
+/// Points the player earned (score enabled only), where the victim fell: for a kill, or for knocking an enemy
+/// down (<paramref name="Knockdown"/>).
+/// </summary>
+public sealed record PointsScored(Vector2 Position, int Points, int Combo, HitMethod Method, bool Knockdown = false) : GameEvent;
+
+/// <summary>
+/// A combo of <paramref name="Count"/> kills has run out (score enabled only); <paramref name="Points"/> is what
+/// its kills earned, already in the total.
+/// </summary>
+public sealed record ComboEnded(int Count, int Points) : GameEvent;
 
 public sealed record WeaponPickedUp(Actor Actor, WeaponDefinition Weapon) : GameEvent;
 
