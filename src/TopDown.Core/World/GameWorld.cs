@@ -305,7 +305,7 @@ public sealed class GameWorld
             }
         }
 
-        Pathfinder = new Pathfinder(Map, IsWalkableTile);
+        Pathfinder = new Pathfinder(Map, IsWalkableTile, Physics.CanWalkStraight);
     }
 
     /// <summary>Walkable for the AI: no solid tile, no solid prop, no locked door.</summary>

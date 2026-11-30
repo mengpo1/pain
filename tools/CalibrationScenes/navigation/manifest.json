@@ -1,0 +1,11 @@
+{
+  "id": "navigation",
+  "name": "Navigation check scenes",
+  "version": "0.1.0",
+  "formatVersion": 1,
+  "description": "Development scene to check enemy navigation next to thin walls (docs/review/ia-01). Not a game mod. The player and the thug start pressed against a window, in the open part of its tiles: the validator, which only knows whole tiles, warns about it.",
+  "author": "TopDown contributors",
+  "dependencies": [
+    "base"
+  ]
+}

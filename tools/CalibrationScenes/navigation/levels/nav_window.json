@@ -1,0 +1,49 @@
+{
+ "id": "nav_window",
+ "nameKey": "level.nav_window.name",
+ "tileSize": 32,
+ "legend": {
+  "#": "wall_plaster",
+  ".": "floor_wood",
+  "=": "glass"
+ },
+ "map": [
+  "##################",
+  "#................#",
+  "#................#",
+  "#................#",
+  "#==========......#",
+  "#................#",
+  "#................#",
+  "#................#",
+  "##################"
+ ],
+ "player": {
+  "definition": "player",
+  "position": [
+   5,
+   4.4375
+  ],
+  "facingDegrees": -90,
+  "weaponId": "none"
+ },
+ "actors": [
+  {
+   "id": "e0",
+   "definition": "thug",
+   "position": [
+    5,
+    3.5625
+   ],
+   "facingDegrees": 90,
+   "behavior": "guard",
+   "weaponId": "none"
+  }
+ ],
+ "objectives": [
+  {
+   "type": "eliminateAll",
+   "textKey": "objective.eliminateAll"
+  }
+ ]
+}

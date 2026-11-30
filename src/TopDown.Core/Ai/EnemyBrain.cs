@@ -713,7 +713,7 @@ public sealed class EnemyBrain
         }
         else
         {
-            _world.Pathfinder.FindPath(_self.Position, goal, _path);
+            _world.Pathfinder.FindPath(_self.Position, goal, _path, _self.Radius);
         }
     }
 
