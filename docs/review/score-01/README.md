@@ -5,7 +5,9 @@ le score désactivé.
 
 ## En bref
 
-- **Implémenté (sans ambiguïté) :**
+- **Arbitrages A1 à A6 tranchés** par la revue d'orchestration du 30 novembre 2026 (voir plus bas).
+  Un renversement rapporte désormais **100 points** dans le profil action.
+- **Implémenté :**
   - **Points de renversement**, configurables (`score.points.knockdown`).
     - Seulement pour un renversement causé par le joueur, sur un ennemi vivant, **une fois par victime**.
     - Ils ne comptent pas comme une élimination et ne touchent pas au combo.
@@ -15,15 +17,15 @@ le score désactivé.
       le compteur du HUD.
     - La durée du combo est inchangée (`comboWindow`, 3 s dans le pack action).
     - Textes en français et en anglais.
-  - **Scène de vérification** `score_check`, dans un mod de développement. Elle donne 100 points par
-    renversement, **pour cette session seulement**.
-- **Suspendu pour arbitrage.** Le **montant** d'un renversement dans le pack action, qui reste à 0 : la
-  clé est absente, donc rien ne change en jeu. Son **effet sur le combo** et quatre autres règles sont
-  listés plus bas.
+  - **Montant :** `"knockdown": 100` dans `score.points` de `Content/Base/game.json` (A1). Les autres
+    valeurs ne changent pas.
+  - **Scène de vérification** `score_check`, dans un mod de développement. Elle fixe la même valeur, 100,
+    pour ne pas dépendre d'un futur changement du pack.
 - **Inchangé :**
   - combat, renversement physique, achèvements, dégâts, armes, portes, animations ;
   - comptage et points des éliminations et des combos ;
-  - profils thermiques : score désactivé, données identiques, instantané thermique respecté.
+  - comportement et rendu des profils thermiques. Leur score reste désactivé. Ils héritent de la clé
+    `knockdown` sans effet, ce que l'instantané thermique déclare et vérifie (voir « Profils thermiques »).
 
 ## Analyse
 
@@ -88,8 +90,11 @@ le score désactivé.
   - Il disparaît à la première nouvelle élimination, à la fin de la partie ou au redémarrage.
   - Texte `hud.comboEnd` : « COMBO x{count} : {points} pts » en français, « COMBO x{count}: {points} pts »
     en anglais. Pas de nouveaux graphismes.
-- **Contenu.** Aucun `game.json` n'est modifié, seuls deux textes de HUD sont ajoutés. La documentation du
-  contenu (`docs/content.md`) décrit la clé et le résumé.
+- **Contenu.**
+  - `Content/Base/game.json` : `"knockdown": 100` dans `score.points`, avec un commentaire qui en fait un
+    choix de jeu et non une valeur de référence.
+  - Deux textes de HUD sont ajoutés.
+  - La documentation du contenu (`docs/content.md`) décrit la clé et le résumé.
 - **Scène.** `tools/CalibrationScenes/score_check` : deux voyous endormis et à mains nues, à 160 unités
   l'un de l'autre, hors du rayon d'alerte de 120. Objectif : rejoindre la sortie à droite, pour que la
   partie reste ouverte pendant le résumé.
@@ -101,33 +106,55 @@ le score désactivé.
 Linux, pilote automatique. Les captures du HUD viennent d'une copie élargie de la scène, hors dépôt, pour
 que le pilote n'atteigne pas la sortie avant la fin du combo.*
 
-## Arbitrages proposés (non tranchés)
+## Arbitrages rendus (revue d'orchestration du 30 novembre 2026)
 
-| # | Question | Proposition (choix de jeu à valider) | Autres options |
-|---|---|---|---|
-| A1 | Montant d'un renversement dans le pack action | **100 points**, un quart d'une élimination en mêlée (400). Ce n'est pas une valeur du jeu de référence, qui n'est pas connue. Aujourd'hui : 0. | 0 (statu quo), 200, autre |
-| A2 | Effet sur le combo | **Aucun** (implémenté) : pas multiplié, ne lance ni ne prolonge le combo, absent du résumé | Multiplié par le combo en cours ; prolonge la fenêtre |
-| A3 | Blessé par balle (`ActorWounded`) | **Pas de points de renversement** | Compter comme un renversement |
-| A4 | Bonus de fin de combo | **Aucun** : le résumé reprend les points déjà comptés | Un bonus, comme peut-être le « +700 » de la vidéo, de nature inconnue |
-| A5 | Délai du résumé | **À la fin du combo** (`comboWindow` = 3 s, inchangé) | Ramener `comboWindow` à environ 2 s : cela change la mécanique des combos, hors périmètre |
-| A6 | Limite anti-abus | **Une fois par victime pour tout le niveau** | Une fois par chute (une victime relevée peut rapporter à nouveau : exploitable) |
+| # | Question | Décision |
+|---|---|---|
+| A1 | Montant d'un renversement | **100 points** par premier renversement d'une victime ennemie vivante. Choix de jeu provisoire et configurable, **pas une valeur du jeu de référence**. Actif dans le pack action. |
+| A2 | Effet sur le combo | **Aucun** : pas multiplié, ne lance, ne prolonge ni ne remet à zéro la série |
+| A3 | Blessé par balle qui rampe (`ActorWounded`) | **Pas de points de renversement** |
+| A4 | Bonus de fin de combo | **Aucun** : le résumé reprend seulement les points des éliminations déjà comptés |
+| A5 | Délai du résumé | **À l'expiration de `comboWindow`** (3 s), affiché 1,6 s. Aucun réglage de rythme modifié. |
+| A6 | Limite anti-abus | **Une attribution au plus par victime pour tout le niveau** |
 
-**Activer A1** revient à ajouter `"knockdown": 100` dans `score.points` de `Content/Base/game.json`. Deux
-tests devront alors être mis à jour en connaissance de cause :
-- **`ThermalProfileTests`.** Les profils thermiques héritent de la clé : sans effet, puisque leur score est
-  désactivé, mais l'empreinte « rules » de l'instantané change.
-- **`ScoreFeedbackTests.Each_profile_keeps_its_score_rules`.** Il constate aujourd'hui que le pack action
-  ne donne rien.
+## Profils thermiques
+
+- **Ce qui change dans leurs données chargées.** `noct` et `signal` chargent leurs règles par-dessus le pack
+  de base : ils héritent de `score.points.knockdown = 100`. Leurs fichiers de mods ne sont pas modifiés,
+  et leur garde-fou `score.enabled = false` reste en place.
+- **Instantané thermique.**
+  - `ThermalProfileTests` compare toujours chaque valeur chargée à la référence `2285c08`, dont le fichier
+    n'est pas régénéré.
+  - Une seule exception y est déclarée (`InertWhenScoreIsOff`) : cette clé est retirée de l'empreinte des
+    règles et de `game.json`, **seulement si le score du profil est désactivé**.
+  - Le test passe : à part cette clé, les règles et `game.json` sont identiques à la référence.
+  - Un test vérifie aussi que la clé est bien héritée et que le score reste désactivé.
+- **Comportement et rendu inchangés :**
+  - **En jeu :** `Nothing_scores_in_the_thermal_profiles`, sur `noct_demo` et `outpost`. Un renversement
+    par le joueur et deux éliminations rapides ne donnent ni points, ni événement, ni résumé. Les
+    éliminations restent comptées, comme avant.
+  - **Simulation comparée à `main` (c2bfaa5) :** état complet de tous les acteurs, chaque seconde pendant
+    60 s, sur `noct_demo`, `installation`, `outpost` et `tunnels`, joueur immobile puis joueur qui marche
+    et frappe. **Les 8 traces sont identiques octet pour octet.**
+  - **Rendu :** le HUD n'affiche ni score, ni points, ni résumé quand le score est désactivé. C'est
+    inchangé, et confirmé sur captures.
+  - **Lancement sans `--mods` :** `--profile noct --level noct_demo` donne
+    `Packs loaded: base 0.1.0, noct_prototype 0.1.0`, sans erreur. La mission `installation` jouée par
+    le pilote automatique donne le même résultat (« EXTRACTION RÉUSSIE », 5 éliminations, 01:09).
 
 ## Tests
 
-- **`ScoreFeedbackTests`, 16 tests :**
+- **`ScoreFeedbackTests`, 20 tests :**
   - renversement par le joueur : points là où la victime tombe, sans élimination ni combo ;
   - même victime renversée de nouveau, au sol puis relevée : aucun point de plus ;
   - renversement puis achèvement : les deux comptent, et le kill comme avant (500, combo 1) ;
   - kill direct comme avant, sans renversement ;
   - renversements causés par un ennemi, sans source, ou subis par le joueur : aucun point ;
-  - porte poussée par le joueur : points ;
+  - **porte réelle**, scène `cal_door` : le joueur fonce dans la porte fermée, elle renverse le voyou
+    derrière. La source est le joueur (`door.LastPusher`) : +100 par porte, sans élimination.
+  - règle d'imputation d'une porte au joueur, par un coup de porte appliqué directement : un test de la
+    règle, **pas** la preuve du comportement réel de la porte, que fournit le test précédent ;
+  - blessé qui rampe : pas de points de renversement, puis son élimination ne compte qu'une fois (300) ;
   - règles sans clé `knockdown` : aucun point ;
   - les points de renversement ne touchent ni le combo, ni sa fenêtre, ni le décompte des éliminations ;
   - combo de deux éliminations : un seul résumé, à la fin de la fenêtre de combo (à un pas près), avec les
@@ -135,17 +162,20 @@ tests devront alors être mis à jour en connaissance de cause :
   - élimination isolée : pas de résumé ;
   - expiration puis nouvelle série : deux résumés distincts ;
   - score désactivé : ni points, ni résumé ;
-  - les trois profils gardent leurs règles (thermiques : score désactivé, aucun profil n'a de points de
-    renversement) ;
+  - règles des trois profils : action actif avec 100 ; thermiques avec la clé héritée et le score
+    désactivé ;
+  - rien ne rapporte de points dans les niveaux thermiques ;
   - scène `score_check` jouée par script : +100, +500, +100, +1000, puis « COMBO x2 : 1500 pts ». Total
     1700, et le second voyou reste endormi jusqu'à son tour.
+- **`ThermalProfileTests`, 2 tests de plus :** la clé héritée avec le score désactivé, et l'instantané
+  avec son exception déclarée.
 - **Avant.** Sur `main`, ni les points de renversement ni le résumé n'existaient : aucun événement. Ces
   tests utilisent la nouvelle API et ne compilent pas sur `main`.
 - **Non-régression.**
-  - Suite complète en Release : 374 tests passent, sans avertissement de compilation. Elle comprend les
+  - Suite complète en Release : 380 tests passent, sans avertissement de compilation. Elle comprend les
     tests de score existants (combo, points, score désactivé) et l'instantané thermique.
   - Test de fumée de la CI rejoué localement : les 6 lancements réussissent.
-    - Captures du profil action identiques au pixel près à celles de la tête précédente.
+    - Captures du profil action identiques au pixel près à celles de `main`.
     - Mission Noct : même résultat (« EXTRACTION RÉUSSIE », 5 éliminations, 01:09).
 
 ## Limites
@@ -177,6 +207,7 @@ dotnet src/TopDown.Desktop/bin/Release/net10.0/TopDown.dll --profile action --mo
    le compteur, puis s'efface. Total : **1700 pts**.
 6. Rejoindre la sortie à droite pour terminer.
 
-Ensuite, **quitter et relancer sans `--mods`** pour jouer normalement : `--mods` remplace le dossier des mods
-pour toute la session. En jeu normal, un renversement ne rapporte rien tant que A1 n'est pas tranché. Le
-résumé de fin de combo, lui, est actif dans tout le profil action.
+Ensuite, **quitter et relancer sans `--mods`** pour jouer normalement, ou pour Noct : `--mods` remplace le
+dossier des mods pour toute la session. En jeu normal dans le profil action, par exemple `first_night`,
+un premier renversement rapporte aussi « +100 », et le résumé de fin de combo apparaît de la même façon.
+Rien ne change dans Noct ni Signal.

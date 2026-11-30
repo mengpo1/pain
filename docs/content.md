@@ -316,9 +316,9 @@ victime est tombée (texte `hud.points`, couleurs `ui.secondary`, `ui.text` et `
   - la victime est un ennemi vivant ;
   - cette victime n'a pas déjà rapporté de points de renversement : une seule fois par victime.
 
-  Ces points ne comptent pas comme une élimination et ne touchent pas au combo. Sans cette clé, un
-  renversement ne rapporte rien : c'est le cas du pack action, dont la valeur reste à choisir
-  (`docs/review/score-01`).
+  Ces points ne comptent pas comme une élimination et ne touchent pas au combo. Le pack action en donne
+  100 : c'est un choix de jeu, pas une valeur tirée de la vidéo de référence (`docs/review/score-01`). Sans
+  cette clé, un renversement ne rapporte rien.
 - **Fin de combo.** Quand un combo d'au moins deux éliminations prend fin, au bout de `comboWindow`
   secondes, le HUD affiche à sa place un résumé : « COMBO x3 : 2400 pts » (texte `hud.comboEnd`). Ces points
   sont ceux que les éliminations ont déjà rapportés, sans bonus. Une nouvelle élimination efface le

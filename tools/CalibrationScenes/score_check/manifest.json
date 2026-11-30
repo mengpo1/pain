@@ -3,7 +3,7 @@
   "name": "Score check scene",
   "version": "0.1.0",
   "formatVersion": 1,
-  "description": "Development scene to check the score feedback (docs/review/score-01): knockdown points, then kills, then the combo summary. Not a game mod. It gives knockdowns 100 points for this session only: a value to try, not a validated one.",
+  "description": "Development scene to check the score feedback (docs/review/score-01): knockdown points, then kills, then the combo summary. Not a game mod. It sets the knockdown points to 100, the action pack's value, so that the scene does not depend on later changes of the pack.",
   "author": "TopDown contributors",
   "dependencies": [
     "base"

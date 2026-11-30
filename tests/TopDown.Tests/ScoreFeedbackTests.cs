@@ -171,8 +171,9 @@ public class ScoreFeedbackTests
         Assert.Equal(0, world.Score.Total);
     }
 
+    /// <summary>The scoring rule for a knockdown credited to the player through a door (the hit a door gives, applied directly).</summary>
     [Fact]
-    public void A_door_the_player_sent_flying_scores_its_knockdown()
+    public void A_door_hit_credited_to_the_player_scores_its_knockdown()
     {
         GameWorld world = Arena(Rules(), actors: Enemy("dummy", 10, 2));
         Actor dummy = Dummy(world);
@@ -183,6 +184,35 @@ public class ScoreFeedbackTests
         PointsScored points = Assert.Single(world.Events.OfType<PointsScored>());
         Assert.True(points.Knockdown);
         Assert.Equal(HitMethod.Door, points.Method);
+    }
+
+    [Fact]
+    public void A_wounded_enemy_crawling_gives_no_knockdown_points_and_its_kill_counts_once()
+    {
+        DefinitionSet definitions = Rules();
+        definitions.Actor("dummy").Wound = new WoundDefinition { CrawlSpeed = 30f };
+        definitions.Weapon("pistol").WoundChance = 1f;
+        GameWorld world = Arena(definitions, "pistol", Enemy("dummy", 10, 2));
+        Actor dummy = Dummy(world);
+        Hit bullet = new(100f, "bullet", false, 0f, Vector2.UnitX, 120f, world.Player, HitMethod.Firearm, definitions.Weapon("pistol"));
+        var events = new List<GameEvent>();
+
+        world.ClearEvents();
+        world.Combat.ApplyHit(dummy, bullet);
+        events.AddRange(world.Events);
+        Assert.True(dummy.IsWounded);
+        Assert.Single(events.OfType<ActorWounded>());
+        Assert.Empty(events.OfType<PointsScored>());
+
+        world.ClearEvents();
+        world.Combat.ApplyHit(dummy, bullet);
+        events.AddRange(world.Events);
+
+        Assert.False(dummy.IsAlive);
+        Assert.Empty(Knockdowns(events));
+        Assert.Equal([300], Kills(events).Select(p => p.Points));
+        Assert.Equal(1, world.Score.Kills);
+        Assert.Equal(300, world.Score.Total);
     }
 
     [Fact]
@@ -320,8 +350,8 @@ public class ScoreFeedbackTests
     });
 
     /// <summary>
-    /// The thermal profiles keep the score off: no points, no knockdown points, no summary. The action pack gives
-    /// knockdowns no points until their value is decided (docs/review/score-01).
+    /// The action pack scores a knockdown 100 points (SCORE-01, A1). The thermal profiles inherit the value but
+    /// keep the score off.
     /// </summary>
     [Theory]
     [InlineData("noct_prototype", false)]
@@ -334,7 +364,60 @@ public class ScoreFeedbackTests
             : Load(Path.Combine(RepositoryRoot, "Mods"), mod);
 
         Assert.Equal(enabled, content.Definitions.Rules.Score.Enabled);
-        Assert.False(content.Definitions.Rules.Score.Points.ContainsKey(ScoreTracker.KnockdownKey));
+        Assert.Equal(KnockdownPoints, content.Definitions.Rules.Score.Points[ScoreTracker.KnockdownKey]);
+    }
+
+    /// <summary>
+    /// In a thermal level, what scores in the action pack scores nothing: a knockdown by the player, two quick
+    /// kills. Kills are still counted (results screen), as before.
+    /// </summary>
+    [Theory]
+    [InlineData("noct_prototype", "noct_demo")]
+    [InlineData("noct_inspired", "outpost")]
+    public void Nothing_scores_in_the_thermal_profiles(string mod, string id)
+    {
+        ContentDatabase content = Load(Path.Combine(RepositoryRoot, "Mods"), mod);
+        GameWorld world = GameWorld.Create(content.Levels[id], content.Definitions, seed: 1);
+        List<Actor> enemies = world.Actors.Where(a => a != world.Player && a.IsAlive && world.Player.IsHostileTo(a)).Take(3).ToList();
+        Assert.Equal(3, enemies.Count);
+        var events = new List<GameEvent>();
+
+        world.ClearEvents();
+        world.Combat.ApplyHit(enemies[0], new Hit(0f, "door", true, 2f, Vector2.UnitX, 0f, world.Player, HitMethod.Door));
+        world.Combat.ApplyHit(enemies[1], new Hit(10_000f, "bullet", false, 0f, Vector2.UnitX, 0f, world.Player, HitMethod.Firearm));
+        world.Combat.ApplyHit(enemies[2], new Hit(10_000f, "bullet", false, 0f, Vector2.UnitX, 0f, world.Player, HitMethod.Firearm));
+        events.AddRange(world.Events);
+        events.AddRange(Steps(world, 4f));
+
+        Assert.Equal(2, world.Score.Kills);
+        Assert.Equal(0, world.Score.Total);
+        Assert.Empty(events.OfType<PointsScored>());
+        Assert.Empty(events.OfType<ComboEnded>());
+    }
+
+    /// <summary>
+    /// A real door: in cal_door the player runs into the closed door; it swings and floors the thug right behind
+    /// it. The door's last pusher is the player, so the knockdown scores, as a door hit.
+    /// </summary>
+    [Fact]
+    public void A_door_the_player_kicks_open_into_an_enemy_scores_its_knockdown()
+    {
+        ContentDatabase content = Load(Path.Combine(RepositoryRoot, "tools", "CalibrationScenes"), "calibration");
+        GameWorld world = GameWorld.Create(content.Levels["cal_door"], content.Definitions, seed: 1);
+        Actor thug = Dummy(world);
+        var events = new List<GameEvent>();
+
+        for (int i = 0; i < 360 && !thug.IsDown; i++)
+            events.AddRange(Steps(world, Dt, new PlayerCommands { Move = Vector2.UnitX, AimTarget = world.Player.Position + new Vector2(400f, 0f) }));
+
+        Assert.True(thug.IsDown);
+        Assert.Contains(events.OfType<ActorKnockedDown>(), e => e.Target == thug && e.Method == HitMethod.Door && e.Source == world.Player);
+        PointsScored points = Assert.Single(events.OfType<PointsScored>());
+        Assert.True(points.Knockdown);
+        Assert.Equal(HitMethod.Door, points.Method);
+        Assert.Equal(KnockdownPoints, points.Points);
+        Assert.Equal(KnockdownPoints, world.Score.Total);
+        Assert.Equal(0, world.Score.Kills);
     }
 
     /// <summary>
