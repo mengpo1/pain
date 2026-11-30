@@ -131,7 +131,7 @@ public sealed class GameWorld
         CollectItems();
         Triggers.Update(this);
         Objectives.Update(this, dt);
-        Score.Update(dt);
+        if (Score.Update(dt) is { } combo) AddEvent(combo);
 
         if (Outcome == WorldOutcome.Playing && Objectives.AllComplete && Objectives.Count > 0)
         {
@@ -394,6 +394,14 @@ public sealed class GameWorld
         AddEvent(new Activated(interactable));
         GiveLoot(interactable.Definition.Loot, interactable.Position);
         Triggers.OnActivated(interactable.Definition.Id);
+    }
+
+    /// <summary>A knockdown scores when the player caused it, on a living enemy (see <see cref="ScoreTracker.OnKnockdown"/>).</summary>
+    internal void OnActorKnockedDown(Actor victim, in Hit hit)
+    {
+        if (hit.Source is not { IsPlayer: true } player || !victim.IsAlive || !player.IsHostileTo(victim)) return;
+        int points = Score.OnKnockdown(victim);
+        if (points > 0) AddEvent(new PointsScored(victim.Position, points, Score.Combo, hit.Method, Knockdown: true));
     }
 
     internal void OnActorKilled(Actor victim, in Hit hit)

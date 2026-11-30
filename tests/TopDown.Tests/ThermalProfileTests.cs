@@ -57,10 +57,50 @@ public class ThermalProfileTests
         foreach ((string id, ModifierDefinition modifier) in definitions.Modifiers) Add($"modifier:{id}", modifier);
         foreach ((string id, LevelDefinition level) in content.Levels) Add($"level:{id}", level);
         foreach ((string id, AnimationDefinition animation) in content.Assets.Animations) Add($"animation:{id}", animation);
-        Add("rules", definitions.Rules);
-        Add("game", content.Game);
+        Add("rules", WithoutInertInheritance(definitions.Rules, definitions.Rules, options));
+        Add("game", WithoutInertInheritance(content.Game, definitions.Rules, options, "rules"));
         Add("theme", content.Theme);
         return result;
+    }
+
+    /// <summary>
+    /// Rules the thermal profiles inherit from the action pack but cannot use: knockdown points (SCORE-01,
+    /// 100 in the action pack) only count when the score is on, and it is off in both profiles. Left out of the
+    /// fingerprint while that holds; <see cref="The_thermal_profiles_inherit_the_knockdown_points_with_the_score_off"/>
+    /// checks that it does, and <c>ScoreFeedbackTests</c> that nothing scores in their levels.
+    /// </summary>
+    private static readonly string[][] InertWhenScoreIsOff = [["score", "points", "knockdown"]];
+
+    /// <summary>
+    /// <paramref name="value"/> as JSON, without the inert inherited rules when the score is off.
+    /// <paramref name="rulesPath"/> leads to the rules inside it (game.json holds them under "rules").
+    /// </summary>
+    private static JsonNode? WithoutInertInheritance(object value, GameRules rules, JsonSerializerOptions options, params string[] rulesPath)
+    {
+        JsonNode? node = JsonSerializer.SerializeToNode(value, value.GetType(), options);
+        if (rules.Score.Enabled || node is null) return node;
+        foreach (string[] path in InertWhenScoreIsOff)
+        {
+            string[] full = [.. rulesPath.Select(Name), .. path.Select(Name)];
+            JsonNode? parent = node;
+            foreach (string part in full[..^1]) parent = parent?[part];
+            (parent as JsonObject)?.Remove(full[^1]);
+        }
+
+        return node;
+
+        string Name(string name) => options.PropertyNamingPolicy?.ConvertName(name) ?? name;
+    }
+
+    [Theory]
+    [InlineData("noct_prototype")]
+    [InlineData("noct_inspired")]
+    public void The_thermal_profiles_inherit_the_knockdown_points_with_the_score_off(string mod)
+    {
+        GameRules rules = Load(RepositoryRoot, mod).Definitions.Rules;
+
+        Assert.False(rules.Score.Enabled);
+        Assert.Equal(100, rules.Score.Points["knockdown"]);
     }
 
     [Fact]

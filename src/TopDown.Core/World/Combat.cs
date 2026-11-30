@@ -317,6 +317,7 @@ public sealed class CombatSystem
             target.Velocity += hit.Direction * hit.Knockback;
             if (Rules.DropWeaponOnKnockdown) DropWeapon(target, hit.Direction * 60f);
             _world.AddEvent(new ActorKnockedDown(target, hit.Source, hit.Method));
+            _world.OnActorKnockedDown(target, hit);
             return;
         }
 

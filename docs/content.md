@@ -310,6 +310,20 @@ secondes. Le pack action est étalonné sur une vidéo de référence (`docs/ana
 Quand le score est actif, chaque élimination par le joueur affiche ses points (« +400 ») à l'endroit où la
 victime est tombée (texte `hud.points`, couleurs `ui.secondary`, `ui.text` et `ui.accent` du thème).
 
+- **Renversements.** `score.points.knockdown` donne des points pour un renversement non mortel. Ils sont
+  affichés de la même façon et ne sont accordés que si :
+  - le joueur l'a causé (coup, arme lancée, porte qu'il a poussée) ;
+  - la victime est un ennemi vivant ;
+  - cette victime n'a pas déjà rapporté de points de renversement : une seule fois par victime.
+
+  Ces points ne comptent pas comme une élimination et ne touchent pas au combo. Le pack action en donne
+  100 : c'est un choix de jeu, pas une valeur tirée de la vidéo de référence (`docs/review/score-01`). Sans
+  cette clé, un renversement ne rapporte rien.
+- **Fin de combo.** Quand un combo d'au moins deux éliminations prend fin, au bout de `comboWindow`
+  secondes, le HUD affiche à sa place un résumé : « COMBO x3 : 2400 pts » (texte `hud.comboEnd`). Ces points
+  sont ceux que les éliminations ont déjà rapportés, sans bonus. Une nouvelle élimination efface le
+  résumé.
+
 ## Thèmes (`themes/`)
 
 ```json

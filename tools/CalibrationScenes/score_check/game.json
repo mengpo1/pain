@@ -1,0 +1,7 @@
+{
+  // The action pack's knockdown points (100, decided in SCORE-01), set here too so that the check scene
+  // does not depend on later changes of the pack.
+  "rules": {
+    "score": { "points": { "knockdown": 100 } }
+  }
+}

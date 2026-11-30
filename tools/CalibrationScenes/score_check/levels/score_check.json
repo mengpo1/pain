@@ -1,0 +1,68 @@
+{
+ "id": "score_check",
+ "nameKey": "level.score_check.name",
+ "tileSize": 32,
+ "legend": {
+  "#": "wall_plaster",
+  ".": "floor_wood"
+ },
+ "map": [
+  "##################################",
+  "#................................#",
+  "#................................#",
+  "#................................#",
+  "#................................#",
+  "#................................#",
+  "#................................#",
+  "#................................#",
+  "##################################"
+ ],
+ "player": {
+  "definition": "player",
+  "position": [
+   2,
+   4
+  ],
+  "facingDegrees": 0,
+  "weaponId": "none"
+ },
+ "actors": [
+  {
+   "id": "e0",
+   "definition": "thug",
+   "position": [
+    4,
+    4
+   ],
+   "facingDegrees": 180,
+   "behavior": "dormant",
+   "weaponId": "none"
+  },
+  {
+   "id": "e1",
+   "definition": "thug",
+   "position": [
+    9,
+    4
+   ],
+   "facingDegrees": 180,
+   "behavior": "dormant",
+   "weaponId": "none"
+  }
+ ],
+ "objectives": [
+  {
+   "type": "reachZone",
+   "zone": "exit",
+   "textKey": "objective.reachExit"
+  }
+ ],
+ "zones": {
+  "exit": {
+   "x": 32,
+   "y": 1,
+   "width": 1,
+   "height": 7
+  }
+ }
+}

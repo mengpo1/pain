@@ -32,7 +32,9 @@
     "score": {
       "enabled": true,
       "comboWindow": 3,
-      "points": { "melee": 400, "firearm": 300, "thrown": 600, "door": 800, "execution": 500 }
+      // knockdown: the first time the player floors a living enemy (once per victim, outside the combo).
+      // A gameplay choice (SCORE-01, docs/review/score-01), not a value from the reference video.
+      "points": { "melee": 400, "firearm": 300, "thrown": 600, "door": 800, "execution": 500, "knockdown": 100 }
     }
   },
   "camera": {

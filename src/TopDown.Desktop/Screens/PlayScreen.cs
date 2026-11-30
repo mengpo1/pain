@@ -306,6 +306,9 @@ public sealed class PlayScreen : Screen
             case PointsScored points:
                 _hud.ShowPoints(points.Position, points.Points);
                 break;
+            case ComboEnded combo:
+                _hud.ShowComboSummary(combo.Count, combo.Points);
+                break;
             case ActorKilled killed:
                 Audio.Play(killed.Victim.Definition.Sounds.Death, killed.Victim.Position);
                 _effects.BloodSpray(WorldRenderer.ToXna(killed.Victim.Position), WorldRenderer.ToXna(killed.Direction), 18, Blood(killed.Victim));

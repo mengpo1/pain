@@ -53,6 +53,7 @@
     "score": "{points} pts",
     "points": "+{points}",
     "combo": "COMBO x{count}",
+    "comboEnd": "COMBO x{count} : {points} pts",
     "empty": "VIDE",
     "outOfAmmo": "Plus de munitions : lancez l'arme !",
     "collected": "Récupéré : {item}",
