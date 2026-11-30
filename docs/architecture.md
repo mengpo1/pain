@@ -69,7 +69,9 @@ Une seule machine à états (`EnemyBrain`) pour tous les ennemis : `Dormant`, `I
 bond si la définition en a un), `Search`, `Return`.
 Les définitions changent les paramètres (portée et angle de vision, ouïe, temps de réaction, vitesse,
 précision, alerte des alliés) et le comportement au repos. Les chemins (A* sur la grille, sans couper
-les coins) ne sont recalculés que si la cible a bougé ou si l'ennemi est bloqué.
+les coins) ne sont recalculés que si la cible a bougé ou si l'ennemi est bloqué. Un départ ou une arrivée
+dans une tuile bloquée (partie libre d'un mur fin, à côté d'un meuble) ne la relie qu'aux voisines
+atteintes en ligne droite, pour rester du bon côté de l'obstacle.
 
 ### Communication
 
