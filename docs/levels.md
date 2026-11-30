@@ -68,9 +68,11 @@ avec lui (bouches d'aération, antennes). Purement visuel : rien ne change pour 
   n'a jamais de collision.
 - Avec des murs fins (`thickness` de la tuile), chaque mur est une bande au milieu de sa ligne de tuiles :
   les pièces gagnent la moitié d'une tuile, moins la moitié de la bande, de chaque côté. Un meuble posé
-  contre un mur s'en trouve décollé d'autant (12 unités pour une bande de 8) : le placer d'une demi-tuile
-  plus près pour le coller au mur. Deux murs fins ne se rejoignent qu'en ligne ou en colonne : deux tuiles
-  qui ne se touchent que par un coin laissent un passage (le validateur le signale).
+  contre un mur s'en trouve décollé d'autant (12 unités pour une bande de 8) : le rapprocher de cette marge
+  (0,375 tuile pour une bande de 8) pour retrouver son écart d'origine. Le calcul se fait meuble par meuble,
+  selon sa taille et les murs voisins ; un meuble posé au milieu d'une pièce ne bouge pas. Deux murs fins
+  ne se rejoignent qu'en ligne ou en colonne : deux tuiles qui ne se touchent que par un coin laissent un
+  passage (le validateur le signale).
 
 ## Joueur, objets et conteneurs
 

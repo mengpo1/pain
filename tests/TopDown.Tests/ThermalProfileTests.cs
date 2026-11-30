@@ -38,16 +38,20 @@ public class ThermalProfileTests
         EnabledMods = [mod],
     });
 
+    private static readonly JsonSerializerOptions FingerprintOptions = new(ContentJson.Options) { WriteIndented = false };
+
+    private static string Hash(object? value)
+    {
+        string json = JsonSerializer.Serialize(value, value?.GetType() ?? typeof(object), FingerprintOptions);
+        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(json)))[..16];
+    }
+
     /// <summary>One entry per loaded value ("weapon:rifle", "game", "animation:actor.player.getup"…) and a hash of its JSON.</summary>
     internal static SortedDictionary<string, string> Fingerprint(ContentDatabase content)
     {
-        var options = new JsonSerializerOptions(ContentJson.Options) { WriteIndented = false };
+        JsonSerializerOptions options = FingerprintOptions;
         var result = new SortedDictionary<string, string>(StringComparer.Ordinal);
-        void Add(string key, object? value)
-        {
-            string json = JsonSerializer.Serialize(value, value?.GetType() ?? typeof(object), options);
-            result[key] = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(json)))[..16];
-        }
+        void Add(string key, object? value) => result[key] = Hash(value);
 
         DefinitionSet definitions = content.Definitions;
         foreach ((string id, WeaponDefinition weapon) in definitions.Weapons) Add($"weapon:{id}", weapon);
@@ -103,6 +107,47 @@ public class ThermalProfileTests
         Assert.Equal(100, rules.Score.Points["knockdown"]);
     }
 
+    /// <summary>
+    /// Props of action pack levels moved for the action pack's thin walls (LEVEL-01), with their place before.
+    /// The thermal profiles load these levels but cannot play them (neither in their campaign nor among their
+    /// extra levels, see <see cref="The_thermal_profiles_cannot_play_the_adjusted_action_levels"/>): while that
+    /// holds, the level is compared with these props put back, so that everything else must be as before.
+    /// </summary>
+    private static readonly (string Level, string Sprite, System.Numerics.Vector2 Before)[] MovedActionProps =
+        [("first_night", "prop.plant", new System.Numerics.Vector2(11f, 1f))];
+
+    private static IEnumerable<string> AdjustedActionLevels => MovedActionProps.Select(p => p.Level).Distinct();
+
+    /// <summary>Hash of <paramref name="level"/> with its moved props at their place before LEVEL-01.</summary>
+    private static string HashAsBefore(LevelDefinition level)
+    {
+        var moved = MovedActionProps.Where(p => p.Level == level.Id)
+            .Select(p => (Prop: Assert.Single(level.Props, prop => prop.Sprite == p.Sprite), p.Before)).ToList();
+        var now = moved.Select(m => m.Prop.Position).ToList();
+        foreach (var m in moved) m.Prop.Position = m.Before;
+        try
+        {
+            return Hash(level);
+        }
+        finally
+        {
+            for (int i = 0; i < moved.Count; i++) moved[i].Prop.Position = now[i];
+        }
+    }
+
+    private static bool Playable(ContentDatabase content, string level) =>
+        content.Game.Campaign.Contains(level) || content.Game.ExtraLevels.Contains(level);
+
+    [Theory]
+    [InlineData("noct_prototype")]
+    [InlineData("noct_inspired")]
+    public void The_thermal_profiles_cannot_play_the_adjusted_action_levels(string mod)
+    {
+        ContentDatabase content = Load(RepositoryRoot, mod);
+
+        Assert.All(AdjustedActionLevels, level => Assert.False(Playable(content, level), $"{mod} can play {level}"));
+    }
+
     [Fact]
     public void The_thermal_profiles_load_exactly_what_they_loaded_before_the_calibration()
     {
@@ -110,10 +155,18 @@ public class ThermalProfileTests
         var differences = new List<string>();
         foreach ((string profile, string mod) in Profiles)
         {
-            SortedDictionary<string, string> now = Fingerprint(Load(RepositoryRoot, mod));
+            ContentDatabase content = Load(RepositoryRoot, mod);
+            SortedDictionary<string, string> now = Fingerprint(content);
             JsonObject before = snapshot[profile]!.AsObject();
             foreach ((string key, JsonNode? hash) in before)
             {
+                string? id = key.StartsWith("level:", StringComparison.Ordinal) ? key[6..] : null;
+                if (id is not null && AdjustedActionLevels.Contains(id) && !Playable(content, id) && content.Levels.TryGetValue(id, out LevelDefinition? adjusted))
+                {
+                    if (HashAsBefore(adjusted) != hash!.GetValue<string>()) differences.Add($"{profile}: {key} changed beyond its moved props");
+                    continue;
+                }
+
                 if (!now.TryGetValue(key, out string? current)) differences.Add($"{profile}: {key} no longer loaded");
                 else if (current != hash!.GetValue<string>()) differences.Add($"{profile}: {key} changed");
             }
