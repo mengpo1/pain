@@ -108,19 +108,24 @@ dans `first_night` est la plante, sur une zone de 88 × 90 pixels.*
 - **Le constat.**
   - `noct` et `signal` chargent tous les niveaux du pack action, et `ThermalProfileTests` les compare à la
     référence `2285c08`. Toute correction de `first_night` change donc cette empreinte.
-  - Pourtant, aucun des deux profils ne peut jouer `first_night` :
+  - Pourtant, aucun des deux profils ne **propose** `first_night` dans ses menus :
     - `noct` : campagne `installation`, niveau supplémentaire `noct_demo` ;
     - `signal` : campagne `outpost` et `tunnels`, niveaux supplémentaires `arena` et `demo`, hérités.
-  - On n'y accède que par une commande de développement : `--profile noct --level first_night`. Dans ce
-    cas, avec les murs pleins de ces profils, la plante entrerait de 5,6 unités dans les murs. C'est sans
-    effet sur leur campagne.
+  - Le niveau reste **lançable en ligne de commande** : `--level` accepte tout niveau valide, même absent
+    des menus (`GameHost.CreateFirstScreen`). Dans cette combinaison de développement
+    (`--profile noct --level first_night`), la plante peut chevaucher de 5,6 unités les murs pleins de ces
+    profils. C'est sans effet sur leur campagne et leurs menus.
 - **Option A (préparée dans cette PR).**
   - `ThermalProfileTests` déclare l'objet déplacé (`MovedActionProps` : `first_night`, la plante, position
-    d'avant `(11, 1)`).
-  - Tant que ce niveau n'est jouable dans aucun profil thermique, ce qu'un test vérifie, il est comparé
-    **avec la plante remise à sa place d'avant**. Tout le reste du niveau doit rester identique, octet pour
-    octet, à la référence, et le test passe.
-  - Leurs fichiers ne sont pas modifiés, et leur comportement non plus : ils ne jouent pas ce niveau.
+    d'avant `(11, 1)`, position approuvée `(10.625, 0.625)`).
+  - Tant que ce niveau n'est proposé dans aucun profil thermique (ni campagne, ni niveaux
+    supplémentaires), ce qu'un test vérifie, la comparaison procède en deux temps :
+    - elle vérifie d'abord que la plante est exactement à sa position approuvée : une nouvelle dérive ne
+      passerait pas inaperçue ;
+    - puis elle la remet à sa place d'avant et exige que tout le reste du niveau soit identique, octet pour
+      octet, à la référence. Le test passe.
+  - Leurs fichiers ne sont pas modifiés, et leurs menus et leur campagne non plus.
+  - **Arbitrage rendu :** option A, lors de la revue d'orchestration du 30 novembre 2026.
 - **Option B.** Garder l'empreinte strictement inchangée, c'est-à-dire ne pas toucher au niveau. Le défaut
   reste, et cette PR se réduit à l'audit.
 
@@ -148,8 +153,9 @@ dans `first_night` est la plante, sur une zone de 88 × 90 pixels.*
   - la liste des meubles diffère, mais les chemins existaient déjà.
 
   Avec la correction, ils passent.
-- **`ThermalProfileTests` :** option A, plus un test qui vérifie que les profils thermiques ne peuvent
-  pas jouer `first_night`.
+- **`ThermalProfileTests` :** option A, avec la position approuvée verrouillée, plus un test qui vérifie
+  que les profils thermiques ne proposent pas `first_night` dans leurs menus. Il reste lançable par
+  `--level`.
 - **Non-régression.**
   - Suite complète en Release : **385 tests passent**, sans avertissement. Elle comprend le balayage
     d'IA-01 sur `first_night` et les tests de score, de portes et d'étalonnage.
