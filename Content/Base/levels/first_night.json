@@ -132,8 +132,10 @@
       "size": [2, 1]
     },
     {
+      // In the top-left corner of the carpet room: 12 units (0.375 tile) closer to each wall than before the
+      // thin walls, so that it is 6.4 units from both bands again, as it was from the full walls (LEVEL-01).
       "sprite": "prop.plant",
-      "position": [11, 1],
+      "position": [10.625, 0.625],
       "size": [0.6, 0.6]
     },
     {
