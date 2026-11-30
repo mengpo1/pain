@@ -38,6 +38,13 @@ public sealed class TileDefinition
     public string? BreakSound { get; set; }
     public float BreakNoiseRadius { get; set; } = 250f;
 
+    /// <summary>
+    /// Thin wall: only a band of this width (world units), centred on the tile and joined to the
+    /// neighbouring walls and doorways, is solid; the rest of the tile is open floor. Null, 0 or a value
+    /// of at least the tile size: the whole tile is solid.
+    /// </summary>
+    public float? Thickness { get; set; }
+
     public Blocking Blocking =>
         (BlocksMovement ? Blocking.Movement : Blocking.None)
         | (BlocksProjectiles ? Blocking.Projectiles : Blocking.None)
@@ -69,6 +76,12 @@ public sealed class DoorDefinition
 
     /// <summary>Pulls the door back toward closed. 0 = stays where it is.</summary>
     public float CloseSpring { get; set; }
+
+    /// <summary>
+    /// Part of its speed a door keeps, reversed, when it hits its fully open stop: 0 stays open against
+    /// the stop, 0.25 swings back part of the way.
+    /// </summary>
+    public float Bounce { get; set; } = 0.25f;
 
     /// <summary>A door swinging faster than this knocks characters down (degrees/s).</summary>
     public float KnockdownSpeedDegrees { get; set; } = 250f;
