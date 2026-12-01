@@ -73,6 +73,18 @@ les coins) ne sont recalculés que si la cible a bougé ou si l'ennemi est bloqu
 dans une tuile bloquée (partie libre d'un mur fin, à côté d'un meuble) ne la relie qu'aux voisines
 atteintes en ligne droite, pour rester du bon côté de l'obstacle.
 
+Une ligne droite (`Physics.CanWalkStraight`) sert à aller droit au but, à lisser un chemin et à sortir
+d'une tuile bloquée.
+
+- Les murs et les portes verrouillées sont testés avec trois rayons parallèles.
+- Les meubles qui bloquent le mouvement sont testés avec le corps entier (IA-02A,
+  [`docs/review/ia-02a`](review/ia-02a/README.md)), selon la même règle que la physique : un corps peut
+  frôler un meuble, à une distance exactement égale à son rayon, mais pas le chevaucher. Un corps qui le
+  chevauche déjà un peu peut s'en éloigner ou le longer, pas s'y enfoncer davantage.
+- Au rayon 0, la ligne centrale seule est testée, comme le fait le repli du pathfinder. Ce repli assure
+  un chemin à l'A\*, pas un passage pour le corps.
+- Les lignes de vue et de tir (`Raycast`) ne changent pas.
+
 ### Communication
 
 La simulation produit des `GameEvent` (tir, impact, mort, porte claquée, objectif atteint…). Le

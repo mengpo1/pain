@@ -89,7 +89,6 @@ public class DemoLayoutTests
     private const int Table = 9;
     private const int Bathtub = 24;
     private const int Dumpster = 36;
-    private static readonly int[] Cabinets = [32, 33];
 
     private static List<RectF> Solids(TileMap map)
     {
@@ -204,8 +203,13 @@ public class DemoLayoutTests
 
     /// <summary>
     /// Exhaustive on a 1-unit grid around the 15 moved props (24 units beyond each box, same side of the walls): wherever
-    /// a body fits in a tile blocked for the grid, it leaves in a straight line toward a walkable neighbour, so the A*
-    /// has a way out. Radii 9 (dog), 10 (player, thug, guard), 14 (brute).
+    /// a body fits in a tile blocked for the grid, the A* has a way out (a straight centre line to a walkable neighbour),
+    /// and the body itself leaves in a straight line toward a walkable neighbour. Radii 9 (dog), 10 (player, thug,
+    /// guard), 14 (brute). Since IA-02A (mengpo1/pain#20) the body's line is tested with the whole body against the
+    /// props: the brute's places under the table between the two moved chairs (tiles (20, 7) and (21, 7)) have no such
+    /// line, the gaps around them being narrower than the brute. There, a brute placed at each of these places, told
+    /// where the player is, leaves the tile and reaches its room (<see cref="AssertTheyLeaveAndCome"/>). On main
+    /// 1181a45 the same places passed only because props were tested on the centre line; the brutes behaved the same.
     /// </summary>
     [Theory]
     [InlineData(null, 9f)]
@@ -221,6 +225,7 @@ public class DemoLayoutTests
         List<RectF> solids = Solids(world.Map);
         var blockers = world.Props.Where(p => (p.Blocking & Blocking.Movement) != 0).Select(p => p.Bounds).ToList();
         int places = 0, inBlockedTiles = 0;
+        var narrow = new List<Vector2>();
         foreach (int i in WallProps.Concat(TableChairs))
         {
             RectF box = world.Props[i].Bounds;
@@ -238,11 +243,78 @@ public class DemoLayoutTests
                 (int tx, int ty) = world.Map.TileAt(at);
                 if (world.Pathfinder.IsWalkable(tx, ty)) continue;
                 inBlockedTiles++;
-                Assert.True(HasExit(world, at, radius), $"{mod ?? "action"}, radius {radius}: a body at {at}, beside {world.Props[i].Definition.Sprite} n° {i}, has no way out");
+                Assert.True(HasExit(world, at, 0f), $"{mod ?? "action"}, radius {radius}: a body at {at}, beside {world.Props[i].Definition.Sprite} n° {i}, is shut in for the A*");
+                if (HasExit(world, at, radius)) continue;
+                Assert.True(radius >= 14f && UnderTheTable.Contains((tx, ty)), $"{mod ?? "action"}, radius {radius}: a body at {at}, beside {world.Props[i].Definition.Sprite} n° {i}, has no straight way out");
+                narrow.Add(at);
             }
         }
 
         Assert.True(places > 5000 && inBlockedTiles > 500, $"{places} places, {inBlockedTiles} in blocked tiles");
+        AssertTheyLeaveAndCome(mod, radius, narrow);
+    }
+
+    /// <summary>Under the table, between the two moved chairs: the only tiles of the exhaustive check where a body (the brute) may lack a straight way out.</summary>
+    private static readonly (int X, int Y)[] UnderTheTable = [(20, 7), (21, 7)];
+
+    /// <summary>
+    /// Tiles of the sampled check where a pushed body may end without a straight way out for itself (IA-02A): gaps
+    /// narrower than the body, between props or between a prop and a wall. Beside cabinet n° 23 (2, 17), the desk chair
+    /// n° 20 (10, 17) (11, 17), the toilet n° 25 (17, 17), the table and its top chairs n° 12-13 (20, 5) (21, 5) or its
+    /// bottom chairs n° 10-11 (20, 7) (21, 7), the cabinets n° 32-33 (23, 17) (24, 17) and the wall below them (24, 18).
+    /// </summary>
+    private static readonly (int X, int Y)[] NarrowGapTiles = [(2, 17), (10, 17), (11, 17), (17, 17), (20, 5), (21, 5), (20, 7), (21, 7), (23, 17), (24, 17), (24, 18)];
+
+    /// <summary>
+    /// Places without a straight way out for the body: a thug of that radius, unarmed, placed at each of them and told
+    /// where the player is (a walkable tile of the same room, 2 to 4 tiles away, reached by a short A* path) leaves the
+    /// blocked tile and reaches the player within 5 s. The A* leaves such a place through its centre line; this checks
+    /// what the body really does, it does not take that line for a clear one.
+    /// </summary>
+    private static void AssertTheyLeaveAndCome(string? mod, float radius, List<Vector2> places)
+    {
+        foreach (Vector2 at in places.DistinctBy(p => (MathF.Round(p.X * 2f), MathF.Round(p.Y * 2f))))
+        {
+            ContentDatabase content = Load(mod);
+            content.Definitions.Rules.Execution.EnemiesCanExecute = false;
+            content.Definitions.Actors["thug"].Radius = radius;
+            LevelDefinition level = content.Levels["demo"];
+            GameWorld probe = GameWorld.Create(level, content.Definitions, seed: 1);
+            (int tx, int ty) = probe.Map.TileAt(at);
+            var path = new List<Vector2>();
+            Vector2? target = null;
+            int best = int.MaxValue;
+            for (int dy = -4; dy <= 4; dy++)
+            for (int dx = -4; dx <= 4; dx++)
+            {
+                int k = Math.Max(Math.Abs(dx), Math.Abs(dy));
+                if (k < 2 || !probe.Pathfinder.IsWalkable(tx + dx, ty + dy)) continue;
+                if (!probe.Pathfinder.FindPath(at, probe.Map.TileCenter(tx + dx, ty + dy), path, radius) || path.Count > k + 2) continue;
+                if (path.Count * 10 + k < best) { best = path.Count * 10 + k; target = probe.Map.TileCenter(tx + dx, ty + dy); }
+            }
+
+            Assert.True(target is not null, $"{mod ?? "action"}, radius {radius}: no short A* path out of {at}");
+            level.Actors.Clear();
+            level.Actors.Add(new LevelActor { Id = "thug", Definition = "thug", Position = at / probe.Map.TileSize - new Vector2(0.5f), WeaponId = LevelBuilder.NoWeapon, Behavior = AiBehavior.Guard });
+            level.Player.Position = target.Value / probe.Map.TileSize - new Vector2(0.5f);
+            level.Weapons.Clear();
+            level.Triggers.Clear();
+            GameWorld world = GameWorld.Create(level, content.Definitions, seed: 1, modifier: new ModifierDefinition { Id = "test", DamageTaken = 0f });
+            Actor thug = world.Actors.Single(a => a != world.Player);
+            thug.Position = thug.PreviousPosition = at;
+            bool left = false, came = false;
+            for (int s = 1; s <= 5 * 120 && !came; s++)
+            {
+                thug.Brain!.AlertTo(world.Player);
+                world.Step(Dt, new PlayerCommands { AimTarget = target.Value + Vector2.UnitX });
+                world.Player.Position = world.Player.PreviousPosition = target.Value;
+                (int x, int y) = world.Map.TileAt(thug.Position);
+                left |= world.Pathfinder.IsWalkable(x, y);
+                came = Vector2.Distance(thug.Position, target.Value) <= thug.Radius + world.Player.Radius + 14f;
+            }
+
+            Assert.True(left && came, $"{mod ?? "action"}, radius {radius}: a thug at {at} (tile ({tx}, {ty})) {(left ? "left its tile but" : "never left its tile and")} did not reach the player at {target.Value}");
+        }
     }
 
     /// <summary>The player body pushed from every walkable tile centre in 16 directions; where it is after 0.33 s and 0.75 s.</summary>
@@ -278,8 +350,11 @@ public class DemoLayoutTests
 
     /// <summary>
     /// Sampled over the whole level: wherever a pushed body ends in a tile blocked for the grid, it is not shut in.
-    /// Action: a straight way out for the body everywhere. Signal: a way out for the A* everywhere (no blocking pocket);
-    /// the body itself has one everywhere but beside the cabinets n° 32-33, a non-blocking case already on main.
+    /// Everywhere, in Action and in Signal, the A* has a way out (a straight centre line to a walkable neighbour). The
+    /// body has a straight way out for itself everywhere but in the gaps narrower than itself listed in
+    /// <see cref="NarrowGapTiles"/> (props tested with the whole body since IA-02A, mengpo1/pain#20; on main 1181a45
+    /// these places passed because props were tested on the centre line, and only the cabinets n° 32-33 were named, for
+    /// Signal). There, a thug placed at each place leaves the tile and reaches its room (<see cref="AssertTheyLeaveAndCome"/>).
     /// </summary>
     [Theory]
     [InlineData(null, 9f)]
@@ -294,6 +369,7 @@ public class DemoLayoutTests
         List<RectF> solids = Solids(world.Map);
         var blockers = world.Props.Where(p => (p.Blocking & Blocking.Movement) != 0).ToList();
         int inBlockedTiles = 0;
+        var narrow = new List<Vector2>();
         List<RectF> moved = WallProps.Concat(TableChairs).Select(i => world.Props[i].Bounds).ToList();
         List<RectF> doorways = DoorTiles(world.Level).Select(t => world.Map.TileRect(t.X, t.Y)).ToList();
         foreach (Vector2 at in ends)
@@ -311,13 +387,14 @@ public class DemoLayoutTests
             (int tx, int ty) = world.Map.TileAt(at);
             if (world.Pathfinder.IsWalkable(tx, ty)) continue;
             inBlockedTiles++;
+            Assert.True(HasExit(world, at, 0f), $"{mod ?? "action"}, radius {radius}: a body at {at} is shut in for the A*");
             if (HasExit(world, at, radius)) continue;
-            Assert.True(mod == Signal, $"{mod ?? "action"}, radius {radius}: a body at {at} has no way out");
-            Assert.True(HasExit(world, at, 0f), $"signal, radius {radius}: a body at {at} is shut in for the A*");
-            Assert.True(Cabinets.Any(c => Distance(at, world.Props[c].Bounds) < radius + 2f), $"signal, radius {radius}: a body at {at} squeezes its way out away from the cabinets");
+            Assert.True(NarrowGapTiles.Contains((tx, ty)), $"{mod ?? "action"}, radius {radius}: a body at {at} (tile ({tx}, {ty})) has no straight way out, outside the known narrow gaps");
+            narrow.Add(at);
         }
 
         Assert.True(inBlockedTiles > 1000, $"{inBlockedTiles} sampled places in blocked tiles");
+        AssertTheyLeaveAndCome(mod, radius, narrow);
     }
 
     /// <summary>
@@ -354,10 +431,8 @@ public class DemoLayoutTests
 
     /// <summary>
     /// The thug seated at the kitchen table, between the two chairs (study pocket P5). On main 37ac6ce it never moved,
-    /// from any of the 48 kitchen tiles tried. Now it gets up and comes. Known limit, left to mengpo1/pain#15: from
-    /// this seat, toward 6 tiles of the room ((16, 5), (16, 6), (17, 6), (24, 6), (25, 5), (25, 6)), the straight-line test sees through the
-    /// 11.2-unit gap between the table and a chair, too narrow for the body, and the thug stays against the chair,
-    /// as it already did on main.
+    /// from any of the 48 kitchen tiles tried. Now it gets up and comes. Toward 6 tiles of the room, see
+    /// <see cref="A_thug_seated_at_the_kitchen_table_no_longer_sticks_to_a_chair"/>.
     /// </summary>
     [Theory]
     [InlineData(null, 16, 3)]
@@ -373,6 +448,31 @@ public class DemoLayoutTests
         (bool reached, float time, float moved) = Chase(mod, new Vector2(20.5f, 7.15625f), new Vector2(playerX, playerY), 4f);
 
         Assert.True(reached && time < 2f, $"{mod ?? "action"}: the thug moved at most {moved:0.0} units in {time:0.00} s");
+    }
+
+    /// <summary>
+    /// The limit LEVEL-03B left to mengpo1/pain#15, fixed by IA-02A (mengpo1/pain#20): from the seat, toward these 6 tiles
+    /// of the room, the straight-line test saw through the 11.2-unit gap between the table and a chair, too narrow for
+    /// the body, and the thug stayed against the chair (on main 1181a45 as on 37ac6ce). The test now sees the body.
+    /// </summary>
+    [Theory]
+    [InlineData(null, 16, 5)]
+    [InlineData(null, 16, 6)]
+    [InlineData(null, 17, 6)]
+    [InlineData(null, 24, 6)]
+    [InlineData(null, 25, 5)]
+    [InlineData(null, 25, 6)]
+    [InlineData(Signal, 16, 5)]
+    [InlineData(Signal, 16, 6)]
+    [InlineData(Signal, 17, 6)]
+    [InlineData(Signal, 24, 6)]
+    [InlineData(Signal, 25, 5)]
+    [InlineData(Signal, 25, 6)]
+    public void A_thug_seated_at_the_kitchen_table_no_longer_sticks_to_a_chair(string? mod, int playerX, int playerY)
+    {
+        (bool reached, float time, float moved) = Chase(mod, new Vector2(20.5f, 7.15625f), new Vector2(playerX, playerY), 4f);
+
+        Assert.True(reached && time < 2.5f, $"{mod ?? "action"}: the thug moved at most {moved:0.0} units in {time:0.00} s");
     }
 
     /// <summary>
