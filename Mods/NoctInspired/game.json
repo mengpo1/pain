@@ -2,6 +2,10 @@
   // A different game on the same engine: only data changes.
   "titleKey": "noct.title",
   "campaign": ["outpost", "tunnels"],
+  // Only Signal's own levels in its menu (SIGNAL-01B, option O1). Without this line it would inherit the
+  // action pack's extra levels (arena, demo), drawn with the action pack's art and played to its music.
+  // They stay loaded: "--profile signal --level demo" still starts them, as a technical launch.
+  "extraLevels": [],
   "theme": "thermal",
   "menuMusic": "music.dread",
   "rules": {

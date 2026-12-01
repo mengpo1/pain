@@ -129,10 +129,8 @@ public class ThermalProfileTests
 
     /// <summary>
     /// The 15 props of <c>demo</c> put against the faces of the full walls (LEVEL-03B, mengpo1/pain#14): their place
-    /// before and the approved place after. Unlike the levels above, Signal offers <c>demo</c> (extra level inherited
-    /// from the action pack). Decision D2 on mengpo1/pain#13 accepts these moves in the demo Signal offers, through
-    /// <see cref="OfferedLevelDerogations"/> only. Noct loads <c>demo</c> without offering it: there, the moves go
-    /// through the same rule as <see cref="MovedActionProps"/>, and only while Noct does not offer it.
+    /// before and the approved place after. Since SIGNAL-01, neither thermal profile offers <c>demo</c>: the moves go
+    /// through the same rule as <see cref="MovedActionProps"/>, and only while the profile does not offer it.
     /// </summary>
     private static readonly MovedProp[] MovedDemoProps =
     [
@@ -154,24 +152,25 @@ public class ThermalProfileTests
     ];
 
     /// <summary>
-    /// The offered levels allowed to differ from the reference, each named with its profile, and only by the moves
-    /// declared for that level: Signal's <c>demo</c> (decision D2, mengpo1/pain#13). Every other level a profile
-    /// offers must match the reference exactly.
+    /// The only change allowed in a profile's "game" entry (SIGNAL-01B, mengpo1/pain#18): Signal offers only its own
+    /// levels. Its game.json declares "extraLevels": [], where in the reference (2285c08) it inherited the action
+    /// pack's ["arena", "demo"]. The value must be exactly the approved one; with the reference value put back (and
+    /// restored afterwards), the rest of "game" must match the reference. Noct has no such entry: its "game" is
+    /// compared as it is.
     /// </summary>
-    private static readonly (string Profile, string Level)[] OfferedLevelDerogations = [("signal", "demo")];
+    private static readonly (string Profile, string[] Before, string[] After)[] DeclaredExtraLevels = [("signal", ["arena", "demo"], [])];
 
     private sealed record MovedProp(string Level, string Sprite, System.Numerics.Vector2 Before, System.Numerics.Vector2 After);
 
     /// <summary>
     /// The moves by which a profile's level may differ from the reference, or null when it must match it exactly:
-    /// the declared moves of a level the profile does not offer, or those of a named offered-level derogation.
+    /// only the declared moves of a level the profile does not offer. A level it offers has no derogation.
     /// </summary>
     private static MovedProp[]? DeclaredMoves(string profile, ContentDatabase content, string level)
     {
         MovedProp[] moves = MovedActionProps.Concat(MovedDemoProps).Where(p => p.Level == level).ToArray();
         if (moves.Length == 0) return null;
-        if (!Offered(content, level)) return moves;
-        return OfferedLevelDerogations.Contains((profile, level)) ? MovedDemoProps.Where(p => p.Level == level).ToArray() : null;
+        return Offered(content, level) ? null : moves;
     }
 
     /// <summary>
@@ -221,24 +220,25 @@ public class ThermalProfileTests
     }
 
     /// <summary>
-    /// The demo derogation is what decision D2 named: Signal offers demo (hence the derogation), Noct does not (hence
-    /// the rule of the levels it does not offer), and their menus are the ones they had.
+    /// Each thermal profile offers only its own levels; the levels with declared moves are offered by neither and
+    /// stay loaded (technical launches with --level). Hence the moves of demo go through the rule of the levels a
+    /// profile does not offer, in Signal as in Noct.
     /// </summary>
     [Fact]
-    public void Only_the_demo_that_signal_offers_has_an_offered_level_derogation()
+    public void The_thermal_profiles_offer_only_their_own_levels()
     {
-        Assert.Equal([("signal", "demo")], OfferedLevelDerogations);
-        Assert.All(MovedDemoProps, p => Assert.Equal("demo", p.Level));
-        Assert.Equal(15, MovedDemoProps.Length);
-
         ContentDatabase signal = Load(RepositoryRoot, "noct_inspired");
         ContentDatabase noct = Load(RepositoryRoot, "noct_prototype");
-        Assert.True(Offered(signal, "demo"));
-        Assert.False(Offered(noct, "demo"));
         Assert.Equal(["outpost", "tunnels"], signal.Game.Campaign);
-        Assert.Equal(["arena", "demo"], signal.Game.ExtraLevels);
+        Assert.Empty(signal.Game.ExtraLevels);
         Assert.Equal(["installation"], noct.Game.Campaign);
         Assert.Equal(["noct_demo"], noct.Game.ExtraLevels);
+        Assert.All(MovedActionProps.Concat(MovedDemoProps).Select(p => p.Level).Distinct(), level =>
+        {
+            Assert.False(Offered(signal, level), $"signal offers {level}");
+            Assert.False(Offered(noct, level), $"noct offers {level}");
+            Assert.True(signal.Levels.ContainsKey(level) && noct.Levels.ContainsKey(level), $"{level} is no longer loaded");
+        });
     }
 
     private static JsonObject Snapshot() => JsonNode.Parse(File.ReadAllText(SnapshotPath))!.AsObject();
@@ -253,6 +253,30 @@ public class ThermalProfileTests
         SortedDictionary<string, string> now = Fingerprint(content);
         foreach ((string key, JsonNode? hash) in before)
         {
+            if (key == "game" && DeclaredExtraLevels.Where(d => d.Profile == profile).ToArray() is [var declared])
+            {
+                normalised?.Add(key);
+                if (!content.Game.ExtraLevels.SequenceEqual(declared.After))
+                {
+                    differences.Add($"{profile}: game: extraLevels [{string.Join(", ", content.Game.ExtraLevels)}] instead of the approved [{string.Join(", ", declared.After)}]");
+                    continue;
+                }
+
+                List<string> now0 = content.Game.ExtraLevels;
+                content.Game.ExtraLevels = [.. declared.Before];
+                try
+                {
+                    if (Hash(WithoutInertInheritance(content.Game, content.Definitions.Rules, FingerprintOptions, "rules")) != hash!.GetValue<string>())
+                        differences.Add($"{profile}: game changed beyond its declared extraLevels");
+                }
+                finally
+                {
+                    content.Game.ExtraLevels = now0;
+                }
+
+                continue;
+            }
+
             string? id = key.StartsWith("level:", StringComparison.Ordinal) ? key[6..] : null;
             if (id is not null && DeclaredMoves(profile, content, id) is { } moves && content.Levels.TryGetValue(id, out LevelDefinition? adjusted))
             {
@@ -276,33 +300,53 @@ public class ThermalProfileTests
     {
         JsonObject snapshot = Snapshot();
         var differences = new List<string>();
+        var normalised = new Dictionary<string, List<string>>();
         foreach ((string profile, string mod) in Profiles)
         {
-            var normalised = new List<string>();
-            differences.AddRange(Differences(profile, Load(RepositoryRoot, mod), snapshot[profile]!.AsObject(), normalised));
-            // Only the declared levels go through moves; every other entry is compared as it is.
-            Assert.Equal(["level:demo", "level:first_night", "level:offices", "level:warehouse"], normalised.Order());
+            normalised[profile] = [];
+            ContentDatabase content = Load(RepositoryRoot, mod);
+            SortedDictionary<string, string> loaded = Fingerprint(content);
+            differences.AddRange(Differences(profile, content, snapshot[profile]!.AsObject(), normalised[profile]));
+            // The comparison puts back every value it changed for a moment (props, extraLevels).
+            Assert.Equal(loaded, Fingerprint(content));
         }
 
         Assert.True(differences.Count == 0, string.Join(Environment.NewLine, differences));
+        // Only the declared entries go through a declared change; every other entry is compared as it is.
+        Assert.Equal(["game", "level:demo", "level:first_night", "level:offices", "level:warehouse"], normalised["signal"].Order());
+        Assert.Equal(["level:demo", "level:first_night", "level:offices", "level:warehouse"], normalised["noct"].Order());
     }
 
     /// <summary>
-    /// The guard catches every change outside the declared moves: a moved prop that drifts, a prop added, a size
-    /// changed, a prop moved in another level (offered or not), and the Noct demo once offered (no derogation there).
+    /// The guard catches every change outside the declared ones (mengpo1/pain#18): demo or arena offered again in
+    /// Signal, its campaign, theme, rules or another game field changed, a prop moved or added, an action level
+    /// offered in Noct. Each case names every entry that must report it.
     /// </summary>
     [Theory]
     [InlineData("signal", "a moved prop drifts", "level:demo")]
     [InlineData("signal", "a prop is added", "level:demo")]
     [InlineData("signal", "a size changes", "level:demo")]
     [InlineData("signal", "another prop moves", "level:demo")]
-    [InlineData("signal", "a prop of another offered level moves", "level:arena")]
+    [InlineData("signal", "a prop of another loaded level moves", "level:arena")]
     [InlineData("signal", "a prop of its campaign moves", "level:outpost")]
     [InlineData("signal", "a prop of an adjusted level moves", "level:first_night")]
+    [InlineData("signal", "demo becomes offered again", "game", "level:demo")]
+    [InlineData("signal", "arena becomes offered again", "game")]
+    [InlineData("signal", "demo and arena become offered again", "game", "level:demo")]
+    [InlineData("signal", "the campaign changes", "game")]
+    [InlineData("signal", "an action level joins the campaign", "game", "level:first_night")]
+    [InlineData("signal", "the theme changes", "game", "theme")]
+    [InlineData("signal", "a rule changes", "game", "rules")]
+    [InlineData("signal", "the menu music changes", "game")]
+    [InlineData("signal", "the camera changes", "game")]
     [InlineData("noct", "a moved prop drifts", "level:demo")]
     [InlineData("noct", "a size changes", "level:demo")]
-    [InlineData("noct", "demo becomes offered", "level:demo")]
-    public void The_guard_catches_any_other_change(string profile, string change, string entry)
+    [InlineData("noct", "a prop of another loaded level moves", "level:arena")]
+    [InlineData("noct", "demo becomes offered", "game", "level:demo")]
+    [InlineData("noct", "arena becomes offered", "game")]
+    [InlineData("noct", "an action level joins the campaign", "game", "level:first_night")]
+    [InlineData("noct", "extraLevels emptied like Signal's", "game")]
+    public void The_guard_catches_any_other_change(string profile, string change, params string[] entries)
     {
         ContentDatabase content = Load(RepositoryRoot, Profiles.Single(p => p.Profile == profile).Mod);
         LevelDefinition demo = content.Levels["demo"];
@@ -312,16 +356,51 @@ public class ThermalProfileTests
             case "a prop is added": demo.Props.Add(new LevelProp { Sprite = "prop.plant", Position = new(5f, 5f), Size = new(0.8f, 0.8f) }); break;
             case "a size changes": demo.Props.Single(p => p.Sprite == "prop.bathtub").Size = new(1f, 2.1f); break;
             case "another prop moves": demo.Props.Single(p => p.Sprite == "prop.pool_table").Position += new System.Numerics.Vector2(0f, 0.1f); break;
-            case "a prop of another offered level moves": content.Levels["arena"].Props[0].Position += new System.Numerics.Vector2(0.1f, 0f); break;
+            case "a prop of another loaded level moves": content.Levels["arena"].Props[0].Position += new System.Numerics.Vector2(0.1f, 0f); break;
             case "a prop of its campaign moves": content.Levels["outpost"].Props[0].Position += new System.Numerics.Vector2(0.1f, 0f); break;
             case "a prop of an adjusted level moves": content.Levels["first_night"].Props[0].Position += new System.Numerics.Vector2(0.1f, 0f); break;
             case "demo becomes offered": content.Game.ExtraLevels.Add("demo"); break;
+            case "demo becomes offered again": content.Game.ExtraLevels.Add("demo"); break;
+            case "arena becomes offered":
+            case "arena becomes offered again": content.Game.ExtraLevels.Add("arena"); break;
+            case "demo and arena become offered again": content.Game.ExtraLevels.AddRange(["arena", "demo"]); break;
+            case "extraLevels emptied like Signal's": content.Game.ExtraLevels.Clear(); break;
+            case "the campaign changes": content.Game.Campaign.Reverse(); break;
+            case "an action level joins the campaign": content.Game.Campaign.Add("first_night"); break;
+            case "the theme changes": content.Game.Theme = "neon"; break;
+            case "a rule changes": content.Definitions.Rules.EnemiesHaveInfiniteAmmo = !content.Definitions.Rules.EnemiesHaveInfiniteAmmo; break;
+            case "the menu music changes": content.Game.MenuMusic = "music.action"; break;
+            case "the camera changes": content.Game.Camera.ViewHeight += 10f; break;
             default: throw new ArgumentException(change);
         }
 
         List<string> differences = Differences(profile, content, Snapshot()[profile]!.AsObject());
 
-        Assert.Contains(differences, d => d.StartsWith($"{profile}: {entry}", StringComparison.Ordinal));
+        Assert.All(entries, entry => Assert.Contains(differences, d => d.StartsWith($"{profile}: {entry} ", StringComparison.Ordinal)
+            || d.StartsWith($"{profile}: {entry}:", StringComparison.Ordinal)));
+    }
+
+    public static TheoryData<string, int> EachDemoMove()
+    {
+        var data = new TheoryData<string, int>();
+        foreach ((string profile, _) in Profiles)
+            for (int i = 0; i < MovedDemoProps.Length; i++) data.Add(profile, i);
+        return data;
+    }
+
+    /// <summary>Each of the 15 demo props is checked at its approved place, in both profiles: shifting any one is caught.</summary>
+    [Theory]
+    [MemberData(nameof(EachDemoMove))]
+    public void The_guard_catches_any_of_the_15_demo_props_shifted(string profile, int index)
+    {
+        Assert.Equal(15, MovedDemoProps.Length);
+        MovedProp move = MovedDemoProps[index];
+        ContentDatabase content = Load(RepositoryRoot, Profiles.Single(p => p.Profile == profile).Mod);
+        content.Levels["demo"].Props.Single(p => p.Sprite == move.Sprite && p.Position == move.After).Position += new System.Numerics.Vector2(0f, 0.05f);
+
+        List<string> differences = Differences(profile, content, Snapshot()[profile]!.AsObject());
+
+        Assert.Equal([$"{profile}: level:demo: 0 {move.Sprite} at its approved place {move.After}"], differences);
     }
 
     /// <summary>

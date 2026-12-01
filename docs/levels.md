@@ -73,7 +73,8 @@ avec lui (bouches d'aération, antennes). Purement visuel : rien ne change pour 
   selon sa taille et les murs voisins ; un meuble posé au milieu d'une pièce ne bouge pas. Deux murs fins
   ne se rejoignent qu'en ligne ou en colonne : deux tuiles qui ne se touchent que par un coin laissent un
   passage (le validateur le signale).
-- Un niveau chargé aussi par un profil à murs pleins (Signal propose `demo`) : placer un meuble contre un mur
+- Un niveau chargé aussi par un profil à murs pleins (Noct et Signal chargent `demo` sans le proposer : il
+  reste lançable avec `--level`, voir `docs/content.md`) : placer un meuble contre un mur
   en faisant **toucher sa boîte de collision à la face du mur plein**. Il est alors à 12 unités de la bande du
   mur fin, et un corps (20 unités de diamètre) ne passe plus derrière. Il ne chevauche pas non plus le mur
   plein. Sa boîte ne doit pas déborder dans la tuile côté pièce : une tuile touchée, même de quelques unités,

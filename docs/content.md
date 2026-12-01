@@ -299,8 +299,8 @@ niveau clignote, une image sur deux à 30 Hz, dans la couleur `backdropFlash` du
 n'en a pas ; le joueur le coupe dans les options, « Flashs lumineux », indépendamment des tremblements). `playerHurt` remplace les autres
 quand c'est le joueur qui est touché. `maxHitstop` plafonne le gel cumulé, `hitFlash` règle le flash
 blanc d'un personnage touché, `fallDuration` la chute visible au sol. `extraLevels` liste des niveaux
-proposés après la campagne (la salle d'essai `arena`). Sons : `crush` quand une tête éclate, `tear`
-quand un morceau est arraché.
+proposés après la campagne (la salle d'essai `arena`), voir [Niveaux proposés, niveaux chargés](#niveaux-proposés-niveaux-chargés).
+Sons : `crush` quand une tête éclate, `tear` quand un morceau est arraché.
 
 `camera.viewHeight` fixe la hauteur de monde visible : tous les écrans voient la même zone.
 `camera.followSharpness` règle le suivi (lissage exponentiel) : à vitesse constante, la caméra reste
@@ -323,6 +323,58 @@ victime est tombée (texte `hud.points`, couleurs `ui.secondary`, `ui.text` et `
   secondes, le HUD affiche à sa place un résumé : « COMBO x3 : 2400 pts » (texte `hud.comboEnd`). Ces points
   sont ceux que les éliminations ont déjà rapportés, sans bonus. Une nouvelle élimination efface le
   résumé.
+
+### Niveaux proposés, niveaux chargés
+
+- **Chargés** : tous les niveaux (`levels/`) du pack de base et des mods du profil. Un mod hérite des
+  niveaux du pack de base : Noct et Signal chargent aussi `first_night`, `warehouse`, `offices`, `arena` et
+  `demo`.
+- **Proposés** : le menu « Jouer » liste la campagne (`campaign`, dans l'ordre), puis les niveaux en plus
+  (`extraLevels`, précédés de `*`), s'ils existent et sont valides. Un tableau donné par un mod remplace
+  celui du pack de base ; absent, celui du pack de base est hérité. Signal déclare `"extraLevels": []` pour
+  ne pas hériter de `arena` et `demo` du pack action (SIGNAL-01B, [`docs/review/signal-01`](review/signal-01/README.md)).
+
+  | Profil | Campagne | En plus |
+  |---|---|---|
+  | `action` | `first_night`, `warehouse`, `offices` | `arena`, `demo` |
+  | `noct` | `installation` | `noct_demo` |
+  | `signal` | `outpost`, `tunnels` | aucun |
+
+- **Lancement technique** : `--level <id>` démarre tout niveau chargé et valide, proposé ou non. Un niveau
+  de la campagne lance la campagne à partir de lui ; un autre est joué seul. C'est un usage de
+  développement : un niveau du pack action lancé dans un profil thermique (`--profile signal --level demo`
+  ou `arena`, `--profile noct --level first_night`…) est **hybride**. Il garde ses images, son chien et sa
+  musique (`music.action`), sous les règles, le thème et le HUD du profil. Autres exceptions graphiques
+  connues de ces lancements : les plantes de `first_night`, `warehouse` et `offices` rapprochées des murs fins
+  (LEVEL-01, LEVEL-02) peuvent chevaucher les murs pleins des profils thermiques ; les 15 meubles de `demo`
+  (LEVEL-03B) touchent la face des murs pleins sans les chevaucher.
+
+Deux tests protègent les profils thermiques :
+
+- `ThermalProfileTests` compare tout ce que Noct et Signal chargent (définitions, règles, jeu, thème,
+  animations, niveaux) à l'instantané pris avant l'étalonnage du pack action (commit `2285c08`, jamais
+  régénéré). Seuls écarts admis : les meubles déplacés des niveaux qu'un profil ne propose pas (vérifiés à
+  leur place approuvée, puis remis à leur place d'avant pour la comparaison) et, pour Signal, `extraLevels`
+  passé de `["arena", "demo"]` à `[]` (le reste de `game` doit être identique). Proposer un de ces niveaux,
+  changer la campagne, le thème, les règles ou un autre réglage de `game`, déplacer un autre meuble : le test
+  échoue.
+- `OfferedLevelProvenanceTests` vérifie qu'un niveau **proposé** par Noct ou Signal ne prend au pack action
+  (`base`) ni texture, ni musique, ni ambiance. Il suit chaque chemin d'un niveau vers une ressource : tuiles
+  (légende, symboles de porte, tuiles cassées), portes, personnages (placés, joueur, apparus par un
+  déclencheur) et leurs jeux d'animations (chaque animation tire toutes ses images d'une seule planche, sa
+  texture), armes (au sol, en butin, celle que tient chaque personnage — celle que le niveau lui donne,
+  sinon celle de sa définition — et son arme naturelle), meubles, décors, toits, objets, conteneurs, sons. La musique contrôlée est celle que le jeu joue : celle du niveau,
+  sinon celle du menu du profil.
+  - **Sons partagés admis** : les effets du pack action que les niveaux thermiques utilisaient déjà, 7 à 11
+    par niveau (`death`, `empty`, `flare`, `glass`, `groan`, `hit_blunt`, `hit_sharp`, `pickup`, `pistol`,
+    `revolver`, `shotgun`, `swing`, préfixés `sound.`). Tout autre son du pack action fait échouer le test
+    jusqu'à ce qu'il soit examiné et ajouté à la liste ; chaque son de la liste doit être utilisé.
+  - **Exclusions globales** : les textures `fx.*` (sang, chairs, éclairs de tir, balles, étincelles, éclats,
+    fumée) et `ui.*` (viseur, flèche) que le moteur dessine par un identifiant fixe dans tous les niveaux,
+    les polices (choisies par le thème du profil), les sons génériques de `game.json` et les modificateurs
+    (choisis au menu pour tous les niveaux). Aucun niveau ne les choisit ; le test vérifie que chaque pack
+    thermique remplace toutes les textures `fx.*` et `ui.*` et fournit la police de son thème.
+  - Les niveaux chargés mais non proposés (lancements techniques) ne sont pas contrôlés.
 
 ## Thèmes (`themes/`)
 

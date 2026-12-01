@@ -69,7 +69,9 @@ dépendances absentes et conflits sont listés dans le menu (« Contenu : n erre
 `Mods/NoctInspired` transforme le jeu d'action en jeu d'horreur sans une ligne de C# : thème
 thermique, HUD de surveillance, nouvelles tuiles, armes (`flare_gun`, `hunting_rifle`), ennemis
 (`husk`, `stalker`), variantes d'ennemis existants (`guard`), deux niveaux, textes fr/en, musique et
-ambiance, score désactivé.
+ambiance, score désactivé. Son `game.json` déclare `"extraLevels": []` : sans cette ligne, le menu
+hériterait des niveaux en plus du pack de base (`arena`, `demo`), dessinés avec les images du jeu d'action
+(voir [Niveaux proposés, niveaux chargés](content.md#niveaux-proposés-niveaux-chargés)).
 
 `Mods/NoctPrototype` (« Le dernier signal ») va plus loin, toujours sans code propre au pack : survival
 horror complet avec ses propres images thermiques, trois créatures (`scavenger`, `leaper` avec `ai.leap`,
