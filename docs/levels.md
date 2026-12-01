@@ -73,6 +73,13 @@ avec lui (bouches d'aération, antennes). Purement visuel : rien ne change pour 
   selon sa taille et les murs voisins ; un meuble posé au milieu d'une pièce ne bouge pas. Deux murs fins
   ne se rejoignent qu'en ligne ou en colonne : deux tuiles qui ne se touchent que par un coin laissent un
   passage (le validateur le signale).
+- Un niveau chargé aussi par un profil à murs pleins (Signal propose `demo`) : placer un meuble contre un mur
+  en faisant **toucher sa boîte de collision à la face du mur plein**. Il est alors à 12 unités de la bande du
+  mur fin, et un corps (20 unités de diamètre) ne passe plus derrière. Il ne chevauche pas non plus le mur
+  plein. Sa boîte ne doit pas déborder dans la tuile côté pièce : une tuile touchée, même de quelques unités,
+  est bloquée pour le pathfinder. Un espace libre entouré de tuiles bloquées est une poche d'où l'A* ne sort
+  pas : un ennemi y reste immobile (LEVEL-03, `docs/review/level-03`). Les battants de porte ne heurtent pas
+  les meubles : laisser au battant ouvert l'épaisseur de la porte (3 unités de chaque côté).
 
 ## Joueur, objets et conteneurs
 
