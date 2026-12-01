@@ -1,10 +1,10 @@
 Unix 6.18.44.1045, 4 logical processors, .NET 10.0.15, Stopwatch 1000000000 Hz
-action first_night  props  6 | FindPath r=10   26.70 (26.28-95.06) | CanWalkStraight r=10    0.95 (0.87-1.04) | r=0    1.00 (0.97-1.02) µs/call
-action warehouse    props 48 | FindPath r=10   47.19 (45.42-62.11) | CanWalkStraight r=10    2.57 (2.38-2.89) | r=0    2.43 (2.40-2.50) µs/call
-action offices      props 22 | FindPath r=10   58.23 (55.96-62.56) | CanWalkStraight r=10    0.30 (0.29-0.37) | r=0    0.30 (0.30-0.33) µs/call
-action arena        props  1 | FindPath r=10   11.08 (11.04-11.46) | CanWalkStraight r=10    0.28 (0.25-0.53) | r=0    0.29 (0.25-0.31) µs/call
-action demo         props 38 | FindPath r=10   56.38 (51.36-58.45) | CanWalkStraight r=10    0.34 (0.27-7.66) | r=0    0.28 (0.26-0.32) µs/call
-noct   installation props 36 | FindPath r=10   80.70 (78.92-82.44) | CanWalkStraight r=10    0.18 (0.18-0.22) | r=0    0.17 (0.17-0.18) µs/call
-noct   noct_demo    props 16 | FindPath r=10   19.17 (18.15-20.45) | CanWalkStraight r=10    0.41 (0.39-0.49) | r=0    0.41 (0.40-0.43) µs/call
-signal outpost      props  7 | FindPath r=10   71.08 (69.16-77.15) | CanWalkStraight r=10    0.16 (0.14-0.18) | r=0    0.15 (0.14-0.17) µs/call
-signal tunnels      props  3 | FindPath r=10   27.12 (23.93-28.34) | CanWalkStraight r=10    0.10 (0.09-0.12) | r=0    0.11 (0.10-0.15) µs/call
+action first_night  props  6 | FindPath r=10   38.86 (35.58-98.29) | CanWalkStraight r=10    1.01 (0.91-1.13) | r=0    1.14 (1.01-1.17) µs/call
+action warehouse    props 48 | FindPath r=10   49.40 (46.15-61.24) | CanWalkStraight r=10    2.60 (2.51-2.82) | r=0    2.59 (2.53-2.62) µs/call
+action offices      props 22 | FindPath r=10   64.23 (60.97-89.79) | CanWalkStraight r=10    0.49 (0.45-0.54) | r=0    0.45 (0.44-0.52) µs/call
+action arena        props  1 | FindPath r=10   11.41 (11.16-16.25) | CanWalkStraight r=10    0.26 (0.24-0.32) | r=0    0.27 (0.25-0.32) µs/call
+action demo         props 38 | FindPath r=10   55.10 (52.23-56.96) | CanWalkStraight r=10    0.33 (0.30-7.92) | r=0    0.27 (0.26-0.31) µs/call
+noct   installation props 36 | FindPath r=10   81.38 (79.42-83.31) | CanWalkStraight r=10    0.18 (0.18-0.24) | r=0    0.17 (0.17-0.21) µs/call
+noct   noct_demo    props 16 | FindPath r=10   18.95 (18.19-20.74) | CanWalkStraight r=10    0.40 (0.39-0.47) | r=0    0.39 (0.39-0.42) µs/call
+signal outpost      props  7 | FindPath r=10   70.60 (67.92-77.54) | CanWalkStraight r=10    0.15 (0.13-0.19) | r=0    0.14 (0.13-0.16) µs/call
+signal tunnels      props  3 | FindPath r=10   24.62 (24.34-25.39) | CanWalkStraight r=10    0.11 (0.10-0.13) | r=0    0.12 (0.10-0.12) µs/call

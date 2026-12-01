@@ -1,0 +1,71 @@
+# Tests R1 (revue mengpo1/pain#24) exécutés sur main 1181a45 (référence)
+# Seul Geo.cs (fonction pure SignedDistanceToRect) et BodyWidthTests.cs y sont copiés ; Physics.cs est celui de ce commit.
+
+ROUGE A_null_move_from_on_or_inside_a_prop_is_not_refused r=9 : null move at <208, 128>
+ROUGE A_null_move_from_on_or_inside_a_prop_is_not_refused r=10 : null move at <208, 128>
+ROUGE A_null_move_from_on_or_inside_a_prop_is_not_refused r=11 : null move at <208, 128>
+ROUGE A_null_move_from_on_or_inside_a_prop_is_not_refused r=13 : null move at <208, 128>
+ROUGE A_null_move_from_on_or_inside_a_prop_is_not_refused r=14 : null move at <208, 128>
+ROUGE A_null_move_from_on_or_inside_a_prop_is_not_refused r=15 : null move at <208, 128>
+ROUGE A_real_enemy_started_inside_a_prop_gets_out_by_the_nearest_side_and_goes_round r=9 : out by the top, as the physics pushes
+ROUGE A_real_enemy_started_inside_a_prop_gets_out_by_the_nearest_side_and_goes_round r=10 : out by the top, as the physics pushes
+ROUGE A_real_enemy_started_inside_a_prop_gets_out_by_the_nearest_side_and_goes_round r=11 : out by the top, as the physics pushes
+ROUGE A_real_enemy_started_inside_a_prop_gets_out_by_the_nearest_side_and_goes_round r=13 : out by the top, as the physics pushes
+ROUGE A_real_enemy_started_inside_a_prop_gets_out_by_the_nearest_side_and_goes_round r=14 : out by the top, as the physics pushes
+ROUGE A_real_enemy_started_inside_a_prop_gets_out_by_the_nearest_side_and_goes_round r=15 : out by the top, as the physics pushes
+ROUGE A_start_inside_a_prop_may_leave_it_but_never_go_deeper_nor_cross_it r=9 : Assert.True() Failure
+ROUGE A_start_inside_a_prop_may_leave_it_but_never_go_deeper_nor_cross_it r=10 : Assert.True() Failure
+ROUGE A_start_inside_a_prop_may_leave_it_but_never_go_deeper_nor_cross_it r=11 : Assert.True() Failure
+ROUGE A_start_inside_a_prop_may_leave_it_but_never_go_deeper_nor_cross_it r=13 : Assert.True() Failure
+ROUGE A_start_inside_a_prop_may_leave_it_but_never_go_deeper_nor_cross_it r=14 : Assert.True() Failure
+ROUGE A_start_inside_a_prop_may_leave_it_but_never_go_deeper_nor_cross_it r=15 : Assert.True() Failure
+vert  A_start_just_outside_within_the_rounding_slack_cannot_cross r=9
+vert  A_start_just_outside_within_the_rounding_slack_cannot_cross r=10
+vert  A_start_just_outside_within_the_rounding_slack_cannot_cross r=11
+vert  A_start_just_outside_within_the_rounding_slack_cannot_cross r=13
+vert  A_start_just_outside_within_the_rounding_slack_cannot_cross r=14
+vert  A_start_just_outside_within_the_rounding_slack_cannot_cross r=15
+ROUGE A_start_on_a_side_may_leave_or_slide_but_never_cross r=9 : Assert.True() Failure
+ROUGE A_start_on_a_side_may_leave_or_slide_but_never_cross r=10 : Assert.True() Failure
+ROUGE A_start_on_a_side_may_leave_or_slide_but_never_cross r=11 : Assert.True() Failure
+ROUGE A_start_on_a_side_may_leave_or_slide_but_never_cross r=13 : Assert.True() Failure
+ROUGE A_start_on_a_side_may_leave_or_slide_but_never_cross r=14 : Assert.True() Failure
+ROUGE A_start_on_a_side_may_leave_or_slide_but_never_cross r=15 : Assert.True() Failure
+ROUGE From_any_start_near_or_in_a_prop_a_move_is_refused_exactly_when_it_goes_deeper r=9 : r=9 <176, 128> -> <385.72028, 188.48567> refused but stays at -0 from -0
+ROUGE From_any_start_near_or_in_a_prop_a_move_is_refused_exactly_when_it_goes_deeper r=10 : r=10 escape <237.68639, 121.99931> -> <250, 121.99931> refused
+ROUGE From_any_start_near_or_in_a_prop_a_move_is_refused_exactly_when_it_goes_deeper r=11 : r=11 escape <177.79634, 101.41014> -> <165, 101.41014> refused
+ROUGE From_any_start_near_or_in_a_prop_a_move_is_refused_exactly_when_it_goes_deeper r=13 : r=13 escape <200.60437, 118.52478> -> <200.60437, 141> refused
+ROUGE From_any_start_near_or_in_a_prop_a_move_is_refused_exactly_when_it_goes_deeper r=14 : r=14 <184.00203, 121.90066> -> <117.79414, 144.95767> refused but stays at -6.0993423 from -6.0993423
+ROUGE From_any_start_near_or_in_a_prop_a_move_is_refused_exactly_when_it_goes_deeper r=15 : r=15 <200.53613, 128> -> <200.53613, 128> refused but stays at -0 from -0
+
+Total : 30 en échec sur 36
+
+# No_accepted_straight_move_from_on_or_inside_a_prop_goes_deeper sur reference
+ROUGE signal tunnels r=15 : 0 accepted, 1373 refused
+ROUGE action arena r=14 : 0 accepted, 434 refused
+ROUGE action warehouse r=9 : 0 accepted, 44701 refused
+ROUGE signal outpost r=15 : 0 accepted, 5271 refused
+ROUGE noct installation r=13 : 0 accepted, 23960 refused
+ROUGE action first_night r=10 : 0 accepted, 4075 refused
+ROUGE noct noct_demo r=10 : 0 accepted, 11842 refused
+ROUGE noct noct_demo r=11 : 0 accepted, 11842 refused
+ROUGE action offices r=9 : 0 accepted, 17587 refused
+ROUGE action offices r=10 : 0 accepted, 17587 refused
+ROUGE action offices r=14 : 0 accepted, 17587 refused
+ROUGE action first_night r=9 : 0 accepted, 4075 refused
+ROUGE signal outpost r=10 : 0 accepted, 5271 refused
+ROUGE noct noct_demo r=13 : 0 accepted, 11842 refused
+ROUGE action demo r=14 : 0 accepted, 25473 refused
+ROUGE signal tunnels r=11 : 0 accepted, 1373 refused
+ROUGE action arena r=9 : 0 accepted, 434 refused
+ROUGE noct installation r=10 : 0 accepted, 23960 refused
+ROUGE noct installation r=11 : 0 accepted, 23960 refused
+ROUGE signal tunnels r=10 : 0 accepted, 1373 refused
+ROUGE signal outpost r=11 : 0 accepted, 5271 refused
+ROUGE action first_night r=14 : 0 accepted, 4075 refused
+ROUGE action arena r=10 : 0 accepted, 434 refused
+ROUGE action warehouse r=10 : 0 accepted, 44701 refused
+ROUGE action demo r=10 : 0 accepted, 25473 refused
+ROUGE action demo r=9 : 0 accepted, 25473 refused
+ROUGE action warehouse r=14 : 0 accepted, 44701 refused
+Total : 27 en échec sur 27

@@ -385,6 +385,117 @@ public class NavigationProbes
         Save("cpu", o.ToString());
     }
 
+    /// <summary>
+    /// The places of the two DemoLayoutTests theories where a body has no straight way out for itself, found with the
+    /// tests' own code, and at each simulated place (one per half unit, <see cref="DemoLayoutTests.SimulatedPlaces"/>)
+    /// the very run the tests assert (<see cref="DemoLayoutTests.LeaveAndCome"/>: a thug of that radius, told where the
+    /// player is at every step, 5 s). For information only, not a guarantee of the tests: the species of that radius on
+    /// its own (guarding, facing the player, nothing forced). The simulated places go to demolayout_places_&lt;tag&gt;.txt;
+    /// with PAIN_PROBE_PLACES set to such a file they are replayed instead of searched (the branch's places on the
+    /// reference engine, where the centre line test hid them).
+    /// </summary>
+    [Fact]
+    public void DemoLayoutPositions()
+    {
+        if (Out is null) return;
+        string? replay = Environment.GetEnvironmentVariable("PAIN_PROBE_PLACES") is { Length: > 0 } f ? f : null;
+        var o = new StringBuilder();
+        var placesFile = new StringBuilder();
+        int total = 0, totalLeft = 0, totalCame = 0;
+        foreach (string kind in new[] { "exhaustive", "sampled" })
+            foreach (string? mod in new[] { null, DemoLayoutTests.Signal })
+                foreach (float r in new[] { 9f, 10f, 14f })
+                {
+                    string name = mod ?? "action";
+                    List<Vector2> simulated;
+                    string found;
+                    if (replay is not null)
+                    {
+                        simulated = File.ReadAllLines(replay).Select(l => l.Split(' '))
+                            .Where(p => p[0] == kind && p[1] == name && float.Parse(p[2], CultureInfo.InvariantCulture) == r)
+                            .Select(p => new Vector2(float.Parse(p[3], CultureInfo.InvariantCulture), float.Parse(p[4], CultureInfo.InvariantCulture))).ToList();
+                        found = I($"{simulated.Count} places replayed from {Path.GetFileName(replay)}");
+                    }
+                    else
+                    {
+                        List<Vector2> raw = kind == "exhaustive" ? ExhaustiveNarrow(mod, r, out int places, out int blocked) : SampledNarrow(mod, r, out places, out blocked);
+                        simulated = DemoLayoutTests.SimulatedPlaces(raw).ToList();
+                        found = I($"{places} places checked, {blocked} in blocked tiles, {raw.Count} without a straight body exit, {simulated.Count} simulated (one per half unit)");
+                    }
+
+                    string species = r switch { 9f => "dog", 10f => "thug", _ => "brute" };
+                    bool sameRadius = DemoLayoutTests.Load(mod).Definitions.Actors[species].Radius == r;
+                    var runs = simulated.Select(at =>
+                    {
+                        (Vector2? target, bool left, bool came) = DemoLayoutTests.LeaveAndCome(mod, r, at);
+                        bool? alone = target is { } t && sameRadius ? Chase(Load(mod is null ? "action" : "signal"), "demo", species, at, t, real: true, seconds: 5f).Reached : null;
+                        return (At: at, Left: left, Came: came, Alone: alone);
+                    }).ToList();
+                    total += runs.Count;
+                    totalLeft += runs.Count(x => x.Left);
+                    totalCame += runs.Count(x => x.Came);
+                    foreach (Vector2 at in simulated) placesFile.AppendLine(I($"{kind} {name} {r} {at.X:R} {at.Y:R}"));
+                    var tiles = runs.GroupBy(x => ((int)MathF.Floor(x.At.X / 32f), (int)MathF.Floor(x.At.Y / 32f))).OrderBy(g => g.Key)
+                        .Select(g => I($"{g.Key}: {g.Count()} leave {g.Count(x => x.Left)} reach {g.Count(x => x.Came)} alone {g.Count(x => x.Alone == true)}"));
+                    o.AppendLine(I($"{kind} {name} r={r}: {found} | thug told where the player is (the tests): leave {runs.Count(x => x.Left)}/{runs.Count}, reach {runs.Count(x => x.Came)}/{runs.Count} | {species} on its own (information): {(sameRadius ? $"reach {runs.Count(x => x.Alone == true)}/{runs.Count}" : "not this radius")} | {string.Join("; ", tiles)}"));
+                }
+
+        o.AppendLine(I($"total: {total} simulated places, leave {totalLeft}, reach {totalCame}"));
+        Save("demolayout_positions", o.ToString());
+        if (replay is null) Save("demolayout_places", placesFile.ToString());
+    }
+
+    /// <summary>The exhaustive check of DemoLayoutTests (1-unit grid around the 15 moved props): places in blocked tiles without a straight body exit.</summary>
+    private static List<Vector2> ExhaustiveNarrow(string? mod, float radius, out int places, out int blocked)
+    {
+        ContentDatabase content = DemoLayoutTests.Load(mod);
+        GameWorld world = GameWorld.Create(content.Levels["demo"], content.Definitions, seed: 1);
+        List<RectF> solids = DemoLayoutTests.Solids(world.Map);
+        var blockers = world.Props.Where(p => (p.Blocking & Blocking.Movement) != 0).Select(p => p.Bounds).ToList();
+        places = 0;
+        blocked = 0;
+        var narrow = new List<Vector2>();
+        foreach (int i in DemoLayoutTests.WallProps.Concat(DemoLayoutTests.TableChairs))
+        {
+            RectF box = world.Props[i].Bounds;
+            var area = new RectF(box.Left - 24f - radius, box.Top - 24f - radius, box.Width + 48f + 2f * radius, box.Height + 48f + 2f * radius);
+            List<RectF> nearSolids = solids.Where(s => DemoLayoutTests.Gap(s, area) < radius).ToList();
+            List<RectF> nearProps = blockers.Where(b => DemoLayoutTests.Gap(b, area) < radius).ToList();
+            for (float y = box.Top - 24f; y <= box.Bottom + 24f; y += 1f)
+                for (float x = box.Left - 24f; x <= box.Right + 24f; x += 1f)
+                {
+                    var at = new Vector2(x, y);
+                    if (world.Map.Raycast(box.Center, at, Blocking.Movement, out _)) continue;
+                    if (nearSolids.Any(s => DemoLayoutTests.Distance(at, s) < radius) || nearProps.Any(b => DemoLayoutTests.Distance(at, b) < radius)) continue;
+                    places++;
+                    (int tx, int ty) = world.Map.TileAt(at);
+                    if (world.Pathfinder.IsWalkable(tx, ty)) continue;
+                    blocked++;
+                    if (!DemoLayoutTests.HasExit(world, at, radius)) narrow.Add(at);
+                }
+        }
+
+        return narrow;
+    }
+
+    /// <summary>The sampled check of DemoLayoutTests (the body pushed from every walkable tile in 16 directions): ends in blocked tiles without a straight body exit.</summary>
+    private static List<Vector2> SampledNarrow(string? mod, float radius, out int places, out int blocked)
+    {
+        List<Vector2> ends = DemoLayoutTests.SampledEnds(DemoLayoutTests.Load(mod), radius, out GameWorld world);
+        places = ends.Count;
+        blocked = 0;
+        var narrow = new List<Vector2>();
+        foreach (Vector2 at in ends)
+        {
+            (int tx, int ty) = world.Map.TileAt(at);
+            if (world.Pathfinder.IsWalkable(tx, ty)) continue;
+            blocked++;
+            if (!DemoLayoutTests.HasExit(world, at, radius)) narrow.Add(at);
+        }
+
+        return narrow;
+    }
+
     /// <summary>The player hidden in the pockets of installation behind the tank and the rubble (radius 10): do the creatures reach them?</summary>
     [Fact]
     public void HiddenPlayer()

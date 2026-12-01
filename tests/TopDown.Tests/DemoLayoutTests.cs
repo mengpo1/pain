@@ -17,7 +17,7 @@ namespace TopDown.Tests;
 public class DemoLayoutTests
 {
     private const float Dt = 1f / 120f;
-    private const string Signal = "noct_inspired";
+    internal const string Signal = "noct_inspired";
     private const string Noct = "noct_prototype";
 
     private static string RepositoryRoot
@@ -31,7 +31,7 @@ public class DemoLayoutTests
         }
     }
 
-    private static ContentDatabase Load(string? mod) => ContentLoader.Load(new ContentLoadOptions
+    internal static ContentDatabase Load(string? mod) => ContentLoader.Load(new ContentLoadOptions
     {
         ContentRoot = Path.Combine(RepositoryRoot, "Content"),
         ModsRoot = Path.Combine(RepositoryRoot, "Mods"),
@@ -82,15 +82,15 @@ public class DemoLayoutTests
     ];
 
     /// <summary>The moved props that stand against walls (all but the two chairs under the table).</summary>
-    private static readonly int[] WallProps = [4, 6, 7, 8, 15, 16, 17, 18, 21, 22, 24, 34, 36];
+    internal static readonly int[] WallProps = [4, 6, 7, 8, 15, 16, 17, 18, 21, 22, 24, 34, 36];
 
-    private static readonly int[] TableChairs = [10, 11];
+    internal static readonly int[] TableChairs = [10, 11];
 
     private const int Table = 9;
     private const int Bathtub = 24;
     private const int Dumpster = 36;
 
-    private static List<RectF> Solids(TileMap map)
+    internal static List<RectF> Solids(TileMap map)
     {
         var solids = new List<RectF>();
         for (int y = 0; y < map.Height; y++)
@@ -99,9 +99,9 @@ public class DemoLayoutTests
         return solids;
     }
 
-    private static float Distance(Vector2 point, RectF rect) => Vector2.Distance(point, Geo.ClosestPointOnRect(point, rect));
+    internal static float Distance(Vector2 point, RectF rect) => Vector2.Distance(point, Geo.ClosestPointOnRect(point, rect));
 
-    private static float Gap(RectF a, RectF b)
+    internal static float Gap(RectF a, RectF b)
     {
         float dx = MathF.Max(0f, MathF.Max(b.Left - a.Right, a.Left - b.Right));
         float dy = MathF.Max(0f, MathF.Max(b.Top - a.Bottom, a.Top - b.Bottom));
@@ -112,7 +112,7 @@ public class DemoLayoutTests
         MathF.Max(0f, MathF.Min(a.Right, b.Right) - MathF.Max(a.Left, b.Left)) * MathF.Max(0f, MathF.Min(a.Bottom, b.Bottom) - MathF.Max(a.Top, b.Top));
 
     /// <summary>A walkable neighbour tile that a straight move of the given size reaches: the start of an A* path.</summary>
-    private static bool HasExit(GameWorld world, Vector2 at, float size)
+    internal static bool HasExit(GameWorld world, Vector2 at, float size)
     {
         (int x, int y) = world.Map.TileAt(at);
         for (int dy = -1; dy <= 1; dy++)
@@ -266,59 +266,79 @@ public class DemoLayoutTests
     private static readonly (int X, int Y)[] NarrowGapTiles = [(2, 17), (10, 17), (11, 17), (17, 17), (20, 5), (21, 5), (20, 7), (21, 7), (23, 17), (24, 17), (24, 18)];
 
     /// <summary>
-    /// Places without a straight way out for the body: a thug of that radius, unarmed, placed at each of them and told
-    /// where the player is (a walkable tile of the same room, 2 to 4 tiles away, reached by a short A* path) leaves the
-    /// blocked tile and reaches the player within 5 s. The A* leaves such a place through its centre line; this checks
-    /// what the body really does, it does not take that line for a clear one.
+    /// Places without a straight way out for the body. The A* leaves them through its centre line; this checks what a
+    /// body really does there, it does not take that line for a clear one. What it covers, and only that (review R2 of
+    /// mengpo1/pain#24): one place per half unit (<see cref="SimulatedPlaces"/>), and at each the run of
+    /// <see cref="LeaveAndCome"/>: a thug of that radius, told where the player is at every step, must leave the blocked
+    /// tile and reach the player within 5 s. It is not a test of every species on its own: the real-mode tests of
+    /// <see cref="BodyWidthTests"/> (T3 and the IA-02/E0 series: nothing forced, the player in view) are.
     /// </summary>
     private static void AssertTheyLeaveAndCome(string? mod, float radius, List<Vector2> places)
     {
-        foreach (Vector2 at in places.DistinctBy(p => (MathF.Round(p.X * 2f), MathF.Round(p.Y * 2f))))
+        foreach (Vector2 at in SimulatedPlaces(places))
         {
-            ContentDatabase content = Load(mod);
-            content.Definitions.Rules.Execution.EnemiesCanExecute = false;
-            content.Definitions.Actors["thug"].Radius = radius;
-            LevelDefinition level = content.Levels["demo"];
-            GameWorld probe = GameWorld.Create(level, content.Definitions, seed: 1);
-            (int tx, int ty) = probe.Map.TileAt(at);
-            var path = new List<Vector2>();
-            Vector2? target = null;
-            int best = int.MaxValue;
-            for (int dy = -4; dy <= 4; dy++)
-            for (int dx = -4; dx <= 4; dx++)
-            {
-                int k = Math.Max(Math.Abs(dx), Math.Abs(dy));
-                if (k < 2 || !probe.Pathfinder.IsWalkable(tx + dx, ty + dy)) continue;
-                if (!probe.Pathfinder.FindPath(at, probe.Map.TileCenter(tx + dx, ty + dy), path, radius) || path.Count > k + 2) continue;
-                if (path.Count * 10 + k < best) { best = path.Count * 10 + k; target = probe.Map.TileCenter(tx + dx, ty + dy); }
-            }
-
+            (Vector2? target, bool left, bool came) = LeaveAndCome(mod, radius, at);
+            (int tx, int ty) = ((int)MathF.Floor(at.X / 32f), (int)MathF.Floor(at.Y / 32f));
             Assert.True(target is not null, $"{mod ?? "action"}, radius {radius}: no short A* path out of {at}");
-            level.Actors.Clear();
-            level.Actors.Add(new LevelActor { Id = "thug", Definition = "thug", Position = at / probe.Map.TileSize - new Vector2(0.5f), WeaponId = LevelBuilder.NoWeapon, Behavior = AiBehavior.Guard });
-            level.Player.Position = target.Value / probe.Map.TileSize - new Vector2(0.5f);
-            level.Weapons.Clear();
-            level.Triggers.Clear();
-            GameWorld world = GameWorld.Create(level, content.Definitions, seed: 1, modifier: new ModifierDefinition { Id = "test", DamageTaken = 0f });
-            Actor thug = world.Actors.Single(a => a != world.Player);
-            thug.Position = thug.PreviousPosition = at;
-            bool left = false, came = false;
-            for (int s = 1; s <= 5 * 120 && !came; s++)
-            {
-                thug.Brain!.AlertTo(world.Player);
-                world.Step(Dt, new PlayerCommands { AimTarget = target.Value + Vector2.UnitX });
-                world.Player.Position = world.Player.PreviousPosition = target.Value;
-                (int x, int y) = world.Map.TileAt(thug.Position);
-                left |= world.Pathfinder.IsWalkable(x, y);
-                came = Vector2.Distance(thug.Position, target.Value) <= thug.Radius + world.Player.Radius + 14f;
-            }
-
-            Assert.True(left && came, $"{mod ?? "action"}, radius {radius}: a thug at {at} (tile ({tx}, {ty})) {(left ? "left its tile but" : "never left its tile and")} did not reach the player at {target.Value}");
+            Assert.True(left && came, $"{mod ?? "action"}, radius {radius}: a thug at {at} (tile ({tx}, {ty})) {(left ? "left its tile but" : "never left its tile and")} did not reach the player at {target}");
         }
     }
 
+    /// <summary>The places that are simulated: one per half unit, the first found.</summary>
+    internal static IEnumerable<Vector2> SimulatedPlaces(IEnumerable<Vector2> places) =>
+        places.DistinctBy(p => (MathF.Round(p.X * 2f), MathF.Round(p.Y * 2f)));
+
+    /// <summary>
+    /// A thug whose radius is set to <paramref name="radius"/>, unarmed, guarding, placed at <paramref name="at"/>; the
+    /// unhurtable player stands on a walkable tile of the same room 2 to 4 tiles away, reached by a short A* path (none:
+    /// no target). Every step the thug is told where the player is (AlertTo: navigation, not its own perception), for
+    /// 5 s at most. Does it leave the blocked tile, and reach the player?
+    /// </summary>
+    internal static (Vector2? Target, bool Left, bool Came) LeaveAndCome(string? mod, float radius, Vector2 at)
+    {
+        ContentDatabase content = Load(mod);
+        content.Definitions.Rules.Execution.EnemiesCanExecute = false;
+        content.Definitions.Actors["thug"].Radius = radius;
+        LevelDefinition level = content.Levels["demo"];
+        GameWorld probe = GameWorld.Create(level, content.Definitions, seed: 1);
+        (int tx, int ty) = probe.Map.TileAt(at);
+        var path = new List<Vector2>();
+        Vector2? target = null;
+        int best = int.MaxValue;
+        for (int dy = -4; dy <= 4; dy++)
+        for (int dx = -4; dx <= 4; dx++)
+        {
+            int k = Math.Max(Math.Abs(dx), Math.Abs(dy));
+            if (k < 2 || !probe.Pathfinder.IsWalkable(tx + dx, ty + dy)) continue;
+            if (!probe.Pathfinder.FindPath(at, probe.Map.TileCenter(tx + dx, ty + dy), path, radius) || path.Count > k + 2) continue;
+            if (path.Count * 10 + k < best) { best = path.Count * 10 + k; target = probe.Map.TileCenter(tx + dx, ty + dy); }
+        }
+
+        if (target is null) return (null, false, false);
+        level.Actors.Clear();
+        level.Actors.Add(new LevelActor { Id = "thug", Definition = "thug", Position = at / probe.Map.TileSize - new Vector2(0.5f), WeaponId = LevelBuilder.NoWeapon, Behavior = AiBehavior.Guard });
+        level.Player.Position = target.Value / probe.Map.TileSize - new Vector2(0.5f);
+        level.Weapons.Clear();
+        level.Triggers.Clear();
+        GameWorld world = GameWorld.Create(level, content.Definitions, seed: 1, modifier: new ModifierDefinition { Id = "test", DamageTaken = 0f });
+        Actor thug = world.Actors.Single(a => a != world.Player);
+        thug.Position = thug.PreviousPosition = at;
+        bool left = false, came = false;
+        for (int s = 1; s <= 5 * 120 && !came; s++)
+        {
+            thug.Brain!.AlertTo(world.Player);
+            world.Step(Dt, new PlayerCommands { AimTarget = target.Value + Vector2.UnitX });
+            world.Player.Position = world.Player.PreviousPosition = target.Value;
+            (int x, int y) = world.Map.TileAt(thug.Position);
+            left |= world.Pathfinder.IsWalkable(x, y);
+            came = Vector2.Distance(thug.Position, target.Value) <= thug.Radius + world.Player.Radius + 14f;
+        }
+
+        return (target, left, came);
+    }
+
     /// <summary>The player body pushed from every walkable tile centre in 16 directions; where it is after 0.33 s and 0.75 s.</summary>
-    private static List<Vector2> SampledEnds(ContentDatabase content, float radius, out GameWorld world)
+    internal static List<Vector2> SampledEnds(ContentDatabase content, float radius, out GameWorld world)
     {
         content.Definitions.Actors["player"].Radius = radius;
         LevelDefinition level = content.Levels["demo"];
