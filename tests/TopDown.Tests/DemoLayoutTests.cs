@@ -355,7 +355,7 @@ public class DemoLayoutTests
     /// <summary>
     /// The thug seated at the kitchen table, between the two chairs (study pocket P5). On main 37ac6ce it never moved,
     /// from any of the 48 kitchen tiles tried. Now it gets up and comes. Known limit, left to mengpo1/pain#15: from
-    /// this seat, toward 6 tiles of the room (16-17 and 24-25, rows 5-6), the straight-line test sees through the
+    /// this seat, toward 6 tiles of the room ((16, 5), (16, 6), (17, 6), (24, 6), (25, 5), (25, 6)), the straight-line test sees through the
     /// 11.2-unit gap between the table and a chair, too narrow for the body, and the thug stays against the chair,
     /// as it already did on main.
     /// </summary>
@@ -476,6 +476,43 @@ public class DemoLayoutTests
         player.Position = player.PreviousPosition = world.Map.TileCenter(18, 14);
         Assert.True(Walk(world, [world.Map.TileCenter(20, 14), world.Map.TileCenter(21, 14), world.Map.TileCenter(23, 14)], 3f), $"stuck at {player.Position} on the way out");
         Assert.True(Walk(world, [world.Map.TileCenter(21, 14), world.Map.TileCenter(20, 14), world.Map.TileCenter(18, 15)], 3f), $"stuck at {player.Position} on the way back");
+    }
+
+    /// <summary>
+    /// Every door of demo is crossed by a short path, from two tiles before it to two tiles after it (4.8 tiles).
+    /// On main 37ac6ce the bathroom door (21, 14) was not: the bathtub reached 3.2 units into the tile in front of it,
+    /// and the path from the bathroom to the offices went round through three rooms (39.9 tiles). Enemies now take
+    /// that door, as the player always could.
+    /// </summary>
+    [Theory]
+    [InlineData(null)]
+    [InlineData(Signal)]
+    public void Every_door_is_crossed_by_a_short_path(string? mod)
+    {
+        ContentDatabase content = Load(mod);
+        LevelDefinition level = content.Levels["demo"];
+        GameWorld world = GameWorld.Create(level, content.Definitions, seed: 1);
+        var path = new List<Vector2>();
+        HashSet<(int X, int Y)> doors = DoorTiles(level);
+        Assert.Equal(7, doors.Count);
+        foreach ((int x, int y) in doors)
+        {
+            // A door in a vertical wall (wall above it) is crossed left to right, else top to bottom.
+            bool vertical = world.Map.Blocks(x, y - 1, Blocking.Movement);
+            (int X, int Y) a = vertical ? (x - 2, y + 1) : (x + 1, y - 2), b = vertical ? (x + 2, y - 1) : (x - 1, y + 2);
+            Vector2 from = world.Map.TileCenter(a.X, a.Y);
+            Assert.True(world.Pathfinder.FindPath(from, world.Map.TileCenter(b.X, b.Y), path, 10f), $"no way across the door ({x}, {y})");
+            float length = 0f;
+            Vector2 previous = from;
+            foreach (Vector2 point in path)
+            {
+                length += Vector2.Distance(previous, point);
+                previous = point;
+            }
+
+            Assert.True(length <= 5f * 32f, $"the door ({x}, {y}) is crossed by a path of {length / 32f:0.0} tiles");
+            Assert.Contains(path, p => world.Map.TileAt(p) == (x, y));
+        }
     }
 
     /// <summary>The player walks the waypoints in turn; true once at the last one within the time.</summary>
