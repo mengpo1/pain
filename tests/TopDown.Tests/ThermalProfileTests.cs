@@ -108,8 +108,8 @@ public class ThermalProfileTests
     }
 
     /// <summary>
-    /// Props of action pack levels moved for the action pack's thin walls (LEVEL-01): their place before and
-    /// the approved place after. The thermal profiles load these levels but do not offer them (neither in their
+    /// Props of action pack levels moved for the action pack's thin walls (LEVEL-01, LEVEL-02): their place
+    /// before and the approved place after. The thermal profiles load these levels but do not offer them (neither in their
     /// campaign nor among their extra levels, see <see cref="The_thermal_profiles_do_not_offer_the_adjusted_action_levels"/>);
     /// they can still be started from the command line (<c>--level</c>), a development use where the moved prop
     /// may overlap their full walls. While they are not offered, the level is compared with these props back at
@@ -117,7 +117,13 @@ public class ThermalProfileTests
     /// be as before, and the props cannot drift unnoticed.
     /// </summary>
     private static readonly (string Level, string Sprite, System.Numerics.Vector2 Before, System.Numerics.Vector2 After)[] MovedActionProps =
-        [("first_night", "prop.plant", new System.Numerics.Vector2(11f, 1f), new System.Numerics.Vector2(10.625f, 0.625f))];
+    [
+        ("first_night", "prop.plant", new System.Numerics.Vector2(11f, 1f), new System.Numerics.Vector2(10.625f, 0.625f)),
+        ("warehouse", "prop.plant", new System.Numerics.Vector2(39f, 20f), new System.Numerics.Vector2(38.625f, 19.625f)),
+        ("warehouse", "prop.plant", new System.Numerics.Vector2(46f, 20f), new System.Numerics.Vector2(46.375f, 19.625f)),
+        ("offices", "prop.plant", new System.Numerics.Vector2(10f, 1f), new System.Numerics.Vector2(9.625f, 0.625f)),
+        ("offices", "prop.plant", new System.Numerics.Vector2(42f, 12f), new System.Numerics.Vector2(42.375f, 12.375f)),
+    ];
 
     private static IEnumerable<string> AdjustedActionLevels => MovedActionProps.Select(p => p.Level).Distinct();
 
@@ -127,9 +133,13 @@ public class ThermalProfileTests
     /// </summary>
     private static string HashAsBefore(LevelDefinition level)
     {
-        var moved = MovedActionProps.Where(p => p.Level == level.Id)
-            .Select(p => (Prop: Assert.Single(level.Props, prop => prop.Sprite == p.Sprite), p.Before, p.After)).ToList();
-        foreach (var m in moved) Assert.Equal(m.After, m.Prop.Position);
+        // Each moved prop is found by its sprite at its approved place: one that drifted is missing here.
+        var moved = MovedActionProps.Where(p => p.Level == level.Id).Select(p =>
+        {
+            List<LevelProp> found = level.Props.Where(prop => prop.Sprite == p.Sprite && prop.Position == p.After).ToList();
+            Assert.True(found.Count == 1, $"{level.Id}: {found.Count} {p.Sprite} at its approved place {p.After}");
+            return (Prop: found[0], p.Before, p.After);
+        }).ToList();
         var now = moved.Select(m => m.Prop.Position).ToList();
         foreach (var m in moved) m.Prop.Position = m.Before;
         try

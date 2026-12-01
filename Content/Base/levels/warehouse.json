@@ -479,13 +479,16 @@
       "size": [2, 1]
     },
     {
+      // Top-left corner of room D: 12 units (0.375 tile) closer to both walls, 6.4 units from their bands as it
+      // was from the full walls (LEVEL-02).
       "sprite": "prop.plant",
-      "position": [39, 20],
+      "position": [38.625, 19.625],
       "size": [0.6, 0.6]
     },
     {
+      // Top-right corner of room D: same correction, toward the top and right walls (LEVEL-02).
       "sprite": "prop.plant",
-      "position": [46, 20],
+      "position": [46.375, 19.625],
       "size": [0.6, 0.6]
     }
   ],
