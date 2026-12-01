@@ -1,0 +1,13 @@
+action demo r=9 (dog): 60 moves | navigation: 60 reach (mean 0.61 s), 0 never in 10 s | real: 60 reach (mean 0.61 s), 0 never
+action demo r=10 (thug): 60 moves | navigation: 60 reach (mean 0.79 s), 0 never in 10 s | real: 60 reach (mean 0.79 s), 0 never
+action demo r=14 (brute): 60 moves | navigation: 60 reach (mean 1.25 s), 0 never in 10 s | real: 60 reach (mean 1.25 s), 0 never
+action offices r=9 (dog): 1 moves | navigation: 0 reach (mean 0.00 s), 1 never in 10 s | real: 0 reach (mean 0.00 s), 1 never
+      never (real): (29,15) -> (27,11) table, stops at (29.00, 15.00)
+action offices r=10 (thug): 1 moves | navigation: 0 reach (mean 0.00 s), 1 never in 10 s | real: 0 reach (mean 0.00 s), 1 never
+      never (real): (29,15) -> (27,11) table, stops at (29.00, 15.00)
+noct installation r=10 (leaper): 56 moves | navigation: 56 reach (mean 1.06 s), 0 never in 10 s | real: 56 reach (mean 1.06 s), 0 never
+noct installation r=11 (scavenger): 62 moves | navigation: 62 reach (mean 1.02 s), 0 never in 10 s | real: 62 reach (mean 1.02 s), 0 never
+noct installation r=13 (watcher): 108 moves | navigation: 108 reach (mean 1.02 s), 0 never in 10 s | real: 108 reach (mean 1.02 s), 0 never
+noct noct_demo r=10 (leaper): 6 moves | navigation: 6 reach (mean 1.03 s), 0 never in 10 s | real: 6 reach (mean 1.03 s), 0 never
+noct noct_demo r=11 (scavenger): 6 moves | navigation: 6 reach (mean 0.78 s), 0 never in 10 s | real: 6 reach (mean 0.78 s), 0 never
+noct noct_demo r=13 (watcher): 6 moves | navigation: 6 reach (mean 0.76 s), 0 never in 10 s | real: 6 reach (mean 0.76 s), 0 never

@@ -278,12 +278,12 @@ public class BodyWidthTests
         definitions.Actors["brawler"].Radius = r;
         GameWorld world = World(level, definitions, new ModifierDefinition { Id = "bench", DamageTaken = 0f });
         Actor enemy = world.Actors.Single(a => a != world.Player);
-        Vector2 player = world.Player.Position;
-        Assert.True(world.Physics.CanWalkStraight(enemy.Position, player, 0f), "the centre line passes");
-        Assert.False(world.Physics.CanWalkStraight(enemy.Position, player, r), "the body does not");
+        Vector2 start = enemy.Position, player = world.Player.Position;
 
         float reached = Chase(world, enemy, player, 6f);
         Assert.True(reached > 0f, $"{shape} r={r}: the enemy never reached the player (stopped at {enemy.Position / 32f - new Vector2(0.5f)})");
+        Assert.True(world.Physics.CanWalkStraight(start, player, 0f), "the centre line passes");
+        Assert.False(world.Physics.CanWalkStraight(start, player, r), "the body does not");
     }
 
     /// <summary>Steps the world with the player idle at <paramref name="player"/>; time at which the enemy is in contact, or 0.</summary>

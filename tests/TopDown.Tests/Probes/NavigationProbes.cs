@@ -232,12 +232,22 @@ public class NavigationProbes
                     if (path.Count * 10 + k < best) { best = path.Count * 10 + k; target = world.Map.TileCenter(tx + dx, ty + dy); }
                 }
                 bool fromHere = world.Pathfinder.FindPath(p, target ?? p, path, r);
+                // The best straight exit for the body, measured independently: its clearance to the props (negative: overlap).
+                float bestClearance = float.NegativeInfinity;
+                for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++)
+                {
+                    if ((dx == 0 && dy == 0) || !world.Pathfinder.IsWalkable(tx + dx, ty + dy)) continue;
+                    Vector2 c = world.Map.TileCenter(tx + dx, ty + dy);
+                    if (!world.Physics.CanWalkStraight(p, c, 0f)) continue;
+                    float clearance = world.Props.Where(q => q.Definition.BlocksMovement).Min(q => BodyWidthTests.IndependentDistance(p, c, q.Bounds)) - r;
+                    bestClearance = MathF.Max(bestClearance, clearance);
+                }
                 var run = target is { } t ? Chase(Load(profile), id, enemy, p, t, real: false, seconds: 5f, radius: r) : (false, 0f, 0f, p);
                 (int ex, int ey) = world.Map.TileAt(run.Item4);
                 bool out1 = run.Item1 || world.Pathfinder.IsWalkable(ex, ey);
                 if (out1) left++;
                 if (run.Item1) reached++;
-                lines.Add(I($"   {Tile(p).X:0.00} {Tile(p).Y:0.00} tile ({tx},{ty}) {kind}: A* path {(fromHere ? "found" : "none")}, {enemy} r={r} toward {(target is { } tt ? $"({Tile(tt).X:0},{Tile(tt).Y:0})" : "-")}: {(run.Item1 ? $"reached in {run.Item2:0.00} s" : out1 ? "left the tile, not reached" : "stuck")}"));
+                lines.Add(I($"   {Tile(p).X:0.00} {Tile(p).Y:0.00} tile ({tx},{ty}) {kind} (best straight exit, body clearance {bestClearance:0.00}): A* path {(fromHere ? "found" : "none")}, {enemy} r={r} toward {(target is { } tt ? $"({Tile(tt).X:0},{Tile(tt).Y:0})" : "-")}: {(run.Item1 ? $"reached in {run.Item2:0.00} s" : out1 ? "left the tile, not reached" : "stuck")}"));
             }
             o.AppendLine(I($"{profile} {id} r={r}: {places.Count} places ({string.Join(", ", places.GroupBy(x => x.Kind).Select(g => $"{g.Key} {g.Count()}"))}); a body there leaves its tile {left}, reaches its room target {reached}"));
             foreach (string l in lines) o.AppendLine(l);
