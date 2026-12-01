@@ -53,6 +53,39 @@ public static class Geo
     public static Vector2 ClosestPointOnRect(Vector2 point, RectF rect) =>
         new(Math.Clamp(point.X, rect.Left, rect.Right), Math.Clamp(point.Y, rect.Top, rect.Bottom));
 
+    /// <summary>Squared distance from a point to a rectangle (0 on or inside it).</summary>
+    public static float DistanceSquaredToRect(Vector2 point, RectF rect) =>
+        Vector2.DistanceSquared(point, ClosestPointOnRect(point, rect));
+
+    /// <summary>
+    /// Signed distance from a point to a rectangle: the distance outside, 0 on a side, and inside minus the distance to
+    /// the nearest side, the depth that <see cref="CircleRectPush"/> leaves by. It is convex along any line.
+    /// </summary>
+    public static float SignedDistanceToRect(Vector2 point, RectF rect)
+    {
+        float dx = MathF.Max(rect.Left - point.X, point.X - rect.Right);
+        float dy = MathF.Max(rect.Top - point.Y, point.Y - rect.Bottom);
+        if (dx <= 0f && dy <= 0f) return MathF.Max(dx, dy);
+        dx = MathF.Max(dx, 0f);
+        dy = MathF.Max(dy, 0f);
+        return MathF.Sqrt(dx * dx + dy * dy);
+    }
+
+    /// <summary>
+    /// Squared distance between the segment <paramref name="a"/> → <paramref name="b"/> and a rectangle: 0 when they
+    /// touch or cross. Otherwise the two convex shapes are apart and their closest points include an end of the segment
+    /// or a corner of the rectangle, so the minimum of those eight distances is exact.
+    /// </summary>
+    public static float SegmentRectDistanceSquared(Vector2 a, Vector2 b, RectF rect)
+    {
+        if (SegmentRect(a, b - a, rect, out _, out _)) return 0f;
+        float best = MathF.Min(DistanceSquaredToRect(a, rect), DistanceSquaredToRect(b, rect));
+        best = MathF.Min(best, Vector2.DistanceSquared(new Vector2(rect.Left, rect.Top), ClosestPointOnSegment(new Vector2(rect.Left, rect.Top), a, b)));
+        best = MathF.Min(best, Vector2.DistanceSquared(new Vector2(rect.Right, rect.Top), ClosestPointOnSegment(new Vector2(rect.Right, rect.Top), a, b)));
+        best = MathF.Min(best, Vector2.DistanceSquared(new Vector2(rect.Left, rect.Bottom), ClosestPointOnSegment(new Vector2(rect.Left, rect.Bottom), a, b)));
+        return MathF.Min(best, Vector2.DistanceSquared(new Vector2(rect.Right, rect.Bottom), ClosestPointOnSegment(new Vector2(rect.Right, rect.Bottom), a, b)));
+    }
+
     public static Vector2 ClosestPointOnSegment(Vector2 point, Vector2 a, Vector2 b)
     {
         Vector2 ab = b - a;

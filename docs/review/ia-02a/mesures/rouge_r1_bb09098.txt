@@ -1,0 +1,71 @@
+# Tests R1 (revue mengpo1/pain#24) exécutés sur bb09098 (IA-02A avant la revue R1)
+# Seul Geo.cs (fonction pure SignedDistanceToRect) et BodyWidthTests.cs y sont copiés ; Physics.cs est celui de ce commit.
+
+ROUGE A_null_move_from_on_or_inside_a_prop_is_not_refused r=9 : half a unit deeper from <208, 128>
+ROUGE A_null_move_from_on_or_inside_a_prop_is_not_refused r=10 : half a unit deeper from <208, 128>
+ROUGE A_null_move_from_on_or_inside_a_prop_is_not_refused r=11 : half a unit deeper from <208, 128>
+ROUGE A_null_move_from_on_or_inside_a_prop_is_not_refused r=13 : half a unit deeper from <208, 128>
+ROUGE A_null_move_from_on_or_inside_a_prop_is_not_refused r=14 : half a unit deeper from <208, 128>
+ROUGE A_null_move_from_on_or_inside_a_prop_is_not_refused r=15 : half a unit deeper from <208, 128>
+ROUGE A_real_enemy_started_inside_a_prop_gets_out_by_the_nearest_side_and_goes_round r=9 : across the prop
+ROUGE A_real_enemy_started_inside_a_prop_gets_out_by_the_nearest_side_and_goes_round r=10 : across the prop
+ROUGE A_real_enemy_started_inside_a_prop_gets_out_by_the_nearest_side_and_goes_round r=11 : across the prop
+ROUGE A_real_enemy_started_inside_a_prop_gets_out_by_the_nearest_side_and_goes_round r=13 : across the prop
+ROUGE A_real_enemy_started_inside_a_prop_gets_out_by_the_nearest_side_and_goes_round r=14 : across the prop
+ROUGE A_real_enemy_started_inside_a_prop_gets_out_by_the_nearest_side_and_goes_round r=15 : across the prop
+ROUGE A_start_inside_a_prop_may_leave_it_but_never_go_deeper_nor_cross_it r=9 : Assert.False() Failure
+ROUGE A_start_inside_a_prop_may_leave_it_but_never_go_deeper_nor_cross_it r=10 : Assert.False() Failure
+ROUGE A_start_inside_a_prop_may_leave_it_but_never_go_deeper_nor_cross_it r=11 : Assert.False() Failure
+ROUGE A_start_inside_a_prop_may_leave_it_but_never_go_deeper_nor_cross_it r=13 : Assert.False() Failure
+ROUGE A_start_inside_a_prop_may_leave_it_but_never_go_deeper_nor_cross_it r=14 : Assert.False() Failure
+ROUGE A_start_inside_a_prop_may_leave_it_but_never_go_deeper_nor_cross_it r=15 : Assert.False() Failure
+ROUGE A_start_just_outside_within_the_rounding_slack_cannot_cross r=9 : across from 0.001 below
+ROUGE A_start_just_outside_within_the_rounding_slack_cannot_cross r=10 : across from 0.001 below
+ROUGE A_start_just_outside_within_the_rounding_slack_cannot_cross r=11 : across from 0.001 below
+ROUGE A_start_just_outside_within_the_rounding_slack_cannot_cross r=13 : across from 0.001 below
+ROUGE A_start_just_outside_within_the_rounding_slack_cannot_cross r=14 : across from 0.001 below
+ROUGE A_start_just_outside_within_the_rounding_slack_cannot_cross r=15 : across from 0.001 below
+ROUGE A_start_on_a_side_may_leave_or_slide_but_never_cross r=9 : Assert.False() Failure
+ROUGE A_start_on_a_side_may_leave_or_slide_but_never_cross r=10 : Assert.False() Failure
+ROUGE A_start_on_a_side_may_leave_or_slide_but_never_cross r=11 : Assert.False() Failure
+ROUGE A_start_on_a_side_may_leave_or_slide_but_never_cross r=13 : Assert.False() Failure
+ROUGE A_start_on_a_side_may_leave_or_slide_but_never_cross r=14 : Assert.False() Failure
+ROUGE A_start_on_a_side_may_leave_or_slide_but_never_cross r=15 : Assert.False() Failure
+ROUGE From_any_start_near_or_in_a_prop_a_move_is_refused_exactly_when_it_goes_deeper r=9 : r=9 <208.0772, 112.23584> -> <406.99933, 75.04033> accepted but goes to -15.999992 from -15.76416
+ROUGE From_any_start_near_or_in_a_prop_a_move_is_refused_exactly_when_it_goes_deeper r=10 : r=10 <237.68639, 121.99931> -> <211.98726, 106.97728> accepted but goes to -16 from -2.313614
+ROUGE From_any_start_near_or_in_a_prop_a_move_is_refused_exactly_when_it_goes_deeper r=11 : r=11 <177.79634, 101.41014> -> <265.3337, 88.16962> accepted but goes to -4.9353485 from -1.796341
+ROUGE From_any_start_near_or_in_a_prop_a_move_is_refused_exactly_when_it_goes_deeper r=13 : r=13 <200.60437, 118.52478> -> <166.974, 71.02833> accepted but goes to -16 from -9.47522
+ROUGE From_any_start_near_or_in_a_prop_a_move_is_refused_exactly_when_it_goes_deeper r=14 : r=14 <199.40685, 128.00609> -> <69.786575, 64.48436> accepted but goes to -7.694092 from 0.006088257
+ROUGE From_any_start_near_or_in_a_prop_a_move_is_refused_exactly_when_it_goes_deeper r=15 : r=15 <237.6289, 96.32034> -> <374.96606, 141.86166> accepted but goes to -0.83102417 from -0.32034302
+
+Total : 36 en échec sur 36
+
+# No_accepted_straight_move_from_on_or_inside_a_prop_goes_deeper sur bb09098
+ROUGE signal tunnels r=15 : 1290 accepted, 83 refused
+ROUGE action arena r=14 : 407 accepted, 27 refused
+ROUGE action warehouse r=9 : action warehouse r=9: 11413 accepted moves go deeper, ex.  <14.5, 5> -> <15, 1>: [480..512 x 160..192] from -0.00 to -1.78
+ROUGE signal outpost r=15 : signal outpost r=15: 1884 accepted moves go deeper, ex.  <4.5, 8> -> <5, 4>: [160..224 x 256..288] from -0.00 to -1.78
+ROUGE noct installation r=13 : noct installation r=13: 5612 accepted moves go deeper, ex.  <13.5, 22.6> -> <14, 20>: [448..512 x 729.60004..748.80005] from -0.00 to -1.55
+ROUGE action first_night r=10 : action first_night r=10: 1078 accepted moves go deeper, ex.  <13.5, 2> -> <14, 1>: [448..512 x 64..96] from -0.00 to -5.33
+ROUGE noct noct_demo r=10 : noct noct_demo r=10: 3810 accepted moves go deeper, ex.  <1.8, 3> -> <2, 1>: [73.6..137.6 x 97.6..126.399994] from -0.00 to -1.31
+ROUGE noct noct_demo r=11 : noct noct_demo r=11: 3798 accepted moves go deeper, ex.  <1.8, 3> -> <2, 1>: [73.6..137.6 x 97.6..126.399994] from -0.00 to -1.31
+ROUGE action offices r=9 : action offices r=9: 6116 accepted moves go deeper, ex.  <12.5, 3> -> <13, 1>: [416..480 x 96..128] from -0.00 to -3.20
+ROUGE action offices r=10 : action offices r=10: 6096 accepted moves go deeper, ex.  <12.5, 3> -> <13, 1>: [416..480 x 96..128] from -0.00 to -3.20
+ROUGE action offices r=14 : action offices r=14: 5912 accepted moves go deeper, ex.  <12.5, 3> -> <13, 1>: [416..480 x 96..128] from -0.00 to -3.20
+ROUGE action first_night r=9 : action first_night r=9: 1094 accepted moves go deeper, ex.  <13.5, 2> -> <14, 1>: [448..512 x 64..96] from -0.00 to -5.33
+ROUGE signal outpost r=10 : signal outpost r=10: 1898 accepted moves go deeper, ex.  <4.5, 8> -> <5, 4>: [160..224 x 256..288] from -0.00 to -1.78
+ROUGE noct noct_demo r=13 : noct noct_demo r=13: 3770 accepted moves go deeper, ex.  <1.8, 3> -> <2, 1>: [73.6..137.6 x 97.6..126.399994] from -0.00 to -1.31
+ROUGE action demo r=14 : action demo r=14: 5799 accepted moves go deeper, ex.  <4.6, 2.6> -> <5, 1>: [163.2..220.79999 x 86.399994..111.99999] from -0.00 to -2.56
+ROUGE signal tunnels r=11 : 1298 accepted, 75 refused
+ROUGE action arena r=9 : 434 accepted, 0 refused
+ROUGE noct installation r=10 : noct installation r=10: 5815 accepted moves go deeper, ex.  <13.5, 22.6> -> <14, 20>: [448..512 x 729.60004..748.80005] from -0.00 to -1.55
+ROUGE noct installation r=11 : noct installation r=11: 5722 accepted moves go deeper, ex.  <13.5, 22.6> -> <14, 20>: [448..512 x 729.60004..748.80005] from -0.00 to -1.55
+ROUGE signal tunnels r=10 : 1300 accepted, 73 refused
+ROUGE signal outpost r=11 : signal outpost r=11: 1894 accepted moves go deeper, ex.  <4.5, 8> -> <5, 4>: [160..224 x 256..288] from -0.00 to -1.78
+ROUGE action first_night r=14 : action first_night r=14: 1016 accepted moves go deeper, ex.  <13.5, 2> -> <14, 1>: [448..512 x 64..96] from -0.00 to -5.33
+ROUGE action arena r=10 : 434 accepted, 0 refused
+ROUGE action warehouse r=10 : action warehouse r=10: 11256 accepted moves go deeper, ex.  <14.5, 5> -> <15, 1>: [480..512 x 160..192] from -0.00 to -1.78
+ROUGE action demo r=10 : action demo r=10: 6358 accepted moves go deeper, ex.  <4.6, 2.6> -> <5, 1>: [163.2..220.79999 x 86.399994..111.99999] from -0.00 to -2.56
+ROUGE action demo r=9 : action demo r=9: 6433 accepted moves go deeper, ex.  <4.6, 2.6> -> <5, 1>: [163.2..220.79999 x 86.399994..111.99999] from -0.00 to -2.56
+ROUGE action warehouse r=14 : action warehouse r=14: 10389 accepted moves go deeper, ex.  <14.5, 5> -> <15, 1>: [480..512 x 160..192] from -0.00 to -1.78
+Total : 27 en échec sur 27
