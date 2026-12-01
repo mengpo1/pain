@@ -101,9 +101,16 @@ public sealed class Physics
     /// <summary>
     /// A solid prop stops a body of radius <paramref name="radius"/> moving straight from <paramref name="from"/> to
     /// <paramref name="to"/> when the body would overlap it, with the same rule as <see cref="ResolveStatic"/>: touching
-    /// (distance exactly the radius) is allowed, overlapping is not. A body that already overlaps a prop a little
-    /// (the physics resolves overlaps step by step, in a crowd or a corner) may still move away from it or along it, but
-    /// not deeper into it: the closest approach of the path may not come below the distance at the start.
+    /// (distance exactly the radius) is allowed, overlapping is not. A body that already overlaps a prop (the physics
+    /// resolves overlaps step by step, in a crowd or a corner) may still move away from it or along it, but not deeper
+    /// into it: the signed distance from the centre to the box (<see cref="Geo.SignedDistanceToRect"/>, negative inside)
+    /// may not come, anywhere on the path, below its value at the start. This holds at every depth:
+    /// <list type="bullet">
+    /// <item>centre outside, closer than the radius: the path may not come closer to the box;</item>
+    /// <item>centre on a side or inside (an invalid start, which <see cref="Geo.CircleRectPush"/> moves out by the
+    /// nearest side): the path may leave the box or keep its depth, never go deeper, so it can never cross the box;</item>
+    /// <item>a null move does not move the body: it is never refused.</item>
+    /// </list>
     /// </summary>
     private bool PropsBlockBody(Vector2 from, Vector2 to, float radius)
     {
@@ -114,8 +121,23 @@ public sealed class Physics
             // Quick rejection: a path that misses the box grown by the radius keeps the body clear of it.
             var grown = new RectF(box.X - radius, box.Y - radius, box.Width + 2f * radius, box.Height + 2f * radius);
             if (!Geo.SegmentRect(from, to - from, grown, out _, out _)) continue;
-            float limit = MathF.Min(radius, MathF.Sqrt(Geo.DistanceSquaredToRect(from, box))) - ContactSlack;
-            if (limit > 0f && Geo.SegmentRectDistanceSquared(from, to, box) < limit * limit) return true;
+            float limit = MathF.Min(radius, Geo.SignedDistanceToRect(from, box)) - ContactSlack;
+            if (limit > 0f)
+            {
+                // The path must keep its centre at least `limit` away from the box.
+                if (Geo.SegmentRectDistanceSquared(from, to, box) < limit * limit) return true;
+            }
+            else
+            {
+                // A start on, inside or within the slack of the box: the path may not take the centre deeper than
+                // -limit, that is into the box shrunk by -limit (empty when the box is thinner than that).
+                float depth = -limit;
+                if (2f * depth < box.Width && 2f * depth < box.Height
+                    && Geo.SegmentRect(from, to - from, new RectF(box.X + depth, box.Y + depth, box.Width - 2f * depth, box.Height - 2f * depth), out _, out _))
+                {
+                    return true;
+                }
+            }
         }
 
         return false;

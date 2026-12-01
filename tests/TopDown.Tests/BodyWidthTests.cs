@@ -177,6 +177,222 @@ public class BodyWidthTests
         Assert.True(world.Physics.HasLineOfSight(new(100, 112), new(300, 112), Blocking.Movement));
     }
 
+    // ---- Starts on, inside or just outside a prop (review R1 of mengpo1/pain#24) ----------------------------------
+    // The physics never leaves a centre there for long (ResolveStatic pushes it out by the nearest side), but a crowd,
+    // a spawn or a door can put it there for a step. From such a start the move may leave the box or keep its depth,
+    // never go deeper: in bb09098 every move was accepted (a path could cross the prop), on main 1181a45 every one
+    // was refused (the centre line starts in the box).
+
+    [Theory]
+    [MemberData(nameof(AllRadii))]
+    public void A_start_on_a_side_may_leave_or_slide_but_never_cross(float r)
+    {
+        GameWorld world = RoomWithProp();
+        Vector2 bottom = new(208, 128), left = new(176, 112), corner = new(176, 96);
+        Assert.True(world.Physics.CanWalkStraight(bottom, new(208, 220), r));      // away
+        Assert.True(world.Physics.CanWalkStraight(bottom, new(320, 128), r));      // along the face
+        Assert.False(world.Physics.CanWalkStraight(bottom, new(208, 60), r));      // across
+        Assert.False(world.Physics.CanWalkStraight(bottom, new(208, 120), r));     // into it, 8 deep
+        Assert.True(world.Physics.CanWalkStraight(left, new(100, 112), r));
+        Assert.False(world.Physics.CanWalkStraight(left, new(300, 112), r));
+        Assert.True(world.Physics.CanWalkStraight(corner, new(150, 70), r));
+        Assert.False(world.Physics.CanWalkStraight(corner, new(260, 140), r));     // the diagonal through the box
+    }
+
+    [Theory]
+    [MemberData(nameof(AllRadii))]
+    public void A_start_just_outside_within_the_rounding_slack_cannot_cross(float r)
+    {
+        GameWorld world = RoomWithProp();
+        foreach (float gap in new[] { 0.001f, 0.005f, 0.0099f })
+        {
+            Vector2 below = new(208, 128 + gap), beside = new(176 - gap, 112);
+            Assert.False(world.Physics.CanWalkStraight(below, new(208, 60), r), $"across from {gap} below");
+            Assert.False(world.Physics.CanWalkStraight(beside, new(300, 112), r), $"across from {gap} beside");
+            Assert.True(world.Physics.CanWalkStraight(below, new(208, 220), r));
+            Assert.True(world.Physics.CanWalkStraight(below, new(320, 128 + gap), r));
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(AllRadii))]
+    public void A_start_inside_a_prop_may_leave_it_but_never_go_deeper_nor_cross_it(float r)
+    {
+        GameWorld world = RoomWithProp();
+        // 4 inside the bottom face, its nearest side.
+        Vector2 shallow = new(208, 124);
+        Assert.True(Geo.CircleRectPush(shallow, r, Box, out Vector2 push) && push.Y > 0f && push.X == 0f);
+        Assert.True(world.Physics.CanWalkStraight(shallow, shallow + push, r));          // out the way the physics pushes
+        Assert.True(world.Physics.CanWalkStraight(shallow, new(208, 220), r));           // out by that side, further
+        Assert.True(world.Physics.CanWalkStraight(shallow, new(260, 150), r));           // out, slanting
+        Assert.True(world.Physics.CanWalkStraight(shallow, new(300, 124), r));           // keeping its depth
+        Assert.False(world.Physics.CanWalkStraight(shallow, new(208, 118), r));          // deeper
+        Assert.False(world.Physics.CanWalkStraight(shallow, new(208, 60), r));           // the opposite way, across
+        Assert.False(world.Physics.CanWalkStraight(shallow, new(260, 100), r));          // slanting inward
+
+        // Deep: 10 inside the top face, 22 from the bottom one.
+        Vector2 deep = new(200, 106);
+        Assert.True(Geo.CircleRectPush(deep, r, Box, out push) && push.Y < 0f);
+        Assert.True(world.Physics.CanWalkStraight(deep, deep + push, r));
+        Assert.True(world.Physics.CanWalkStraight(deep, new(200, 40), r));
+        Assert.False(world.Physics.CanWalkStraight(deep, new(200, 200), r));             // across to the far side
+        Assert.False(world.Physics.CanWalkStraight(deep, new(200, 107), r));             // one unit deeper
+
+        // On the deepest line (16 from both long faces) no move goes deeper: the box is only left.
+        Vector2 middle = new(208, 112);
+        Assert.True(world.Physics.CanWalkStraight(middle, new(208, 40), r));
+        Assert.True(world.Physics.CanWalkStraight(middle, new(208, 220), r));
+    }
+
+    [Theory]
+    [MemberData(nameof(AllRadii))]
+    public void A_null_move_from_on_or_inside_a_prop_is_not_refused(float r)
+    {
+        GameWorld world = RoomWithProp();
+        // A start, and the way deeper from it (none on the deepest line).
+        var starts = new (Vector2 At, Vector2 Deeper)[]
+        {
+            (new(208, 128), -Vector2.UnitY), (new(176, 96), Vector2.Normalize(Vector2.One)), (new(208, 124), -Vector2.UnitY),
+            (new(200, 106), Vector2.UnitY), (new(208, 128.005f), -Vector2.UnitY), (new(208, 112), Vector2.Zero),
+        };
+        foreach ((Vector2 at, Vector2 deeper) in starts)
+        {
+            Assert.True(world.Physics.CanWalkStraight(at, at, r), $"null move at {at}");
+            // Not to be confused with a short move: half a unit deeper is refused.
+            if (deeper != Vector2.Zero) Assert.False(world.Physics.CanWalkStraight(at, at + deeper * 0.5f, r), $"half a unit deeper from {at}");
+        }
+    }
+
+    /// <summary>
+    /// From any start near, on or inside the prop, a move is refused exactly when its centre goes deeper (or closer, from
+    /// outside) than at the start, by more than the rounding slack: the lowest signed distance along the path is found
+    /// by an independent search (convex along the segment), not by the production formula.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(AllRadii))]
+    public void From_any_start_near_or_in_a_prop_a_move_is_refused_exactly_when_it_goes_deeper(float r)
+    {
+        GameWorld world = RoomWithProp();
+        var rng = new Random(2400 + (int)r);
+        int refused = 0, accepted = 0, escapes = 0;
+        for (int i = 0; i < 6000; i++)
+        {
+            Vector2 a = SampleStart(rng, r);
+            Vector2 b = rng.Next(20) == 0 ? a : new Vector2(60f + rng.NextSingle() * 390f, 60f + rng.NextSingle() * 165f);
+            float level = MathF.Min(r, IndependentSigned(a, Box));
+            float lowest = IndependentLowest(a, b, Box);
+            if (world.Physics.CanWalkStraight(a, b, r))
+            {
+                accepted++;
+                Assert.True(lowest >= level - 0.02f, $"r={r} {a} -> {b} accepted but goes to {lowest} from {level}");
+            }
+            else
+            {
+                refused++;
+                Assert.True(lowest < level - 0.005f, $"r={r} {a} -> {b} refused but stays at {lowest} from {level}");
+            }
+
+            // The way out the physics takes is always accepted.
+            if (IndependentSigned(a, Box) < r && Geo.CircleRectPush(a, r, Box, out Vector2 push))
+            {
+                escapes++;
+                Assert.True(world.Physics.CanWalkStraight(a, a + push, r), $"r={r} escape {a} -> {a + push} refused");
+            }
+        }
+
+        Assert.True(refused > 1000 && accepted > 1000 && escapes > 1000, $"{refused} refused, {accepted} accepted, {escapes} escapes");
+    }
+
+    /// <summary>Starts inside the box, exactly on a face or a corner, within the slack outside, or near it.</summary>
+    private static Vector2 SampleStart(Random rng, float r)
+    {
+        float u = rng.NextSingle();
+        return rng.Next(6) switch
+        {
+            0 or 1 => new Vector2(Box.Left + rng.NextSingle() * Box.Width, Box.Top + rng.NextSingle() * Box.Height),
+            2 => rng.Next(4) switch
+            {
+                0 => new Vector2(Box.Left, Box.Top + u * Box.Height),
+                1 => new Vector2(Box.Right, Box.Top + u * Box.Height),
+                2 => new Vector2(Box.Left + u * Box.Width, Box.Top),
+                _ => new Vector2(Box.Left + u * Box.Width, Box.Bottom),
+            },
+            3 => rng.Next(4) switch
+            {
+                0 => new Vector2(Box.Left, Box.Top), 1 => new Vector2(Box.Right, Box.Top),
+                2 => new Vector2(Box.Left, Box.Bottom), _ => new Vector2(Box.Right, Box.Bottom),
+            },
+            4 => new Vector2(Box.Left + u * Box.Width, rng.Next(2) == 0 ? Box.Top - rng.NextSingle() * 0.01f : Box.Bottom + rng.NextSingle() * 0.01f),
+            _ => new Vector2(Box.Left - r - 5f + rng.NextSingle() * (Box.Width + 2f * r + 10f), Box.Top - r - 5f + rng.NextSingle() * (Box.Height + 2f * r + 10f)),
+        };
+    }
+
+    /// <summary>Signed distance to the box, written apart from the production one: minus the smallest of the four
+    /// inner distances inside, the Euclidean distance outside.</summary>
+    internal static float IndependentSigned(Vector2 p, RectF box)
+    {
+        if (p.X >= box.Left && p.X <= box.Right && p.Y >= box.Top && p.Y <= box.Bottom)
+            return -MathF.Min(MathF.Min(p.X - box.Left, box.Right - p.X), MathF.Min(p.Y - box.Top, box.Bottom - p.Y));
+        float dx = p.X < box.Left ? box.Left - p.X : p.X > box.Right ? p.X - box.Right : 0f;
+        float dy = p.Y < box.Top ? box.Top - p.Y : p.Y > box.Bottom ? p.Y - box.Bottom : 0f;
+        return MathF.Sqrt(dx * dx + dy * dy);
+    }
+
+    /// <summary>Lowest signed distance along a → b: golden-section search (the signed distance to a convex box is convex
+    /// along a line), checked against 64 evenly spaced samples and the ends.</summary>
+    internal static float IndependentLowest(Vector2 a, Vector2 b, RectF box)
+    {
+        float F(float t) => IndependentSigned(a + (b - a) * t, box);
+        float lo = 0f, hi = 1f;
+        const float G = 0.618034f;
+        for (int i = 0; i < 60; i++)
+        {
+            float m1 = hi - G * (hi - lo), m2 = lo + G * (hi - lo);
+            if (F(m1) <= F(m2)) hi = m2; else lo = m1;
+        }
+
+        float lowest = MathF.Min(F((lo + hi) * 0.5f), MathF.Min(F(0f), F(1f)));
+        for (int i = 1; i < 64; i++) lowest = MathF.Min(lowest, F(i / 64f));
+        return lowest;
+    }
+
+    /// <summary>
+    /// Escape in the game: a real enemy whose centre starts 4 units inside the top face of the prop, the idle player
+    /// straight below. The physics puts it out by the top at once, it never goes deeper, and it goes round to the player.
+    /// The plan of its first step is refused across the prop and accepted out of it.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(AllRadii))]
+    public void A_real_enemy_started_inside_a_prop_gets_out_by_the_nearest_side_and_goes_round(float r)
+    {
+        LevelDefinition level = Level(Room(16, 9), new Vector2(208f / 32f - 0.5f, 200f / 32f - 0.5f));
+        level.Props.Add(new LevelProp { Sprite = "prop.crate", Position = new Vector2(6, 3), Size = new Vector2(2, 1) });
+        level.Actors.Add(Enemy("brawler", 208f / 32f - 0.5f, 100f / 32f - 0.5f, facing: 90f, behavior: AiBehavior.Guard));
+        DefinitionSet definitions = Definitions(rules => rules.Execution.EnemiesCanExecute = false);
+        definitions.Actors["brawler"].Radius = r;
+        GameWorld world = World(level, definitions, new ModifierDefinition { Id = "bench", DamageTaken = 0f });
+        Actor enemy = world.Actors.Single(a => a != world.Player);
+        Vector2 start = enemy.Position, player = world.Player.Position;
+        Assert.Equal(new Vector2(208, 100), start);
+        Assert.Equal(-4f, Geo.SignedDistanceToRect(start, Box));
+
+        float outside = float.MaxValue;
+        float reached = 0f;
+        for (int s = 1; s <= (int)(8f / Dt) && reached == 0f; s++)
+        {
+            world.Step(Dt, new PlayerCommands { AimTarget = player + Vector2.UnitX });
+            world.Player.Position = world.Player.PreviousPosition = player;
+            world.Player.Velocity = Vector2.Zero;
+            outside = MathF.Min(outside, Geo.SignedDistanceToRect(enemy.Position, Box));
+            if (Vector2.Distance(enemy.Position, player) <= enemy.Radius + world.Player.Radius + 14f) reached = s * Dt;
+        }
+
+        Assert.True(reached > 0f, $"r={r}: never reached the player, stopped at {enemy.Position}");
+        Assert.True(outside >= r - 0.5f, $"r={r}: after the first step the body overlapped the prop by {r - outside}");
+        Assert.True(world.Physics.CanWalkStraight(start, start + new Vector2(0, -(4f + r)), r), "out by the top, as the physics pushes");
+        Assert.False(world.Physics.CanWalkStraight(start, player, r), "across the prop");
+    }
+
     // ---- T1: invariant on every offered level, checked independently --------------------------------------------
 
     private static string RepositoryRoot
@@ -245,6 +461,56 @@ public class BodyWidthTests
 
         Assert.True(accepted > 1000, $"{accepted} straight moves accepted");
         Assert.True(overlaps.Count == 0, $"{profile} {id} r={r}: {overlaps.Count} accepted moves overlap a prop, e.g. {string.Join("; ", overlaps.Take(5))}");
+    }
+
+    /// <summary>
+    /// T1, from invalid starts (review R1 of mengpo1/pain#24): from the centre, the middle of each side, each corner and
+    /// one unit inside each side of every solid prop, toward every walkable tile centre up to 4 tiles away, no accepted
+    /// move takes the centre deeper into, or closer to, any solid prop than at its start (independent search). In
+    /// bb09098 such starts were never refused and moves crossed the props.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(OfferedLevels))]
+    public void No_accepted_straight_move_from_on_or_inside_a_prop_goes_deeper(string profile, string id, float r)
+    {
+        ContentDatabase content = Load(profile);
+        GameWorld world = GameWorld.Create(content.Levels[id], content.Definitions, seed: 1);
+        TileMap map = world.Map;
+        var props = world.Props.Where(p => p.Definition.BlocksMovement).Select(p => p.Bounds).ToList();
+        int accepted = 0, refused = 0;
+        var deeper = new List<string>();
+        foreach (RectF start in props)
+        {
+            Vector2 c = start.Center;
+            var froms = new List<Vector2>
+            {
+                c, new(start.Left, c.Y), new(start.Right, c.Y), new(c.X, start.Top), new(c.X, start.Bottom),
+                new(start.Left, start.Top), new(start.Right, start.Top), new(start.Left, start.Bottom), new(start.Right, start.Bottom),
+            };
+            if (start.Width > 2f && start.Height > 2f)
+                froms.AddRange([new(start.Left + 1f, c.Y), new(start.Right - 1f, c.Y), new(c.X, start.Top + 1f), new(c.X, start.Bottom - 1f)]);
+            foreach (Vector2 a in froms)
+            {
+                (int ax, int ay) = map.TileAt(a);
+                for (int y = ay - 4; y <= ay + 4; y++)
+                    for (int x = ax - 4; x <= ax + 4; x++)
+                    {
+                        if (!world.Pathfinder.IsWalkable(x, y)) continue;
+                        Vector2 b = map.TileCenter(x, y);
+                        if (!world.Physics.CanWalkStraight(a, b, r)) { refused++; continue; }
+                        accepted++;
+                        foreach (RectF box in props)
+                        {
+                            if (MathF.Max(a.X, b.X) + r < box.Left || MathF.Min(a.X, b.X) - r > box.Right || MathF.Max(a.Y, b.Y) + r < box.Top || MathF.Min(a.Y, b.Y) - r > box.Bottom) continue;
+                            float level = MathF.Min(r, IndependentSigned(a, box)), lowest = IndependentLowest(a, b, box);
+                            if (lowest < level - 0.02f) deeper.Add($"{a / 32f - new Vector2(0.5f)} -> {b / 32f - new Vector2(0.5f)}: {box} from {level:0.00} to {lowest:0.00}");
+                        }
+                    }
+            }
+        }
+
+        Assert.True(accepted > 100 && refused > 100, $"{accepted} accepted, {refused} refused");
+        Assert.True(deeper.Count == 0, $"{profile} {id} r={r}: {deeper.Count} accepted moves go deeper, e.g. {string.Join("; ", deeper.Take(5))}");
     }
 
     // ---- T2: synthetic scenes ----------------------------------------------------------------------------------

@@ -80,7 +80,10 @@ d'une tuile bloquée.
 - Les meubles qui bloquent le mouvement sont testés avec le corps entier (IA-02A,
   [`docs/review/ia-02a`](review/ia-02a/README.md)), selon la même règle que la physique : un corps peut
   frôler un meuble, à une distance exactement égale à son rayon, mais pas le chevaucher. Un corps qui le
-  chevauche déjà un peu peut s'en éloigner ou le longer, pas s'y enfoncer davantage.
+  chevauche déjà, jusqu'au centre posé sur un bord ou dedans (la physique l'en sort par le côté le plus
+  proche), peut s'en éloigner ou le longer, jamais s'y enfoncer davantage : la distance signée du centre au
+  meuble (négative dedans) ne descend nulle part sous sa valeur de départ. Il ne peut donc pas le
+  traverser. Un mouvement nul n'est jamais refusé.
 - Au rayon 0, la ligne centrale seule est testée, comme le fait le repli du pathfinder. Ce repli assure
   un chemin à l'A\*, pas un passage pour le corps.
 - Les lignes de vue et de tir (`Raycast`) ne changent pas.
