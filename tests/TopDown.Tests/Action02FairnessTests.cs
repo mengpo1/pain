@@ -107,6 +107,28 @@ public class Action02FairnessTests
         };
     }
 
+    /// <summary>Where the player walks on the test scenes: through the door, to the guards.</summary>
+    private static readonly Dictionary<string, Vector2[]> Routes = new()
+    {
+        ["a02_hall"] = [At(6f, 14f), At(12f, 14f), At(20f, 14f), At(26f, 8f)],
+        ["a02_hall_crowd"] = [At(6f, 14f), At(12f, 14f), At(20f, 14f), At(26f, 8f)],
+        ["a02_corridors"] = [At(23f, 15f), At(23f, 11f), At(34f, 11f), At(35f, 6f)],
+    };
+
+    /// <summary>Commands that walk the route of a scene, then the fixed script (the script alone elsewhere).</summary>
+    private static Func<GameWorld, float, PlayerCommands> Walker(string levelId)
+    {
+        Vector2[] route = Routes.GetValueOrDefault(levelId, []);
+        int leg = 0;
+        return (world, time) =>
+        {
+            if (leg >= route.Length) return Script(world, time);
+            Vector2 to = route[leg] - world.Player.Position;
+            if (to.Length() < 10f) leg++;
+            return new PlayerCommands { Move = to.Length() > 0.1f ? Vector2.Normalize(to) : Vector2.Zero, AimTarget = world.Player.Position + to };
+        };
+    }
+
     /// <summary>
     /// A is the reference and B only changes what is drawn: with either, the simulation is the one of the game
     /// without the settings, step for step, on the shipped levels and on the test scenes.
@@ -132,16 +154,55 @@ public class Action02FairnessTests
             GameWorld reference = World(level, null, seed), tested = World(level, Variant(Base, variant), seed);
             Assert.Null(reference.Fairness);
             Assert.NotNull(tested.Fairness);
+            // On the test scenes the player walks to the guards, so that they do shoot.
+            Func<GameWorld, float, PlayerCommands> walkReference = Walker(levelId), walkTested = Walker(levelId);
+            int enemyShots = 0;
             for (int s = 1; s <= 1800; s++)
             {
-                reference.Step(Dt, Script(reference, s * Dt));
-                tested.Step(Dt, Script(tested, s * Dt));
+                reference.Step(Dt, walkReference(reference, s * Dt));
+                tested.Step(Dt, walkTested(tested, s * Dt));
                 Assert.True(Signature(reference) == Signature(tested), $"{levelId} {variant} seed {seed}: differs at step {s}");
                 Assert.Equal(reference.Events.Count, tested.Events.Count);
+                enemyShots += reference.Events.Count(e => e is ShotFired shot && EnemyShot(shot));
                 reference.ClearEvents();
                 tested.ClearEvents();
             }
+
+            if (Routes.ContainsKey(levelId)) Assert.True(enemyShots > 0, $"{levelId} seed {seed}: the guards must shoot for the check to mean something");
         }
+    }
+
+    /// <summary>
+    /// The same identity where it matters most: a guard that sees the player and shoots. A and B leave every
+    /// step as it is; C does not, which shows that the scene would reveal a difference.
+    /// </summary>
+    [Theory]
+    [InlineData(0f, -200f, "pistol")]
+    [InlineData(0f, -360f, "pistol")]
+    [InlineData(300f, -150f, "smg")]
+    [InlineData(-300f, 40f, "rifle")]
+    [InlineData(120f, 120f, "shotgun")]
+    public void Variants_A_and_B_leave_a_duel_as_it_is(float dx, float dy, string weapon)
+    {
+        LevelDefinition level = Duel(new Vector2(dx, dy), TopDown.Core.Geometry.Geo.RadToDeg(MathF.Atan2(-dy, -dx)), weapon);
+        List<string> Trace(FairnessSettings? settings)
+        {
+            GameWorld world = World(level, settings, seed: 5);
+            var trace = new List<string>();
+            for (int s = 1; s <= 360; s++)
+            {
+                world.Step(Dt, Script(world, s * Dt));
+                trace.Add($"{Signature(world)}|{world.Events.Count}");
+                world.ClearEvents();
+            }
+
+            return trace;
+        }
+
+        List<string> reference = Trace(null);
+        Assert.Equal(reference, Trace(Variant(Base, FairnessVariant.A)));
+        Assert.Equal(reference, Trace(Variant(Base, FairnessVariant.B)));
+        Assert.NotEqual(reference, Trace(Variant(Base, FairnessVariant.C)));
     }
 
     /// <summary>The same check has teeth: C does change what the guards of the hall do.</summary>
@@ -207,20 +268,7 @@ public class Action02FairnessTests
     public void The_view_follows_the_player_position_and_nothing_else(string levelId)
     {
         // The player walks to where the guards are (through the door of the scene), then keeps moving about.
-        Vector2[] route = levelId switch
-        {
-            "a02_hall_crowd" => [At(6f, 14f), At(12f, 14f), At(20f, 14f), At(26f, 8f)],
-            "a02_corridors" => [At(23f, 15f), At(23f, 11f), At(34f, 11f), At(35f, 6f)],
-            _ => [],
-        };
-        int leg = 0;
-        PlayerCommands Walk(GameWorld w, float time)
-        {
-            if (leg >= route.Length) return Script(w, time);
-            Vector2 to = route[leg] - w.Player.Position;
-            if (to.Length() < 10f) leg++;
-            return new PlayerCommands { Move = to.Length() > 0.1f ? Vector2.Normalize(to) : Vector2.Zero, AimTarget = w.Player.Position + to };
-        }
+        Func<GameWorld, float, PlayerCommands> Walk = Walker(levelId);
 
         FairnessSettings settings = Variant(Base, FairnessVariant.C);
         GameWorld world = World(Content.Levels[levelId], settings, seed: 3);
@@ -261,6 +309,39 @@ public class Action02FairnessTests
         Assert.Equal(615f, map.At(6, 14));
         Assert.Equal(400f, map.At(5, 14));
         Assert.Equal(400f, map.At(2, 13));
+    }
+
+    /// <summary>
+    /// A small room along a wide corridor: the corridor is announced around the door of the room and nowhere
+    /// else. The wall between them does not let it through.
+    /// </summary>
+    [Fact]
+    public void A_wider_space_is_never_announced_through_a_wall()
+    {
+        FramingMap map = World(Content.Levels["a02_corridors"], Variant(Base, FairnessVariant.B)).Fairness!.Map;
+        // The room spans tiles 8..16 x 2..8, its door is at (12, 9) and the corridor runs along rows 10..12.
+        Assert.Equal(615f, map.At(12, 9));
+        Assert.Equal(615f, map.At(12, 8));
+        Assert.Equal(615f, map.At(12, 7));
+        Assert.Equal(615f, map.At(11, 8));
+        Assert.Equal(400f, map.At(12, 6));
+        // Along the same wall, away from the door: one tile from the corridor as the crow flies, and still the room's height.
+        foreach (int x in new[] { 8, 9, 10, 14, 15, 16 }) Assert.Equal(400f, map.At(x, 8));
+        for (int x = 8; x <= 16; x++) Assert.Equal(400f, map.RawAt(x, 8));
+    }
+
+    /// <summary>A room is measured in both directions: a corridor three tiles high and forty-six long asks for the widest view.</summary>
+    [Fact]
+    public void A_long_room_asks_for_a_wide_view_even_when_it_is_low()
+    {
+        FairnessSettings settings = Variant(Base, FairnessVariant.B);
+        LevelDefinition level = Hall(Content, 12);
+        // A hall of 12 tiles holds in the nominal view; the same hall stretched to 40 tiles long does not.
+        Assert.Equal(400f, World(level, settings).Fairness!.Map.RawAt(5, 5));
+        LevelDefinition corridor = Copy(level);
+        corridor.Map = corridor.Map.Select(row => row[..1] + new string(row[1], 40) + row[^1..]).ToList();
+        float asked = World(corridor, settings).Fairness!.Map.RawAt(5, 5);
+        Assert.Equal(615f, asked);
     }
 
     [Fact]
@@ -462,6 +543,34 @@ public class Action02FairnessTests
     }
 
     /// <summary>
+    /// While the view widens at a door, the envelope is the one of the view as it stands at that step, never
+    /// the one of the view it is going to: a guard may not aim from where the player does not see yet.
+    /// </summary>
+    [Fact]
+    public void The_envelope_grows_with_the_view_and_not_ahead_of_it()
+    {
+        FairnessSettings settings = Variant(Base, FairnessVariant.C);
+        GameWorld world = World(Content.Levels["a02_hall_empty"], settings);
+        FairnessRuntime fairness = world.Fairness!;
+        Assert.Equal(400f, fairness.Director.ViewHeight);
+        Func<GameWorld, float, PlayerCommands> walk = Walker("a02_hall");
+        int during = 0;
+        for (int s = 1; s <= 600 && fairness.Director.ViewHeight < 615f; s++)
+        {
+            world.Step(Dt, walk(world, s * Dt));
+            world.ClearEvents();
+            if (!fairness.Director.Moving) continue;
+            during++;
+            Assert.True(fairness.Director.ViewHeight < fairness.Director.Goal);
+            Assert.Equal(fairness.Director.ViewHeight / 2f - settings.Engagement.Margin, fairness.EnvelopeHalfSize.Y, 3);
+            Assert.Equal(fairness.Director.ViewHeight * settings.Framing.ReferenceAspect / 2f - settings.Engagement.Margin, fairness.EnvelopeHalfSize.X, 3);
+        }
+
+        Assert.True(during > 20, $"{during} steps seen while the view was widening");
+        Assert.Equal(615f, fairness.Director.ViewHeight);
+    }
+
+    /// <summary>
     /// The rules read neither the mouse nor the far look: wherever the player aims, the guard does the same
     /// thing at the same instants.
     /// </summary>
@@ -603,6 +712,19 @@ public class Action02FairnessTests
         Assert.True(FirstShotFrom(2f, "bat") <= edge, "a melee swing is not a shot to answer");
     }
 
+    /// <summary>The option for point-blank encounters: below a distance, another preparation time applies.</summary>
+    [Fact]
+    public void At_close_range_the_preparation_may_be_shorter()
+    {
+        FairnessSettings settings = Variant(Base, FairnessVariant.C);
+        settings.Engagement.CloseRange = 140f;
+        settings.Engagement.ClosePrepareTime = 0.4f;
+        float near = Play(World(Duel(new Vector2(0f, -100f), 90f), settings), 1.5f).First<ShotFired>(EnemyShot);
+        float far = Play(World(Duel(new Vector2(0f, -200f), 90f), settings), 1.5f).First<ShotFired>(EnemyShot);
+        Assert.InRange(near, 0.4f, 0.4f + 0.03f);
+        Assert.InRange(far, settings.Engagement.PrepareTime, settings.Engagement.PrepareTime + 0.03f);
+    }
+
     [Fact]
     public void Without_the_envelope_only_the_preparation_remains()
     {
@@ -649,9 +771,13 @@ public class Action02FairnessTests
     [Fact]
     public void A_preset_applied_while_playing_replaces_the_rules_and_keeps_the_variant()
     {
-        GameWorld world = World(Duel(Above200, 90f), Variant(Base, FairnessVariant.C));
-        world.Fairness!.Apply(Content.Fairness!.Presets.Single(p => p.Name == "court-400-80").Settings);
-        Assert.Equal(FairnessVariant.C, world.Fairness.Variant);
+        // The world starts in B; the preset, like every setting of the pack, says C: the variant in use stays.
+        GameWorld world = World(Duel(Above200, 90f), Variant(Base, FairnessVariant.B));
+        FairnessSettings preset = Content.Fairness!.Presets.Single(p => p.Name == "court-400-80").Settings;
+        Assert.Equal(FairnessVariant.C, preset.Variant);
+        world.Fairness!.Apply(preset);
+        Assert.Equal(FairnessVariant.B, world.Fairness.Variant);
+        world.Fairness.Variant = FairnessVariant.C;
         Run run = Play(world, 1f);
         Assert.InRange(run.First<ShotFired>(EnemyShot) - run.First<AimStarted>(), 0.4f - 1.5f * Dt, 0.4f + 1.5f * Dt);
     }

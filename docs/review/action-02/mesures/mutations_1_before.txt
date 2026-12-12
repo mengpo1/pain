@@ -1,0 +1,161 @@
+# First run: 30 mutations against the 42 tests written with the prototype. 6 survive.
+M01  KILLED  the envelope is ignored (a guard may aim from anywhere)
+    src/TopDown.Core/Ai/EnemyBrain.cs
+    Failed!  - Failed:     4, Passed:    38, Skipped:     0, Total:    42, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - A_guard_may_answer_a_player_who_fires_from_outside_the_view_when_the_setting_allows_it
+    - An_attacked_guard_may_answer_from_outside_the_view_when_the_setting_allows_it
+    - Every_guard_that_shoots_in_the_reference_also_shoots_under_the_rules
+    - Outside_the_guaranteed_view_the_guard_comes_closer_instead_of_shooting
+M02  KILLED  the first shot does not wait for the preparation
+    src/TopDown.Core/Ai/EnemyBrain.cs
+    Failed!  - Failed:     8, Passed:    34, Skipped:     0, Total:    42, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - A_broken_aim_is_prepared_again
+    - A_preset_applied_while_playing_replaces_the_rules_and_keeps_the_variant
+    - Changing_the_variant_while_playing_takes_effect_at_once
+    - Outside_the_guaranteed_view_the_guard_comes_closer_instead_of_shooting
+    - The_first_shot_waits_for_the_preparation_and_is_announced
+    - The_steady_aim_does_not_follow_a_player_who_moves
+    - Variant_C_plays_differently
+    - Without_the_envelope_only_the_preparation_remains
+M03  KILLED  the aim is never steadied (it follows the target to the end)
+    src/TopDown.Core/Ai/EnemyBrain.cs
+    Failed!  - Failed:     2, Passed:    40, Skipped:     0, Total:    42, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - The_first_shot_waits_for_the_preparation_and_is_announced
+    - The_steady_aim_does_not_follow_a_player_who_moves
+M04  KILLED  the aim is not announced
+    src/TopDown.Core/Ai/EnemyBrain.cs
+    Failed!  - Failed:     5, Passed:    37, Skipped:     0, Total:    42, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - A_broken_aim_is_prepared_again
+    - A_preset_applied_while_playing_replaces_the_rules_and_keeps_the_variant
+    - Changing_the_variant_while_playing_takes_effect_at_once
+    - Outside_the_guaranteed_view_the_guard_comes_closer_instead_of_shooting
+    - The_first_shot_waits_for_the_preparation_and_is_announced
+M05  KILLED  every shot is prepared again (no follow-up at the pace of the weapon)
+    src/TopDown.Core/Ai/EnemyBrain.cs
+    Failed!  - Failed:     1, Passed:    41, Skipped:     0, Total:    42, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - After_the_first_shot_the_weapon_fires_at_its_own_pace
+M06  KILLED  a broken aim is never forgotten
+    src/TopDown.Core/Ai/EnemyBrain.cs
+    Failed!  - Failed:     1, Passed:    41, Skipped:     0, Total:    42, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - A_broken_aim_is_prepared_again
+M07  KILLED  the envelope is centred where the player looks
+    src/TopDown.Core/Ai/EnemyBrain.cs
+    Failed!  - Failed:     8, Passed:    34, Skipped:     0, Total:    42, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Changing_the_variant_while_playing_takes_effect_at_once
+    - Every_guard_that_shoots_in_the_reference_also_shoots_under_the_rules
+    - The_first_shot_waits_for_the_preparation_and_is_announced
+    - The_steady_aim_does_not_follow_a_player_who_moves
+    - Variant_C_plays_differently
+    - Where_the_player_looks_changes_nothing_to_what_the_guard_does(dx: -420, dy: 0)
+    - Where_the_player_looks_changes_nothing_to_what_the_guard_does(dx: 0, dy: -360)
+    - Where_the_player_looks_changes_nothing_to_what_the_guard_does(dx: 300, dy: -150)
+M08  KILLED  the framing widens when an enemy is near
+    src/TopDown.Core/Fairness/FairnessRuntime.cs
+    Failed!  - Failed:     1, Passed:    41, Skipped:     0, Total:    42, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - The_view_follows_the_player_position_and_nothing_else(levelId: "warehouse")
+M09  KILLED  the view narrows without waiting for the hold
+    src/TopDown.Core/Fairness/FramingDirector.cs
+    Failed!  - Failed:     2, Passed:    40, Skipped:     0, Total:    42, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Crossing_back_and_forth_at_a_door_does_not_make_the_view_pump
+    - The_view_widens_at_once_and_narrows_only_after_the_hold
+M10  SURVIVED  the announcement of a wider room goes through walls
+    src/TopDown.Core/Fairness/FramingMap.cs
+    Passed!  - Failed:     0, Passed:    42, Skipped:     0, Total:    42, Duration: 2 s - TopDown.Tests.dll (net10.0)
+M11  KILLED  variant A applies the engagement rules
+    src/TopDown.Core/Fairness/FairnessRuntime.cs
+    Failed!  - Failed:     1, Passed:    41, Skipped:     0, Total:    42, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Changing_the_variant_while_playing_takes_effect_at_once
+M12  SURVIVED  variant B applies the engagement rules
+    src/TopDown.Core/Fairness/FairnessRuntime.cs
+    Passed!  - Failed:     0, Passed:    42, Skipped:     0, Total:    42, Duration: 2 s - TopDown.Tests.dll (net10.0)
+M13  KILLED  the view widens as slowly as it narrows
+    src/TopDown.Core/Fairness/FramingDirector.cs
+    Failed!  - Failed:     1, Passed:    41, Skipped:     0, Total:    42, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - The_view_widens_at_once_and_narrows_only_after_the_hold
+M14  SURVIVED  the envelope uses the view the camera goes to, not the view of the moment
+    src/TopDown.Core/Fairness/FairnessRuntime.cs
+    Passed!  - Failed:     0, Passed:    42, Skipped:     0, Total:    42, Duration: 2 s - TopDown.Tests.dll (net10.0)
+M15  KILLED  the zones written for a level are ignored
+    src/TopDown.Core/Fairness/FramingMap.cs
+    Failed!  - Failed:     1, Passed:    41, Skipped:     0, Total:    42, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - A_zone_written_for_the_level_replaces_the_generic_rule
+M16  KILLED  an attacked guard never answers from outside (return fire ignored)
+    src/TopDown.Core/Ai/EnemyBrain.cs
+    Failed!  - Failed:     1, Passed:    41, Skipped:     0, Total:    42, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - An_attacked_guard_may_answer_from_outside_the_view_when_the_setting_allows_it
+M29  KILLED  a guard never answers the shots of a player who fires from outside (answer ignored)
+    src/TopDown.Core/Ai/EnemyBrain.cs
+    Failed!  - Failed:     1, Passed:    41, Skipped:     0, Total:    42, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - A_guard_may_answer_a_player_who_fires_from_outside_the_view_when_the_setting_allows_it
+M30  KILLED  a guard answers a target that swung a melee weapon as if it had fired
+    src/TopDown.Core/Ai/EnemyBrain.cs
+    Failed!  - Failed:     1, Passed:    41, Skipped:     0, Total:    42, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - A_guard_may_answer_a_player_who_fires_from_outside_the_view_when_the_setting_allows_it
+M17  SURVIVED  the shorter preparation at close range is ignored
+    src/TopDown.Core/Fairness/FairnessRuntime.cs
+    Passed!  - Failed:     0, Passed:    42, Skipped:     0, Total:    42, Duration: 2 s - TopDown.Tests.dll (net10.0)
+M18  KILLED  an aim interrupted outside the chase (target lost, on the floor) is kept
+    src/TopDown.Core/Ai/EnemyBrain.cs
+    Failed!  - Failed:     1, Passed:    41, Skipped:     0, Total:    42, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - A_broken_aim_is_prepared_again
+M19  KILLED  the envelope takes the 16:9 ratio instead of the reference ratio
+    src/TopDown.Core/Fairness/FairnessRuntime.cs
+    Failed!  - Failed:     1, Passed:    41, Skipped:     0, Total:    42, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Outside_the_guaranteed_view_the_guard_comes_closer_instead_of_shooting
+M20  KILLED  the margin of the envelope is ignored
+    src/TopDown.Core/Fairness/FairnessRuntime.cs
+    Failed!  - Failed:     3, Passed:    39, Skipped:     0, Total:    42, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - A_guard_may_answer_a_player_who_fires_from_outside_the_view_when_the_setting_allows_it
+    - An_attacked_guard_may_answer_from_outside_the_view_when_the_setting_allows_it
+    - Outside_the_guaranteed_view_the_guard_comes_closer_instead_of_shooting
+M21  KILLED  a doorway does not bound a room (rooms are measured through open doorways)
+    src/TopDown.Core/Fairness/FramingMap.cs
+    Failed!  - Failed:     3, Passed:    39, Skipped:     0, Total:    42, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - A_room_asks_for_one_height_and_a_wider_room_is_announced_at_its_door
+    - A_zone_written_for_the_level_replaces_the_generic_rule
+    - Crossing_back_and_forth_at_a_door_does_not_make_the_view_pump
+M22  KILLED  the steady aim is locked but the shot follows the target anyway
+    src/TopDown.Core/Ai/EnemyBrain.cs
+    Failed!  - Failed:     1, Passed:    41, Skipped:     0, Total:    42, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - The_steady_aim_does_not_follow_a_player_who_moves
+M23  SURVIVED  applying a preset resets the variant chosen while playing
+    src/TopDown.Core/Fairness/FairnessRuntime.cs
+    Passed!  - Failed:     0, Passed:    42, Skipped:     0, Total:    42, Duration: 2 s - TopDown.Tests.dll (net10.0)
+M24  KILLED  a world gets the experiment even when no pack asks for it (default settings)
+    src/TopDown.Core/World/LevelBuilder.cs
+    Failed!  - Failed:    15, Passed:    27, Skipped:     0, Total:    42, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Shipped_profiles_have_no_fairness_settings(mods:
+    - Variants_A_and_B_play_like_the_game_without_the_settings(levelId: "a02_corridors", variant: A)
+    - Variants_A_and_B_play_like_the_game_without_the_settings(levelId: "a02_corridors", variant: B)
+    - Variants_A_and_B_play_like_the_game_without_the_settings(levelId: "a02_hall", variant: A)
+    - Variants_A_and_B_play_like_the_game_without_the_settings(levelId: "a02_hall_crowd", variant: A)
+    - Variants_A_and_B_play_like_the_game_without_the_settings(levelId: "a02_hall_crowd", variant: B)
+    - Variants_A_and_B_play_like_the_game_without_the_settings(levelId: "demo", variant: A)
+    - Variants_A_and_B_play_like_the_game_without_the_settings(levelId: "demo", variant: B)
+    - Variants_A_and_B_play_like_the_game_without_the_settings(levelId: "first_night", variant: A)
+    - Variants_A_and_B_play_like_the_game_without_the_settings(levelId: "offices", variant: A)
+    - Variants_A_and_B_play_like_the_game_without_the_settings(levelId: "offices", variant: B)
+    - Variants_A_and_B_play_like_the_game_without_the_settings(levelId: "warehouse", variant: A)
+    - Variants_A_and_B_play_like_the_game_without_the_settings(levelId: "warehouse", variant: B)
+M25  KILLED  the framing is not advanced by the simulation
+    src/TopDown.Core/World/GameWorld.cs
+    Failed!  - Failed:     4, Passed:    38, Skipped:     0, Total:    42, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Crossing_back_and_forth_at_a_door_does_not_make_the_view_pump
+    - The_view_follows_the_player_position_and_nothing_else(levelId: "a02_corridors")
+    - The_view_follows_the_player_position_and_nothing_else(levelId: "a02_hall_crowd")
+    - The_view_follows_the_player_position_and_nothing_else(levelId: "warehouse")
+M26  SURVIVED  the room rule ignores the width of a room
+    src/TopDown.Core/Fairness/FramingMap.cs
+    Passed!  - Failed:     0, Passed:    42, Skipped:     0, Total:    42, Duration: 2 s - TopDown.Tests.dll (net10.0)
+M27  KILLED  the view narrows as fast as it widens
+    src/TopDown.Core/Fairness/FramingDirector.cs
+    Failed!  - Failed:     1, Passed:    41, Skipped:     0, Total:    42, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - The_view_widens_at_once_and_narrows_only_after_the_hold
+M28  KILLED  a guard outside the envelope stands still instead of coming closer
+    src/TopDown.Core/Ai/EnemyBrain.cs
+    Failed!  - Failed:     4, Passed:    38, Skipped:     0, Total:    42, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - A_guard_may_answer_a_player_who_fires_from_outside_the_view_when_the_setting_allows_it
+    - An_attacked_guard_may_answer_from_outside_the_view_when_the_setting_allows_it
+    - Every_guard_that_shoots_in_the_reference_also_shoots_under_the_rules
+    - Outside_the_guaranteed_view_the_guard_comes_closer_instead_of_shooting
+tree after the run: ?? docs/review/action-02/

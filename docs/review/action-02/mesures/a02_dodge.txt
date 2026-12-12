@@ -1,0 +1,78 @@
+# Guard above the player, 100 seeds. The player stands, then runs to the right (250 u/s) from 'moveFrom' on.
+# The pistol's bullet flies at 2300 u/s; the revolver hits at once. hitByFirst: runs where the first shot wounds or kills. deaths within 6 s, median time of death among them.
+weapon	distance	variant	preset	moveFrom	firstShot	hitByFirst/100	deaths/100	medianDeath
+pistol	200	A	-	never	0.325	86	100	0.392
+pistol	200	A	-	0.00	0.325	6	100	1.467
+pistol	200	A	-	shot-0.20	0.325	6	100	1.717
+pistol	200	A	-	shot-0.10	0.325	6	100	1.717
+pistol	200	A	-	shot-0.05	0.325	5	100	1.717
+pistol	200	C	base 600/120	never	0.608	86	100	0.675
+pistol	200	C	base 600/120	0.00	0.608	0	100	1.758
+pistol	200	C	base 600/120	shot-0.20	0.608	0	100	2.000
+pistol	200	C	base 600/120	shot-0.10	0.608	0	100	2.000
+pistol	200	C	base 600/120	shot-0.05	0.608	0	100	2.250
+pistol	200	C	steady 0	never	0.608	86	100	0.675
+pistol	200	C	steady 0	0.00	0.608	9	100	1.750
+pistol	200	C	steady 0	shot-0.20	0.608	7	100	2.000
+pistol	200	C	steady 0	shot-0.10	0.608	6	100	2.000
+pistol	200	C	steady 0	shot-0.05	0.608	5	100	2.000
+pistol	200	C	court-400-80	never	0.408	86	100	0.475
+pistol	200	C	court-400-80	0.00	0.408	0	100	1.550
+pistol	200	C	court-400-80	shot-0.20	0.408	0	100	1.800
+pistol	200	C	court-400-80	shot-0.10	0.408	0	100	1.800
+pistol	200	C	court-400-80	shot-0.05	0.408	0	100	2.050
+pistol	200	C	long-800-160	never	0.808	86	100	0.875
+pistol	200	C	long-800-160	0.00	0.808	0	100	1.708
+pistol	200	C	long-800-160	shot-0.20	0.808	0	100	2.200
+pistol	200	C	long-800-160	shot-0.10	0.808	0	100	2.200
+pistol	200	C	long-800-160	shot-0.05	0.808	0	100	2.450
+revolver	200	A	-	never	0.325	97	100	0.325
+revolver	200	A	-	0.00	0.325	88	100	0.325
+revolver	200	A	-	shot-0.20	0.325	94	100	0.325
+revolver	200	A	-	shot-0.10	0.325	96	100	0.325
+revolver	200	A	-	shot-0.05	0.325	97	100	0.325
+revolver	200	C	base 600/120	never	0.608	97	100	0.608
+revolver	200	C	base 600/120	0.00	0.608	0	98	1.167
+revolver	200	C	base 600/120	shot-0.20	0.608	0	100	1.167
+revolver	200	C	base 600/120	shot-0.10	0.608	0	98	1.167
+revolver	200	C	base 600/120	shot-0.05	0.608	48	100	1.167
+revolver	200	C	steady 0	never	0.608	97	100	0.608
+revolver	200	C	steady 0	0.00	0.608	77	100	0.608
+revolver	200	C	steady 0	shot-0.20	0.608	94	100	0.608
+revolver	200	C	steady 0	shot-0.10	0.608	96	100	0.608
+revolver	200	C	steady 0	shot-0.05	0.608	97	100	0.608
+revolver	200	C	court-400-80	never	0.408	97	100	0.408
+revolver	200	C	court-400-80	0.00	0.408	10	100	0.967
+revolver	200	C	court-400-80	shot-0.20	0.408	1	100	0.967
+revolver	200	C	court-400-80	shot-0.10	0.408	1	100	0.967
+revolver	200	C	court-400-80	shot-0.05	0.408	48	100	0.967
+revolver	200	C	long-800-160	never	0.808	97	100	0.808
+revolver	200	C	long-800-160	0.00	0.808	0	98	1.367
+revolver	200	C	long-800-160	shot-0.20	0.808	0	100	1.367
+revolver	200	C	long-800-160	shot-0.10	0.808	0	98	1.367
+revolver	200	C	long-800-160	shot-0.05	0.808	48	100	1.367
+pistol	80	A	-	never	0.325	100	100	0.342
+pistol	80	A	-	0.00	0.325	65	100	0.358
+pistol	80	A	-	shot-0.20	0.325	74	100	0.350
+pistol	80	A	-	shot-0.10	0.325	68	100	0.342
+pistol	80	A	-	shot-0.05	0.325	82	100	0.342
+pistol	80	C	base 600/120	never	0.608	100	100	0.625
+pistol	80	C	base 600/120	0.00	0.608	0	100	0.950
+pistol	80	C	base 600/120	shot-0.20	0.608	0	100	0.908
+pistol	80	C	base 600/120	shot-0.10	0.608	0	100	0.900
+pistol	80	C	base 600/120	shot-0.05	0.608	0	100	0.892
+pistol	80	C	steady 0	never	0.608	100	100	0.625
+pistol	80	C	steady 0	0.00	0.608	51	100	0.675
+pistol	80	C	steady 0	shot-0.20	0.608	75	100	0.633
+pistol	80	C	steady 0	shot-0.10	0.608	68	100	0.625
+pistol	80	C	steady 0	shot-0.05	0.608	82	100	0.625
+pistol	80	C	court-400-80	never	0.408	100	100	0.425
+pistol	80	C	court-400-80	0.00	0.408	0	100	0.725
+pistol	80	C	court-400-80	shot-0.20	0.408	0	100	0.983
+pistol	80	C	court-400-80	shot-0.10	0.408	0	100	0.967
+pistol	80	C	court-400-80	shot-0.05	0.408	0	100	0.692
+pistol	80	C	long-800-160	never	0.808	100	100	0.825
+pistol	80	C	long-800-160	0.00	0.808	0	100	1.175
+pistol	80	C	long-800-160	shot-0.20	0.808	0	100	1.108
+pistol	80	C	long-800-160	shot-0.10	0.808	0	100	1.100
+pistol	80	C	long-800-160	shot-0.05	0.808	0	100	1.092

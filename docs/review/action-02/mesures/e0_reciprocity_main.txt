@@ -1,0 +1,6 @@
+level	pairs	seenBothWays	blockedBothWays	asymmetric
+first_night	115182	39286	74614	1282
+warehouse	259003	98221	159009	1773
+offices	203147	89574	111141	2432
+demo	114279	41317	71787	1175
+arena	43088	20380	22171	537

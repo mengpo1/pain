@@ -1,0 +1,24 @@
+# Guard at its post, player on each walkable tile where the guard has range and line of sight. Body of 10 units inside the frame.
+# A: view 640 x 360 (16:9) / 512 x 384 (4:3). B, C: view of the height the tile asks for. C 'may aim': inside the envelope; 'aim unseen': may aim while outside the view.
+level	rule	sightLines	A off16:9	A off4:3	B off16:9	B off4:3	C mayAim	C mustApproach	C aimUnseen16:9	C aimUnseen4:3
+first_night	Room	146	13	27	0	0	145	1	0	0
+demo	Room	343	79	123	7	38	255	88	0	0
+warehouse	Room	438	188	205	59	67	330	108	0	0
+offices	Room	726	257	297	26	56	621	105	0	0
+a02_hall	Room	876	476	517	166	177	595	281	0	0
+a02_corridors	Room	346	74	81	4	10	314	32	0	0
+TOTAL	Room	2875	1087 (37.8 %)	1250 (43.5 %)	262 (9.1 %)	348 (12.1 %)	2260	615 (21.4 %)	0	0
+first_night	Sight	146	13	27	0	0	145	1	0	0
+demo	Sight	343	79	123	0	7	321	22	0	0
+warehouse	Sight	438	188	205	59	67	330	108	0	0
+offices	Sight	726	257	297	26	56	621	105	0	0
+a02_hall	Sight	876	476	517	166	177	595	281	0	0
+a02_corridors	Sight	346	74	81	4	10	320	26	0	0
+TOTAL	Sight	2875	1087 (37.8 %)	1250 (43.5 %)	255 (8.9 %)	317 (11.0 %)	2332	543 (18.9 %)	0	0
+first_night	None	146	13	27	7	19	111	35	0	0
+demo	None	343	79	123	51	82	216	127	0	0
+warehouse	None	438	188	205	149	167	226	212	0	0
+offices	None	726	257	297	203	258	385	341	0	0
+a02_hall	None	876	476	517	413	517	285	591	0	0
+a02_corridors	None	346	74	81	39	74	234	112	0	0
+TOTAL	None	2875	1087 (37.8 %)	1250 (43.5 %)	862 (30.0 %)	1117 (38.9 %)	1457	1418 (49.3 %)	0	0

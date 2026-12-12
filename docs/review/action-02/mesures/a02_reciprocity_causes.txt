@@ -1,0 +1,6 @@
+level	pairs	asymmetric	asymmetric without door tiles	asymmetric without door tiles and props
+first_night	115182	1282	0	0
+warehouse	259003	1773	0	0
+offices	203147	2432	0	0
+demo	114279	1175	0	0
+arena	43088	537	0	0
