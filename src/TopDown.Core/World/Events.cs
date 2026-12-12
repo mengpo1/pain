@@ -118,3 +118,24 @@ public sealed record LeapStarted(Actor Actor, Actor Target) : GameEvent;
 public sealed record LeapLaunched(Actor Actor, Vector2 Direction) : GameEvent;
 
 public sealed record LeapLanded(Actor Actor, bool HitSomeone) : GameEvent;
+
+// --- ACTION-03 experimental floor rules (only emitted when a pack brings ground.json) ---
+
+/// <summary>A character fell under the floor rules: by which cause, knocked out or conscious.</summary>
+public sealed record ActorFloored(Actor Actor, string Cause, bool KnockedOut, float Seconds) : GameEvent;
+
+/// <summary>A knocked-out character regained consciousness (still on the floor).</summary>
+public sealed record ActorCameTo(Actor Actor) : GameEvent;
+
+/// <summary>A press towards getting up. Not counted: knocked out, or faster than the cadence limit.</summary>
+public sealed record GetUpPress(Actor Actor, float Effort, float Needed, bool Counted) : GameEvent;
+
+/// <summary>The effort to get up is complete: the character starts rising.</summary>
+public sealed record ActorRose(Actor Actor) : GameEvent;
+
+public sealed record StruggleStarted(Actor Attacker, Actor Defender, string Position, float Gauge) : GameEvent;
+
+/// <summary>Presses weighed in one step of a struggle and the gauge after them.</summary>
+public sealed record StruggleExchange(Actor Attacker, Actor Defender, bool AttackerPressed, bool DefenderPressed, float Gauge) : GameEvent;
+
+public sealed record StruggleEnded(Actor Attacker, Actor Defender, Ground.StruggleOutcome Outcome, float Gauge) : GameEvent;

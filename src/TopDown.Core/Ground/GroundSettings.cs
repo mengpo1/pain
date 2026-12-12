@@ -1,0 +1,255 @@
+namespace TopDown.Core.Ground;
+
+/// <summary>
+/// Experimental floor rules (ACTION-03, docs/review/action-03). What floored a character decides
+/// whether it is knocked out or conscious; getting up is an effort made of distinct presses; finishing
+/// off a conscious character is a struggle that both sides press for, on one gauge. The player and
+/// the AI follow the same rules: only where the presses come from differs.
+/// Read from the optional <c>ground.json</c> of a pack. Without that file none of this code runs
+/// and characters get up by themselves as before.
+/// </summary>
+public sealed class GroundSettings
+{
+    /// <summary>False: the file is loaded but the rules are off (the base behaviour, for comparison).</summary>
+    public bool Enabled { get; set; } = true;
+
+    public PressSettings Presses { get; set; } = new();
+
+    /// <summary>
+    /// How each cause of a fall leaves its victim. Keys, most specific first: "method:damageType"
+    /// ("melee:blunt", "melee:unarmed"), then the method alone ("door", "thrown", "melee", "firearm"),
+    /// then "release" (freed from an interrupted execution) and "default".
+    /// </summary>
+    public Dictionary<string, DownCauseSettings> Causes { get; set; } = new();
+
+    public GetUpSettings GetUp { get; set; } = new();
+    public StruggleSettings Struggle { get; set; } = new();
+
+    /// <summary>Coefficients of each position of the attacker ("lateral", "lateralHold", "mounted").</summary>
+    public Dictionary<string, PositionSettings> Positions { get; set; } = new();
+
+    /// <summary>
+    /// Position of each execution animation ("stomp": "lateral"). An animation that is not listed is
+    /// "mounted" when the executioner sits astride its victim and "lateral" otherwise.
+    /// </summary>
+    public Dictionary<string, string> AnimationPositions { get; set; } = new();
+
+    /// <summary>Weight of the attacker's presses by execution weapon id; "default" for the others.</summary>
+    public Dictionary<string, float> WeaponForce { get; set; } = new();
+
+    /// <summary>Per character definition id; "default" for the others. Missing values fall back to it.</summary>
+    public Dictionary<string, ActorGroundSettings> Actors { get; set; } = new();
+
+    public FatigueSettings Fatigue { get; set; } = new();
+    public GroundAiSettings Ai { get; set; } = new();
+
+    public const string Lateral = "lateral";
+    public const string LateralHold = "lateralHold";
+    public const string Mounted = "mounted";
+    public const string DefaultKey = "default";
+    public const string ReleaseCause = "release";
+
+    public PositionSettings Position(string name) =>
+        Positions.TryGetValue(name, out PositionSettings? position) ? position : FallbackPosition;
+
+    public float ForceOf(string weaponId) =>
+        WeaponForce.TryGetValue(weaponId, out float force) ? force
+        : WeaponForce.TryGetValue(DefaultKey, out float fallback) ? fallback : 1f;
+
+    /// <summary>The values of one character, completed with those of "default" and then with neutral ones.</summary>
+    public ActorGroundValues ValuesOf(string actorId)
+    {
+        Actors.TryGetValue(actorId, out ActorGroundSettings? own);
+        Actors.TryGetValue(DefaultKey, out ActorGroundSettings? shared);
+        return new ActorGroundValues(
+            own?.Strength ?? shared?.Strength ?? 1f,
+            own?.Resistance ?? shared?.Resistance ?? 1f,
+            own?.Endurance ?? shared?.Endurance ?? 1f,
+            own?.PressRate ?? shared?.PressRate ?? 3f,
+            own?.Reaction ?? shared?.Reaction ?? 0.3f);
+    }
+
+    private static readonly PositionSettings FallbackPosition = new();
+}
+
+public sealed class PressSettings
+{
+    /// <summary>
+    /// Presses counted per character and per second of simulation, at most. A press that comes sooner
+    /// after the previous counted one is lost (not delayed). 0 = no limit.
+    /// </summary>
+    public float MaxPerSecond { get; set; } = 10f;
+
+    /// <summary>
+    /// Seconds after the player's effort ends during which a press of the struggle key does not also
+    /// attack or interact (the key is shared with those actions by default, and nobody stops mashing at once).
+    /// </summary>
+    public float SwallowAfter { get; set; } = 0.2f;
+}
+
+public sealed class DownCauseSettings
+{
+    /// <summary>Knocked out for a while (true), or on the floor but conscious (false).</summary>
+    public bool KnockedOut { get; set; }
+
+    /// <summary>Seconds knocked out. Null: the knockdown duration of what hit (weapon, thrown weapon, door).</summary>
+    public float? Seconds { get; set; }
+
+    /// <summary>Multiplies the time knocked out.</summary>
+    public float Scale { get; set; } = 1f;
+
+    /// <summary>Multiplies the presses needed to get up after this fall.</summary>
+    public float Effort { get; set; } = 1f;
+
+    /// <summary>
+    /// Threshold: the fall only knocks out when the strength of whoever hit, divided by the resistance
+    /// of the victim, reaches this value. Below it the victim falls conscious. 0 = always knocks out.
+    /// </summary>
+    public float MinForceRatio { get; set; }
+}
+
+public sealed class GetUpSettings
+{
+    /// <summary>Distinct presses a conscious character needs to get up when nobody holds it.</summary>
+    public float Presses { get; set; } = 5f;
+
+    /// <summary>A new fall while already on the floor loses the effort made so far.</summary>
+    public bool ResetOnHit { get; set; } = true;
+
+    /// <summary>Seconds conscious on the floor before presses count (the time of the fall itself).</summary>
+    public float Delay { get; set; }
+
+    /// <summary>Getting up also tires: each press costs endurance and weighs less when tired.</summary>
+    public bool UsesEndurance { get; set; }
+
+    /// <summary>Presses credited towards getting up to a defender that has just broken free.</summary>
+    public float CreditAfterEscape { get; set; }
+}
+
+/// <summary>How a player who attacks lets go of a struggle on purpose.</summary>
+public enum LetGoInput
+{
+    /// <summary>Cannot let go.</summary>
+    None,
+    /// <summary>The pick up / throw button.</summary>
+    Throw,
+    /// <summary>A movement input given after the struggle began (releasing the keys first if they were held).</summary>
+    Move,
+}
+
+public sealed class StruggleSettings
+{
+    /// <summary>False: a conscious victim cannot resist (only the consciousness and get-up rules apply).</summary>
+    public bool Enabled { get; set; } = true;
+
+    /// <summary>How far one press of the attacker moves the gauge, before coefficients (the gauge goes from 0 to 1).</summary>
+    public float AttackerStep { get; set; } = 0.1f;
+
+    /// <summary>How far one press of the defender moves the gauge back, before coefficients.</summary>
+    public float DefenderStep { get; set; } = 0.1f;
+
+    /// <summary>False: a point-blank shot is not contested (the execution by gunshot keeps its rules).</summary>
+    public bool ContestShots { get; set; }
+
+    /// <summary>False: a wounded character (crawling, never gets up) cannot resist.</summary>
+    public bool WoundedStruggle { get; set; }
+
+    public LetGoInput LetGo { get; set; } = LetGoInput.Throw;
+
+    /// <summary>
+    /// Position chosen when the weapon offers several execution animations ("" = any, drawn at random
+    /// as before). For test scenes: "lateral" or "mounted".
+    /// </summary>
+    public string Prefer { get; set; } = "";
+
+    /// <summary>Seconds before an attacker that let go, or was pushed away, may engage again.</summary>
+    public float RetryDelay { get; set; } = 0.5f;
+}
+
+public sealed class PositionSettings
+{
+    /// <summary>Gauge when the struggle begins: 0 = the defender is free, 1 = the attacker finishes.</summary>
+    public float Start { get; set; } = 0.5f;
+
+    /// <summary>Multiplies the attacker's presses.</summary>
+    public float Attacker { get; set; } = 1f;
+
+    /// <summary>Multiplies the defender's presses (higher = easier to break free).</summary>
+    public float Defender { get; set; } = 1f;
+
+    /// <summary>Speed given to the attacker when the defender pushes it away (units/s; walls stop it).</summary>
+    public float PushSpeed { get; set; } = 240f;
+
+    /// <summary>Seconds the attacker stays dazed after being pushed away.</summary>
+    public float Stagger { get; set; } = 0.7f;
+}
+
+public sealed class ActorGroundSettings
+{
+    /// <summary>Weight of this character's presses in a struggle.</summary>
+    public float? Strength { get; set; }
+
+    /// <summary>Divides the weight of the opponent's presses.</summary>
+    public float? Resistance { get; set; }
+
+    /// <summary>Higher = tires more slowly and recovers faster.</summary>
+    public float? Endurance { get; set; }
+
+    /// <summary>Presses per second when the AI controls this character (never above the limit of all characters).</summary>
+    public float? PressRate { get; set; }
+
+    /// <summary>Seconds before the first press of the AI (after coming to, or when a struggle begins).</summary>
+    public float? Reaction { get; set; }
+}
+
+public readonly record struct ActorGroundValues(float Strength, float Resistance, float Endurance, float PressRate, float Reaction);
+
+public sealed class FatigueSettings
+{
+    /// <summary>Endurance (from 1 down to 0) one press of a struggle costs, divided by the character's endurance value.</summary>
+    public float PerPress { get; set; } = 0.03f;
+
+    /// <summary>Weight of a press when exhausted, as a share of a fresh one (1 = fatigue changes nothing).</summary>
+    public float Floor { get; set; } = 0.4f;
+
+    /// <summary>Endurance recovered per second of rest, multiplied by the character's endurance value.</summary>
+    public float Recovery { get; set; } = 0.2f;
+
+    /// <summary>Seconds without pressing before recovering.</summary>
+    public float RestDelay { get; set; } = 0.5f;
+}
+
+public sealed class GroundAiSettings
+{
+    /// <summary>Irregularity of the AI's presses: each interval is longer or shorter by up to this share (0 = metronome).</summary>
+    public float Jitter { get; set; } = 0.15f;
+
+    /// <summary>
+    /// An attacking AI lets go on its own when its endurance falls below this value while the gauge is
+    /// no better for it than at the start. 0 = never lets go.
+    /// </summary>
+    public float LetGoBelowEndurance { get; set; } = 0.15f;
+}
+
+/// <summary>The settings of <c>ground.json</c> and one full set per entry of its <c>presets</c> object.</summary>
+public sealed class GroundCatalog
+{
+    public GroundCatalog(GroundSettings settings, IReadOnlyList<(string Name, GroundSettings Settings)> presets)
+    {
+        Settings = settings;
+        Presets = presets;
+    }
+
+    public GroundSettings Settings { get; }
+    public IReadOnlyList<(string Name, GroundSettings Settings)> Presets { get; }
+
+    public GroundSettings? Preset(string name)
+    {
+        foreach ((string candidate, GroundSettings settings) in Presets)
+        {
+            if (string.Equals(candidate, name, StringComparison.OrdinalIgnoreCase)) return settings;
+        }
+
+        return null;
+    }
+}

@@ -9,6 +9,66 @@ namespace TopDown.Content;
 /// </summary>
 internal static class ContentValidator
 {
+    /// <summary>Experimental floor rules (ACTION-03): values that would stall or break a struggle, unknown names.</summary>
+    private static void ValidateGround(TopDown.Core.Ground.GroundSettings ground, DefinitionSet defs, DiagnosticList d, string source)
+    {
+        if (ground.Presses.MaxPerSecond < 0f) d.Error(source, "'presses.maxPerSecond' must be 0 (no limit) or more.");
+        if (ground.Presses.SwallowAfter < 0f) d.Error(source, "'presses.swallowAfter' must be 0 or more.");
+        if (ground.GetUp.Presses <= 0f) d.Error(source, "'getUp.presses' must be > 0.");
+        if (ground.GetUp.Delay < 0f) d.Error(source, "'getUp.delay' must be 0 or more.");
+        if (ground.Struggle.AttackerStep <= 0f || ground.Struggle.DefenderStep <= 0f)
+            d.Error(source, "'struggle.attackerStep' and 'struggle.defenderStep' must be > 0.");
+        if (ground.Fatigue.Floor is < 0f or > 1f) d.Error(source, "'fatigue.floor' must be between 0 and 1.");
+        if (ground.Fatigue.PerPress < 0f || ground.Fatigue.Recovery < 0f || ground.Fatigue.RestDelay < 0f)
+            d.Error(source, "'fatigue' values must be 0 or more.");
+        if (ground.Ai.Jitter is < 0f or > 0.9f) d.Error(source, "'ai.jitter' must be between 0 and 0.9.");
+        if (ground.Ai.LetGoBelowEndurance is < 0f or > 1f) d.Error(source, "'ai.letGoBelowEndurance' must be between 0 and 1.");
+
+        string[] methods = Enum.GetNames<TopDown.Core.World.HitMethod>().Select(n => n.ToLowerInvariant()).ToArray();
+        foreach ((string key, var cause) in ground.Causes)
+        {
+            string method = key.Split(':')[0];
+            if (key is not (TopDown.Core.Ground.GroundSettings.DefaultKey or TopDown.Core.Ground.GroundSettings.ReleaseCause) && !methods.Contains(method))
+                d.Error(source, $"'causes.{key}': unknown cause. Use a method ({string.Join(", ", methods)}), 'method:damageType', 'release' or 'default'.");
+            if (cause.Seconds is < 0f || cause.Scale < 0f) d.Error(source, $"'causes.{key}': 'seconds' and 'scale' must be 0 or more.");
+            if (cause.Effort <= 0f) d.Error(source, $"'causes.{key}.effort' must be > 0.");
+            if (cause.MinForceRatio < 0f) d.Error(source, $"'causes.{key}.minForceRatio' must be 0 or more.");
+        }
+
+        foreach ((string name, var position) in ground.Positions)
+        {
+            if (position.Start is <= 0f or >= 1f) d.Error(source, $"'positions.{name}.start' must be between 0 and 1, both excluded.");
+            if (position.Attacker <= 0f || position.Defender <= 0f) d.Error(source, $"'positions.{name}': 'attacker' and 'defender' must be > 0.");
+            if (position.PushSpeed < 0f || position.Stagger < 0f) d.Error(source, $"'positions.{name}': 'pushSpeed' and 'stagger' must be 0 or more.");
+        }
+
+        foreach ((string animation, string position) in ground.AnimationPositions)
+        {
+            if (!Enum.TryParse(animation, ignoreCase: true, out ExecutionAnimation _))
+                d.Error(source, $"'animationPositions.{animation}': unknown execution animation.");
+            if (!ground.Positions.ContainsKey(position))
+                d.Error(source, $"'animationPositions.{animation}': no position '{position}' in 'positions'.");
+        }
+
+        if (ground.Struggle.Prefer.Length > 0 && !ground.Positions.ContainsKey(ground.Struggle.Prefer))
+            d.Error(source, $"'struggle.prefer': no position '{ground.Struggle.Prefer}' in 'positions'.");
+        foreach ((string weapon, float force) in ground.WeaponForce)
+        {
+            if (force <= 0f) d.Error(source, $"'weaponForce.{weapon}' must be > 0.");
+            if (weapon != TopDown.Core.Ground.GroundSettings.DefaultKey && !defs.Weapons.ContainsKey(weapon))
+                d.Warning(source, $"'weaponForce.{weapon}': no such weapon.");
+        }
+
+        foreach ((string actor, var values) in ground.Actors)
+        {
+            if (actor != TopDown.Core.Ground.GroundSettings.DefaultKey && !defs.Actors.ContainsKey(actor))
+                d.Warning(source, $"'actors.{actor}': no such character.");
+            if (values.Strength is <= 0f || values.Resistance is <= 0f || values.Endurance is <= 0f)
+                d.Error(source, $"'actors.{actor}': 'strength', 'resistance' and 'endurance' must be > 0.");
+            if (values.PressRate is < 0f || values.Reaction is < 0f) d.Error(source, $"'actors.{actor}': 'pressRate' and 'reaction' must be 0 or more.");
+        }
+    }
+
     public static void Validate(ContentDatabase content)
     {
         DiagnosticList d = content.Diagnostics;
@@ -17,6 +77,11 @@ internal static class ContentValidator
 
         ValidateGame(content, d);
         ValidateAnimations(content.Assets, d);
+        if (content.Ground is { } ground)
+        {
+            ValidateGround(ground.Settings, defs, d, ContentLoader.GroundFile);
+            foreach ((string name, var preset) in ground.Presets) ValidateGround(preset, defs, d, $"{ContentLoader.GroundFile} (preset {name})");
+        }
 
         foreach (WeaponDefinition weapon in defs.Weapons.Values)
         {

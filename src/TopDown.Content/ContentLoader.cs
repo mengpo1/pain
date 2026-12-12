@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using TopDown.Content.Json;
 using TopDown.Core.Definitions;
+using TopDown.Core.Ground;
 
 namespace TopDown.Content;
 
@@ -55,6 +56,7 @@ public static class ContentLoader
         var assets = new AssetCatalog();
         var locales = new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
         var game = new JsonObject(ContentJson.NodeOptions);
+        JsonObject? ground = null;
 
         foreach (ContentPack pack in packs)
         {
@@ -63,7 +65,11 @@ public static class ContentLoader
             LoadLocales(pack, locales, diagnostics);
             if (ReadJson(Path.Combine(pack.RootDirectory, "game.json"), diagnostics, optional: true) is JsonObject gameNode)
                 ContentJson.Merge(game, gameNode);
+            if (ReadJson(Path.Combine(pack.RootDirectory, GroundFile), diagnostics, optional: true) is JsonObject groundNode)
+                ContentJson.Merge(ground ??= new JsonObject(ContentJson.NodeOptions), groundNode);
         }
+
+        GroundCatalog? groundCatalog = ground is null ? null : BuildGround(ground, diagnostics);
 
         GameSettings settings = TryDeserialize<GameSettings>(game, "game.json", diagnostics) ?? new GameSettings();
         var definitions = new DefinitionSet(
@@ -72,7 +78,10 @@ public static class ContentLoader
             store.Build<TileDefinition>("tile", (d, id) => d.Id = id),
             store.Build<DoorDefinition>("door", (d, id) => d.Id = id),
             store.Build<ModifierDefinition>("modifier", (d, id) => d.Id = id),
-            settings.Rules);
+            settings.Rules)
+        {
+            Ground = groundCatalog?.Settings,
+        };
 
         var database = new ContentDatabase(
             packs,
@@ -83,10 +92,45 @@ public static class ContentLoader
             assets,
             locales.ToDictionary(pair => pair.Key, pair => (IReadOnlyDictionary<string, string>)pair.Value, StringComparer.OrdinalIgnoreCase),
             settings,
-            diagnostics);
+            diagnostics)
+        {
+            Ground = groundCatalog,
+        };
 
         ContentValidator.Validate(database);
         return database;
+    }
+
+    /// <summary>Optional file of a pack: the experimental floor rules (ACTION-03).</summary>
+    public const string GroundFile = "ground.json";
+
+    /// <summary>
+    /// The merged <c>ground.json</c>: the settings, then one full set per entry of its <c>presets</c>
+    /// object (the settings with that entry's changes merged in).
+    /// </summary>
+    private static GroundCatalog? BuildGround(JsonObject merged, DiagnosticList diagnostics)
+    {
+        JsonObject? presets = merged["presets"] as JsonObject;
+        if (merged["presets"] is not null and not JsonObject) diagnostics.Error(GroundFile, "'presets' must be an object.");
+        merged.Remove("presets");
+        GroundSettings? settings = TryDeserialize<GroundSettings>(merged, GroundFile, diagnostics);
+        if (settings is null) return null;
+        var variations = new List<(string, GroundSettings)>();
+        foreach ((string name, JsonNode? changes) in presets ?? [])
+        {
+            if (changes is not JsonObject patch)
+            {
+                diagnostics.Error(GroundFile, $"Preset '{name}' must be an object.");
+                continue;
+            }
+
+            var full = (JsonObject)merged.DeepClone();
+            ContentJson.Merge(full, patch);
+            if (TryDeserialize<GroundSettings>(full, $"{GroundFile} (preset {name})", diagnostics) is { } variation)
+                variations.Add((name, variation));
+        }
+
+        return new GroundCatalog(settings, variations);
     }
 
     /// <summary>Reads a manifest; returns null (with a diagnostic) if it is missing or invalid.</summary>

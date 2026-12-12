@@ -41,6 +41,12 @@ public sealed class ContentDatabase
     public GameSettings Game { get; }
     public DiagnosticList Diagnostics { get; }
 
+    /// <summary>
+    /// Experimental floor rules (ACTION-03) with their presets; null unless a loaded pack has a
+    /// <c>ground.json</c>.
+    /// </summary>
+    public TopDown.Core.Ground.GroundCatalog? Ground { get; init; }
+
     /// <summary>Levels that failed validation and must not be started.</summary>
     public HashSet<string> InvalidLevels { get; } = new();
 

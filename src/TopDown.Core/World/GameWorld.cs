@@ -3,6 +3,7 @@ using TopDown.Core.Ai;
 using TopDown.Core.Definitions;
 using TopDown.Core.Gameplay;
 using TopDown.Core.Geometry;
+using TopDown.Core.Ground;
 
 namespace TopDown.Core.World;
 
@@ -50,6 +51,7 @@ public sealed class GameWorld
         Objectives = new ObjectiveTracker(level.Objectives);
         Score = new ScoreTracker(definitions.Rules.Score);
         Triggers = new TriggerSystem(level.Triggers);
+        Ground = definitions.Ground is { Enabled: true } ground ? new GroundSystem(this, ground, seed) : null;
         Player = null!;
     }
 
@@ -68,6 +70,9 @@ public sealed class GameWorld
     public ObjectiveTracker Objectives { get; }
     public ScoreTracker Score { get; }
     public TriggerSystem Triggers { get; }
+
+    /// <summary>Experimental ACTION-03 floor rules; null unless the definitions bring them, enabled.</summary>
+    public GroundSystem? Ground { get; }
 
     /// <summary>What the player carries (spare ammunition, medkits, mission items).</summary>
     public Inventory Inventory { get; } = new();
@@ -112,6 +117,7 @@ public sealed class GameWorld
         DeliverNoises();
         foreach (Actor actor in _actors) actor.Brain?.Update(dt);
 
+        Ground?.Update(dt);
         Combat.UpdateMeleeAttacks();
         Combat.UpdateExecutions(dt);
         Combat.UpdateWounds();
@@ -152,6 +158,14 @@ public sealed class GameWorld
         {
             player.MoveIntent = Vector2.Zero;
             return;
+        }
+
+        if (Ground is { } ground && ground.TakePlayerInput(player, commands, out bool letGo))
+        {
+            // The press was an effort on the floor or in a struggle: it does not also attack or interact.
+            _attackBuffer = 0f;
+            _interactBuffer = 0f;
+            if (letGo) _pickupBuffer = 0f;
         }
 
         Vector2 move = Geo.ClampLength(commands.Move, 1f);

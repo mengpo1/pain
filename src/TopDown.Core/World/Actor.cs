@@ -167,6 +167,12 @@ public sealed class Actor
 
     public EnemyBrain? Brain { get; internal set; }
 
+    /// <summary>
+    /// Floor state under the experimental ACTION-03 rules (<see cref="Ground.GroundSystem"/>); null as
+    /// long as those rules never applied to this character.
+    /// </summary>
+    public Ground.GroundState? Ground { get; internal set; }
+
     /// <summary>Distance travelled, used to animate legs.</summary>
     public float DistanceWalked { get; internal set; }
 
@@ -409,6 +415,13 @@ public sealed class Actor
                 StateTimer -= dt;
                 if (StateTimer <= 0f)
                 {
+                    if (Ground is { ByEffort: true })
+                    {
+                        // ACTION-03 rules: nobody gets up by itself, see Rise.
+                        StateTimer = 0f;
+                        break;
+                    }
+
                     SetState(ActorState.GettingUp);
                     StateTimer = Definition.GetUpDuration;
                 }
@@ -426,6 +439,14 @@ public sealed class Actor
                 }
                 break;
         }
+    }
+
+    /// <summary>Leaves the floor now: the effort to get up is complete (ACTION-03 rules).</summary>
+    internal void Rise()
+    {
+        if (State != ActorState.KnockedDown) return;
+        SetState(ActorState.GettingUp);
+        StateTimer = Definition.GetUpDuration;
     }
 
     /// <summary>Shortest time on the floor after an interrupted execution.</summary>

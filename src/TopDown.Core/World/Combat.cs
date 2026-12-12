@@ -318,6 +318,7 @@ public sealed class CombatSystem
             if (Rules.DropWeaponOnKnockdown) DropWeapon(target, hit.Direction * 60f);
             _world.AddEvent(new ActorKnockedDown(target, hit.Source, hit.Method));
             _world.OnActorKnockedDown(target, hit);
+            _world.Ground?.OnKnockedDown(target, hit);
             return;
         }
 
@@ -724,6 +725,7 @@ public sealed class CombatSystem
     {
         if (!Rules.Execution.Enabled || !actor.IsFreeToAct) return false;
         if (!actor.IsPlayer && !Rules.Execution.EnemiesCanExecute) return false;
+        if (_world.Ground is { } ground && !ground.MayExecute(actor)) return false;
         if (FindExecutionTarget(actor) is not { } victim) return false;
 
         WeaponDefinition weapon = CurrentWeapon(actor);
@@ -744,6 +746,7 @@ public sealed class CombatSystem
         bool canShoot = weapon.Execution.Mode == ExecutionMode.Shot && actor.Weapon is { Definition.IsFirearm: true } gun
             && gun.Definition == weapon && (!gun.IsEmpty || (!actor.IsPlayer && Rules.EnemiesHaveInfiniteAmmo));
         var usable = animations.Where(a => a != ExecutionAnimation.Shoot || canShoot).ToList();
+        if (_world.Ground is { } ground) usable = ground.Preferred(usable);
         if (usable.Count == 0) return canShoot ? ExecutionAnimation.Shoot : ExecutionAnimation.Smash;
         return usable.Count == 1 ? usable[0] : usable[_world.Random.Next(usable.Count)];
     }
@@ -835,6 +838,8 @@ public sealed class CombatSystem
             ExecutionDefinition execution = weapon.Execution;
             float scale = ExecutionTimeScale(actor);
             if (actor.ExecutionElapsed < actor.NextStrikeAt) continue;
+            // ACTION-03 rules: a conscious victim resists, the struggle's gauge decides (see GroundSystem).
+            if (_world.Ground is { } ground && ground.Contests(actor, victim)) continue;
 
             bool manual = actor.IsPlayer && execution.StrikeOnInput;
             bool idleTooLong = actor.ExecutionElapsed >= MathF.Max(actor.NextStrikeAt, actor.LastStrikeAt + execution.AutoStrikeDelay * scale);
@@ -872,6 +877,29 @@ public sealed class CombatSystem
 
         actor.FinishExecution(execution.Recovery * scale);
         ApplyHit(victim, new Hit(1_000_000f, "execution", false, 0f, direction, 40f, actor, HitMethod.Execution, weapon));
+    }
+
+    /// <summary>Time an executioner needs to get into position before its first blow.</summary>
+    internal float ExecutionWindUp(Actor actor) =>
+        (actor.ExecutionWeapon?.Execution.WindUp ?? 0f) * ExecutionTimeScale(actor);
+
+    /// <summary>A blow of a contested execution: the victim parries it, it only shows and sounds (ACTION-03 rules).</summary>
+    internal void ContestedBlow(Actor actor)
+    {
+        if (actor.State != ActorState.Executing || actor.ExecutionFinished) return;
+        actor.ExecutionStrikesDone++;
+        actor.LastStrikeAt = actor.ExecutionElapsed;
+        actor.LastAttackTime = _world.Time;
+    }
+
+    /// <summary>The attacker won the struggle: the final blow, by the usual rules of its weapon (ACTION-03 rules).</summary>
+    internal void FinishContested(Actor actor)
+    {
+        if (actor.State != ActorState.Executing || actor.ExecutionFinished) return;
+        if (actor.ExecutionTarget is not { } victim || actor.ExecutionWeapon is not { } weapon) return;
+        actor.ExecutionStrikesDone = Math.Max(actor.ExecutionStrikesDone, actor.ExecutionStrikesNeeded - 1);
+        Vector2 toVictim = ExecutionPose.HeadOf(victim) - actor.Position;
+        Strike(actor, victim, weapon, Geo.NormalizeOrZero(toVictim), ExecutionTimeScale(actor));
     }
 
     /// <summary>
