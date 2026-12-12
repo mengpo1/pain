@@ -573,6 +573,36 @@ public class Action02FairnessTests
         Assert.True(FirstShotFrom(3f) > 615f / 2f - 48f + 2f);
     }
 
+    /// <summary>
+    /// The option against shooting guards from where they may not shoot back: a player who fires a firearm may be
+    /// answered from outside the view for a while. Swinging a bat from afar gives no such right.
+    /// </summary>
+    [Fact]
+    public void A_guard_may_answer_a_player_who_fires_from_outside_the_view_when_the_setting_allows_it()
+    {
+        float FirstShotFrom(float answer, string playerWeapon)
+        {
+            LevelDefinition level = Duel(new Vector2(0f, -360f), 90f);
+            level.Player.WeaponId = playerWeapon;
+            FairnessSettings settings = Variant(Base, FairnessVariant.C);
+            settings.Engagement.AnswerShotsTime = answer;
+            GameWorld world = World(level, settings);
+            Actor guard = world.Actors.First(a => !a.IsPlayer);
+            float distance = float.NaN;
+            // The player attacks away from the guard, so that nothing it does can hit it.
+            Play(world, 3f, (w, _) => new PlayerCommands { AimTarget = w.Player.Position + new Vector2(0f, 200f), AttackPressed = true, AttackHeld = true }, (w, _) =>
+            {
+                if (float.IsNaN(distance) && w.Projectiles.Any(p => p.Owner == guard)) distance = MathF.Abs(guard.Position.Y - w.Player.Position.Y);
+            });
+            return distance;
+        }
+
+        float edge = 615f / 2f - 48f + 2f;
+        Assert.True(FirstShotFrom(0f, "pistol") <= edge, "without the setting the guard walks in first");
+        Assert.True(FirstShotFrom(2f, "pistol") > edge, "with the setting it answers from where it stands");
+        Assert.True(FirstShotFrom(2f, "bat") <= edge, "a melee swing is not a shot to answer");
+    }
+
     [Fact]
     public void Without_the_envelope_only_the_preparation_remains()
     {

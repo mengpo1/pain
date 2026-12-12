@@ -546,7 +546,9 @@ public sealed class EnemyBrain
         Fairness.EngagementSettings rules = fairness.Settings.Engagement;
         _aimUpdated = true;
         _returnFire = MathF.Max(0f, _returnFire - dt);
-        bool inside = _returnFire > 0f || fairness.MayEngage(_self.Position, target.Position);
+        bool answering = rules.AnswerShotsTime > 0f && target.Weapon is { Definition.IsFirearm: true }
+            && _world.Time - target.LastAttackTime <= rules.AnswerShotsTime;
+        bool inside = _returnFire > 0f || answering || fairness.MayEngage(_self.Position, target.Position);
         if (distance > preferred || _blockedShotTime > BlockedShotPatience || !inside)
             MoveTo(target.Position, _self.Definition.RunSpeed, dt, faceMovement: false);
         else Stop();

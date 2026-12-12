@@ -30,7 +30,9 @@
     "closeRange": 0,
     "closePrepareTime": 0.6,
     "aimGrace": 0.25,
-    "returnFireTime": 0
+    // Seconds an enemy may answer from outside the envelope: after being hit, and after its target fired a firearm.
+    "returnFireTime": 0,
+    "answerShotsTime": 0
   },
 
   "cues": {
@@ -66,6 +68,7 @@
     "long-800-160": { "engagement": { "prepareTime": 0.8, "steadyTime": 0.16 } },
     "proche-rapide": { "engagement": { "closeRange": 140, "closePrepareTime": 0.32 } },
     "riposte-3s": { "engagement": { "returnFireTime": 3 } },
+    "riposte-au-tir": { "engagement": { "answerShotsTime": 2 } },
     "sans-enveloppe": { "engagement": { "envelope": false } },
     "sans-preparation": { "engagement": { "prepareTime": 0, "steadyTime": 0 } },
     "regle-vue": { "framing": { "genericRule": "sight" } },

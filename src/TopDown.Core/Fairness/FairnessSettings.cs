@@ -158,6 +158,13 @@ public sealed class EngagementSettings
     /// preparation (0: never).
     /// </summary>
     public float ReturnFireTime { get; set; }
+
+    /// <summary>
+    /// Seconds during which an enemy may answer, from outside the envelope and still after its preparation, a
+    /// target that holds a firearm and has just fired it (0: never). Who opens fire from afar is shot back
+    /// from afar.
+    /// </summary>
+    public float AnswerShotsTime { get; set; }
 }
 
 /// <summary>How the aim preparation shows and sounds. Asset ids, all replaceable.</summary>
