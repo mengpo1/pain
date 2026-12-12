@@ -26,6 +26,12 @@ public sealed class DefinitionSet
     public IReadOnlyDictionary<string, ModifierDefinition> Modifiers { get; }
     public GameRules Rules { get; }
 
+    /// <summary>
+    /// Experimental framing and engagement settings (ACTION-02). Null unless a loaded pack brings them: none
+    /// of that code runs then.
+    /// </summary>
+    public Fairness.FairnessSettings? Fairness { get; init; }
+
     public WeaponDefinition Weapon(string id) => Find(Weapons, id, "weapon");
     public ActorDefinition Actor(string id) => Find(Actors, id, "actor");
     public TileDefinition Tile(string id) => Find(Tiles, id, "tile");

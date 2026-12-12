@@ -3,6 +3,7 @@ using Microsoft.Xna.Framework.Graphics;
 using TopDown.Content;
 using TopDown.Core.Ai;
 using TopDown.Core.Definitions;
+using TopDown.Core.Fairness;
 using TopDown.Core.Geometry;
 using TopDown.Core.World;
 using TopDown.Desktop.Audio;
@@ -97,6 +98,7 @@ public sealed class PlayScreen : Screen
         _paused = false;
         _lockTarget = null;
         _pending = default;
+        ApplyFairnessChoices();
         Vector2 player = WorldRenderer.ToXna(_world.Player.Position);
         _aimWorld = player + new Vector2(MathF.Cos(_world.Player.Facing), MathF.Sin(_world.Player.Facing)) * 50f;
         UpdateViewport();
@@ -137,6 +139,7 @@ public sealed class PlayScreen : Screen
             return;
         }
 
+        HandleFairnessKeys();
         GatherCommands();
         float frame = MathF.Min(dt, MaxFrameTime);
         // Hitstop: the simulation freezes for a few milliseconds on strong impacts. Inputs keep
@@ -356,6 +359,12 @@ public sealed class PlayScreen : Screen
             case EnemyAlerted alerted:
                 Audio.Play(alerted.Enemy.Definition.Sounds.Alert, alerted.Enemy.Position, volume: 0.6f);
                 break;
+            case AimStarted aim when _world.Fairness is { } fairness:
+                Audio.Play(fairness.Settings.Cues.AimSound, aim.Enemy.Position, volume: fairness.Settings.Cues.AimSoundVolume);
+                break;
+            case AimSteadied steadied when _world.Fairness is { } fairness:
+                Audio.Play(fairness.Settings.Cues.SteadySound, steadied.Enemy.Position, volume: fairness.Settings.Cues.SteadySoundVolume);
+                break;
             case ItemCollected collected:
                 // Boxes of ammunition and medkits are announced by their loot.
                 if (collected.Item.Definition.Loot.Count > 0) break;
@@ -469,7 +478,107 @@ public sealed class PlayScreen : Screen
     private void UpdateViewport()
     {
         Rectangle bounds = Host.GraphicsDevice.Viewport.Bounds;
+        if (_world.Fairness is { FramingActive: true } fairness)
+        {
+            // The framing is simulation state: the camera only draws it, between two steps.
+            FramingDirector director = fairness.Director;
+            float viewHeight = MathHelper.Lerp(director.PreviousViewHeight, director.ViewHeight, Math.Clamp(_accumulator / Step, 0f, 1f));
+            _camera.SetViewport(bounds.Width, bounds.Height, Session.Content.Game.Camera, Host.Settings.Zoom, _post.Settings.PixelArt,
+                viewHeight, Host.Fairness.PixelZoom ?? fairness.Settings.Framing.PixelZoom);
+            return;
+        }
+
         _camera.SetViewport(bounds.Width, bounds.Height, Session.Content.Game.Camera, Host.Settings.Zoom, _post.Settings.PixelArt);
+    }
+
+    // ------------------------------------------------------------------ framing experiment (ACTION-02)
+
+    /// <summary>Gives the new world the preset and the variant chosen so far.</summary>
+    private void ApplyFairnessChoices()
+    {
+        if (_world.Fairness is not { } fairness || Session.Content.Fairness is not { } catalog) return;
+        FairnessChoices choices = Host.Fairness;
+        if (choices.Preset >= catalog.Presets.Count) choices.Preset = -1;
+        FairnessSettings settings = choices.Preset >= 0 ? catalog.Presets[choices.Preset].Settings : catalog.Settings;
+        if (!ReferenceEquals(settings, fairness.Settings)) fairness.Apply(settings);
+        fairness.Variant = choices.Variant ?? settings.Variant;
+    }
+
+    /// <summary>1, 2, 3: variant A, B, C. 4: next pixel zoom. 5: next preset. 0: label on or off.</summary>
+    private void HandleFairnessKeys()
+    {
+        if (_world.Fairness is not { } fairness || Session.Content.Fairness is not { } catalog) return;
+        FairnessChoices choices = Host.Fairness;
+        if (Input.KeyPressed(Microsoft.Xna.Framework.Input.Keys.D1)) choices.Variant = FairnessVariant.A;
+        if (Input.KeyPressed(Microsoft.Xna.Framework.Input.Keys.D2)) choices.Variant = FairnessVariant.B;
+        if (Input.KeyPressed(Microsoft.Xna.Framework.Input.Keys.D3)) choices.Variant = FairnessVariant.C;
+        if (Input.KeyPressed(Microsoft.Xna.Framework.Input.Keys.D0)) choices.ShowLabel = !choices.ShowLabel;
+        if (Input.KeyPressed(Microsoft.Xna.Framework.Input.Keys.D4))
+        {
+            PixelZoomMode[] modes = Enum.GetValues<PixelZoomMode>();
+            PixelZoomMode current = choices.PixelZoom ?? fairness.Settings.Framing.PixelZoom;
+            choices.PixelZoom = modes[(Array.IndexOf(modes, current) + 1) % modes.Length];
+        }
+
+        if (Input.KeyPressed(Microsoft.Xna.Framework.Input.Keys.D5) && catalog.Presets.Count > 0)
+        {
+            choices.Preset = choices.Preset + 1 >= catalog.Presets.Count ? -1 : choices.Preset + 1;
+            // A preset may come with its own variant: it applies unless one was chosen by hand.
+        }
+
+        FairnessVariant before = fairness.Variant;
+        ApplyFairnessChoices();
+        if (fairness.Variant != before) Log.Info($"Fairness variant {fairness.Variant} at {_world.Time:0.00} s.");
+    }
+
+    /// <summary>What is being compared, in one line at the top of the screen.</summary>
+    private void DrawFairnessLabel(SpriteBatch batch, Rectangle screen)
+    {
+        if (_world.Fairness is not { } fairness || Session.Content.Fairness is not { } catalog) return;
+        if (!Host.Fairness.ShowLabel || !fairness.Settings.ShowLabel) return;
+        string preset = Host.Fairness.Preset >= 0 ? catalog.Presets[Host.Fairness.Preset].Name : "base";
+        float viewHeight = fairness.FramingActive ? fairness.Director.ViewHeight : Session.Content.Game.Camera.ViewHeight;
+        string text = FormattableString.Invariant(
+            $"ACTION-02  {fairness.Variant}  [{preset}]  {_camera.PixelZoom.ToString().ToLowerInvariant()} x{_camera.Zoom:0.00}  {viewHeight:0}");
+        Session.Ui.Text(batch, text, new Vector2(screen.Width * 0.5f, 6f * Session.Ui.Scale), 14f, Color.White * 0.8f, Align.Center, shadow: 1f);
+    }
+
+    /// <summary>
+    /// The aim preparation of the enemies, drawn in the world: a short line from the weapon that grows with the
+    /// preparation and a glint on it, both brighter once the aim has steadied.
+    /// </summary>
+    private void DrawAimCues(SpriteBatch batch, float alpha)
+    {
+        if (_world.Fairness is not { EngagementActive: true } fairness) return;
+        AimCueSettings cues = fairness.Settings.Cues;
+        if (cues.AimLineLength <= 0f && !cues.Glint) return;
+        Color color = ColorParser.Parse(cues.Color, Color.White);
+        bool begun = false;
+        foreach (Actor actor in _world.Actors)
+        {
+            if (actor.Brain is not { IsAiming: true } brain || !actor.IsAlive || !IsVisible(actor)) continue;
+            if (!begun)
+            {
+                batch.Begin(SpriteSortMode.Deferred, BlendState.Additive, SamplerState.PointClamp, null, RasterizerState.CullNone, null, _camera.SceneTransform);
+                begun = true;
+            }
+
+            Vector2 position = WorldRenderer.ToXna(NVector2.Lerp(actor.PreviousPosition, actor.Position, alpha));
+            var direction = new Vector2(MathF.Cos(actor.Facing), MathF.Sin(actor.Facing));
+            Vector2 muzzle = position + direction * (actor.Weapon?.Definition.MuzzleDistance ?? actor.Radius);
+            float progress = brain.AimProgress;
+            float strength = brain.IsAimSteady ? 1f : 0.3f + 0.5f * progress;
+            if (cues.AimLineLength > 0f)
+                Primitives.Line(batch, Session.Assets.Pixel, muzzle, muzzle + direction * cues.AimLineLength * (0.35f + 0.65f * progress), color * strength, brain.IsAimSteady ? 2f : 1f);
+            if (cues.Glint)
+            {
+                float size = brain.IsAimSteady ? 5f : 2f + 2f * progress;
+                Primitives.FillRect(batch, Session.Assets.Pixel, muzzle - new Vector2(size, 0.5f), new Vector2(size * 2f, 1f), color * strength);
+                Primitives.FillRect(batch, Session.Assets.Pixel, muzzle - new Vector2(0.5f, size), new Vector2(1f, size * 2f), color * strength);
+            }
+        }
+
+        if (begun) batch.End();
     }
 
     public override void Draw(SpriteBatch batch, float dt)
@@ -478,6 +587,7 @@ public sealed class PlayScreen : Screen
         UpdateVisibility();
         _post.BeginScene(Backdrop(), _camera);
         _renderer.Draw(batch, _world, _camera, _effects, _gore, alpha, _time, _isVisible, _flashAmount);
+        DrawAimCues(batch, alpha);
         _post.EndScene(batch, _camera, CollectLights(), _paused ? 0f : dt);
 
         Host.Debug.DrawWorld(batch, Session.Assets.Pixel, _world, _camera, _aimWorld);
@@ -490,6 +600,7 @@ public sealed class PlayScreen : Screen
         if (_world.Outcome == WorldOutcome.Defeat) _hud.DrawDeath(batch, screen, _outcomeTime);
         if (_world.Outcome == WorldOutcome.Victory) _hud.DrawVictory(batch, screen, _world, _time, _levelIndex + 1 < _playlist.Count);
         if (_paused) DrawPause(batch, screen);
+        DrawFairnessLabel(batch, screen);
         Host.Debug.DrawPanel(batch, Session.Ui, _world, _camera);
         if (!_paused) DrawCrosshair(batch);
         batch.End();

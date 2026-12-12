@@ -1,5 +1,6 @@
 using Microsoft.Xna.Framework;
 using TopDown.Content;
+using TopDown.Core.Fairness;
 
 namespace TopDown.Desktop.Graphics;
 
@@ -27,10 +28,22 @@ public sealed class Camera2D
     /// <summary>Screen pixels per world unit in pixel-art mode (0: the world is drawn at screen resolution).</summary>
     public int PixelScale { get; private set; }
 
+    /// <summary>
+    /// How the pixel-art image is enlarged when the zoom is not a whole number (framing experiment). With
+    /// <see cref="PixelZoomMode.Integer"/>, the only mode used otherwise, the zoom is rounded to a whole factor.
+    /// </summary>
+    public PixelZoomMode PixelZoom { get; private set; } = PixelZoomMode.Integer;
+
+    /// <summary>True when the pixel-art image is enlarged by <see cref="Zoom"/> itself, whole or not.</summary>
+    public bool ContinuousPixels => PixelScale != 0 && PixelZoom != PixelZoomMode.Integer;
+
+    /// <summary>Screen pixels per pixel of the scene image.</summary>
+    public float SceneScale => PixelScale == 0 ? 1f : ContinuousPixels ? Zoom : PixelScale;
+
     /// <summary>Size of the image the world is drawn into (the screen, or the small pixel-art image with a margin).</summary>
     public Point SceneSize => PixelScale == 0
         ? new Point((int)ViewportSize.X, (int)ViewportSize.Y)
-        : new Point((int)MathF.Ceiling(ViewportSize.X / PixelScale) + 2, (int)MathF.Ceiling(ViewportSize.Y / PixelScale) + 2);
+        : new Point((int)MathF.Ceiling(ViewportSize.X / SceneScale) + 2, (int)MathF.Ceiling(ViewportSize.Y / SceneScale) + 2);
 
     /// <summary>Where the camera centre falls, snapped to whole world units in pixel-art mode.</summary>
     private Vector2 Snapped
@@ -62,6 +75,20 @@ public sealed class Camera2D
         }
     }
 
+    /// <summary>
+    /// Top-left corner of the scene image on screen when it is enlarged by <see cref="SceneScale"/>: the same
+    /// place as <see cref="SceneDestination"/>, not rounded.
+    /// </summary>
+    public Vector2 SceneOrigin
+    {
+        get
+        {
+            if (PixelScale == 0) return Vector2.Zero;
+            Vector2 fraction = Position + ShakeOffset - Snapped;
+            return ViewportSize * 0.5f - (fraction + new Vector2(SceneSize.X / 2, SceneSize.Y / 2)) * SceneScale;
+        }
+    }
+
     /// <summary>World rectangle currently on screen (with a small margin).</summary>
     public Rectangle VisibleWorld
     {
@@ -78,7 +105,22 @@ public sealed class Camera2D
         ViewportSize = new Vector2(width, height);
         Zoom = height / MathF.Max(1f, settings.ViewHeight) * settings.Zoom * userZoom;
         PixelScale = pixelArt ? Math.Max(1, (int)MathF.Round(Zoom)) : 0;
+        PixelZoom = PixelZoomMode.Integer;
         if (pixelArt) Zoom = PixelScale;
+    }
+
+    /// <summary>
+    /// The same with a visible height chosen by the framing instead of the one of the settings, and a way to
+    /// enlarge pixel art when that gives a zoom that is not a whole number.
+    /// </summary>
+    public void SetViewport(int width, int height, CameraSettings settings, float userZoom, bool pixelArt, float viewHeight, PixelZoomMode pixelZoom)
+    {
+        ViewportSize = new Vector2(width, height);
+        Zoom = height / MathF.Max(1f, viewHeight) * settings.Zoom * userZoom;
+        if (pixelZoom == PixelZoomMode.Screen) pixelArt = false;
+        PixelScale = pixelArt ? Math.Max(1, (int)MathF.Round(Zoom)) : 0;
+        PixelZoom = pixelArt ? pixelZoom : PixelZoomMode.Integer;
+        if (pixelArt && pixelZoom == PixelZoomMode.Integer) Zoom = PixelScale;
     }
 
     public void SnapTo(Vector2 position)

@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using TopDown.Content.Json;
 using TopDown.Core.Definitions;
+using TopDown.Core.Fairness;
 
 namespace TopDown.Content;
 
@@ -55,6 +56,7 @@ public static class ContentLoader
         var assets = new AssetCatalog();
         var locales = new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
         var game = new JsonObject(ContentJson.NodeOptions);
+        JsonObject? fairness = null;
 
         foreach (ContentPack pack in packs)
         {
@@ -63,7 +65,11 @@ public static class ContentLoader
             LoadLocales(pack, locales, diagnostics);
             if (ReadJson(Path.Combine(pack.RootDirectory, "game.json"), diagnostics, optional: true) is JsonObject gameNode)
                 ContentJson.Merge(game, gameNode);
+            if (ReadJson(Path.Combine(pack.RootDirectory, FairnessFile), diagnostics, optional: true) is JsonObject fairnessNode)
+                ContentJson.Merge(fairness ??= new JsonObject(ContentJson.NodeOptions), fairnessNode);
         }
+
+        FairnessCatalog? fairnessCatalog = fairness is null ? null : BuildFairness(fairness, diagnostics);
 
         GameSettings settings = TryDeserialize<GameSettings>(game, "game.json", diagnostics) ?? new GameSettings();
         var definitions = new DefinitionSet(
@@ -72,7 +78,10 @@ public static class ContentLoader
             store.Build<TileDefinition>("tile", (d, id) => d.Id = id),
             store.Build<DoorDefinition>("door", (d, id) => d.Id = id),
             store.Build<ModifierDefinition>("modifier", (d, id) => d.Id = id),
-            settings.Rules);
+            settings.Rules)
+        {
+            Fairness = fairnessCatalog?.Settings,
+        };
 
         var database = new ContentDatabase(
             packs,
@@ -83,10 +92,44 @@ public static class ContentLoader
             assets,
             locales.ToDictionary(pair => pair.Key, pair => (IReadOnlyDictionary<string, string>)pair.Value, StringComparer.OrdinalIgnoreCase),
             settings,
-            diagnostics);
+            diagnostics)
+        {
+            Fairness = fairnessCatalog,
+        };
 
         ContentValidator.Validate(database);
         return database;
+    }
+
+    /// <summary>Optional file of a pack: experimental framing and engagement settings (ACTION-02).</summary>
+    public const string FairnessFile = "fairness.json";
+
+    /// <summary>
+    /// The merged <c>fairness.json</c>: the settings, then one full set per entry of its <c>presets</c> object
+    /// (the settings with that entry's changes merged in).
+    /// </summary>
+    private static FairnessCatalog? BuildFairness(JsonObject merged, DiagnosticList diagnostics)
+    {
+        JsonObject? presets = merged["presets"] as JsonObject;
+        merged.Remove("presets");
+        FairnessSettings? settings = TryDeserialize<FairnessSettings>(merged, FairnessFile, diagnostics);
+        if (settings is null) return null;
+        var variations = new List<(string, FairnessSettings)>();
+        foreach ((string name, JsonNode? changes) in presets ?? [])
+        {
+            if (changes is not JsonObject patch)
+            {
+                diagnostics.Error(FairnessFile, $"Preset '{name}' must be an object.");
+                continue;
+            }
+
+            var full = (JsonObject)merged.DeepClone();
+            ContentJson.Merge(full, (JsonObject)patch.DeepClone());
+            if (TryDeserialize<FairnessSettings>(full, $"{FairnessFile} (preset {name})", diagnostics) is { } variation)
+                variations.Add((name, variation));
+        }
+
+        return new FairnessCatalog(settings, variations);
     }
 
     /// <summary>Reads a manifest; returns null (with a diagnostic) if it is missing or invalid.</summary>

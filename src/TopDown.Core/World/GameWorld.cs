@@ -69,6 +69,9 @@ public sealed class GameWorld
     public ScoreTracker Score { get; }
     public TriggerSystem Triggers { get; }
 
+    /// <summary>Experimental framing and engagement state (ACTION-02); null unless the definitions bring its settings.</summary>
+    public Fairness.FairnessRuntime? Fairness { get; internal set; }
+
     /// <summary>What the player carries (spare ammunition, medkits, mission items).</summary>
     public Inventory Inventory { get; } = new();
     public Pathfinder Pathfinder { get; private set; } = null!;
@@ -109,6 +112,7 @@ public sealed class GameWorld
 
         Combat.UpdateReloads(dt);
         ApplyPlayerCommands(commands, dt);
+        Fairness?.Update(dt);
         DeliverNoises();
         foreach (Actor actor in _actors) actor.Brain?.Update(dt);
 

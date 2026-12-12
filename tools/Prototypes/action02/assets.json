@@ -1,0 +1,7 @@
+{
+  // Placeholder sounds, synthesised by tools/make_sounds.py. Replace the files or point the ids elsewhere.
+  "sounds": {
+    "sound.aim_ready": "audio/aim_ready.wav",
+    "sound.aim_steady": "audio/aim_steady.wav"
+  }
+}

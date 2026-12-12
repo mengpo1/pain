@@ -27,6 +27,29 @@ public sealed class LaunchOptions
     public bool Mute { get; set; }
     public int? Width { get; set; }
     public int? Height { get; set; }
+
+    /// <summary>Framing experiment (ACTION-02): variant, preset and pixel zoom to start with.</summary>
+    public string? Variant { get; set; }
+    public string? Preset { get; set; }
+    public string? PixelZoom { get; set; }
+}
+
+/// <summary>
+/// What is being compared in the framing experiment (ACTION-02). Kept by the host so that a choice made
+/// while playing survives restarts and level changes; unused without a <c>fairness.json</c>.
+/// </summary>
+public sealed class FairnessChoices
+{
+    /// <summary>Variant chosen by the player; null: the one of the settings.</summary>
+    public TopDown.Core.Fairness.FairnessVariant? Variant { get; set; }
+
+    /// <summary>Pixel zoom chosen by the player; null: the one of the settings.</summary>
+    public TopDown.Core.Fairness.PixelZoomMode? PixelZoom { get; set; }
+
+    /// <summary>Index of the preset in use; -1: the settings as written.</summary>
+    public int Preset { get; set; } = -1;
+
+    public bool ShowLabel { get; set; } = true;
 }
 
 /// <summary>The MonoGame application: window, main loop, current screen and content session.</summary>
@@ -39,6 +62,10 @@ public sealed class GameHost : Game
     private Screen? _nextScreen;
     private int _frame;
     private bool _audioAvailable;
+
+    /// <summary>With --frames, the mean frame time is logged from this frame on (the first ones load things).</summary>
+    private const int TimedFromFrame = 30;
+    private readonly System.Diagnostics.Stopwatch _timer = new();
 
     public GameHost(LaunchOptions options)
     {
@@ -66,6 +93,7 @@ public sealed class GameHost : Game
     public UserSettings Settings { get; }
     public InputState Input { get; }
     public DebugOverlay Debug { get; } = new();
+    public FairnessChoices Fairness { get; } = new();
     public GameSession Session { get; private set; } = null!;
     public IReadOnlyList<ProfileDefinition> Profiles { get; private set; } = [];
 
@@ -79,9 +107,35 @@ public sealed class GameHost : Game
             profile = new ProfileDefinition { Id = profile.Id, NameKey = profile.NameKey, Mods = [.. profile.Mods, .. _options.ExtraMods] };
 
         Session = GameSession.Load(GraphicsDevice, Paths, Settings, profile, _audioAvailable);
+        ApplyFairnessOptions();
         UpdateTitle();
         OnResize();
         SetScreen(CreateFirstScreen());
+    }
+
+    private void ApplyFairnessOptions()
+    {
+        if (_options.Variant is { } variant)
+        {
+            if (Enum.TryParse(variant, true, out TopDown.Core.Fairness.FairnessVariant parsed)) Fairness.Variant = parsed;
+            else Log.Warning($"Unknown variant '{variant}' (A, B or C).");
+        }
+
+        if (_options.PixelZoom is { } zoom)
+        {
+            if (Enum.TryParse(zoom, true, out TopDown.Core.Fairness.PixelZoomMode parsed)) Fairness.PixelZoom = parsed;
+            else Log.Warning($"Unknown pixel zoom '{zoom}' (integer, nearest, sharp, bilinear or screen).");
+        }
+
+        if (_options.Preset is { } preset)
+        {
+            int index = Session.Content.Fairness?.Presets.ToList().FindIndex(p => string.Equals(p.Name, preset, StringComparison.OrdinalIgnoreCase)) ?? -1;
+            if (index >= 0) Fairness.Preset = index;
+            else Log.Warning($"Unknown preset '{preset}'.");
+        }
+
+        if ((_options.Variant ?? _options.PixelZoom ?? _options.Preset) is not null && Session.Content.Fairness is null)
+            Log.Warning("--variant, --preset and --pixel-zoom need a pack with a fairness.json (e.g. --mods tools/Prototypes --mod action02).");
     }
 
     private Screen CreateFirstScreen()
@@ -227,9 +281,12 @@ public sealed class GameHost : Game
         base.Draw(gameTime);
 
         _frame++;
+        if (_frame == TimedFromFrame) _timer.Restart();
         if (_options.Frames is { } frames && _frame >= frames)
         {
             if (_options.Screenshot is { } path) SaveScreenshot(path);
+            if (_frame > TimedFromFrame)
+                Log.Info(FormattableString.Invariant($"Frame time: {_timer.Elapsed.TotalMilliseconds / (_frame - TimedFromFrame):0.000} ms on average over {_frame - TimedFromFrame} frames (update and draw)."));
             Log.Info($"Stopping after {_frame} frames as requested.");
             Exit();
         }

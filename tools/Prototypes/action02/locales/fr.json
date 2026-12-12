@@ -1,0 +1,9 @@
+{
+  "level": {
+    "a02_hall": { "name": "ACTION-02 : grande salle, trois gardes armés", "intro": "1 2 3 : variantes A B C. F8 : cadrage." },
+    "a02_hall_one": { "name": "ACTION-02 : grande salle, un garde", "intro": "1 2 3 : variantes A B C. F8 : cadrage." },
+    "a02_hall_crowd": { "name": "ACTION-02 : grande salle, sept gardes", "intro": "1 2 3 : variantes A B C. F8 : cadrage." },
+    "a02_hall_empty": { "name": "ACTION-02 : grande salle vide", "intro": "Même salle, sans ennemi : le cadrage doit être identique." },
+    "a02_corridors": { "name": "ACTION-02 : couloirs, seuils et portes", "intro": "1 2 3 : variantes A B C. F8 : cadrage." }
+  }
+}

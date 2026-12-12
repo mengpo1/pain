@@ -27,7 +27,10 @@ public sealed class DebugOverlay
     public bool Noises { get; private set; }
     public bool Collisions { get; private set; }
     public bool Aim { get; private set; }
-    public bool AnyWorldLayer => Hitboxes || Attacks || Ai || Noises || Collisions || Aim;
+
+    /// <summary>Framing experiment (ACTION-02): heights asked by the tiles, guaranteed view and engagement envelope.</summary>
+    public bool Framing { get; private set; }
+    public bool AnyWorldLayer => Hitboxes || Attacks || Ai || Noises || Collisions || Aim || Framing;
     public float Fps { get; private set; }
 
     public void HandleInput(InputState input)
@@ -39,6 +42,7 @@ public sealed class DebugOverlay
         if (input.KeyPressed(Keys.F5)) Noises = !Noises;
         if (input.KeyPressed(Keys.F6)) Collisions = !Collisions;
         if (input.KeyPressed(Keys.F7)) Aim = !Aim;
+        if (input.KeyPressed(Keys.F8)) Framing = !Framing;
     }
 
     public void Record(GameEvent gameEvent)
@@ -74,6 +78,7 @@ public sealed class DebugOverlay
     {
         if (!AnyWorldLayer) return;
         batch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, null, RasterizerState.CullNone, null, camera.Transform);
+        if (Framing) DrawFraming(batch, pixel, world, camera);
         if (Collisions) DrawCollisions(batch, pixel, world, camera);
         if (Hitboxes) DrawHitboxes(batch, pixel, world);
         if (Attacks) DrawAttacks(batch, pixel, world);
@@ -93,6 +98,47 @@ public sealed class DebugOverlay
         }
 
         batch.End();
+    }
+
+    /// <summary>
+    /// Tiles tinted by the height they ask for (the wider, the warmer), the view guaranteed around the player
+    /// at the reference ratio (white) and the envelope inside which enemies may start to aim (yellow).
+    /// </summary>
+    private static void DrawFraming(SpriteBatch batch, Texture2D pixel, GameWorld world, Camera2D camera)
+    {
+        if (world.Fairness is not { } fairness) return;
+        TopDown.Core.Fairness.FramingMap map = fairness.Map;
+        List<float> levels = fairness.Settings.Framing.Levels;
+        float low = levels.Count > 0 ? levels.Min() : 400f, high = levels.Count > 0 ? levels.Max() : 400f;
+        Rectangle view = camera.VisibleWorld;
+        int minX = Math.Max(0, (int)(view.Left / map.TileSize)), minY = Math.Max(0, (int)(view.Top / map.TileSize));
+        int maxX = Math.Min(map.Width - 1, (int)(view.Right / map.TileSize)), maxY = Math.Min(map.Height - 1, (int)(view.Bottom / map.TileSize));
+        for (int y = minY; y <= maxY; y++)
+        {
+            for (int x = minX; x <= maxX; x++)
+            {
+                float asked = map.At(x, y);
+                if (asked <= 0f) continue;
+                float t = high > low ? Math.Clamp((asked - low) / (high - low), 0f, 1f) : 0f;
+                Color tint = Color.Lerp(Color.DeepSkyBlue, Color.OrangeRed, t) * 0.16f;
+                Primitives.FillRect(batch, pixel, new Vector2(x * map.TileSize + 1f, y * map.TileSize + 1f), new Vector2(map.TileSize - 2f), tint);
+            }
+        }
+
+        foreach (TopDown.Core.Fairness.FramingZone zone in fairness.Settings.Zones.GetValueOrDefault(world.Level.Id) ?? [])
+            Primitives.Rect(batch, pixel, new Vector2(zone.X, zone.Y) * map.TileSize, new Vector2(zone.Width, zone.Height) * map.TileSize, Color.Cyan * 0.8f, 2f);
+
+        Vector2 player = WorldRenderer.ToXna(world.Player.Position);
+        float height = fairness.Director.ViewHeight;
+        var rest = new Vector2(height * fairness.Settings.Framing.ReferenceAspect, height);
+        Primitives.Rect(batch, pixel, player - rest * 0.5f, rest, Color.White * 0.7f);
+        Vector2 half = WorldRenderer.ToXna(fairness.EnvelopeHalfSize);
+        Primitives.Rect(batch, pixel, player - half, half * 2f, Color.Yellow * (fairness.EngagementActive ? 0.9f : 0.35f), 2f);
+        foreach (Actor actor in world.Actors)
+        {
+            if (actor.Brain is not { IsAiming: true } brain) continue;
+            Primitives.Circle(batch, pixel, WorldRenderer.ToXna(actor.Position), actor.Radius + 4f + 8f * (1f - brain.AimProgress), brain.IsAimSteady ? Color.Red : Color.Yellow, 2f);
+        }
     }
 
     private static void DrawCollisions(SpriteBatch batch, Texture2D pixel, GameWorld world, Camera2D camera)
@@ -204,6 +250,12 @@ public sealed class DebugOverlay
 
         lines.Add($"F2 hitboxes {Flag(Hitboxes)}  F3 attacks {Flag(Attacks)}  F4 AI {Flag(Ai)}");
         lines.Add($"F5 noises {Flag(Noises)}  F6 collisions {Flag(Collisions)}  F7 aim {Flag(Aim)}  F9 reload content");
+        if (world?.Fairness is { } fairness)
+        {
+            System.Numerics.Vector2 half = fairness.EnvelopeHalfSize;
+            lines.Add($"ACTION-02 variant {fairness.Variant}  view {fairness.Director.ViewHeight:0} -> {fairness.Director.Goal:0}  envelope {half.X * 2f:0}x{half.Y * 2f:0}");
+            lines.Add($"1/2/3 variant A/B/C  4 pixel zoom  5 preset  0 label  F8 framing {Flag(Framing)}");
+        }
 
         float y = 120f * ui.Scale;
         foreach (string line in lines)

@@ -1,0 +1,9 @@
+{
+  "level": {
+    "a02_hall": { "name": "ACTION-02: large hall, three armed guards", "intro": "1 2 3: variants A B C. F8: framing." },
+    "a02_hall_one": { "name": "ACTION-02: large hall, one guard", "intro": "1 2 3: variants A B C. F8: framing." },
+    "a02_hall_crowd": { "name": "ACTION-02: large hall, seven guards", "intro": "1 2 3: variants A B C. F8: framing." },
+    "a02_hall_empty": { "name": "ACTION-02: empty large hall", "intro": "Same hall without enemies: the framing must be the same." },
+    "a02_corridors": { "name": "ACTION-02: corridors, thresholds and doors", "intro": "1 2 3: variants A B C. F8: framing." }
+  }
+}
