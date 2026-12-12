@@ -1,0 +1,16 @@
+T5, one alert then the AI alone, r=9 (dog), 40 trials: reached 40, held 0, other 0
+Doors (14,13), (24,13), (28,13), both ways, 3 states, r=9: 18 replays: reached 18, held 0, other 0
+Offices bench, navigation, r=9, 60 chases: reached 60, held 0, other 0
+Offices bench, real (pairs in view within 300 units), r=9, 2 chases: reached 2, held 0, other 0
+T5, one alert then the AI alone, r=10 (thug), 40 trials: reached 39, held 0, other 1
+Doors (14,13), (24,13), (28,13), both ways, 3 states, r=10: 18 replays: reached 18, held 0, other 0
+Offices bench, navigation, r=10, 60 chases: reached 60, held 0, other 0
+Offices bench, real (pairs in view within 300 units), r=10, 4 chases: reached 4, held 0, other 0
+T5, one alert then the AI alone, r=14 (brute), 40 trials: reached 30, held 0, other 10
+Doors (14,13), (24,13), (28,13), both ways, 3 states, r=14: 18 replays: reached 18, held 0, other 0
+Offices bench, navigation, r=14, 60 chases: reached 60, held 0, other 0
+Offices bench, real (pairs in view within 300 units), r=14, 10 chases: reached 10, held 0, other 0
+E0 move of offices, navigation, r=9 (dog) (29,15) -> (27,11): Reached 0.51 s 
+E0 move of offices, real, r=9 (dog) (29,15) -> (27,11): Other 10.00 s max 0.0 tiles from its start
+E0 move of offices, navigation, r=10 (thug) (29,15) -> (27,11): Reached 0.59 s 
+E0 move of offices, real, r=10 (thug) (29,15) -> (27,11): Other 10.00 s max 0.0 tiles from its start
