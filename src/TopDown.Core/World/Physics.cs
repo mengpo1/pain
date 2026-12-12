@@ -76,8 +76,10 @@ public sealed class Physics
     public bool HasLineOfSight(Vector2 from, Vector2 to, Blocking mask) => !Raycast(from, to, mask, out _);
 
     /// <summary>
-    /// True if a circle of <paramref name="radius"/> can travel in a straight line between two points
-    /// (checked with three parallel rays). Doors are ignored: characters push them open.
+    /// True if a circle of <paramref name="radius"/> can travel in a straight line between two points. Walls and
+    /// locked doors are checked with three parallel rays; solid props with the whole body (see
+    /// <see cref="PropsBlockBody"/>), or with the centre line alone when <paramref name="radius"/> is 0. Unlocked
+    /// doors are ignored: characters push them open. Lines of sight and of fire are another test (<see cref="Raycast"/>).
     /// </summary>
     public bool CanWalkStraight(Vector2 from, Vector2 to, float radius)
     {
@@ -85,8 +87,60 @@ public sealed class Physics
         return !Map.Raycast(from, to, Blocking.Movement, out _)
             && !Map.Raycast(from + side, to + side, Blocking.Movement, out _)
             && !Map.Raycast(from - side, to - side, Blocking.Movement, out _)
-            && !PropsBlock(from, to, Blocking.Movement)
+            && !(radius > 0f ? PropsBlockBody(from, to, radius) : PropsBlock(from, to, Blocking.Movement))
             && !LockedDoorBlocks(from, to, side);
+    }
+
+    /// <summary>
+    /// Slack on the distances compared by <see cref="PropsBlockBody"/>, for float rounding only: world coordinates stay
+    /// below 2048, where a float is exact to 0.00025 unit; the distance computations add a few such errors. It is far
+    /// below any gap that matters (the narrowest measured in the shipped levels is 3.2 units).
+    /// </summary>
+    private const float ContactSlack = 0.01f;
+
+    /// <summary>
+    /// A solid prop stops a body of radius <paramref name="radius"/> moving straight from <paramref name="from"/> to
+    /// <paramref name="to"/> when the body would overlap it, with the same rule as <see cref="ResolveStatic"/>: touching
+    /// (distance exactly the radius) is allowed, overlapping is not. A body that already overlaps a prop (the physics
+    /// resolves overlaps step by step, in a crowd or a corner) may still move away from it or along it, but not deeper
+    /// into it: the signed distance from the centre to the box (<see cref="Geo.SignedDistanceToRect"/>, negative inside)
+    /// may not come, anywhere on the path, below its value at the start. This holds at every depth:
+    /// <list type="bullet">
+    /// <item>centre outside, closer than the radius: the path may not come closer to the box;</item>
+    /// <item>centre on a side or inside (an invalid start, which <see cref="Geo.CircleRectPush"/> moves out by the
+    /// nearest side): the path may leave the box or keep its depth, never go deeper, so it can never cross the box;</item>
+    /// <item>a null move does not move the body: it is never refused.</item>
+    /// </list>
+    /// </summary>
+    private bool PropsBlockBody(Vector2 from, Vector2 to, float radius)
+    {
+        foreach (Prop prop in _world.Props)
+        {
+            if (!prop.Definition.BlocksMovement) continue;
+            RectF box = prop.Bounds;
+            // Quick rejection: a path that misses the box grown by the radius keeps the body clear of it.
+            var grown = new RectF(box.X - radius, box.Y - radius, box.Width + 2f * radius, box.Height + 2f * radius);
+            if (!Geo.SegmentRect(from, to - from, grown, out _, out _)) continue;
+            float limit = MathF.Min(radius, Geo.SignedDistanceToRect(from, box)) - ContactSlack;
+            if (limit > 0f)
+            {
+                // The path must keep its centre at least `limit` away from the box.
+                if (Geo.SegmentRectDistanceSquared(from, to, box) < limit * limit) return true;
+            }
+            else
+            {
+                // A start on, inside or within the slack of the box: the path may not take the centre deeper than
+                // -limit, that is into the box shrunk by -limit (empty when the box is thinner than that).
+                float depth = -limit;
+                if (2f * depth < box.Width && 2f * depth < box.Height
+                    && Geo.SegmentRect(from, to - from, new RectF(box.X + depth, box.Y + depth, box.Width - 2f * depth, box.Height - 2f * depth), out _, out _))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     private bool LockedDoorBlocks(Vector2 from, Vector2 to, Vector2 side)

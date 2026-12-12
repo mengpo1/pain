@@ -1,0 +1,94 @@
+# Mutations sur le HEAD final de la revue (R1/R2), BodyWidthTests + DemoLayoutTests (215 tests).
+# Script : chaque mutation remplace un motif unique dans une copie jetable, recompile, relance les deux classes, puis restaure.
+
+M1 tolérance 0,5 (celle du prototype): Failed!  - Failed:    71, Passed:   144, Skipped:     0, Total:   215
+    BodyWidthTests.A_body_may_pass_a_prop_at_exactly_its_radius_as_the_physics_allows x6
+    BodyWidthTests.A_destination_too_close_to_a_prop_for_the_body_is_refused x6
+    BodyWidthTests.A_null_move_from_on_or_inside_a_prop_is_not_refused x6
+    BodyWidthTests.Corners_count_with_their_distance_to_the_path x6
+    BodyWidthTests.From_any_start_near_or_in_a_prop_a_move_is_refused_exactly_when_it_goes_deeper x6
+    BodyWidthTests.No_accepted_straight_move_from_on_or_inside_a_prop_goes_deeper x20
+    BodyWidthTests.No_accepted_straight_move_overlaps_a_solid_prop x21
+M2 sans la règle relative au départ: Failed!  - Failed:    75, Passed:   140, Skipped:     0, Total:   215
+    BodyWidthTests.A_body_against_a_prop_may_leave_it_or_slide_along_it_but_not_push_into_it x6
+    BodyWidthTests.A_null_move_from_on_or_inside_a_prop_is_not_refused x6
+    BodyWidthTests.A_null_move_never_blocks x6
+    BodyWidthTests.A_real_enemy_started_inside_a_prop_gets_out_by_the_nearest_side_and_goes_round x6
+    BodyWidthTests.A_start_inside_a_prop_may_leave_it_but_never_go_deeper_nor_cross_it x6
+    BodyWidthTests.A_start_just_outside_within_the_rounding_slack_cannot_cross x6
+    BodyWidthTests.A_start_on_a_side_may_leave_or_slide_but_never_cross x6
+    BodyWidthTests.From_any_start_near_or_in_a_prop_a_move_is_refused_exactly_when_it_goes_deeper x6
+    BodyWidthTests.No_accepted_straight_move_from_on_or_inside_a_prop_goes_deeper x27
+M3 retour à la ligne centrale: Failed!  - Failed:   142, Passed:    73, Skipped:     0, Total:   215
+    BodyWidthTests.A_body_against_a_prop_may_leave_it_or_slide_along_it_but_not_push_into_it x6
+    BodyWidthTests.A_body_may_pass_a_prop_at_exactly_its_radius_as_the_physics_allows x6
+    BodyWidthTests.A_destination_too_close_to_a_prop_for_the_body_is_refused x6
+    BodyWidthTests.A_null_move_from_on_or_inside_a_prop_is_not_refused x6
+    BodyWidthTests.A_real_enemy_goes_round_a_gap_its_centre_line_fits_through x8
+    BodyWidthTests.A_real_enemy_started_inside_a_prop_gets_out_by_the_nearest_side_and_goes_round x6
+    BodyWidthTests.A_start_inside_a_prop_may_leave_it_but_never_go_deeper_nor_cross_it x6
+    BodyWidthTests.A_start_on_a_side_may_leave_or_slide_but_never_cross x6
+    BodyWidthTests.Corners_count_with_their_distance_to_the_path x6
+    BodyWidthTests.Every_E0_blocked_move_is_now_completed_by_a_real_enemy x6
+    BodyWidthTests.From_any_start_near_or_in_a_prop_a_move_is_refused_exactly_when_it_goes_deeper x6
+    BodyWidthTests.No_accepted_straight_move_from_on_or_inside_a_prop_goes_deeper x27
+    BodyWidthTests.No_accepted_straight_move_overlaps_a_solid_prop x27
+    BodyWidthTests.Real_enemies_reach_the_player_past_the_props_they_used_to_stick_to x8
+    DemoLayoutTests.A_thug_seated_at_the_kitchen_table_no_longer_sticks_to_a_chair x12
+M4 distance sans les coins: Failed!  - Failed:    59, Passed:   156, Skipped:     0, Total:   215
+    BodyWidthTests.Corners_count_with_their_distance_to_the_path x6
+    BodyWidthTests.From_any_start_near_or_in_a_prop_a_move_is_refused_exactly_when_it_goes_deeper x6
+    BodyWidthTests.No_accepted_straight_move_from_on_or_inside_a_prop_goes_deeper x21
+    BodyWidthTests.No_accepted_straight_move_overlaps_a_solid_prop x24
+    BodyWidthTests.The_segment_rectangle_distance_agrees_with_an_independent_search x1
+    BodyWidthTests.The_segment_rectangle_distance_measures_faces_corners_and_null_segments x1
+M5 rejet rapide sans le rayon: Failed!  - Failed:   112, Passed:   103, Skipped:     0, Total:   215
+    BodyWidthTests.A_body_against_a_prop_may_leave_it_or_slide_along_it_but_not_push_into_it x6
+    BodyWidthTests.A_body_may_pass_a_prop_at_exactly_its_radius_as_the_physics_allows x6
+    BodyWidthTests.A_destination_too_close_to_a_prop_for_the_body_is_refused x6
+    BodyWidthTests.A_real_enemy_goes_round_a_gap_its_centre_line_fits_through x8
+    BodyWidthTests.Corners_count_with_their_distance_to_the_path x6
+    BodyWidthTests.Every_E0_blocked_move_is_now_completed_by_a_real_enemy x6
+    BodyWidthTests.From_any_start_near_or_in_a_prop_a_move_is_refused_exactly_when_it_goes_deeper x6
+    BodyWidthTests.No_accepted_straight_move_from_on_or_inside_a_prop_goes_deeper x21
+    BodyWidthTests.No_accepted_straight_move_overlaps_a_solid_prop x27
+    BodyWidthTests.Real_enemies_reach_the_player_past_the_props_they_used_to_stick_to x8
+    DemoLayoutTests.A_thug_seated_at_the_kitchen_table_no_longer_sticks_to_a_chair x12
+M6 rayon 0 traité comme un corps: Failed!  - Failed:     1, Passed:   214, Skipped:     0, Total:   215
+    BodyWidthTests.Radius_zero_keeps_the_centre_line_test x1
+M7 tuile (24, 18) retirée des interstices: Failed!  - Failed:     1, Passed:   214, Skipped:     0, Total:   215
+    DemoLayoutTests.No_body_is_shut_in_at_the_sampled_places x1
+M8 mouvement réel limité à 0,05 s: Failed!  - Failed:     8, Passed:   207, Skipped:     0, Total:   215
+    DemoLayoutTests.Around_the_moved_props_every_place_a_body_fits_has_a_way_out x2
+    DemoLayoutTests.No_body_is_shut_in_at_the_sampled_places x6
+M9 aucune exception sous la table: Failed!  - Failed:     2, Passed:   213, Skipped:     0, Total:   215
+    DemoLayoutTests.Around_the_moved_props_every_place_a_body_fits_has_a_way_out x2
+M10 (R1) départ sur, dans ou tout près du meuble jamais bloqué (bb09098): Failed!  - Failed:    63, Passed:   152, Skipped:     0, Total:   215
+    BodyWidthTests.A_null_move_from_on_or_inside_a_prop_is_not_refused x6
+    BodyWidthTests.A_real_enemy_started_inside_a_prop_gets_out_by_the_nearest_side_and_goes_round x6
+    BodyWidthTests.A_start_inside_a_prop_may_leave_it_but_never_go_deeper_nor_cross_it x6
+    BodyWidthTests.A_start_just_outside_within_the_rounding_slack_cannot_cross x6
+    BodyWidthTests.A_start_on_a_side_may_leave_or_slide_but_never_cross x6
+    BodyWidthTests.From_any_start_near_or_in_a_prop_a_move_is_refused_exactly_when_it_goes_deeper x6
+    BodyWidthTests.No_accepted_straight_move_from_on_or_inside_a_prop_goes_deeper x27
+M11 (R1) distance non signée au départ: Failed!  - Failed:    24, Passed:   191, Skipped:     0, Total:   215
+    BodyWidthTests.A_null_move_from_on_or_inside_a_prop_is_not_refused x6
+    BodyWidthTests.A_real_enemy_started_inside_a_prop_gets_out_by_the_nearest_side_and_goes_round x6
+    BodyWidthTests.A_start_inside_a_prop_may_leave_it_but_never_go_deeper_nor_cross_it x6
+    BodyWidthTests.From_any_start_near_or_in_a_prop_a_move_is_refused_exactly_when_it_goes_deeper x6
+M12 (R1) sans la marge d'arrondi à l'intérieur: Failed!  - Failed:    42, Passed:   173, Skipped:     0, Total:   215
+    BodyWidthTests.A_null_move_from_on_or_inside_a_prop_is_not_refused x6
+    BodyWidthTests.A_real_enemy_started_inside_a_prop_gets_out_by_the_nearest_side_and_goes_round x6
+    BodyWidthTests.A_start_inside_a_prop_may_leave_it_but_never_go_deeper_nor_cross_it x6
+    BodyWidthTests.A_start_just_outside_within_the_rounding_slack_cannot_cross x6
+    BodyWidthTests.A_start_on_a_side_may_leave_or_slide_but_never_cross x6
+    BodyWidthTests.From_any_start_near_or_in_a_prop_a_move_is_refused_exactly_when_it_goes_deeper x6
+    BodyWidthTests.No_accepted_straight_move_from_on_or_inside_a_prop_goes_deeper x6
+M13 (R1) boîte réduite sans test de boîte vide: Failed!  - Failed:     7, Passed:   208, Skipped:     0, Total:   215
+    BodyWidthTests.A_start_inside_a_prop_may_leave_it_but_never_go_deeper_nor_cross_it x6
+    BodyWidthTests.From_any_start_near_or_in_a_prop_a_move_is_refused_exactly_when_it_goes_deeper x1
+M14 (R1) signe de la distance inversé à l'intérieur: Failed!  - Failed:    24, Passed:   191, Skipped:     0, Total:   215
+    BodyWidthTests.A_null_move_from_on_or_inside_a_prop_is_not_refused x6
+    BodyWidthTests.A_real_enemy_started_inside_a_prop_gets_out_by_the_nearest_side_and_goes_round x6
+    BodyWidthTests.A_start_inside_a_prop_may_leave_it_but_never_go_deeper_nor_cross_it x6
+    BodyWidthTests.From_any_start_near_or_in_a_prop_a_move_is_refused_exactly_when_it_goes_deeper x6

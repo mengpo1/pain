@@ -1,0 +1,54 @@
+action arena 10 navigation: 60 chases | reached before 60, after 60 | lost 0, gained 0 | both reached: same time 60, faster 0, slower 0, total 124.59 s -> 124.59 s, worst slowdown 0.00 s 
+action arena 10 real: 15 chases | reached before 15, after 15 | lost 0, gained 0 | both reached: same time 15, faster 0, slower 0, total 10.42 s -> 10.42 s, worst slowdown 0.00 s 
+action arena 14 navigation: 60 chases | reached before 60, after 60 | lost 0, gained 0 | both reached: same time 59, faster 1, slower 0, total 177.80 s -> 177.27 s, worst slowdown 0.00 s 
+action arena 14 real: 13 chases | reached before 13, after 13 | lost 0, gained 0 | both reached: same time 13, faster 0, slower 0, total 12.97 s -> 12.97 s, worst slowdown 0.00 s 
+action arena 9 navigation: 60 chases | reached before 60, after 60 | lost 0, gained 0 | both reached: same time 60, faster 0, slower 0, total 93.97 s -> 93.97 s, worst slowdown 0.00 s 
+action arena 9 real: 10 chases | reached before 10, after 10 | lost 0, gained 0 | both reached: same time 10, faster 0, slower 0, total 5.30 s -> 5.30 s, worst slowdown 0.00 s 
+action demo 10 navigation: 60 chases | reached before 60, after 60 | lost 0, gained 0 | both reached: same time 21, faster 38, slower 1, total 234.31 s -> 230.81 s, worst slowdown 0.01 s action demo 10 1 navigation
+action demo 10 real: 8 chases | reached before 7, after 7 | lost 0, gained 0 | both reached: same time 4, faster 3, slower 0, total 7.68 s -> 7.52 s, worst slowdown 0.00 s 
+action demo 14 navigation: 60 chases | reached before 56, after 57 | lost 0, gained 1 | both reached: same time 18, faster 37, slower 1, total 372.78 s -> 364.76 s, worst slowdown 0.02 s action demo 14 20 navigation
+action demo 14 real: 8 chases | reached before 7, after 7 | lost 0, gained 0 | both reached: same time 5, faster 1, slower 1, total 10.94 s -> 10.93 s, worst slowdown 0.02 s action demo 14 20 real
+action demo 9 navigation: 60 chases | reached before 60, after 60 | lost 0, gained 0 | both reached: same time 21, faster 36, slower 3, total 187.47 s -> 184.53 s, worst slowdown 0.03 s action demo 9 40 navigation
+action demo 9 real: 5 chases | reached before 5, after 5 | lost 0, gained 0 | both reached: same time 4, faster 0, slower 1, total 2.17 s -> 2.18 s, worst slowdown 0.01 s action demo 9 10 real
+action first_night 10 navigation: 60 chases | reached before 60, after 60 | lost 0, gained 0 | both reached: same time 48, faster 11, slower 1, total 190.87 s -> 189.64 s, worst slowdown 0.01 s action first_night 10 5 navigation
+action first_night 10 real: 5 chases | reached before 5, after 5 | lost 0, gained 0 | both reached: same time 5, faster 0, slower 0, total 3.43 s -> 3.43 s, worst slowdown 0.00 s 
+action first_night 14 navigation: 60 chases | reached before 60, after 60 | lost 0, gained 0 | both reached: same time 51, faster 6, slower 3, total 277.45 s -> 272.01 s, worst slowdown 0.01 s action first_night 14 1 navigation
+action first_night 14 real: 3 chases | reached before 3, after 3 | lost 0, gained 0 | both reached: same time 3, faster 0, slower 0, total 4.49 s -> 4.49 s, worst slowdown 0.00 s 
+action first_night 9 navigation: 60 chases | reached before 60, after 60 | lost 0, gained 0 | both reached: same time 51, faster 7, slower 2, total 135.10 s -> 132.44 s, worst slowdown 0.01 s action first_night 9 54 navigation
+action first_night 9 real: 5 chases | reached before 5, after 5 | lost 0, gained 0 | both reached: same time 5, faster 0, slower 0, total 3.49 s -> 3.49 s, worst slowdown 0.00 s 
+action offices 10 navigation: 60 chases | reached before 56, after 56 | lost 0, gained 0 | both reached: same time 26, faster 26, slower 4, total 182.78 s -> 180.34 s, worst slowdown 0.04 s action offices 10 50 navigation
+action offices 10 real: 7 chases | reached before 7, after 7 | lost 0, gained 0 | both reached: same time 3, faster 4, slower 0, total 5.90 s -> 5.78 s, worst slowdown 0.00 s 
+action offices 14 navigation: 60 chases | reached before 53, after 53 | lost 0, gained 0 | both reached: same time 29, faster 24, slower 0, total 259.79 s -> 253.26 s, worst slowdown 0.00 s 
+action offices 14 real: 10 chases | reached before 10, after 10 | lost 0, gained 0 | both reached: same time 8, faster 2, slower 0, total 11.40 s -> 11.06 s, worst slowdown 0.00 s 
+action offices 9 navigation: 60 chases | reached before 51, after 51 | lost 0, gained 0 | both reached: same time 23, faster 22, slower 6, total 130.37 s -> 128.99 s, worst slowdown 0.32 s action offices 9 42 navigation
+action offices 9 real: 3 chases | reached before 3, after 3 | lost 0, gained 0 | both reached: same time 2, faster 0, slower 1, total 1.54 s -> 1.56 s, worst slowdown 0.02 s action offices 9 52 real
+action warehouse 10 navigation: 60 chases | reached before 60, after 60 | lost 0, gained 0 | both reached: same time 28, faster 30, slower 2, total 188.87 s -> 186.21 s, worst slowdown 0.03 s action warehouse 10 24 navigation
+action warehouse 10 real: 9 chases | reached before 9, after 9 | lost 0, gained 0 | both reached: same time 8, faster 0, slower 1, total 6.82 s -> 6.84 s, worst slowdown 0.03 s action warehouse 10 24 real
+action warehouse 14 navigation: 60 chases | reached before 60, after 60 | lost 0, gained 0 | both reached: same time 25, faster 35, slower 0, total 340.76 s -> 333.73 s, worst slowdown 0.00 s 
+action warehouse 14 real: 8 chases | reached before 8, after 8 | lost 0, gained 0 | both reached: same time 8, faster 0, slower 0, total 7.62 s -> 7.62 s, worst slowdown 0.00 s 
+action warehouse 9 navigation: 60 chases | reached before 60, after 60 | lost 0, gained 0 | both reached: same time 26, faster 28, slower 6, total 167.22 s -> 165.52 s, worst slowdown 0.03 s action warehouse 9 15 navigation
+action warehouse 9 real: 6 chases | reached before 6, after 6 | lost 0, gained 0 | both reached: same time 6, faster 0, slower 0, total 3.46 s -> 3.46 s, worst slowdown 0.00 s 
+noct installation 10 navigation: 60 chases | reached before 60, after 60 | lost 0, gained 0 | both reached: same time 18, faster 39, slower 3, total 298.97 s -> 292.99 s, worst slowdown 0.44 s noct installation 10 54 navigation
+noct installation 10 real: 8 chases | reached before 8, after 8 | lost 0, gained 0 | both reached: same time 6, faster 2, slower 0, total 13.28 s -> 13.18 s, worst slowdown 0.00 s 
+noct installation 11 navigation: 60 chases | reached before 60, after 60 | lost 0, gained 0 | both reached: same time 19, faster 40, slower 1, total 363.53 s -> 354.67 s, worst slowdown 0.02 s noct installation 11 46 navigation
+noct installation 11 real: 5 chases | reached before 4, after 4 | lost 0, gained 0 | both reached: same time 4, faster 0, slower 0, total 3.15 s -> 3.15 s, worst slowdown 0.00 s 
+noct installation 13 navigation: 60 chases | reached before 60, after 60 | lost 0, gained 0 | both reached: same time 11, faster 46, slower 3, total 406.21 s -> 351.85 s, worst slowdown 0.01 s noct installation 13 17 navigation
+noct installation 13 real: 7 chases | reached before 7, after 7 | lost 0, gained 0 | both reached: same time 5, faster 2, slower 0, total 6.27 s -> 6.13 s, worst slowdown 0.00 s 
+noct noct_demo 10 navigation: 60 chases | reached before 60, after 60 | lost 0, gained 0 | both reached: same time 44, faster 16, slower 0, total 177.75 s -> 176.37 s, worst slowdown 0.00 s 
+noct noct_demo 10 real: 10 chases | reached before 10, after 10 | lost 0, gained 0 | both reached: same time 10, faster 0, slower 0, total 8.34 s -> 8.34 s, worst slowdown 0.00 s 
+noct noct_demo 11 navigation: 60 chases | reached before 60, after 60 | lost 0, gained 0 | both reached: same time 44, faster 15, slower 1, total 211.53 s -> 210.41 s, worst slowdown 0.25 s noct noct_demo 11 46 navigation
+noct noct_demo 11 real: 10 chases | reached before 10, after 10 | lost 0, gained 0 | both reached: same time 9, faster 1, slower 0, total 7.49 s -> 7.40 s, worst slowdown 0.00 s 
+noct noct_demo 13 navigation: 60 chases | reached before 60, after 60 | lost 0, gained 0 | both reached: same time 36, faster 23, slower 1, total 210.80 s -> 208.30 s, worst slowdown 0.01 s noct noct_demo 13 44 navigation
+noct noct_demo 13 real: 6 chases | reached before 6, after 6 | lost 0, gained 0 | both reached: same time 5, faster 1, slower 0, total 5.37 s -> 5.34 s, worst slowdown 0.00 s 
+signal outpost 10 navigation: 60 chases | reached before 53, after 53 | lost 0, gained 0 | both reached: same time 46, faster 6, slower 1, total 209.09 s -> 208.61 s, worst slowdown 0.03 s signal outpost 10 20 navigation
+signal outpost 10 real: 8 chases | reached before 8, after 8 | lost 0, gained 0 | both reached: same time 6, faster 2, slower 0, total 8.23 s -> 8.06 s, worst slowdown 0.00 s 
+signal outpost 11 navigation: 60 chases | reached before 55, after 55 | lost 0, gained 0 | both reached: same time 49, faster 5, slower 1, total 274.37 s -> 273.52 s, worst slowdown 0.03 s signal outpost 11 58 navigation
+signal outpost 11 real: 7 chases | reached before 6, after 6 | lost 0, gained 0 | both reached: same time 6, faster 0, slower 0, total 4.48 s -> 4.48 s, worst slowdown 0.00 s 
+signal outpost 15 navigation: 60 chases | reached before 57, after 57 | lost 0, gained 0 | both reached: same time 45, faster 11, slower 1, total 201.46 s -> 200.33 s, worst slowdown 0.02 s signal outpost 15 26 navigation
+signal outpost 15 real: 5 chases | reached before 1, after 1 | lost 0, gained 0 | both reached: same time 1, faster 0, slower 0, total 0.43 s -> 0.43 s, worst slowdown 0.00 s 
+signal tunnels 10 navigation: 60 chases | reached before 60, after 60 | lost 0, gained 0 | both reached: same time 57, faster 2, slower 1, total 224.10 s -> 224.07 s, worst slowdown 0.04 s signal tunnels 10 52 navigation
+signal tunnels 10 real: 4 chases | reached before 4, after 4 | lost 0, gained 0 | both reached: same time 4, faster 0, slower 0, total 4.17 s -> 4.17 s, worst slowdown 0.00 s 
+signal tunnels 11 navigation: 60 chases | reached before 60, after 60 | lost 0, gained 0 | both reached: same time 60, faster 0, slower 0, total 287.70 s -> 287.70 s, worst slowdown 0.00 s 
+signal tunnels 11 real: 8 chases | reached before 6, after 6 | lost 0, gained 0 | both reached: same time 6, faster 0, slower 0, total 4.93 s -> 4.93 s, worst slowdown 0.00 s 
+signal tunnels 15 navigation: 60 chases | reached before 60, after 60 | lost 0, gained 0 | both reached: same time 58, faster 1, slower 1, total 167.37 s -> 167.30 s, worst slowdown 0.02 s signal tunnels 15 31 navigation
+signal tunnels 15 real: 8 chases | reached before 4, after 4 | lost 0, gained 0 | both reached: same time 4, faster 0, slower 0, total 1.35 s -> 1.35 s, worst slowdown 0.00 s 
