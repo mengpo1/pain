@@ -36,6 +36,7 @@ static LaunchOptions ParseArguments(string[] args)
             case "--autopilot": options.Autopilot = true; break;
             case "--modifier": options.Modifier = Value(); break;
             case "--mute": options.Mute = true; break;
+            case "--debug": options.DebugLayers.AddRange(Value().Split(',')); break;
             case "--variant": options.Variant = Value(); break;
             case "--preset": options.Preset = Value(); break;
             case "--pixel-zoom": options.PixelZoom = Value(); break;
@@ -70,6 +71,7 @@ static void PrintUsage() => Console.WriteLine("""
       --modifier <id>     play with this modifier (overrides the saved choice)
       --frames <n>        quit after n frames (testing)
       --screenshot <png>  with --frames: save the last frame
+      --debug <layers>    debug layers on at start, comma separated: panel, hitboxes, attacks, ai, noises, collisions, aim, framing
       --variant <A|B|C>   framing experiment: reference, framing only, framing and engagement
       --preset <name>     framing experiment: preset of fairness.json to start with
       --pixel-zoom <mode> framing experiment: integer, nearest, sharp, bilinear or screen

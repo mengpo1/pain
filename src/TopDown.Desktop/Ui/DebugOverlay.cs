@@ -45,6 +45,27 @@ public sealed class DebugOverlay
         if (input.KeyPressed(Keys.F8)) Framing = !Framing;
     }
 
+    /// <summary>Turns layers on by name (launch option --debug): panel, hitboxes, attacks, ai, noises, collisions, aim, framing.</summary>
+    public void Enable(IEnumerable<string> layers, Action<string> warn)
+    {
+        foreach (string layer in layers)
+        {
+            switch (layer.Trim().ToLowerInvariant())
+            {
+                case "panel": Panel = true; break;
+                case "hitboxes": Hitboxes = true; break;
+                case "attacks": Attacks = true; break;
+                case "ai": Ai = true; break;
+                case "noises": Noises = true; break;
+                case "collisions": Collisions = true; break;
+                case "aim": Aim = true; break;
+                case "framing": Framing = true; break;
+                case "": break;
+                default: warn($"Unknown debug layer '{layer}'."); break;
+            }
+        }
+    }
+
     public void Record(GameEvent gameEvent)
     {
         switch (gameEvent)

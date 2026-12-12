@@ -66,7 +66,7 @@ def hall(ident, actors):
     weapons = [
         {"definition": "pistol", "position": [4.5, 13.5], "rotationDegrees": 20},
         {"definition": "bat", "position": [4.5, 16.5], "rotationDegrees": 70},
-        {"definition": "shotgun", "position": [11.5, 15.5], "rotationDegrees": 0},
+        {"definition": "shotgun", "position": [11, 14.5], "rotationDegrees": 0},
     ]
     level(ident, g, LEGEND, [3, 15], actors, weapons, (40, 26, 2, 2))
 

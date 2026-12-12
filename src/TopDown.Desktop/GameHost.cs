@@ -28,6 +28,9 @@ public sealed class LaunchOptions
     public int? Width { get; set; }
     public int? Height { get; set; }
 
+    /// <summary>Debug layers on at start (same names as the keys F1 to F8 toggle).</summary>
+    public List<string> DebugLayers { get; } = new();
+
     /// <summary>Framing experiment (ACTION-02): variant, preset and pixel zoom to start with.</summary>
     public string? Variant { get; set; }
     public string? Preset { get; set; }
@@ -115,6 +118,7 @@ public sealed class GameHost : Game
 
     private void ApplyFairnessOptions()
     {
+        Debug.Enable(_options.DebugLayers, Log.Warning);
         if (_options.Variant is { } variant)
         {
             if (Enum.TryParse(variant, true, out TopDown.Core.Fairness.FairnessVariant parsed)) Fairness.Variant = parsed;
