@@ -94,6 +94,14 @@ def doors():
                  exit_zone={"x": 24, "y": 7, "width": 1, "height": 1})
 
 
+def duel():
+    # Nothing to pick up: the player's fists floor a target conscious, then finishing it off is a struggle
+    # with the player attacking (stomp from the side or head bash astride: B chooses).
+    rows = room(18, 11)
+    actors = [actor("premier", "thug", 9, 5), actor("second", "thug", 13, 3), actor("troisieme", "guard", 13, 7)]
+    return level("a03_duel", rows, (4, 5), actors, exit_zone={"x": 16, "y": 9, "width": 1, "height": 1})
+
+
 def attacker():
     # One unarmed enemy that comes at the player: it punches, the player falls conscious, it finishes off.
     rows = room(18, 11)
@@ -118,5 +126,5 @@ def dog():
 
 
 if __name__ == "__main__":
-    for build in (bench, doors, attacker, group, dog):
+    for build in (bench, doors, duel, attacker, group, dog):
         save(build())

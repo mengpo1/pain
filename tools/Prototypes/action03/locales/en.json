@@ -2,6 +2,7 @@
   "level": {
     "a03_banc": { "name": "ACTION-03: test bench (throw, punch, baton, kicks, mount)" },
     "a03_porte": { "name": "ACTION-03: doors (knocked out, coming to)" },
+    "a03_duel": { "name": "ACTION-03: bare hands (the player attacks: stomp or head bash)" },
     "a03_agresseur": { "name": "ACTION-03: one unarmed attacker (the player defends)" },
     "a03_groupe": { "name": "ACTION-03: group (third parties, direct shot during a struggle)" },
     "a03_chien": { "name": "ACTION-03: dog (bite, assumed lateral hold)" }

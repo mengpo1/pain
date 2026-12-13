@@ -34,7 +34,7 @@ public class Action03PackTests
         EnabledMods = ["action03"],
     });
 
-    private static readonly string[] Scenes = ["a03_banc", "a03_porte", "a03_agresseur", "a03_groupe", "a03_chien"];
+    private static readonly string[] Scenes = ["a03_banc", "a03_porte", "a03_duel", "a03_agresseur", "a03_groupe", "a03_chien"];
 
     [Fact]
     public void The_prototype_pack_loads_without_a_warning()
