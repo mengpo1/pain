@@ -561,7 +561,7 @@ public class Action03Probes
                 GameWorld world = GameWorld.Create(pack.Levels[scene], pack.Definitions, seed: 1);
                 text.AppendLine(I($"{scene}, player {rate:0} presses/s"));
                 float budget = 1f;
-                int seen = 0;
+                int seen = 0, attackerPresses = 0, defenderPresses = 0;
                 for (int i = 0; i < 120 * 30 && world.Player.IsAlive; i++)
                 {
                     var commands = new PlayerCommands { AimTarget = world.Player.Position + Vector2.UnitX };
@@ -576,13 +576,20 @@ public class Action03Probes
                     budget = MathF.Min(1f, budget + rate * Dt);
                     for (; seen < world.Events.Count; seen++)
                     {
+                        if (world.Events[seen] is StruggleStarted) attackerPresses = defenderPresses = 0;
+                        if (world.Events[seen] is StruggleExchange exchange)
+                        {
+                            if (exchange.AttackerPressed) attackerPresses++;
+                            if (exchange.DefenderPressed) defenderPresses++;
+                        }
+
                         string? line = world.Events[seen] switch
                         {
                             ActorFloored e => I($"{Name(world, e.Actor)} on the floor, cause {e.Cause}, {(e.KnockedOut ? I($"knocked out {e.Seconds:0.00} s") : "conscious")}"),
                             ActorCameTo e => $"{Name(world, e.Actor)} comes to",
                             ActorRose e => $"{Name(world, e.Actor)} gets up",
                             StruggleStarted e => I($"struggle: {Name(world, e.Attacker)} on {Name(world, e.Defender)}, {e.Position}, gauge {e.Gauge:0.00}"),
-                            StruggleEnded e => I($"struggle ends: {e.Outcome}, gauge {e.Gauge:0.00}"),
+                            StruggleEnded e => I($"struggle ends: {e.Outcome}, gauge {e.Gauge:0.00} (presses counted: attacker {attackerPresses}, defender {defenderPresses}; player endurance {world.Player.Ground?.Endurance ?? 1f:0.00})"),
                             ActorKilled e => $"{Name(world, e.Victim)} dies ({e.Method}, {e.DamageType})",
                             _ => null,
                         };
