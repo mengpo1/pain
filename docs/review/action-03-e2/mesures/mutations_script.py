@@ -43,13 +43,12 @@ M = [
 ("a third party close by does not stop it", [(G, "            if (gap <= reversal.ThirdPartyRange) return BlockThirdParty;\n", "")]),
 ("characters on the floor count as third parties", [(G, "if (other == attacker || other == defender || !other.IsAlive || other.IsDown || !other.IsHostileTo(defender)) continue;", "if (other == attacker || other == defender || !other.IsAlive || !other.IsHostileTo(defender)) continue;")]),
 ("allies count as third parties", [(G, "|| other.IsDown || !other.IsHostileTo(defender)) continue;", "|| other.IsDown) continue;")]),
-("no room needed beside the body", [(G, "\n            || (!Rolls(attacker.ExecutionSide) && !Rolls(-attacker.ExecutionSide)))", ")")]),
+("no room needed beside the body", [(G, "(!Rolls(attacker.ExecutionSide) && !Rolls(-attacker.ExecutionSide)))", "(!Rolls(attacker.ExecutionSide) && !Rolls(-attacker.ExecutionSide) && false))")]),
 ("no limit to a chain", [(G, "        if (reversal.MaxChain > 0 && ChainOf(defender, attacker) > reversal.MaxChain) return BlockChain;\n", "")]),
 ("the chain window is ignored", [(G, " && _world.Time - last.LastReversalAt <= Settings.Counters.Reversal.ChainWindow;", ";")]),
 ("the chain never grows", [(G, "return follows ? last.ReversalChain + 1 : 1;", "return 1;")]),
 # 3. reversal: what it does
 ("the anchors do not swap", [(G, "        attacker.Position = floor;\n        attacker.Facing = facing;\n", "")]),
-("presses carry over from one role to the other", [(G, "        winner.Pending = winner.Held = loser.Pending = loser.Held = false;\n", "")]),
 ("no let-go guard", [(G, "            if (letGo && _world.Time < state.LetGoGuardUntil) letGo = false;\n", "")]),
 ("the reversal start applies to every struggle", [(G, "if (attackerState.FromReversal && !pair && Settings.Counters.Reversal.Start > 0f)", "if (!pair && Settings.Counters.Reversal.Start > 0f)")]),
 ("the reversal start never applies", [(G, "        winner.FromReversal = true;\n", "")]),
@@ -80,7 +79,8 @@ for i, (desc, edits) in enumerate(M, 1):
         if not ok:
             out.write(f"{mid}  N/A  {desc}\n"); continue
         b = subprocess.run("dotnet build tests/TopDown.Tests -c Release 2>&1 | tail -3", shell=True, cwd=R, capture_output=True, text=True).stdout
-        if "error" in b and "0 Error" not in b:
+        # A mutation that does not compile is reported as such (never as a survivor tested on the previous build).
+        if "Build succeeded" not in b and " 0 Error(s)" not in b:
             out.write(f"{mid}  COMPILE  {desc}\n{b}\n"); print(mid, "compile"); continue
         t = subprocess.run("dotnet test tests/TopDown.Tests -c Release --no-build --filter 'FullyQualifiedName~Action03' 2>&1", shell=True, cwd=R, capture_output=True, text=True).stdout
         fails = sorted(set(re.findall(r"^\s+Failed (\S+)", t, re.M)))

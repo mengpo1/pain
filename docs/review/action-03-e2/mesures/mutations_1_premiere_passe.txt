@@ -1,0 +1,199 @@
+M01  KILLED  the allowed list is ignored when planning a pair
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     5, Passed:   436, Skipped:     0, Total:   441, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E2PackTests.The_E1_double_hold_scene_falls_back_under_E2
+    - Action03E2PairTests.A_listed_double_hold_from_E1_data_is_skipped_and_the_next_allowed_one_is_used
+    - Action03E2PairTests.The_double_hold_is_never_chosen_even_when_the_settings_prefer_it(first:
+    - Action03E2PairTests.The_double_hold_is_skipped_when_a_test_key_or_a_scene_asks_for_it
+M02  KILLED  every configuration counts as allowed
+    src/TopDown.Core/Ground/GroundSettings.cs
+    Failed!  - Failed:     5, Passed:   436, Skipped:     0, Total:   441, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E2PackTests.The_E1_double_hold_scene_falls_back_under_E2
+    - Action03E2PairTests.A_listed_double_hold_from_E1_data_is_skipped_and_the_next_allowed_one_is_used
+    - Action03E2PairTests.The_double_hold_is_never_chosen_even_when_the_settings_prefer_it(first:
+    - Action03E2PairTests.The_double_hold_is_skipped_when_a_test_key_or_a_scene_asks_for_it
+M03  KILLED  nothing is allowed by default (E1 data broken)
+    src/TopDown.Core/Ground/GroundSettings.cs
+    Failed!  - Failed:     6, Passed:   435, Skipped:     0, Total:   441, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E1PackTests.Each_pair_scene_shows_its_configuration(id:
+    - Action03E1PairTests.A_holder_s_press_lands_no_blow_a_striker_s_does
+    - Action03E1PairTests.Each_configuration_has_its_roles_and_places_and_nobody_sticks_to_the_other(configuration:
+    - Action03E1PairTests.The_configuration_key_overrides_the_scene_s_choice
+    - Action03E1PoseTests.The_mapped_keys_of_a_role_come_first_then_the_usual_ones
+    - Action03E2PairTests.The_E1_comparator_still_forms_a_double_hold
+M04  KILLED  the end of a counter is never announced
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     2, Passed:   439, Skipped:     0, Total:   441, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E2LowBlowTests.A_kneeling_pair_member_is_announced_and_the_other_one_too
+    - Action03E2LowBlowTests.The_low_blow_is_announced_once_and_its_end_once_three_seconds_later
+M05  KILLED  the end of a counter is announced at every step
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     2, Passed:   439, Skipped:     0, Total:   441, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E2LowBlowTests.A_kneeling_pair_member_is_announced_and_the_other_one_too
+    - Action03E2LowBlowTests.The_low_blow_is_announced_once_and_its_end_once_three_seconds_later
+M06  SURVIVED  a new counter is never announced again (flag not reset)
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Passed!  - Failed:     0, Passed:   441, Skipped:     0, Total:   441, Duration: 2 s - TopDown.Tests.dll (net10.0)
+M07  KILLED  the end is announced half a second early
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   440, Skipped:     0, Total:   441, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E2LowBlowTests.The_low_blow_is_announced_once_and_its_end_once_three_seconds_later
+M08  KILLED  the recovery pose key is never used
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   440, Skipped:     0, Total:   441, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03E2LowBlowTests.The_last_moments_on_its_knees_show_the_recovery_pose_without_changing_the_time
+M09  SURVIVED  the recovery window is twice as long
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Passed!  - Failed:     0, Passed:   441, Skipped:     0, Total:   441, Duration: 1 s - TopDown.Tests.dll (net10.0)
+M10  KILLED  a variant may repeat at once
+    src/TopDown.Core/Presentation/CuePicker.cs
+    Failed!  - Failed:     1, Passed:   440, Skipped:     0, Total:   441, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E2LowBlowTests.The_variants_never_repeat_twice_in_a_row_and_are_all_used
+M11  KILLED  a cue sounds however close the previous one
+    src/TopDown.Core/Presentation/CuePicker.cs
+    Failed!  - Failed:     1, Passed:   440, Skipped:     0, Total:   441, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E2LowBlowTests.A_cue_does_not_pile_up_when_several_low_blows_come_close_together
+M12  KILLED  the recovery shares the event's gate
+    src/TopDown.Core/Presentation/CuePicker.cs
+    Failed!  - Failed:     1, Passed:   440, Skipped:     0, Total:   441, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E2LowBlowTests.A_cue_does_not_pile_up_when_several_low_blows_come_close_together
+M13  KILLED  a new attempt keeps the previous draws
+    src/TopDown.Core/Presentation/CuePicker.cs
+    Failed!  - Failed:     1, Passed:   440, Skipped:     0, Total:   441, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E2LowBlowTests.The_choice_of_variants_is_reproducible_and_reset_with_each_attempt
+M14  KILLED  explicit mode reverses without a request
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     2, Passed:   439, Skipped:     0, Total:   441, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E2ReversalTests.In_explicit_mode_the_AI_asks_by_its_chance(chance:
+    - Action03E2ReversalTests.In_explicit_mode_the_player_asks_with_the_throw_key_and_that_press_does_nothing_else
+M15  KILLED  off mode reverses too
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     2, Passed:   439, Skipped:     0, Total:   441, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E2ReversalTests.Counters_off_means_no_reversal_whatever_the_mode
+    - Action03E2ReversalTests.Off_by_default_a_win_astride_gives_the_E1_projection
+M16  KILLED  reversal even with counters off
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   440, Skipped:     0, Total:   441, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E2ReversalTests.Counters_off_means_no_reversal_whatever_the_mode
+M17  KILLED  the scene's mode is ignored
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     8, Passed:   433, Skipped:     0, Total:   441, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E2PackTests.In_the_AI_reversal_scene_the_rival_rolls_the_thug_over
+    - Action03E2PackTests.In_the_reversal_scene_the_player_rolls_the_thug_over
+    - Action03E2PackTests.Its_scenes_play_under_E2_E1_and_the_base_rules(id:
+    - Action03E2ReversalTests.The_mode_can_come_from_the_scene_or_from_a_test_key
+M18  KILLED  the test key's mode is ignored
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   440, Skipped:     0, Total:   441, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E2ReversalTests.The_mode_can_come_from_the_scene_or_from_a_test_key
+M19  KILLED  the AI always asks in explicit mode
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   440, Skipped:     0, Total:   441, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E2ReversalTests.In_explicit_mode_the_AI_asks_by_its_chance(chance:
+M20  KILLED  the throw key always asks, never cancels
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   440, Skipped:     0, Total:   441, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E2ReversalTests.In_explicit_mode_the_player_asks_with_the_throw_key_and_that_press_does_nothing_else
+M21  KILLED  a request outlives its execution
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   440, Skipped:     0, Total:   441, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E2ReversalTests.A_request_does_not_outlive_the_execution_it_was_made_in
+M22  KILLED  a pair can be reversed
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   440, Skipped:     0, Total:   441, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E2ReversalTests.A_pair_is_never_reversed_the_E1_counters_apply
+M23  KILLED  any position can be reversed
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   440, Skipped:     0, Total:   441, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E2ReversalTests.From_beside_the_body_there_is_no_reversal_but_the_low_blow
+M24  SURVIVED  an attacker immune to falls can be reversed
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Passed!  - Failed:     0, Passed:   441, Skipped:     0, Total:   441, Duration: 1 s - TopDown.Tests.dll (net10.0)
+M25  KILLED  the anatomy list is ignored
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   440, Skipped:     0, Total:   441, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E2ReversalTests.An_attacker_that_cannot_fall_or_is_not_of_a_listed_anatomy_is_not_reversed
+M26  KILLED  a weapon without a blow astride does not stop it
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   440, Skipped:     0, Total:   441, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03E2ReversalTests.A_weapon_that_cannot_be_used_astride_means_no_reversal
+M27  KILLED  blows from the side count as astride
+    src/TopDown.Core/World/Combat.cs
+    Failed!  - Failed:     1, Passed:   440, Skipped:     0, Total:   441, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E2ReversalTests.A_weapon_that_cannot_be_used_astride_means_no_reversal
+M28  KILLED  a third party close by does not stop it
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   440, Skipped:     0, Total:   441, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E2ReversalTests.A_third_party_close_by_means_no_reversal
+M29  SURVIVED  characters on the floor count as third parties
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Passed!  - Failed:     0, Passed:   441, Skipped:     0, Total:   441, Duration: 2 s - TopDown.Tests.dll (net10.0)
+M30  SURVIVED  allies count as third parties
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Passed!  - Failed:     0, Passed:   441, Skipped:     0, Total:   441, Duration: 1 s - TopDown.Tests.dll (net10.0)
+M31  SURVIVED  no room needed beside the body
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Passed!  - Failed:     0, Passed:   441, Skipped:     0, Total:   441, Duration: 2 s - TopDown.Tests.dll (net10.0)
+M32  KILLED  no limit to a chain
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   440, Skipped:     0, Total:   441, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E2ReversalTests.A_third_reversal_in_a_row_gives_the_E1_counter_the_see_saw_ends
+M33  KILLED  the chain window is ignored
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   440, Skipped:     0, Total:   441, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E2ReversalTests.The_chain_starts_again_after_its_window
+M34  KILLED  the chain never grows
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     2, Passed:   439, Skipped:     0, Total:   441, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E2ReversalTests.A_third_reversal_in_a_row_gives_the_E1_counter_the_see_saw_ends
+    - Action03E2ReversalTests.Without_a_limit_the_see_saw_goes_on_as_long_as_each_one_wins
+M35  KILLED  the anchors do not swap
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   440, Skipped:     0, Total:   441, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E2ReversalTests.Anchors_swap_the_old_attacker_lies_where_the_body_was
+M36  SURVIVED  presses carry over from one role to the other
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Passed!  - Failed:     0, Passed:   441, Skipped:     0, Total:   441, Duration: 2 s - TopDown.Tests.dll (net10.0)
+M37  KILLED  no let-go guard
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   440, Skipped:     0, Total:   441, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E2ReversalTests.Just_after_a_reversal_the_let_go_key_does_not_release_the_new_victim
+M38  KILLED  the reversal start applies to every struggle
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   440, Skipped:     0, Total:   441, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03E2ReversalTests.A_set_reversal_start_moves_only_the_struggle_that_follows_a_reversal
+M39  KILLED  the reversal start never applies
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   440, Skipped:     0, Total:   441, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E2ReversalTests.A_set_reversal_start_moves_only_the_struggle_that_follows_a_reversal
+M40  KILLED  the defender does not roll over (goes through getting up)
+    src/TopDown.Core/World/Combat.cs
+    Failed!  - Failed:    20, Passed:   421, Skipped:     0, Total:   441, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E2PackTests.In_the_AI_reversal_scene_the_rival_rolls_the_thug_over
+    - Action03E2PackTests.In_the_reversal_scene_the_player_rolls_the_thug_over
+    - Action03E2ReversalTests.A_reversal_gives_no_invulnerability_a_third_party_can_still_strike
+    - Action03E2ReversalTests.A_set_reversal_start_moves_only_the_struggle_that_follows_a_reversal
+    - Action03E2ReversalTests.A_third_party_close_by_means_no_reversal
+    - Action03E2ReversalTests.A_third_reversal_in_a_row_gives_the_E1_counter_the_see_saw_ends
+    - Action03E2ReversalTests.Anchors_swap_the_old_attacker_lies_where_the_body_was
+    - Action03E2ReversalTests.In_explicit_mode_the_AI_asks_by_its_chance(chance:
+    ... and 11 more
+M41  SURVIVED  the old attacker lands knocked out by the default cause
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Passed!  - Failed:     0, Passed:   441, Skipped:     0, Total:   441, Duration: 2 s - TopDown.Tests.dll (net10.0)
+M42  KILLED  a recovery longer than the kneeling is accepted
+    src/TopDown.Content/ContentValidator.cs
+    Failed!  - Failed:     1, Passed:   440, Skipped:     0, Total:   441, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E2PackTests.A_wrong_E2_value_is_reported(groundJson:
+M43  KILLED  an unknown reversal mode is accepted
+    src/TopDown.Content/ContentValidator.cs
+    Failed!  - Failed:     1, Passed:   440, Skipped:     0, Total:   441, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E2PackTests.A_wrong_E2_value_is_reported(groundJson:
+M44  KILLED  an unknown feedback sound is not reported
+    src/TopDown.Content/ContentValidator.cs
+    Failed!  - Failed:     1, Passed:   440, Skipped:     0, Total:   441, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E2PackTests.A_cue_naming_an_unknown_sound_is_reported
+M45  KILLED  an unknown configuration in 'allowed' is accepted
+    src/TopDown.Content/ContentValidator.cs
+    Failed!  - Failed:     1, Passed:   440, Skipped:     0, Total:   441, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03E2PackTests.A_wrong_E2_value_is_reported(groundJson:

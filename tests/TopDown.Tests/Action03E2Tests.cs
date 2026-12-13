@@ -169,11 +169,30 @@ public class Action03E2LowBlowTests
 
         Steps(pair.World, (int)(2.3f / Dt));
         Assert.Equal(["pain.kneel"], ground.PoseKeys(pair.First));
+        Assert.False(ground.Recovering(pair.First));
         Steps(pair.World, (int)(0.15f / Dt));
         Assert.True(ground.Recovering(pair.First));
         Assert.Equal(["pain.recover"], ground.PoseKeys(pair.First));
         Assert.Equal(ActorState.Stunned, pair.First.State);
         Assert.Equal(3f, pair.First.Ground!.CounterSeconds);
+    }
+
+    [Fact]
+    public void A_second_low_blow_on_the_same_attacker_is_announced_again()
+    {
+        Pair pair = LowBlow(E2());
+        Steps(pair.World, (int)(3.2f / Dt));
+        Assert.Single(Events<CounterRecovered>(pair.World));
+
+        // It comes back (after its re-engage delay), the player wins again: a second kneel, a second end.
+        Steps(pair.World, (int)(1.5f / Dt));
+        Assert.True(pair.World.Combat.TryExecute(pair.First));
+        for (int i = 0; i < 60 && pair.Struggle is null; i++) pair.World.Step(Dt, default);
+        pair.Fight(0f, 0f, 8f);
+        Steps(pair.World, (int)(3.2f / Dt));
+
+        Assert.Equal(2, Events<CounterAttack>(pair.World).Count(c => c.Kind == CounterSettings.KneelName));
+        Assert.Equal(2, Events<CounterRecovered>(pair.World).Count());
     }
 
     [Fact]
@@ -268,7 +287,8 @@ public class Action03E2ReversalTests
     [InlineData(false)]
     public void The_winner_of_a_duel_astride_rolls_its_attacker_over_and_a_new_struggle_starts(bool playerDefends)
     {
-        Pair duel = Astride(playerDefends);
+        // A blow by hand would knock out here: the reversal still leaves the old attacker conscious (it can resist).
+        Pair duel = Astride(playerDefends, more: s => s.Causes["melee"] = new DownCauseSettings { KnockedOut = true, Seconds = 2f });
         Struggle first = duel.Begin();
         Assert.Equal(GroundSettings.Mounted, first.Position);
         Actor attacker = duel.First, defender = duel.Defender;
@@ -526,6 +546,13 @@ public class Action03E2ReversalTests
         Assert.Equal(GroundSystem.BlockThirdParty, Assert.Single(Events<ReversalDeclined>(duel.World)).Reason);
         Assert.Equal(CounterSettings.ProjectionName, Events<CounterAttack>(duel.World).Single().Kind);
 
+        // On the floor, it is no third party.
+        Pair floored = Astride(third: true, more: s => s.Counters.Reversal.ThirdPartyRange = 64f);
+        Floor(floored.World, floored.Third!, HitMethod.Thrown, "thrown", 30f);
+        floored.Begin();
+        floored.Fight(0f, 0f, 8f);
+        Assert.Single(Events<Reversed>(floored.World));
+
         // Farther than the range (48 by default), it is a duel again.
         Pair far = Astride(third: true);
         far.Begin();
@@ -534,13 +561,40 @@ public class Action03E2ReversalTests
     }
 
     [Fact]
+    public void An_ally_close_by_is_no_third_party()
+    {
+        DefinitionSet set = Definitions(E2());
+        ((Dictionary<string, ActorDefinition>)set.Actors)["ally"] = new ActorDefinition
+        {
+            Id = "ally", Faction = "player", Health = 100, Radius = 10, Ai = new AiDefinition { Behavior = AiBehavior.Dormant },
+        };
+        set.Weapons["unarmed"].Execution.Animations = [ExecutionAnimation.HeadBash];
+        GameWorld world = World(new LevelDefinitionBuilder(Room(16, 9), new Vector2(7, 4)).With(Enemy("dummy", 7f, 3.2f, facing: 90f), Enemy("ally", 8.3f, 4.6f)).Build(), set);
+        world.Player.Facing = 0f;
+        Floor(world, world.Player, HitMethod.Thrown, "thrown");
+        world.Player.Velocity = Vector2.Zero;
+        Assert.True(world.Combat.TryExecute(world.Actors[1]));
+
+        Mash(world, 10f, playerRate: 8f, until: () => Events<StruggleEnded>(world).Any());
+
+        Assert.Single(Events<Reversed>(world));
+        Assert.Empty(Events<ReversalDeclined>(world));
+    }
+
+    [Fact]
     public void An_attacker_that_cannot_fall_or_is_not_of_a_listed_anatomy_is_not_reversed()
     {
-        Pair brute = Astride(attackers: "brute");
-        brute.Begin();
-        brute.Fight(0f, 0f, 10f);
+        Pair brute = Astride(attackers: "brute"), e1 = Astride(attackers: "brute", reversal: ReversalSettings.Off);
+        foreach (Pair p in new[] { brute, e1 })
+        {
+            p.Begin();
+            p.Fight(0f, 0f, 10f);
+        }
+
         Assert.Empty(Events<Reversed>(brute.World));
         Assert.Equal(GroundSystem.BlockAnatomy, Events<ReversalDeclined>(brute.World).Single().Reason);
+        // The E1 counter, exactly.
+        Assert.Equal(Events<CounterAttack>(e1.World).Select(c => c.Kind), Events<CounterAttack>(brute.World).Select(c => c.Kind));
 
         Pair other = Astride(more: s => s.Counters.Reversal.Anatomies = ["quadruped"]);
         other.Begin();

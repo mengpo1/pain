@@ -711,10 +711,7 @@ public sealed class GroundSystem
         {
             key = $"counter.{counter}";
             // ACTION-03/E2: the last moments on its knees show it getting back up, if the settings map that pose.
-            float recover = Settings.Counters.Kneel.RecoverSeconds;
-            if (counter == CounterSettings.KneelName && recover > 0f && _world.Time - state.CounterAt >= state.CounterSeconds - recover
-                && Settings.Animations.ContainsKey(RecoverKey))
-                key = RecoverKey;
+            if (Recovering(actor) && Settings.Animations.ContainsKey(RecoverKey)) key = RecoverKey;
         }
 
         return key is not null && Settings.Animations.TryGetValue(key, out List<string>? keys) && keys.Count > 0 ? keys : null;
@@ -1210,8 +1207,8 @@ public sealed class GroundSystem
         }
 
         GroundState winner = StateOf(defender), loser = StateOf(attacker);
-        // No press carries over from one role to the other: the next one counts in the new struggle only.
-        winner.Pending = winner.Held = loser.Pending = loser.Held = false;
+        // No press carries over from one role to the other: both roles change, so SchedulePress drops any waiting press
+        // (as for any change of situation) and the new struggle only counts the presses made once it has begun.
         winner.ReversalIntent = loser.ReversalIntent = false;
         winner.FromReversal = true;
         winner.ByEffort = false;
