@@ -369,6 +369,106 @@ public class Action02E1ThreatFramingTests
         Idle(world, 0.7f, w => Assert.Equal(wide, Threats(w).Scale, 3));
     }
 
+    // R1: a threat hidden while the view is still widening toward it. The band of the hysteresis must not carry the
+    // view on toward the old goal: from the step it is lost, a hidden threat explains no widening at all.
+
+    /// <summary>A wall between the player and the guard <paramref name="id"/> (above the player or below it).</summary>
+    private static void Hide(GameWorld world, string id)
+    {
+        Actor guard = Find(world, id);
+        float y = guard.Position.Y < world.Player.Position.Y ? guard.Position.Y + 30f : guard.Position.Y - 40f;
+        world.AddProp(new Prop(new LevelProp { BlocksVision = true }, new TopDown.Core.Geometry.RectF(guard.Position.X - 40f, y, 80f, 10f)));
+    }
+
+    [Theory]
+    [InlineData(0.05f, 1)]
+    [InlineData(0.10f, 1)]
+    [InlineData(0.15f, 1)]
+    [InlineData(0.175f, 1)]
+    [InlineData(0.20f, 1)]
+    [InlineData(0.225f, 1)]
+    [InlineData(0.25f, 1)]
+    [InlineData(0.30f, 1)]
+    [InlineData(0.10f, 2)]
+    [InlineData(0.175f, 2)]
+    [InlineData(0.20f, 2)]
+    [InlineData(0.25f, 2)]
+    public void Threats_hidden_during_the_widening_stop_it_where_it_was_then_let_it_go(float lostAt, int count)
+    {
+        // One gunman 300 above, or a second one 300 below: hidden at any moment of the widening (0.25 s), the view
+        // never goes past the scale of the last step they were seen, holds it, then goes back to rest.
+        GameWorld world = World(count == 1
+            ? Hall((new Vector2(0f, -300f), "pistol"))
+            : Hall((new Vector2(0f, -300f), "pistol"), (new Vector2(0f, 300f), "pistol")));
+        Idle(world, lostAt);
+        Assert.True(Threats(world).Goal > Threats(world).Scale + 0.001f, "still widening");
+        for (int i = 0; i < count; i++) Hide(world, $"g{i}");
+        float seen = Threats(world).Scale;
+        Idle(world, 0.75f, w => Assert.True(Threats(w).Scale <= seen + 0.0001f, $"{Threats(w).Scale} > {seen}"));
+        Assert.Equal(seen, Threats(world).Scale, 3);
+        Assert.All(Threats(world).Threats, t => Assert.False(t.Visible));
+        Idle(world, 0.8f, w => Assert.True(Threats(w).Scale <= seen + 0.0001f));
+        Assert.Empty(Threats(world).Threats);
+        Assert.Equal(1f, Threats(world).Scale, 2);
+    }
+
+    [Theory]
+    [InlineData(0.05f)]
+    [InlineData(0.15f)]
+    [InlineData(0.20f)]
+    [InlineData(0.25f)]
+    [InlineData(0.30f)]
+    [InlineData(0.60f)]
+    public void A_threat_hidden_while_another_stays_in_sight_widens_nothing_and_the_view_settles_on_the_one_in_sight(float lostAt)
+    {
+        // 300 above (asks 1.84), 290 below (asks 1.79, within the band of the first): the one above is hidden.
+        GameWorld world = World(Hall((new Vector2(0f, -300f), "pistol"), (new Vector2(0f, 290f), "pistol")));
+        float need = Threats(world).ScaleFor(new Vector2(0f, 290f));
+        Idle(world, lostAt);
+        Hide(world, "g0");
+        float seen = Threats(world).Scale, allowed = MathF.Max(seen, need);
+        // During the hold the view frames the one in sight (it widens toward it if it must) and otherwise keeps its
+        // width: the band still applies, it only stops carrying the view on toward the hidden one.
+        Idle(world, 0.4f, w => Assert.True(Threats(w).Scale <= allowed + 0.0001f, $"{Threats(w).Scale} > {allowed}"));
+        Assert.Equal(allowed, Threats(world).Scale, 2);
+        Idle(world, 1.2f, w => Assert.True(Threats(w).Scale <= allowed + 0.0001f, $"{Threats(w).Scale} > {allowed}"));
+        // Only the one in sight is left, and the view frames it: no narrower than it asks, no wider than it was.
+        Assert.True(Threats(world).Threats.Single().Visible);
+        Assert.InRange(Threats(world).Scale, need - 0.0005f, allowed + 0.0001f);
+    }
+
+    [Fact]
+    public void The_band_still_keeps_the_view_steady_while_a_hidden_threat_is_held()
+    {
+        // Framed and steady on a gunman 300 above; it is hidden and the player steps 20 toward where it was: the demand
+        // drops by less than the band, the view keeps its width for the hold, then goes back to rest.
+        GameWorld world = World(Hall((new Vector2(0f, -300f), "pistol")));
+        Idle(world, 0.6f);
+        float wide = Threats(world).Scale;
+        Hide(world, "g0");
+        Idle(world, 0.1f);
+        world.Player.Position += new Vector2(0f, -20f);
+        Idle(world, 0.6f, w => Assert.Equal(wide, Threats(w).Scale, 4));
+        Assert.True(Threats(world).Demand < wide - 0.05f);
+        Idle(world, 0.9f);
+        Assert.Equal(1f, Threats(world).Scale, 2);
+    }
+
+    [Fact]
+    public void A_threat_hidden_during_the_widening_then_seen_again_widens_the_view_to_it_as_usual()
+    {
+        GameWorld world = World(Hall((new Vector2(0f, -300f), "pistol")));
+        Idle(world, 0.2f);
+        Actor guard = Find(world, "g0");
+        var wall = new Prop(new LevelProp { BlocksVision = true }, new TopDown.Core.Geometry.RectF(guard.Position.X - 40f, guard.Position.Y + 30f, 80f, 10f));
+        world.AddProp(wall);
+        float seen = Threats(world).Scale;
+        Idle(world, 0.4f, w => Assert.True(Threats(w).Scale <= seen + 0.0001f));
+        world.RemoveProp(wall);
+        Idle(world, 0.6f);
+        Assert.Equal(332f / 180f, Threats(world).Scale, 3);
+    }
+
     [Fact]
     public void The_view_never_passes_a_goal_that_moved_under_it()
     {

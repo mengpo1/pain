@@ -473,6 +473,64 @@ public class Action02E1Probes
         Save("e1_hidden", text.ToString());
     }
 
+    // ------------------------------------------------------------------ R1: hidden during the widening
+
+    /// <summary>
+    /// R1 (review of #32): gunmen hidden at each step of the widening (0 to 0.4 s), on a 16:9 view at rest of
+    /// 640 x 360. "one": one gunman 300 above; "two": a second one 300 below, both hidden at once; "mixed": the one
+    /// above is hidden, one 290 below stays in sight. Allowed: the scale of the last step they were seen (and, in
+    /// "mixed", what the one in sight asks). Excess: the widest scale after the loss minus the allowed one.
+    /// </summary>
+    [Fact]
+    public void Hidden_during_the_widening()
+    {
+        if (Out is null) return;
+        var text = new StringBuilder();
+        text.AppendLine("# Threats hidden during the widening (R1), view at rest 640 x 360, hysteresis 24 (band 0.133), widening 0.25 s.");
+        text.AppendLine("case\thidden at (s)\tscale when lost\tgoal when lost\tallowed\twidest after\texcess\texcess (units of height)");
+        foreach (string name in new[] { "one", "two", "mixed" })
+        {
+            int over = 0;
+            float worst = 0f;
+            for (int k = 1; k <= 48; k++)
+            {
+                LevelDefinition level = Action02Support.Hall(Content, 40);
+                level.Player.Position = new Vector2(19.5f, 19.5f);
+                level.Player.WeaponId = LevelBuilder.NoWeapon;
+                level.Actors.Add(Action02Support.Guard("g0", new Vector2(19.5f, 19.5f - 300f / 32f), -90f, "pistol"));
+                if (name != "one") level.Actors.Add(Action02Support.Guard("g1", new Vector2(19.5f, 19.5f + (name == "two" ? 300f : 290f) / 32f), 90f, "pistol"));
+                GameWorld world = GameWorld.Create(level, Action02Support.With(Content.Definitions, Settings(FairnessVariant.D)), 1);
+                ThreatFraming threats = world.Fairness!.Threats;
+                threats.RestHalfSize = new Vector2(320f, 180f);
+                var commands = new PlayerCommands { AimTarget = world.Player.Position + new Vector2(0f, 60f) };
+                for (int s = 0; s < k; s++) Action02Support.Step(world, commands);
+                foreach (Actor guard in world.Actors.Where(a => !a.IsPlayer && (name != "mixed" || a.LevelId == "g0")))
+                {
+                    float y = guard.Position.Y < world.Player.Position.Y ? guard.Position.Y + 30f : guard.Position.Y - 40f;
+                    world.AddProp(new Prop(new LevelProp { BlocksVision = true }, new RectF(guard.Position.X - 40f, y, 80f, 10f)));
+                }
+
+                float lost = threats.Scale, goal = threats.Goal;
+                float allowed = name == "mixed" ? MathF.Max(lost, threats.ScaleFor(new Vector2(0f, 290f))) : lost;
+                float widest = lost;
+                for (int s = 0; s < 240; s++)
+                {
+                    Action02Support.Step(world, commands);
+                    widest = MathF.Max(widest, threats.Scale);
+                }
+
+                float excess = MathF.Max(0f, widest - allowed);
+                if (excess > 0.0001f) over++;
+                worst = MathF.Max(worst, excess);
+                if (k % 3 == 0) text.AppendLine(I($"{name}\t{k * Dt:0.000}\t{lost:0.0000}\t{goal:0.0000}\t{allowed:0.0000}\t{widest:0.0000}\t{excess:0.0000}\t{excess * 360f:0.0}"));
+            }
+
+            text.AppendLine(I($"# {name}: {over} of 48 instants widen past the allowed scale; worst excess {worst:0.0000} ({worst * 360f:0.0} units of height)"));
+        }
+
+        Save("e1_r1", text.ToString());
+    }
+
     // ------------------------------------------------------------------ cost
 
     [Fact]

@@ -16,7 +16,8 @@ Statut : **essai expérimental, valeurs d'essai, aucune fusion demandée.** Arr�
   - coût de l'observateur : 0,4 à 6 µs par pas de simulation, moins de 0,1 % du budget d'un pas à 120 Hz.
 - **Cas résiduels, non masqués** : Maj (regard au loin) reste libre et peut sortir un tireur de l'écran (20 à 30 cas sur 30 si l'on regarde à l'opposé) ; au-delà de 800 unités de hauteur, plusieurs menaces très éloignées sur des côtés opposés ne tiennent plus toutes (aucun cas sur les parcours mesurés avec 800, 3 à 9 % des premiers tirs avec 650) ; le tir reste rapide (0,317 s) : D montre le tireur, il ne donne pas le temps de l'esquiver.
 - **Opt-in** : tout reste dans le pack d'essai `tools/Prototypes/action02` (`fairness.json`), qu'aucun profil ne charge. Aucun fichier sous `Content/` ou `Mods/` modifié, garde thermique intacte. A, B et C de l'E0 restent accessibles (touches `1` `2` `3`).
-- **Tests** : 823 au total, 0 échec (46 nouveaux ou étendus pour E1). **30 mutations, 30 tuées** après renforcement (20 sur 28 à la première passe).
+- **Tests** : 844 au total, 0 échec (67 nouveaux ou étendus pour E1, dont 21 pour R1). **38 mutations, 38 tuées** (30 de l'E1, 8 de R1).
+- **Correction R1** (relecture de la PR, § 5.1) : une menace cachée pendant la fin d'un dézoom pouvait laisser la vue continuer vers l'ancien objectif, de 0,124 au plus en échelle (45 unités de hauteur). Défaut reproduit, puis corrigé en trois lignes. Après la correction, aucun élargissement n'est dû à une menace cachée sur les 144 instants mesurés. Aucune valeur réglée ne change, et les mesures d'entrée, de parcours et de dévoilement sont identiques à l'octet près.
 
 Essayer (macOS, depuis la racine du dépôt) :
 
@@ -80,7 +81,7 @@ Différence avec B/C : le cadrage de l'E0 était un état de la simulation (C en
 
 Pour chaque menace vue, à la position relative `(dx, dy)` : `s = max(1, (|dx| + marge) / demi-largeur, (|dy| + marge) / demi-hauteur)`. L'échelle demandée est le maximum des `s`, plafonné à `hauteur maximale / hauteur au repos`. Puis :
 
-- **hystérésis** : la cible suit la demande vers le haut tout de suite ; vers le bas seulement quand la demande a baissé de plus de 24 unités (en demi-hauteur), et alors jusqu'au bout. Sans menace lointaine (demande 1), retour au repos ;
+- **hystérésis** : la cible suit la demande vers le haut tout de suite ; vers le bas seulement quand la demande a baissé de plus de 24 unités (en demi-hauteur), et alors jusqu'au bout. Sans menace lointaine (demande 1), retour au repos. **R1** : tant qu'une menace est cachée (maintenue), la bande peut garder la largeur atteinte mais plus l'objectif au-delà : l'objectif retenu par la bande est ramené à `max(demande, min(objectif, échelle courante))`. Une menace cachée ne fait donc jamais continuer un dézoom en cours ;
 - **mouvement** : ressort critique en zoom (1 / échelle), 98 % du changement en 0,25 s à l'élargissement, 0,5 s au resserrement ; départ doux, jamais de dépassement de la cible ; si la cible change sous une vue en mouvement, la vue repart du repos vers la nouvelle cible au lieu de continuer sur son élan (correction trouvée par les mutations, § 5) ;
 - **portée** : une menace compte dans la distance d'où elle pourrait tirer dans le jeu actuel, soit la portée de son arme dans la limite de sa vue (430 pour un garde). Un fusil à 470 unités ne voit pas le joueur et ne peut donc pas tirer : il ne dézoome pas. Réglages `weapon` et `unlimited` pour comparer.
 
@@ -165,19 +166,54 @@ Hauteurs demandées par les menaces en vue (16:9, tous les parcours, pas où une
 
 ### 4.5 Coût
 
-Par pas de simulation, meilleur de 5 : D ajoute les lignes de vue de l'observateur, 1,2 → 1,6 µs dans la salle à sept gardes, 16,1 → 22,5 µs dans l'entrepôt, 9,7 → 13,1 µs dans les bureaux, soit moins de 0,1 % des 8 333 µs d'un pas à 120 Hz ([`mesures/e1_cost.txt`](mesures/e1_cost.txt) ; la mesure varie d'une exécution à l'autre). Rendu : en OpenGL logiciel (sans carte graphique), 15,9 ms par image en A contre 18,8 à 29,6 ms en D élargi selon le mode, parce qu'une plus grande partie du monde est dessinée dans une image plus grande ([`mesures/e1_frame_time.txt`](mesures/e1_frame_time.txt)). Indicatif seulement, à refaire sur le Mac.
+Par pas de simulation, meilleur de 5 : D ajoute les lignes de vue de l'observateur, 0,8 → 1,1 µs dans la salle à sept gardes, 8,7 → 12,8 µs dans l'entrepôt, 5,1 → 7,2 µs dans les bureaux (mesure refaite avec R1 ; la première exécution donnait 1,2 → 1,6, 16,1 → 22,5 et 9,7 → 13,1 µs), soit moins de 0,1 % des 8 333 µs d'un pas à 120 Hz ([`mesures/e1_cost.txt`](mesures/e1_cost.txt) ; la mesure varie d'une exécution à l'autre). Rendu : en OpenGL logiciel (sans carte graphique), 15,9 ms par image en A contre 18,8 à 29,6 ms en D élargi selon le mode, parce qu'une plus grande partie du monde est dessinée dans une image plus grande ([`mesures/e1_frame_time.txt`](mesures/e1_frame_time.txt)). Indicatif seulement, à refaire sur le Mac.
+
+### 4.6 Menaces cachées pendant le dézoom (R1)
+
+Sonde `Hidden_during_the_widening` ([`mesures/e1_r1.txt`](mesures/e1_r1.txt)). Vue au repos 640 × 360, menaces cachées à chacun des 48 premiers pas (0 à 0,4 s) d'un dézoom de 0,25 s. Il y a trois cas :
+- **une** : un tireur à 300 au-dessus ;
+- **deux** : un second tireur à 300 en dessous, les deux cachés ensemble ;
+- **mixte** : celui du haut est caché, et un tireur à 290 en dessous reste en vue (sa demande est dans la bande du premier).
+
+« Permis » désigne l'échelle du dernier pas où les menaces étaient vues, ou, dans le cas mixte, ce que demande celle qui reste en vue si c'est plus.
+
+| Cas | Code 82be61a : instants en dépassement, pire excès | Avec R1 |
+|---|---|---|
+| une | 27 sur 48 (caché à partir de 0,175 s), **0,124** (45 unités) | **0 sur 48**, 0 |
+| deux | 27 sur 48, **0,124** (45 unités) | **0 sur 48**, 0 |
+| mixte | 47 sur 48, **0,056** (20 unités) | **0 sur 48**, 0 |
+
+Le cas mixte n'était pas signalé par la relecture. Il dépassait à presque tous les instants parce que la menace restée en vue maintenait la demande dans la bande.
+
+Les sondes d'entrée brutale, de parcours et de dévoilement indirect (§ 4.1, 4.2 et 4.4), rejouées avec R1, donnent des fichiers identiques à l'octet près : sur ces scénarios, la correction ne change rien.
 
 ## 5. Tests automatisés et mutations
 
-- `tests/TopDown.Tests/Action02E1ThreatFramingTests.cs` : 29 tests (36 cas) sur la définition de la menace, les obstacles, le maintien, l'hystérésis, les durées, le plafond, les ratios d'écran, les menaces multiples et opposées, l'indépendance à la visée.
+- `tests/TopDown.Tests/Action02E1ThreatFramingTests.cs` : 33 tests (53 cas) sur la définition de la menace, les obstacles, le maintien, l'hystérésis, les durées, le plafond, les ratios d'écran, les menaces multiples et opposées, l'indépendance à la visée.
 - `Action02FairnessTests` étendu : identité pas à pas de D avec le jeu sans réglages sur 9 niveaux (dont les deux nouvelles scènes) et 5 duels ; les nouvelles scènes se chargent sans diagnostic.
-- Total : **823 tests, 0 échec** en local (Linux). Les 777 de la base restent verts.
+- Total : **844 tests, 0 échec** en local (Linux, Release, compilation complète sans avertissement). Les 777 de la base restent verts.
 
 **Mutations** (script [`mesures/mutations.py`](mesures/mutations.py), une mutation à la fois, tests `Action02`) :
 
 - première passe ([`mutations_1_avant.txt`](mesures/mutations_1_avant.txt)) : 28 mutations, 20 tuées, 6 survivantes, 2 non compilables. Les survivantes ont montré des trous de tests (mêlée masquée par la portée, allié jamais testé, vitre et table testées sur le seul rayon central, maintien caché couvert par une seule borne) ;
 - correction de code : une mutation a révélé qu'une menace aperçue un seul pas puis cachée pouvait encore élargir un peu la vue par élan du ressort (1,0077 → 1,021). Corrigé (§ 3.2) et couvert par deux tests ;
 - deuxième passe ([`mutations_2_apres.txt`](mesures/mutations_2_apres.txt)) : **30 mutations, 30 tuées**, dont « le cadrage tire un nombre aléatoire » et « le cadrage pousse l'ennemi » (tuées par les tests d'identité A / D).
+
+### 5.1 Correction R1
+
+**Défaut.** Relevé par la relecture indépendante de la PR : l'hystérésis gardait l'objectif au-dessus de la demande quand une menace disparaissait pendant la fin d'un dézoom, et la vue poursuivait vers l'ancien objectif. Reproduit (§ 4.6), y compris dans un cas mixte non signalé.
+
+**Correction.** Dans `ThreatFraming.Update`, quand la bande garde l'objectif alors qu'une menace est cachée, l'objectif est ramené à `max(demande, min(objectif, échelle courante))`. La vue peut garder sa largeur, ce qui préserve l'hystérésis et l'absence de respiration, mais elle ne grandit plus vers un objectif que seule une menace cachée expliquait. Aucune valeur réglée ne change, ni réactivité, ni précision, ni IA.
+
+**Tests ajoutés** (21 cas) :
+- `Threats_hidden_during_the_widening_stop_it_where_it_was_then_let_it_go` : 12 cas, une ou deux menaces cachées à 0,05 – 0,30 s, dont 0,175, 0,20 et 0,225 s. L'échelle ne dépasse jamais celle du dernier pas visible, la vue tient pendant le maintien, puis revient au repos.
+- `A_threat_hidden_while_another_stays_in_sight_…` : 6 cas. La vue cadre la menace restée en vue, et rien de plus.
+- `A_threat_hidden_during_the_widening_then_seen_again_…` : retour normal quand la menace réapparaît.
+- `The_band_still_keeps_the_view_steady_while_a_hidden_threat_is_held` : l'hystérésis reste active pendant le maintien.
+
+**Rouge puis vert.** Sur le code 82be61a, 14 de ces cas échouent. Avec la correction, tous passent.
+
+**Mutations R1** ([`mutations_3_r1.txt`](mesures/mutations_3_r1.txt)) : 8 mutations ciblées (correction retirée, bride inversée, bride seulement sans menace visible, bornes retirées, hystérésis perdue pendant le maintien, bride hors bande, maintien pris sur l'objectif). Deux ont d'abord survécu et ont conduit à deux renforcements, puis **8 sur 8 ont été tuées**. Les 30 mutations de l'E1, rejouées avec la correction en place, restent toutes tuées : **38 sur 38**.
 
 ## 6. Vérifications demandées
 
@@ -277,7 +313,7 @@ dotnet run --project src/TopDown.Desktop -c Release --no-build -- --profile acti
 ```
 
 4. **Rezoom.** Dans `a02_opposed`, ramasser la batte, aller tuer un garde : la vue se resserre en 0,5 s vers ce qu'exigent les autres ; s'approcher d'un garde : elle se resserre progressivement ; plus aucune menace lointaine : vue de A.
-5. **Seuil et salle vide.** `--level a02_hall_empty` : la vue ne bouge jamais. Dans `a02_hall`, aller et venir au bord de la vue d'un garde : pas de pompage.
+5. **Seuil et salle vide.** `--level a02_hall_empty` : la vue ne bouge jamais. Dans `a02_hall`, aller et venir au bord de la vue d'un garde : pas de pompage. **R1** : dans `a02_sight` avec `F8`, laisser le garde à la mitraillette passer derrière le pilier pendant que la vue s'élargit. Elle doit s'arrêter à sa largeur du moment, sans la moindre poussée supplémentaire, puis revenir après 0,8 s.
 6. **Hauteur maximale et lisibilité.** Touche `5` jusqu'à `d-max-650`, puis `d-max-950`, dans `a02_hall_crowd` : juger la taille des personnages au plus large et si les tireurs restent tous visibles.
 7. **Rendu.** Touche `6` pendant un élargissement : juger `sharp` (défaut), `integer` (par sauts), `nearest`, `bilinear`. Temps d'image (terminal, fin d'exécution) :
 
@@ -343,6 +379,6 @@ Inventaire (par rapport à `fbc93f8`) :
 | `tests/TopDown.Tests/Action02FairnessTests.cs` | identité étendue à D, préréglage |
 | `tests/TopDown.Tests/Probes/Action02E1Probes.cs` | nouveau (sondes inertes) |
 | `tests/TopDown.Tests/Probes/Action02PrototypeProbes.cs` | parcours partagés ; sonde de l'E0 limitée à A / B / C |
-| `docs/review/action-02-e1/` | ce rapport, captures, mesures |
+| `docs/review/action-02-e1/` | ce rapport, captures, mesures (dont `e1_r1.txt` et `mutations_3_r1.txt` pour R1) |
 
 Aucun fichier sous `Content/` ni `Mods/`.

@@ -33,6 +33,14 @@ M=[
  ("M29 l'élan continue au-delà du but", TF, "        if (_velocity * offset >= 0f) _velocity = 0f;\n", ""),
  ("M30 dépassement du but permis", TF, "if (next * offset < 0f || (MathF.Abs(next)", "if ((MathF.Abs(next)"),
  ("M28 cadrage mis à jour avant le pas", 'src/TopDown.Core/World/GameWorld.cs', "        Fairness?.AfterStep(dt);\n", ""),
+ ("R1-M1 correction R1 retirée (code 82be61a)", TF, "        else if (_threats.Exists(t => !t.Visible)) Goal = MathF.Max(Demand, MathF.Min(Goal, Scale));\n", ""),
+ ("R1-M2 bride sur les menaces visibles au lieu des cachées", TF, "_threats.Exists(t => !t.Visible)", "_threats.Exists(t => t.Visible)"),
+ ("R1-M3 bride seulement sans aucune menace visible", TF, "_threats.Exists(t => !t.Visible)", "_threats.TrueForAll(t => !t.Visible)"),
+ ("R1-M4 but non borné par l'échelle courante", TF, "Goal = MathF.Max(Demand, MathF.Min(Goal, Scale));", "Goal = MathF.Max(Demand, Goal);"),
+ ("R1-M5 but sous la demande permis", TF, "Goal = MathF.Max(Demand, MathF.Min(Goal, Scale));", "Goal = MathF.Min(Goal, Scale);"),
+ ("R1-M6 but ramené à la demande (hystérésis perdue)", TF, "Goal = MathF.Max(Demand, MathF.Min(Goal, Scale));", "Goal = Demand;"),
+ ("R1-M7 bride appliquée même au-delà de la bande", TF, "if (_threats.Count == 0 || Demand <= 1f || Demand > Goal || Demand < Goal - band) Goal = Demand;\n", "if (_threats.Count == 0 || Demand <= 1f || Demand > Goal) Goal = Demand;\n"),
+ ("R1-M8 maintien pris à l'échelle visée au lieu de l'échelle atteinte", TF, "held.HeldScale = Scale;", "held.HeldScale = Goal;"),
 ]
 only = sys.argv[1:] 
 out=[]

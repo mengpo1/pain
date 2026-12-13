@@ -167,6 +167,9 @@ public sealed class ThreatFraming
         // threat far enough it goes back to rest.
         float band = _settings.Hysteresis / MathF.Max(1f, RestHalfSize.Y);
         if (_threats.Count == 0 || Demand <= 1f || Demand > Goal || Demand < Goal - band) Goal = Demand;
+        // A goal the band keeps above the demand never widens the view while a threat is out of sight: the view may
+        // keep its width, not grow toward a goal that only a hidden threat explained.
+        else if (_threats.Exists(t => !t.Visible)) Goal = MathF.Max(Demand, MathF.Min(Goal, Scale));
 
         Follow(dt);
     }
