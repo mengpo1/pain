@@ -719,6 +719,24 @@ public class Action03FloorTests
         Assert.Equal(0.4f, player.Ground.Endurance, 3);
     }
 
+    /// <summary>By default getting up is not a matter of endurance, however tiring a struggle is set to be.</summary>
+    [Fact]
+    public void Getting_up_does_not_tire_unless_the_setting_says_so()
+    {
+        (GameWorld world, Actor player, _) = Scene(s =>
+        {
+            s.Fatigue.PerPress = 0.2f;
+            s.Fatigue.Floor = 0.5f;
+            s.Fatigue.Recovery = 0f;
+        });
+        Floor(world, player, HitMethod.Thrown, "thrown");
+
+        Mash(world, 0.25f, playerRate: 10f);
+
+        Assert.Equal(3f, player.Ground!.Effort, 3);
+        Assert.Equal(1f, player.Ground.Endurance, 3);
+    }
+
     [Fact]
     public void A_wounded_character_never_gets_up()
     {
@@ -1355,6 +1373,29 @@ public class Action03StruggleTests
         Assert.True(duel.World.Combat.TryExecute(duel.Attacker));
     }
 
+    /// <summary>Spent but ahead: the AI does not give up ground it has won (the defender is not pressing).</summary>
+    [Fact]
+    public void A_spent_AI_that_is_winning_does_not_let_go()
+    {
+        var duel = new Duel(playerAttacks: false, animation: ExecutionAnimation.Bite, configure: s =>
+        {
+            s.Fatigue.PerPress = 0.3f;
+            s.Fatigue.Recovery = 0f;
+            s.Ai.LetGoBelowEndurance = 0.5f;
+            s.Positions[GroundSettings.LateralHold] = new PositionSettings { Start = 0.5f, Attacker = 0.3f, Defender = 1f };
+            s.Actors["dummy"] = new ActorGroundSettings { PressRate = 5f, Reaction = 0f };
+        });
+        Struggle struggle = duel.Begin();
+
+        // Three presses empty the AI (endurance 0.1, under the threshold of 0.5) while the gauge only went up.
+        Mash(duel.World, 1f, until: () => duel.Attacker.Ground!.Endurance < 0.5f);
+        Assert.True(struggle.Gauge > struggle.StartGauge);
+        Mash(duel.World, 30f, until: () => duel.Struggle is null);
+
+        Assert.Equal(StruggleOutcome.AttackerWon, duel.Outcome);
+        Assert.False(duel.Defender.IsAlive);
+    }
+
     [Fact]
     public void With_the_setting_at_zero_the_AI_never_lets_go()
     {
@@ -1711,6 +1752,125 @@ public class Action03StruggleTests
         // Freed, not up: no timer raises it, its own presses do.
         Steps(duel.World, 120 * 10);
         Assert.Equal(ActorState.KnockedDown, duel.Defender.State);
+    }
+
+    /// <summary>
+    /// A character caught while it was getting up (its effort done, so no longer under the effort rule) and freed by
+    /// a third party is on the floor again: conscious, and it has to get up by its own presses, no timer does it.
+    /// </summary>
+    [Fact]
+    public void A_victim_caught_while_getting_up_and_freed_by_a_third_party_gets_up_by_effort_again()
+    {
+        var duel = new Duel(playerAttacks: false);
+        duel.Attacker.EndExecution();
+        Steps(duel.World, 2);
+        Mash(duel.World, 2f, playerRate: 10f, until: () => duel.Defender.State == ActorState.GettingUp);
+        Assert.Equal(ActorState.GettingUp, duel.Defender.State);
+        Assert.False(duel.Defender.Ground!.ByEffort);
+
+        Assert.True(duel.World.Combat.TryExecute(duel.Attacker));
+        Steps(duel.World, 30);
+        Assert.NotNull(duel.Struggle);
+        duel.World.Combat.ApplyHit(duel.Attacker, new Hit(0f, "blunt", false, 0f, Vector2.UnitY, 100f, null, HitMethod.Melee, StunDuration: 0.5f));
+        Steps(duel.World, 2);
+
+        Assert.Equal(ActorState.KnockedDown, duel.Defender.State);
+        Assert.True(duel.Defender.Ground.ByEffort);
+        Assert.Equal(GroundSettings.ReleaseCause, duel.Defender.Ground.Cause);
+        Assert.True(duel.Defender.Ground.Conscious);
+        Steps(duel.World, 120 * 10);
+        Assert.Equal(ActorState.KnockedDown, duel.Defender.State);
+    }
+
+    /// <summary>
+    /// Disarming is a knock-down: an armed attacker floored by a thrown object lets go of the victim and of its weapon,
+    /// which stays on the floor; it is then on the floor itself, conscious, under the same effort rule.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(BothRoles))]
+    public void An_attacker_floored_in_the_middle_of_a_struggle_loses_its_weapon_and_its_victim(bool playerAttacks)
+    {
+        var duel = new Duel(playerAttacks, weapon: "bat");
+        duel.Begin();
+        Assert.NotNull(duel.Attacker.Weapon);
+
+        Floor(duel.World, duel.Attacker, HitMethod.Thrown, "thrown");
+        Steps(duel.World, 2);
+
+        Assert.Equal(StruggleOutcome.Interrupted, duel.Outcome);
+        Assert.Null(duel.Attacker.Weapon);
+        Assert.Contains(duel.World.Weapons, w => w.Weapon.Definition.Id == "bat");
+        Assert.Equal(ActorState.KnockedDown, duel.Attacker.State);
+        Assert.True(duel.Attacker.Ground!.ByEffort && duel.Attacker.Ground.Conscious);
+        Assert.Equal(ActorState.KnockedDown, duel.Defender.State);
+        Assert.True(duel.Defender.IsAlive && duel.Defender.Ground!.ByEffort);
+
+        // Both lie there until somebody presses.
+        Steps(duel.World, 120 * 5);
+        Assert.Equal(ActorState.KnockedDown, duel.Attacker.State);
+        Assert.Equal(ActorState.KnockedDown, duel.Defender.State);
+        Assert.Contains(duel.World.Weapons, w => w.Weapon.Definition.Id == "bat");
+    }
+
+    /// <summary>An attacker left crawling by a lethal hit frees its victim and takes no further part.</summary>
+    [Fact]
+    public void A_wounded_attacker_frees_the_victim()
+    {
+        var duel = new Duel(playerAttacks: false, definitions: set => set.Actors["dummy"].Wound = new WoundDefinition());
+        duel.Begin();
+
+        duel.Attacker.Wound(new Hit(100f, "bullet", false, 0f, Vector2.UnitX, 0f, null, HitMethod.Firearm));
+        Steps(duel.World, 2);
+
+        Assert.Equal(ActorState.Wounded, duel.Attacker.State);
+        Assert.Equal(StruggleOutcome.Interrupted, duel.Outcome);
+        Assert.Equal(ActorState.KnockedDown, duel.Defender.State);
+        Assert.True(duel.Defender.Ground!.ByEffort);
+        Assert.Equal(GroundRole.None, duel.Ground.RoleOf(duel.Attacker));
+        Mash(duel.World, 2f, playerRate: 8f, until: () => duel.Defender.State == ActorState.Active);
+        Assert.Equal(ActorState.Active, duel.Defender.State);
+    }
+
+    /// <summary>
+    /// Animations: both keep the poses of the execution; each counted press of the attacker replays its blow, the
+    /// victim reacts on the same clock, and the blow hurts nobody (the gauge decides).
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(BothRoles))]
+    public void Each_press_of_the_attacker_shows_as_a_blow_that_does_not_hurt(bool playerAttacks)
+    {
+        var duel = new Duel(playerAttacks, animation: ExecutionAnimation.HeadBash);
+        duel.Begin();
+        Steps(duel.World, 30);
+        TopDown.Core.Presentation.Pose before = TopDown.Core.Presentation.ActorPose.Of(duel.Attacker, duel.World);
+        Assert.Equal("execute.headbash", before.Keys[0]);
+        Assert.Equal("executed.headbash", TopDown.Core.Presentation.ActorPose.Of(duel.Defender, duel.World).Keys[0]);
+        Assert.True(before.Time > 0.2f);
+        float health = duel.Defender.Health;
+
+        duel.Fight(attackerRate: 120f, defenderRate: 0f, seconds: Dt);
+
+        TopDown.Core.Presentation.Pose after = TopDown.Core.Presentation.ActorPose.Of(duel.Attacker, duel.World);
+        Assert.True(after.FromImpact);
+        Assert.InRange(after.Time, 0f, 2f * Dt);
+        Assert.Equal(after.Time, TopDown.Core.Presentation.ActorPose.Of(duel.Defender, duel.World).Time, 4);
+        Assert.Equal(health, duel.Defender.Health);
+        Assert.Empty(Events<ExecutionStrike>(duel.World));
+        Assert.Single(Events<StruggleExchange>(duel.World));
+    }
+
+    /// <summary>On the floor: the usual poses, knocked out or conscious, and the usual get-up animation after the effort.</summary>
+    [Fact]
+    public void A_floored_character_keeps_the_usual_poses()
+    {
+        var duel = new Duel(playerAttacks: false);
+        duel.Attacker.EndExecution();
+        Steps(duel.World, 2);
+        Assert.Equal("knockdown", TopDown.Core.Presentation.ActorPose.Of(duel.Defender, duel.World).Keys[0]);
+
+        Mash(duel.World, 2f, playerRate: 10f, until: () => duel.Defender.State == ActorState.GettingUp);
+
+        Assert.Equal("getup", TopDown.Core.Presentation.ActorPose.Of(duel.Defender, duel.World).Keys[0]);
     }
 
     [Theory]

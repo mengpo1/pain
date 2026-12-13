@@ -273,7 +273,7 @@ public sealed class GroundSystem
     private void Tick(Actor actor, float dt)
     {
         GroundState? state = actor.Ground;
-        if (!actor.IsAlive || actor.IsWounded)
+        if (!actor.IsAlive)
         {
             if (state is not null) state.ByEffort = false;
             return;

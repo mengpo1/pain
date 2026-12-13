@@ -144,8 +144,11 @@ public class Action03Probes
             {
                 GameWorld world = BaseScene(action, victim, out Actor target);
                 world.Combat.ApplyHit(target, new Hit(0f, cause.Type, true, cause.Duration, Vector2.UnitX, 0f, null, cause.Method));
+                bool floored = target.State == ActorState.KnockedDown;
                 (float down, float up) = TimeDown(world, target);
-                text.AppendLine(I($"{victim,-7} {cause.Name,-24} knocked down {down,5:0.000} s, getting up {up - down,5:0.000} s, standing after {up,5:0.000} s"));
+                text.AppendLine(floored
+                    ? I($"{victim,-7} {cause.Name,-24} knocked down {down,5:0.000} s, getting up {up - down,5:0.000} s, standing after {up,5:0.000} s")
+                    : I($"{victim,-7} {cause.Name,-24} never knocked down (immune): dazed, acting again after {up,5:0.000} s"));
             }
         }
 
