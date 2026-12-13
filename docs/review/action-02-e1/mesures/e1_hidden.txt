@@ -1,0 +1,7 @@
+# a02_sight, guards behind a door, crates and a wall, against the same scene without them; player carried on a fixed path, 16:9.
+seed	steps compared	largest scale difference	first threat at (s)
+1	855	0.000000	7.133
+2	820	0.000000	6.842
+3	830	0.000000	6.925
+4	1409	0.000000	11.750
+5	1426	0.000000	11.892

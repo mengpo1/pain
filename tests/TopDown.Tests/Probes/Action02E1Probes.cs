@@ -347,6 +347,7 @@ public class Action02E1Probes
         }
 
         asked.Sort();
+        if (asked.Count == 0) asked.Add(float.NaN);
         text.AppendLine();
         text.AppendLine("# Heights asked by the threats in sight (16:9, all levels, steps with a far threat), before the cap of maxViewHeight:");
         foreach (float p in new[] { 0.5f, 0.75f, 0.9f, 0.95f, 0.99f, 1f })
