@@ -9,6 +9,11 @@ public enum FairnessVariant
     B,
     /// <summary>Framing, engagement envelope, aim preparation and its cues.</summary>
     C,
+    /// <summary>
+    /// ACTION-02/E1: combat as in A; the view widens only to show the armed threats the player sees directly
+    /// (<see cref="ThreatFraming"/>), and goes back to rest without them.
+    /// </summary>
+    D,
 }
 
 /// <summary>
@@ -27,11 +32,15 @@ public sealed class FairnessSettings
     public EngagementSettings Engagement { get; set; } = new();
     public AimCueSettings Cues { get; set; } = new();
 
+    /// <summary>Framing by the armed threats in sight (variant D).</summary>
+    public ThreatFramingSettings Threats { get; set; } = new();
+
     /// <summary>Explicit framing zones, by level id.</summary>
     public Dictionary<string, List<FramingZone>> Zones { get; set; } = new();
 
-    public bool FramingActive => Variant != FairnessVariant.A;
+    public bool FramingActive => Variant is FairnessVariant.B or FairnessVariant.C;
     public bool EngagementActive => Variant == FairnessVariant.C;
+    public bool ThreatFramingActive => Variant == FairnessVariant.D;
 }
 
 /// <summary>How the image of a pixel-art scene is enlarged when the zoom is not a whole number.</summary>
@@ -165,6 +174,58 @@ public sealed class EngagementSettings
     /// from afar.
     /// </summary>
     public float AnswerShotsTime { get; set; }
+}
+
+/// <summary>How far an armed threat may stand and still widen the view (variant D).</summary>
+public enum ThreatReach
+{
+    /// <summary>The distance it could shoot from in the game as it is: its weapon's range, within its eyesight.</summary>
+    Engagement,
+    /// <summary>Its weapon's range.</summary>
+    Weapon,
+    /// <summary>Anywhere in sight (the widest view still caps it).</summary>
+    Unlimited,
+}
+
+/// <summary>
+/// Variant D (ACTION-02/E1): the view widens to show the armed threats in the player's direct sight. Nothing
+/// here changes the game itself: the enemies, their weapons and their eyes are those of variant A. Every value
+/// is a trial value.
+/// </summary>
+public sealed class ThreatFramingSettings
+{
+    /// <summary>Widest visible height, in units (the view at rest is the one of variant A).</summary>
+    public float MaxViewHeight { get; set; } = 800f;
+
+    /// <summary>Room kept around a threat's centre, in units: its body and the lag of the camera behind the player.</summary>
+    public float Margin { get; set; } = 32f;
+
+    /// <summary>Seconds to widen the view (98 % of the change, in zoom).</summary>
+    public float WidenTime { get; set; } = 0.25f;
+
+    /// <summary>Seconds to narrow it again (98 % of the change, in zoom).</summary>
+    public float NarrowTime { get; set; } = 0.5f;
+
+    /// <summary>
+    /// Seconds a threat that went out of sight still holds the view it had then (never more): a short loss of
+    /// sight does not make the view breathe. It never widens the view.
+    /// </summary>
+    public float HoldTime { get; set; } = 0.8f;
+
+    /// <summary>The view narrows only once the threats ask for this much less, in units of half height (then all the way).</summary>
+    public float Hysteresis { get; set; } = 24f;
+
+    /// <summary>How far a threat may stand and still count.</summary>
+    public ThreatReach Reach { get; set; } = ThreatReach.Engagement;
+
+    /// <summary>A body counts as seen when one of its sides is, not only its centre (partial cover).</summary>
+    public bool BodySides { get; set; } = true;
+
+    /// <summary>
+    /// The lean of the camera toward the cursor is kept within what leaves every threat in view; the far look
+    /// (Shift) is left free.
+    /// </summary>
+    public bool KeepThreatsInView { get; set; } = true;
 }
 
 /// <summary>How the aim preparation shows and sounds. Asset ids, all replaceable.</summary>

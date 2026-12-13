@@ -1,4 +1,4 @@
 {
   // The test scenes, listed in the level menu after those of the base pack.
-  "extraLevels": ["arena", "demo", "a02_hall", "a02_hall_one", "a02_hall_crowd", "a02_hall_empty", "a02_corridors"]
+  "extraLevels": ["arena", "demo", "a02_hall", "a02_hall_one", "a02_hall_crowd", "a02_hall_empty", "a02_corridors", "a02_sight", "a02_opposed"]
 }

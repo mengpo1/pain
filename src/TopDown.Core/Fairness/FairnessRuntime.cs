@@ -19,6 +19,7 @@ public sealed class FairnessRuntime
         Variant = settings.Variant;
         Map = BuildMap(world, settings);
         Director = new FramingDirector(settings.Framing, StartHeight(world, settings, Map));
+        Threats = new ThreatFraming(world, settings.Threats, DefaultRestHalfSize(settings));
     }
 
     public FairnessSettings Settings { get; private set; }
@@ -29,8 +30,15 @@ public sealed class FairnessRuntime
     public FramingMap Map { get; private set; }
     public FramingDirector Director { get; private set; }
 
-    public bool FramingActive => Variant != FairnessVariant.A;
+    public bool FramingActive => Variant is FairnessVariant.B or FairnessVariant.C;
     public bool EngagementActive => Variant == FairnessVariant.C;
+    public bool ThreatFramingActive => Variant == FairnessVariant.D;
+
+    /// <summary>
+    /// The framing of variant D. It observes the world after each step while D is in use and writes nothing back:
+    /// the game plays as in A.
+    /// </summary>
+    public ThreatFraming Threats { get; private set; }
 
     /// <summary>Replaces the settings while playing (another preset); the variant in use is kept.</summary>
     public void Apply(FairnessSettings settings)
@@ -38,9 +46,28 @@ public sealed class FairnessRuntime
         Settings = settings;
         Map = BuildMap(_world, settings);
         Director = new FramingDirector(settings.Framing, StartHeight(_world, settings, Map));
+        Threats = new ThreatFraming(_world, settings.Threats, Threats.RestHalfSize);
     }
 
     internal void Update(float dt) => Director.Update(dt, _world.Player is { } player ? Map.At(player.Position) : 0f);
+
+    /// <summary>After the step: variant D looks at the threats where the step left them.</summary>
+    internal void AfterStep(float dt)
+    {
+        if (ThreatFramingActive) Threats.Update(dt);
+    }
+
+    /// <summary>
+    /// The view at rest before anyone draws it: the camera height of the game at the reference ratio. Whoever draws
+    /// replaces it with the real one (<see cref="ThreatFraming.RestHalfSize"/>).
+    /// </summary>
+    private static Vector2 DefaultRestHalfSize(FairnessSettings settings)
+    {
+        float height = NominalHeight(settings);
+        return new Vector2(height * MathF.Max(0.5f, settings.Framing.ReferenceAspect) * 0.5f, height * 0.5f);
+    }
+
+    private static float NominalHeight(FairnessSettings settings) => settings.Framing.Levels.Where(l => l > 0f).DefaultIfEmpty(400f).Min();
 
     /// <summary>
     /// Half the width and height of the view guaranteed around the player at rest, margin taken off: the view

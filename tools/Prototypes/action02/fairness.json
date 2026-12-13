@@ -1,7 +1,30 @@
 {
   // ACTION-02 prototype. Every value is a trial value: edit, then F9 in the game to reload.
-  // Keys while playing: 1 2 3 = variants A B C, 4 = next pixel zoom, 5 = next preset, 0 = label, F8 = framing layer.
-  "variant": "C",
+  // Keys while playing: 1 2 3 4 = variants A B C D, 5 = next preset, 6 = next pixel zoom, 0 = label, F8 = framing layer.
+  // D (E1, mengpo1/pain#30) is the default: combat as in A, the view widens only for the armed threats in sight.
+  "variant": "D",
+
+  // Variant D: the view at rest is that of A; it widens to show every living hostile holding a firearm with
+  // rounds left that the player sees directly (walls, closed doors and opaque props hide, glass does not),
+  // within the distance it could shoot from, and narrows again without them.
+  "threats": {
+    // Widest visible height, in units (the view at rest is about 360 to 400 high).
+    "maxViewHeight": 800,
+    // Room kept around a threat's centre, in units: its body and the lag of the camera behind the player.
+    "margin": 32,
+    "widenTime": 0.25,
+    "narrowTime": 0.5,
+    // A threat lost from sight holds the view it had then for this long; it never widens it.
+    "holdTime": 0.8,
+    // The view narrows only once the threats ask for this much less (units of half height).
+    "hysteresis": 24,
+    // "engagement" (its weapon's range within its eyesight: where it could shoot from), "weapon" or "unlimited".
+    "reach": "engagement",
+    // A body half hidden by a corner counts as seen.
+    "bodySides": true,
+    // The lean toward the cursor stays within what keeps the threats in view (Shift stays free).
+    "keepThreatsInView": true
+  },
 
   "framing": {
     // Visible world heights, in units: the nominal one, an intermediate one and the widest (zoom 0.65).
@@ -62,7 +85,7 @@
     ]
   },
 
-  // Named sets of changes, tried on top of the settings above (key 5, or --preset <name>).
+  // Named sets of changes, tried on top of the settings above (key 5, or --preset <name>). Those of D start with "d-".
   "presets": {
     "court-400-80": { "engagement": { "prepareTime": 0.4, "steadyTime": 0.08 } },
     "long-800-160": { "engagement": { "prepareTime": 0.8, "steadyTime": 0.16 } },
@@ -74,6 +97,11 @@
     "regle-vue": { "framing": { "genericRule": "sight" } },
     "sans-regle": { "framing": { "genericRule": "none" } },
     "deux-paliers": { "framing": { "levels": [400, 615] } },
-    "zoom-entier": { "framing": { "pixelZoom": "integer" } }
+    "zoom-entier": { "framing": { "pixelZoom": "integer" } },
+    "d-max-650": { "threats": { "maxViewHeight": 650 } },
+    "d-max-950": { "threats": { "maxViewHeight": 950 } },
+    "d-portee-arme": { "threats": { "reach": "weapon" } },
+    "d-sans-maintien": { "threats": { "holdTime": 0 } },
+    "d-centre-libre": { "threats": { "keepThreatsInView": false } }
   }
 }

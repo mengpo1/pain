@@ -27,7 +27,7 @@ def actor(ident, definition, x, y, facing, weapon, behavior="guard", patrol=None
     return a
 
 
-def level(ident, g, legend, player, actors, weapons, exit_zone, doors=True):
+def level(ident, g, legend, player, actors, weapons, exit_zone, doors=True, props=None):
     data = {
         "id": ident,
         "nameKey": f"level.{ident}.name",
@@ -42,6 +42,8 @@ def level(ident, g, legend, player, actors, weapons, exit_zone, doors=True):
         "zones": {"exit": {"x": exit_zone[0], "y": exit_zone[1], "width": exit_zone[2], "height": exit_zone[3]}},
         "music": "music.action",
     }
+    if props:
+        data["props"] = props
     if doors:
         data["doorSymbols"] = {"D": {"tile": "floor_concrete", "door": "door_wood"}}
     with open(os.path.join(HERE, ident + ".json"), "w", encoding="utf-8") as f:
@@ -115,4 +117,62 @@ def corridors():
 
 
 corridors()
+
+
+# ---------------------------------------------------------------- ACTION-02/E1 (variant D)
+
+def prop(sprite, x, y, w, h, vision):
+    return {"sprite": sprite, "position": [x, y], "size": [w, h], "blocksProjectiles": vision, "blocksVision": vision}
+
+
+def sight():
+    """What hides a threat and what does not. The player starts at (9, 12); on the east, five cells, each behind
+    one kind of obstacle on its west face (x = 19), a guard with a pistol inside, 11 tiles from the start:
+    glass (seen), closed door (hidden), crates (hidden), table (seen), wall (hidden). A gunman patrols behind a
+    pillar to the north-west (lost and seen again), a guard with a bat stands far south (unarmed: nothing)."""
+    g = grid(40, 26)
+    carve(g, 1, 1, 18, 24, ".")      # the hall
+    carve(g, 19, 1, 38, 24, "#")
+    carve(g, 20, 5, 23, 7, ",")      # cell 1: glass
+    for y in (5, 6, 7):
+        g[y][19] = "="
+    carve(g, 20, 9, 23, 10, ",")     # cell 2: closed door
+    g[9][19] = "D"
+    carve(g, 19, 12, 23, 13, ",")    # cell 3: crates (opaque)
+    carve(g, 19, 15, 23, 16, ",")    # cell 4: table (seen over)
+    carve(g, 20, 18, 23, 19, ",")    # cell 5: wall
+    carve(g, 4, 4, 6, 6, "#")        # pillar
+    props = [prop("prop.crate", 19, 12, 1, 1, True), prop("prop.crate", 19, 13, 1, 1, True),
+             prop("prop.table", 19, 15.5, 1, 2, False)]
+    actors = [
+        actor("glass_back", "guard", 20, 6, 0, "pistol"),        # behind the glass, its back to the player
+        actor("door_pistol", "guard", 20, 9, 180, "pistol"),
+        actor("crate_pistol", "guard", 20, 12, 180, "pistol"),
+        actor("table_back", "guard", 20, 15, 0, "pistol"),       # over the table, its back to the player
+        actor("wall_pistol", "guard", 20, 18, 180, "pistol"),
+        actor("pillar_patrol", "guard", 3, 3, 0, "smg", "patrol", [[3, 3], [10, 3]]),
+        actor("far_bat", "guard", 9, 23, 90, "bat"),
+    ]
+    weapons = [{"definition": "pistol", "position": [8, 12], "rotationDegrees": 0}]
+    legend = dict(LEGEND)
+    legend["="] = "glass"
+    level("a02_sight", g, legend, [9, 12], actors, weapons, (1, 22, 2, 2), props=props)
+
+
+def opposed():
+    """Two gunmen 13 tiles away on either side of the player, their backs turned, in a long hall, a third one
+    further north: the view must hold them all, not frame one of them."""
+    g = grid(44, 30)
+    carve(g, 1, 1, 42, 28, ".")
+    actors = [
+        actor("west_back", "guard", 8, 15, 180, "pistol"),
+        actor("east_back", "guard", 34, 15, 0, "smg"),
+        actor("north_back", "guard", 21, 4, 270, "rifle"),
+    ]
+    weapons = [{"definition": "bat", "position": [21, 17], "rotationDegrees": 0}]
+    level("a02_opposed", g, LEGEND, [21, 15], actors, weapons, (40, 26, 2, 2))
+
+
+sight()
+opposed()
 print("scenes written to", os.path.normpath(HERE))

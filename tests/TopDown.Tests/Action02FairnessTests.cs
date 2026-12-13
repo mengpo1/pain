@@ -113,6 +113,8 @@ public class Action02FairnessTests
         ["a02_hall"] = [At(6f, 14f), At(12f, 14f), At(20f, 14f), At(26f, 8f)],
         ["a02_hall_crowd"] = [At(6f, 14f), At(12f, 14f), At(20f, 14f), At(26f, 8f)],
         ["a02_corridors"] = [At(23f, 15f), At(23f, 11f), At(34f, 11f), At(35f, 6f)],
+        ["a02_sight"] = [At(9f, 10f), At(14f, 9f), At(17f, 6f)],
+        ["a02_opposed"] = [At(21f, 12f), At(14f, 15f)],
     };
 
     /// <summary>Commands that walk the route of a scene, then the fixed script (the script alone elsewhere).</summary>
@@ -146,7 +148,16 @@ public class Action02FairnessTests
     [InlineData("offices", FairnessVariant.B)]
     [InlineData("a02_hall_crowd", FairnessVariant.B)]
     [InlineData("a02_corridors", FairnessVariant.B)]
-    public void Variants_A_and_B_play_like_the_game_without_the_settings(string levelId, FairnessVariant variant)
+    [InlineData("demo", FairnessVariant.D)]
+    [InlineData("warehouse", FairnessVariant.D)]
+    [InlineData("offices", FairnessVariant.D)]
+    [InlineData("first_night", FairnessVariant.D)]
+    [InlineData("a02_hall", FairnessVariant.D)]
+    [InlineData("a02_hall_crowd", FairnessVariant.D)]
+    [InlineData("a02_corridors", FairnessVariant.D)]
+    [InlineData("a02_sight", FairnessVariant.D)]
+    [InlineData("a02_opposed", FairnessVariant.D)]
+    public void Variants_A_B_and_D_play_like_the_game_without_the_settings(string levelId, FairnessVariant variant)
     {
         LevelDefinition level = Content.Levels[levelId];
         foreach (int seed in new[] { 1, 7 })
@@ -156,11 +167,12 @@ public class Action02FairnessTests
             Assert.NotNull(tested.Fairness);
             // On the test scenes the player walks to the guards, so that they do shoot.
             Func<GameWorld, float, PlayerCommands> walkReference = Walker(levelId), walkTested = Walker(levelId);
-            int enemyShots = 0;
+            int enemyShots = 0, threatened = 0;
             for (int s = 1; s <= 1800; s++)
             {
                 reference.Step(Dt, walkReference(reference, s * Dt));
                 tested.Step(Dt, walkTested(tested, s * Dt));
+                if (tested.Fairness!.Threats.Scale > 1.01f) threatened++;
                 Assert.True(Signature(reference) == Signature(tested), $"{levelId} {variant} seed {seed}: differs at step {s}");
                 Assert.Equal(reference.Events.Count, tested.Events.Count);
                 enemyShots += reference.Events.Count(e => e is ShotFired shot && EnemyShot(shot));
@@ -169,6 +181,8 @@ public class Action02FairnessTests
             }
 
             if (Routes.ContainsKey(levelId)) Assert.True(enemyShots > 0, $"{levelId} seed {seed}: the guards must shoot for the check to mean something");
+            // D must have widened the view on its scenes, or the identity says nothing about it.
+            if (variant == FairnessVariant.D && Routes.ContainsKey(levelId)) Assert.True(threatened > 0, $"{levelId} seed {seed}: D never widened the view");
         }
     }
 
@@ -182,7 +196,7 @@ public class Action02FairnessTests
     [InlineData(300f, -150f, "smg")]
     [InlineData(-300f, 40f, "rifle")]
     [InlineData(120f, 120f, "shotgun")]
-    public void Variants_A_and_B_leave_a_duel_as_it_is(float dx, float dy, string weapon)
+    public void Variants_A_B_and_D_leave_a_duel_as_it_is(float dx, float dy, string weapon)
     {
         LevelDefinition level = Duel(new Vector2(dx, dy), TopDown.Core.Geometry.Geo.RadToDeg(MathF.Atan2(-dy, -dx)), weapon);
         List<string> Trace(FairnessSettings? settings)
@@ -202,6 +216,7 @@ public class Action02FairnessTests
         List<string> reference = Trace(null);
         Assert.Equal(reference, Trace(Variant(Base, FairnessVariant.A)));
         Assert.Equal(reference, Trace(Variant(Base, FairnessVariant.B)));
+        Assert.Equal(reference, Trace(Variant(Base, FairnessVariant.D)));
         Assert.NotEqual(reference, Trace(Variant(Base, FairnessVariant.C)));
     }
 
@@ -765,16 +780,16 @@ public class Action02FairnessTests
         Assert.Equal(Base.Framing.Levels, fast.Framing.Levels);
         Assert.Equal(GenericFraming.Sight, catalog.Presets.Single(p => p.Name == "regle-vue").Settings.Framing.GenericRule);
         Assert.Equal(PixelZoomMode.Integer, catalog.Presets.Single(p => p.Name == "zoom-entier").Settings.Framing.PixelZoom);
-        foreach (string scene in HallScenes.Append("a02_corridors")) Assert.DoesNotContain(scene, Content.InvalidLevels);
+        foreach (string scene in HallScenes.Append("a02_corridors").Append("a02_sight").Append("a02_opposed")) Assert.DoesNotContain(scene, Content.InvalidLevels);
     }
 
     [Fact]
     public void A_preset_applied_while_playing_replaces_the_rules_and_keeps_the_variant()
     {
-        // The world starts in B; the preset, like every setting of the pack, says C: the variant in use stays.
+        // The world starts in B; the preset, like every setting of the pack, says D: the variant in use stays.
         GameWorld world = World(Duel(Above200, 90f), Variant(Base, FairnessVariant.B));
         FairnessSettings preset = Content.Fairness!.Presets.Single(p => p.Name == "court-400-80").Settings;
-        Assert.Equal(FairnessVariant.C, preset.Variant);
+        Assert.Equal(FairnessVariant.D, preset.Variant);
         world.Fairness!.Apply(preset);
         Assert.Equal(FairnessVariant.B, world.Fairness.Variant);
         world.Fairness.Variant = FairnessVariant.C;

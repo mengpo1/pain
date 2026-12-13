@@ -128,6 +128,12 @@ public sealed class DebugOverlay
     private static void DrawFraming(SpriteBatch batch, Texture2D pixel, GameWorld world, Camera2D camera)
     {
         if (world.Fairness is not { } fairness) return;
+        if (fairness.ThreatFramingActive)
+        {
+            DrawThreats(batch, pixel, world, fairness.Threats);
+            return;
+        }
+
         TopDown.Core.Fairness.FramingMap map = fairness.Map;
         List<float> levels = fairness.Settings.Framing.Levels;
         float low = levels.Count > 0 ? levels.Min() : 400f, high = levels.Count > 0 ? levels.Max() : 400f;
@@ -159,6 +165,31 @@ public sealed class DebugOverlay
         {
             if (actor.Brain is not { IsAiming: true } brain) continue;
             Primitives.Circle(batch, pixel, WorldRenderer.ToXna(actor.Position), actor.Radius + 4f + 8f * (1f - brain.AimProgress), brain.IsAimSteady ? Color.Red : Color.Yellow, 2f);
+        }
+    }
+
+    /// <summary>
+    /// Variant D: the view at rest (white) and the view asked by the threats (yellow), around the player; a line to
+    /// each threat that counts, solid when seen, dotted when held after a loss of sight.
+    /// </summary>
+    private static void DrawThreats(SpriteBatch batch, Texture2D pixel, GameWorld world, TopDown.Core.Fairness.ThreatFraming threats)
+    {
+        Vector2 player = WorldRenderer.ToXna(world.Player.Position);
+        Vector2 rest = WorldRenderer.ToXna(threats.RestHalfSize);
+        Primitives.Rect(batch, pixel, player - rest, rest * 2f, Color.White * 0.6f);
+        Vector2 asked = rest * threats.Demand;
+        Primitives.Rect(batch, pixel, player - asked, asked * 2f, Color.Yellow * 0.8f, 2f);
+        foreach (TopDown.Core.Fairness.ThreatFraming.Threat threat in threats.Threats)
+        {
+            Vector2 at = WorldRenderer.ToXna(threat.Position);
+            if (threat.Visible) Primitives.Line(batch, pixel, player, at, Color.OrangeRed * 0.8f, 1f);
+            else
+            {
+                for (float t = 0f; t < 1f; t += 0.1f)
+                    Primitives.Line(batch, pixel, Vector2.Lerp(player, at, t), Vector2.Lerp(player, at, t + 0.05f), Color.OrangeRed * 0.6f, 1f);
+            }
+
+            Primitives.Circle(batch, pixel, at, threat.Actor.Radius + 4f, threat.Visible ? Color.OrangeRed : Color.Gray, 2f);
         }
     }
 
@@ -274,8 +305,13 @@ public sealed class DebugOverlay
         if (world?.Fairness is { } fairness)
         {
             System.Numerics.Vector2 half = fairness.EnvelopeHalfSize;
-            lines.Add($"ACTION-02 variant {fairness.Variant}  view {fairness.Director.ViewHeight:0} -> {fairness.Director.Goal:0}  envelope {half.X * 2f:0}x{half.Y * 2f:0}");
-            lines.Add($"1/2/3 variant A/B/C  4 pixel zoom  5 preset  0 label  F8 framing {Flag(Framing)}");
+            if (fairness.ThreatFramingActive)
+            {
+                TopDown.Core.Fairness.ThreatFraming threats = fairness.Threats;
+                lines.Add($"ACTION-02 variant D  scale {threats.Scale:0.00} -> {threats.Goal:0.00} (asked {threats.Demand:0.00}, max {threats.MaxScale:0.00})  view {threats.HalfSize.Y * 2f:0}  threats {threats.Threats.Count}");
+            }
+            else lines.Add($"ACTION-02 variant {fairness.Variant}  view {fairness.Director.ViewHeight:0} -> {fairness.Director.Goal:0}  envelope {half.X * 2f:0}x{half.Y * 2f:0}");
+            lines.Add($"1/2/3/4 variant A/B/C/D  5 preset  6 pixel zoom  0 label  F8 framing {Flag(Framing)}");
         }
 
         float y = 120f * ui.Scale;

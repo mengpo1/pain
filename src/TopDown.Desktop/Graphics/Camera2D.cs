@@ -123,6 +123,42 @@ public sealed class Camera2D
         if (pixelArt && pixelZoom == PixelZoomMode.Integer) Zoom = PixelScale;
     }
 
+    /// <summary>
+    /// Zoom of the view at rest, as <see cref="SetViewport(int, int, CameraSettings, float, bool)"/> sets it: whole in
+    /// pixel-art mode.
+    /// </summary>
+    public static float RestZoom(int height, CameraSettings settings, float userZoom, bool pixelArt)
+    {
+        float zoom = height / MathF.Max(1f, settings.ViewHeight) * settings.Zoom * userZoom;
+        return pixelArt ? Math.Max(1, (int)MathF.Round(zoom)) : zoom;
+    }
+
+    /// <summary>
+    /// Variant D of the framing experiment: the view at rest (exactly that of
+    /// <see cref="SetViewport(int, int, CameraSettings, float, bool)"/>) widened <paramref name="scale"/> times. At
+    /// scale 1 nothing differs from the view at rest. Wider, pixel art is enlarged as <paramref name="pixelZoom"/>
+    /// says; with whole factors only, the factor is rounded down so the view is at least as wide as asked.
+    /// </summary>
+    public void SetViewportScaled(int width, int height, CameraSettings settings, float userZoom, bool pixelArt, float scale, PixelZoomMode pixelZoom)
+    {
+        if (scale <= 1.0001f)
+        {
+            SetViewport(width, height, settings, userZoom, pixelArt);
+            return;
+        }
+
+        ViewportSize = new Vector2(width, height);
+        Zoom = RestZoom(height, settings, userZoom, pixelArt) / scale;
+        if (pixelZoom == PixelZoomMode.Screen) pixelArt = false;
+        PixelZoom = pixelArt ? pixelZoom : PixelZoomMode.Integer;
+        if (pixelArt && pixelZoom == PixelZoomMode.Integer)
+        {
+            PixelScale = Math.Max(1, (int)MathF.Floor(Zoom + 0.0001f));
+            Zoom = PixelScale;
+        }
+        else PixelScale = pixelArt ? Math.Max(1, (int)MathF.Round(Zoom)) : 0;
+    }
+
     public void SnapTo(Vector2 position)
     {
         Position = position;
@@ -131,14 +167,20 @@ public sealed class Camera2D
         ShakeOffset = Vector2.Zero;
     }
 
-    /// <summary>Moves toward <paramref name="target"/>, leaning toward <paramref name="aim"/>.</summary>
-    public void Update(float dt, Vector2 target, Vector2 aim, bool lookFar, CameraSettings settings, float shakeScale)
+    /// <summary>
+    /// Moves toward <paramref name="target"/>, leaning toward <paramref name="aim"/>. Without the far look, the lean
+    /// stays within <paramref name="leanBounds"/> when given (variant D of the framing experiment: what keeps the
+    /// threats in view).
+    /// </summary>
+    public void Update(float dt, Vector2 target, Vector2 aim, bool lookFar, CameraSettings settings, float shakeScale,
+        (Vector2 Min, Vector2 Max)? leanBounds = null)
     {
         Vector2 offset = aim - target;
         float factor = lookFar ? settings.FarLook : settings.LookAhead;
         float max = lookFar ? settings.FarLookMax : settings.LookAheadMax;
         Vector2 lean = offset * factor;
         if (lean.Length() > max) lean = Vector2.Normalize(lean) * max;
+        if (!lookFar && leanBounds is { } bounds) lean = Vector2.Clamp(lean, bounds.Min, bounds.Max);
 
         Vector2 desired = target + lean;
         float blend = 1f - MathF.Exp(-settings.FollowSharpness * dt);

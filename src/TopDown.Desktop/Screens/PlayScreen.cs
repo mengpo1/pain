@@ -159,7 +159,7 @@ public sealed class PlayScreen : Screen
         float alpha = _accumulator / Step;
         NVector2 playerPosition = NVector2.Lerp(_world.Player.PreviousPosition, _world.Player.Position, alpha);
         bool lookFar = Input.Held(GameAction.LookFar) && !_world.Player.IsRunning;
-        _camera.Update(frame, WorldRenderer.ToXna(playerPosition), _aimWorld, lookFar, Session.Content.Game.Camera, Host.Settings.ScreenShake);
+        _camera.Update(frame, WorldRenderer.ToXna(playerPosition), _aimWorld, lookFar, Session.Content.Game.Camera, Host.Settings.ScreenShake, ThreatLeanBounds());
         Audio.ListenerPosition = _camera.Position;
         _effects.Update(frame);
         _backdropFlash = MathF.Max(0f, _backdropFlash - frame);
@@ -478,6 +478,19 @@ public sealed class PlayScreen : Screen
     private void UpdateViewport()
     {
         Rectangle bounds = Host.GraphicsDevice.Viewport.Bounds;
+        if (_world.Fairness is { ThreatFramingActive: true } threatened)
+        {
+            // Variant D: the view at rest is the one of A, as drawn on this screen; the threats widen it.
+            CameraSettings camera = Session.Content.Game.Camera;
+            float rest = Camera2D.RestZoom(bounds.Height, camera, Host.Settings.Zoom, _post.Settings.PixelArt);
+            ThreatFraming threats = threatened.Threats;
+            threats.RestHalfSize = new NVector2(bounds.Width, bounds.Height) * 0.5f / MathF.Max(0.0001f, rest);
+            float scale = MathHelper.Lerp(threats.PreviousScale, threats.Scale, Math.Clamp(_accumulator / Step, 0f, 1f));
+            _camera.SetViewportScaled(bounds.Width, bounds.Height, camera, Host.Settings.Zoom, _post.Settings.PixelArt, scale,
+                Host.Fairness.PixelZoom ?? threatened.Settings.Framing.PixelZoom);
+            return;
+        }
+
         if (_world.Fairness is { FramingActive: true } fairness)
         {
             // The framing is simulation state: the camera only draws it, between two steps.
@@ -493,6 +506,15 @@ public sealed class PlayScreen : Screen
 
     // ------------------------------------------------------------------ framing experiment (ACTION-02)
 
+    /// <summary>Variant D: how far the camera may lean toward the cursor and still show every threat.</summary>
+    private (Vector2 Min, Vector2 Max)? ThreatLeanBounds()
+    {
+        if (_world.Fairness is not { ThreatFramingActive: true } fairness || !fairness.Settings.Threats.KeepThreatsInView) return null;
+        NVector2 half = new NVector2(_camera.ViewportSize.X, _camera.ViewportSize.Y) * 0.5f / MathF.Max(0.0001f, _camera.Zoom);
+        if (fairness.Threats.CentreBounds(half) is not { } bounds) return null;
+        return (WorldRenderer.ToXna(bounds.Min), WorldRenderer.ToXna(bounds.Max));
+    }
+
     /// <summary>Gives the new world the preset and the variant chosen so far.</summary>
     private void ApplyFairnessChoices()
     {
@@ -504,7 +526,7 @@ public sealed class PlayScreen : Screen
         fairness.Variant = choices.Variant ?? settings.Variant;
     }
 
-    /// <summary>1, 2, 3: variant A, B, C. 4: next pixel zoom. 5: next preset. 0: label on or off.</summary>
+    /// <summary>1, 2, 3, 4: variant A, B, C, D. 5: next preset. 6: next pixel zoom. 0: label on or off.</summary>
     private void HandleFairnessKeys()
     {
         if (_world.Fairness is not { } fairness || Session.Content.Fairness is not { } catalog) return;
@@ -512,8 +534,9 @@ public sealed class PlayScreen : Screen
         if (Input.KeyPressed(Microsoft.Xna.Framework.Input.Keys.D1)) choices.Variant = FairnessVariant.A;
         if (Input.KeyPressed(Microsoft.Xna.Framework.Input.Keys.D2)) choices.Variant = FairnessVariant.B;
         if (Input.KeyPressed(Microsoft.Xna.Framework.Input.Keys.D3)) choices.Variant = FairnessVariant.C;
+        if (Input.KeyPressed(Microsoft.Xna.Framework.Input.Keys.D4)) choices.Variant = FairnessVariant.D;
         if (Input.KeyPressed(Microsoft.Xna.Framework.Input.Keys.D0)) choices.ShowLabel = !choices.ShowLabel;
-        if (Input.KeyPressed(Microsoft.Xna.Framework.Input.Keys.D4))
+        if (Input.KeyPressed(Microsoft.Xna.Framework.Input.Keys.D6))
         {
             PixelZoomMode[] modes = Enum.GetValues<PixelZoomMode>();
             PixelZoomMode current = choices.PixelZoom ?? fairness.Settings.Framing.PixelZoom;
@@ -537,7 +560,8 @@ public sealed class PlayScreen : Screen
         if (_world.Fairness is not { } fairness || Session.Content.Fairness is not { } catalog) return;
         if (!Host.Fairness.ShowLabel || !fairness.Settings.ShowLabel) return;
         string preset = Host.Fairness.Preset >= 0 ? catalog.Presets[Host.Fairness.Preset].Name : "base";
-        float viewHeight = fairness.FramingActive ? fairness.Director.ViewHeight : Session.Content.Game.Camera.ViewHeight;
+        float viewHeight = fairness.FramingActive ? fairness.Director.ViewHeight
+            : fairness.ThreatFramingActive ? fairness.Threats.HalfSize.Y * 2f : Session.Content.Game.Camera.ViewHeight;
         string text = FormattableString.Invariant(
             $"ACTION-02  {fairness.Variant}  [{preset}]  {_camera.PixelZoom.ToString().ToLowerInvariant()} x{_camera.Zoom:0.00}  {viewHeight:0}");
         Session.Ui.Text(batch, text, new Vector2(screen.Width * 0.5f, 6f * Session.Ui.Scale), 14f, Color.White * 0.8f, Align.Center, shadow: 1f);

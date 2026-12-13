@@ -142,6 +142,8 @@ public sealed class GameWorld
             Outcome = WorldOutcome.Victory;
             AddEvent(new LevelCompleted());
         }
+
+        Fairness?.AfterStep(dt);
     }
 
     private void ApplyPlayerCommands(in PlayerCommands commands, float dt)
@@ -344,6 +346,7 @@ public sealed class GameWorld
 
     internal void AddDoor(Door door) => _doors.Add(door);
     internal void AddProp(Prop prop) => _props.Add(prop);
+    internal void RemoveProp(Prop prop) => _props.Remove(prop);
     internal void AddItem(ItemPickup item) => _items.Add(item);
     internal void AddInteractable(Interactable interactable) => _interactables.Add(interactable);
     internal void AddZone(string name, RectF zone) => _zones[name] = zone;

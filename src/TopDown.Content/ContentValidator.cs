@@ -124,6 +124,10 @@ internal static class ContentValidator
         if (fairness.Framing.Levels.Count == 0 || fairness.Framing.Levels.Any(level => level <= 0f))
             d.Error(source, "'framing.levels' needs at least one height, all > 0.");
         if (fairness.Framing.ReferenceAspect <= 0f) d.Error(source, "'framing.referenceAspect' must be > 0.");
+        var threats = fairness.Threats;
+        if (threats.MaxViewHeight <= 0f) d.Error(source, "'threats.maxViewHeight' must be > 0.");
+        if (threats.Margin < 0f || threats.Hysteresis < 0f || threats.HoldTime < 0f || threats.WidenTime < 0f || threats.NarrowTime < 0f)
+            d.Error(source, "'threats' margin, hysteresis and times must be >= 0.");
         if (fairness.Engagement.SteadyTime > fairness.Engagement.PrepareTime)
             d.Warning(source, "'engagement.steadyTime' is longer than 'prepareTime': the aim never follows the target.");
         foreach ((string level, var zones) in fairness.Zones)

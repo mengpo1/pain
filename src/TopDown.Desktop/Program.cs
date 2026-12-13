@@ -72,7 +72,7 @@ static void PrintUsage() => Console.WriteLine("""
       --frames <n>        quit after n frames (testing)
       --screenshot <png>  with --frames: save the last frame
       --debug <layers>    debug layers on at start, comma separated: panel, hitboxes, attacks, ai, noises, collisions, aim, framing
-      --variant <A|B|C>   framing experiment: reference, framing only, framing and engagement
+      --variant <A|B|C|D> framing experiment: reference, framing only, framing and engagement, threats in sight
       --preset <name>     framing experiment: preset of fairness.json to start with
       --pixel-zoom <mode> framing experiment: integer, nearest, sharp, bilinear or screen
     """);

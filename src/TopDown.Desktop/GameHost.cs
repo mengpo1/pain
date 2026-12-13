@@ -122,7 +122,7 @@ public sealed class GameHost : Game
         if (_options.Variant is { } variant)
         {
             if (Enum.TryParse(variant, true, out TopDown.Core.Fairness.FairnessVariant parsed)) Fairness.Variant = parsed;
-            else Log.Warning($"Unknown variant '{variant}' (A, B or C).");
+            else Log.Warning($"Unknown variant '{variant}' (A, B, C or D).");
         }
 
         if (_options.PixelZoom is { } zoom)

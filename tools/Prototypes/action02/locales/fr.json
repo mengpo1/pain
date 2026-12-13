@@ -1,9 +1,11 @@
 {
   "level": {
-    "a02_hall": { "name": "ACTION-02 : grande salle, trois gardes armés", "intro": "1 2 3 : variantes A B C. F8 : cadrage." },
-    "a02_hall_one": { "name": "ACTION-02 : grande salle, un garde", "intro": "1 2 3 : variantes A B C. F8 : cadrage." },
-    "a02_hall_crowd": { "name": "ACTION-02 : grande salle, sept gardes", "intro": "1 2 3 : variantes A B C. F8 : cadrage." },
+    "a02_hall": { "name": "ACTION-02 : grande salle, trois gardes armés", "intro": "1 2 3 4 : variantes A B C D. F8 : cadrage." },
+    "a02_hall_one": { "name": "ACTION-02 : grande salle, un garde", "intro": "1 2 3 4 : variantes A B C D. F8 : cadrage." },
+    "a02_hall_crowd": { "name": "ACTION-02 : grande salle, sept gardes", "intro": "1 2 3 4 : variantes A B C D. F8 : cadrage." },
     "a02_hall_empty": { "name": "ACTION-02 : grande salle vide", "intro": "Même salle, sans ennemi : le cadrage doit être identique." },
-    "a02_corridors": { "name": "ACTION-02 : couloirs, seuils et portes", "intro": "1 2 3 : variantes A B C. F8 : cadrage." }
+    "a02_corridors": { "name": "ACTION-02 : couloirs, seuils et portes", "intro": "1 2 3 4 : variantes A B C D. F8 : cadrage." },
+    "a02_sight": { "name": "ACTION-02/E1 : ce qui cache une menace", "intro": "4 : variante D. Vitre, porte, caisses, table, mur. F8 : menaces." },
+    "a02_opposed": { "name": "ACTION-02/E1 : menaces opposées", "intro": "4 : variante D. Trois gardes de dos, de part et d'autre. F8 : menaces." }
   }
 }
