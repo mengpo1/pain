@@ -1,0 +1,18 @@
+ACTION-03/E2 - the player on the floor, one unarmed thug astride (AI 2/s, reaction and irregularity of the pack),
+40 seeds, the player presses evenly at the given rate all along, 30 s at most.
+E1 (preset e1): projection when the player wins. E2 contextual: reversal, then the new struggle at the same rate.
+
+     2/s e1: reversed  0/40  thug dead  0  player dead  0  someone broke free  0  longest chain 0  mean end 30.01 s
+     2/s e2: reversed  0/40  thug dead  0  player dead  0  someone broke free  0  longest chain 0  mean end 30.01 s
+     3/s e1: reversed  0/40  thug dead  0  player dead  0  someone broke free 40  longest chain 0  mean end  5.10 s
+     3/s e2: reversed 40/40  thug dead 40  player dead  0  someone broke free  0  longest chain 1  mean end 12.42 s
+     4/s e1: reversed  0/40  thug dead  0  player dead  0  someone broke free 40  longest chain 0  mean end  2.63 s
+     4/s e2: reversed 40/40  thug dead 40  player dead  0  someone broke free  0  longest chain 1  mean end  5.33 s
+     5/s e1: reversed  0/40  thug dead  0  player dead  0  someone broke free 40  longest chain 0  mean end  1.81 s
+     5/s e2: reversed 40/40  thug dead 40  player dead  0  someone broke free  0  longest chain 1  mean end  3.86 s
+     6/s e1: reversed  0/40  thug dead  0  player dead  0  someone broke free 40  longest chain 0  mean end  1.61 s
+     6/s e2: reversed 40/40  thug dead 40  player dead  0  someone broke free  0  longest chain 1  mean end  3.17 s
+     8/s e1: reversed  0/40  thug dead  0  player dead  0  someone broke free 40  longest chain 0  mean end  1.08 s
+     8/s e2: reversed 40/40  thug dead 40  player dead  0  someone broke free  0  longest chain 1  mean end  2.13 s
+    10/s e1: reversed  0/40  thug dead  0  player dead  0  someone broke free 40  longest chain 0  mean end  0.81 s
+    10/s e2: reversed 40/40  thug dead 40  player dead  0  someone broke free  0  longest chain 1  mean end  1.71 s

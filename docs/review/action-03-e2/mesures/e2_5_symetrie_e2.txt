@@ -1,0 +1,9 @@
+ACTION-03/E2 - the same duel astride, defended by the player or by an AI (the rival), pressing at the same even
+rate, the thug at 2/s without irregularity: time from the fall to the reversal, and the new struggle's start.
+
+     4/s: player reverses at 2.458 s, AI at 2.450 s
+     6/s: player reverses at 1.375 s, AI at 1.367 s
+    10/s: player reverses at 0.808 s, AI at 0.808 s
+
+Both start pressing when the struggle begins (the AI's reaction is set to 0, the player's rhythm is phased on it).
+A difference of one step (8 ms) at most comes from the scheduling of the AI's presses, as in E1.

@@ -1,0 +1,11 @@
+ACTION-03/E2 - when the reversal cannot be done: what happens instead. The player defends at 8/s, contextual mode.
+
+  duel astride (reference)                     reversed 1  declined []  counters [reversal]
+  from the side (kick): not astride            reversed 0  declined [position]  counters [leg]
+  knife astride (the thug drops it)            reversed 1  declined []  counters [reversal]
+  brute (its blows are from the side only)     reversed 0  declined [position]  counters [leg]
+  a free thug 1.2 tiles away (third party)     reversed 0  declined [thirdParty]  counters [projection]
+  corridor one tile high, body along it        reversed 1  declined []  counters [reversal]
+  same corridor, room set to 40 units          reversed 0  declined [room]  counters [projection]
+  preset e1                                    reversed 0  declined []  counters [projection]
+  explicit mode, not asked                     reversed 0  declined []  counters [projection]

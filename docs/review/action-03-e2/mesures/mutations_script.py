@@ -18,7 +18,7 @@ M = [
 ("the end of a counter is announced at every step", [(G, "            state.CounterEndSent = true;\n            _world.AddEvent(new CounterRecovered", "            _world.AddEvent(new CounterRecovered")]),
 ("a new counter is never announced again (flag not reset)", [(G, "        state.CounterEndSent = false;\n", "")]),
 ("the end is announced half a second early", [(G, ">= state.CounterSeconds - TimerTolerance)", ">= state.CounterSeconds - 0.5f)")]),
-("the recovery pose key is never used", [(G, "                key = RecoverKey;", "                key = $\"counter.{counter}\";")]),
+("the recovery pose key is never used", [(G, "&& Settings.Animations.ContainsKey(RecoverKey)) key = RecoverKey;", "&& Settings.Animations.ContainsKey(RecoverKey)) { }")]),
 ("the recovery window is twice as long", [(G, "&& _world.Time - state.CounterAt >= state.CounterSeconds - recover;", "&& _world.Time - state.CounterAt >= state.CounterSeconds - 2f * recover;")]),
 ("a variant may repeat at once", [(P, "if (variants.Count > 1 && index == previous)", "if (false && index == previous)")]),
 ("a cue sounds however close the previous one", [(P, "        if (_lastTime.TryGetValue(gate, out float last) && time - last < settings.MinInterval) return [];\n", "")]),
@@ -56,7 +56,7 @@ M = [
 ("the old attacker lands knocked out by the default cause", [(G, "        _forcedFall = 0f;\n        try\n        {\n            _world.Combat.ApplyHit(attacker, new Hit(0f, CounterCause, true, 0.01f", "        try\n        {\n            _world.Combat.ApplyHit(attacker, new Hit(0f, CounterCause, true, 3f")]),
 # validation
 ("a recovery longer than the kneeling is accepted", [(V, "if (counters.Kneel.RecoverSeconds < 0f || counters.Kneel.RecoverSeconds > counters.Kneel.Seconds)", "if (counters.Kneel.RecoverSeconds < 0f)")]),
-("an unknown reversal mode is accepted", [(V, "if (!TopDown.Core.Ground.ReversalSettings.Modes.Contains(reversal.Mode)) d.Error", "if (false) d.Error")]),
+("an unknown reversal mode is accepted", [(V, "if (!TopDown.Core.Ground.ReversalSettings.Modes.Contains(reversal.Mode)) d.Error", "if (reversal.Mode == \"\\u0000\") d.Error")]),
 ("an unknown feedback sound is not reported", [(V, "            ValidateFeedback(ground.Settings, assets, d, ContentLoader.GroundFile);\n", "")]),
 ("an unknown configuration in 'allowed' is accepted", [(V, "foreach (string name in duo.Allowed.Where(n => !TopDown.Core.Ground.DuoSettings.Known.Contains(n)))", "foreach (string name in duo.Allowed.Where(n => false))")]),
 ]

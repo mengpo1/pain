@@ -1,0 +1,32 @@
+ACTION-03/E2 - the low blow (kneel): what the simulation announces and when, the noises the AI can hear,
+and the variants the presentation plays. Player defends from the side at 6/s against one unarmed thug
+(leg injury chance set to 0 for this measure).
+
+[e1] noises heard by the AI in 12 s: 0
+     1.008 s  counter kneel
+     1.008 s  struggle DefenderBrokeFree
+     4.008 s  recovered kneel  (+3.000 s)
+    recovery phase (pose) from +3.00 s to +3.00 s; recoverSeconds = 0
+
+[e2] noises heard by the AI in 12 s: 0
+     1.008 s  counter kneel
+     1.008 s  struggle DefenderBrokeFree
+     4.008 s  recovered kneel  (+3.000 s)
+    recovery phase (pose) from +2.40 s to +3.00 s; recoverSeconds = 0.6
+
+Variants over 12 low blows 1 s apart (impact + voice), then 3 within 0.5 s (only the first sounds):
+     0: sound.a03e2.lowblow_1 + sound.a03e2.pain_1
+     1: sound.a03e2.lowblow_2 + sound.a03e2.pain_2
+     2: sound.a03e2.lowblow_3 + sound.a03e2.pain_1
+     3: sound.a03e2.lowblow_1 + sound.a03e2.pain_3
+     4: sound.a03e2.lowblow_3 + sound.a03e2.pain_1
+     5: sound.a03e2.lowblow_2 + sound.a03e2.pain_3
+     6: sound.a03e2.lowblow_1 + sound.a03e2.pain_2
+     7: sound.a03e2.lowblow_2 + sound.a03e2.pain_3
+     8: sound.a03e2.lowblow_1 + sound.a03e2.pain_1
+     9: sound.a03e2.lowblow_2 + sound.a03e2.pain_2
+    10: sound.a03e2.lowblow_1 + sound.a03e2.pain_1
+    11: sound.a03e2.lowblow_3 + sound.a03e2.pain_2
+    t=20.00: sound.a03e2.lowblow_2 + sound.a03e2.pain_1
+    t=20.20: (nothing: too soon)
+    t=20.45: (nothing: too soon)
