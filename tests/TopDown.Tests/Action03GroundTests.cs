@@ -737,6 +737,22 @@ public class Action03FloorTests
         Assert.Equal(1f, player.Ground.Endurance, 3);
     }
 
+    /// <summary>Switching the rules off while somebody is down by effort (the prototype's G key restarts the scene, a mod may not).</summary>
+    [Fact]
+    public void Rules_switched_off_in_play_give_the_automatic_get_up_back()
+    {
+        (GameWorld world, Actor player, _) = Scene();
+        Floor(world, player, HitMethod.Thrown, "thrown");
+        Steps(world, 120 * 5);
+        Assert.Equal(ActorState.KnockedDown, player.State);
+
+        world.Ground!.Settings.Enabled = false;
+        Steps(world, 120);
+
+        Assert.Equal(ActorState.Active, player.State);
+        Assert.Empty(Events<ActorRose>(world));
+    }
+
     [Fact]
     public void A_wounded_character_never_gets_up()
     {
@@ -1571,6 +1587,25 @@ public class Action03StruggleTests
         Assert.Equal(5, Events<GetUpPress>(duel.World).Count(p => p.Counted));
     }
 
+    /// <summary>
+    /// The delay before presses count is for the fall itself. A defender that just pushed its attacker away was
+    /// already conscious on the floor: its next press counts as soon as the cadence limit allows.
+    /// </summary>
+    [Fact]
+    public void A_freed_defender_does_not_wait_the_delay_of_a_fall_again()
+    {
+        var duel = new Duel(playerAttacks: false, configure: s => s.GetUp.Delay = 0.25f);
+        duel.Begin();
+        duel.Fight(attackerRate: 0f, defenderRate: 10f);
+        Assert.Equal(StruggleOutcome.DefenderBrokeFree, duel.Outcome);
+
+        // 0.125 s after the last press: past the cadence limit (0.1 s), well short of the delay after a fall (0.25 s).
+        Steps(duel.World, 14);
+        PressOnce(duel.World);
+
+        Assert.Equal(1f, duel.Defender.Ground!.Effort);
+    }
+
     [Fact]
     public void The_effort_credited_after_an_escape_is_a_setting()
     {
@@ -1700,6 +1735,22 @@ public class Action03StruggleTests
         Assert.False(duel.Defender.IsAlive);
         Assert.Empty(Events<StruggleStarted>(duel.World));
         Assert.Equal(3, Events<ExecutionStrike>(duel.World).Count());
+    }
+
+    [Fact]
+    public void The_struggle_switched_off_in_play_ends_the_one_in_progress_and_the_usual_blows_resume()
+    {
+        var duel = new Duel(playerAttacks: false);
+        duel.Begin();
+
+        duel.Ground.Settings.Struggle.Enabled = false;
+        Steps(duel.World, 1);
+
+        Assert.Null(duel.Struggle);
+        Assert.Equal(StruggleOutcome.Interrupted, duel.Outcome);
+        // Not contested any more: the attacker's blows fall by themselves, as in the shipped game.
+        Mash(duel.World, 3f, playerRate: 10f, until: () => !duel.Defender.IsAlive);
+        Assert.False(duel.Defender.IsAlive);
     }
 
     // --- Shots, third parties, interruptions ---
