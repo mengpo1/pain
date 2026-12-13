@@ -22,6 +22,9 @@ namespace TopDown.Core.Fairness;
 /// </summary>
 public sealed class ThreatFraming
 {
+    /// <summary>What hides a body from the player's eyes: walls, closed doors and props that block vision; not glass.</summary>
+    private const Blocking Sight = Blocking.Vision;
+
     private readonly GameWorld _world;
     private readonly ThreatFramingSettings _settings;
     private readonly Dictionary<Actor, Seen> _seen = new();
@@ -130,13 +133,13 @@ public sealed class ThreatFraming
     {
         if (_world.Player is not { } player) return false;
         Vector2 from = player.Position, to = actor.Position;
-        if (_world.Physics.HasLineOfSight(from, to, Blocking.Vision)) return true;
+        if (_world.Physics.HasLineOfSight(from, to, Sight)) return true;
         if (!_settings.BodySides) return false;
         Vector2 direction = to - from;
         if (direction.LengthSquared() < 0.0001f) return true;
         Vector2 side = Vector2.Normalize(new Vector2(-direction.Y, direction.X)) * actor.Radius * 0.9f;
-        return _world.Physics.HasLineOfSight(from, to + side, Blocking.Vision)
-            || _world.Physics.HasLineOfSight(from, to - side, Blocking.Vision);
+        return _world.Physics.HasLineOfSight(from, to + side, Sight)
+            || _world.Physics.HasLineOfSight(from, to - side, Sight);
     }
 
     /// <summary>Scale that shows a body at <paramref name="offset"/> from the player, margin included.</summary>
@@ -228,15 +231,21 @@ public sealed class ThreatFraming
         // x(t) = (1 + w t) e^(-w t) is at 2 % for w t = 5.83.
         float omega = 5.834f / time;
         float offset = zoom - target;
+        // A goal that changed under a moving view: the view never carries on away from it (a hidden threat must not
+        // widen it a little further), it starts again from rest toward the new goal.
+        if (_velocity * offset >= 0f) _velocity = 0f;
         float decay = MathF.Exp(-omega * dt);
         float temp = (_velocity + omega * offset) * dt;
         _velocity = (_velocity - omega * temp) * decay;
-        offset = (offset + temp) * decay;
-        if (MathF.Abs(offset) < 0.0005f && MathF.Abs(_velocity) < 0.01f)
+        float next = (offset + temp) * decay;
+        // Nor does it go past the goal.
+        if (next * offset < 0f || (MathF.Abs(next) < 0.0005f && MathF.Abs(_velocity) < 0.01f))
         {
-            offset = 0f;
+            next = 0f;
             _velocity = 0f;
         }
+
+        offset = next;
 
         Scale = 1f / (target + offset);
     }

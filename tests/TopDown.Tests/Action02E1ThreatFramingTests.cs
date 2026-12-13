@@ -100,7 +100,10 @@ public class Action02E1ThreatFramingTests
     [InlineData("knife")]
     public void A_far_enemy_without_a_firearm_changes_nothing(string weapon)
     {
-        GameWorld world = World(Hall((new Vector2(0f, -300f), weapon)));
+        // Whatever the reach: a melee weapon never makes a threat.
+        FairnessSettings anywhere = Copy(D);
+        anywhere.Threats.Reach = ThreatReach.Unlimited;
+        GameWorld world = World(Hall((new Vector2(0f, -300f), weapon)), anywhere);
         Idle(world, 1f);
         Assert.Empty(Threats(world).Threats);
         Assert.Equal(1f, Threats(world).Scale);
@@ -143,7 +146,21 @@ public class Action02E1ThreatFramingTests
     }
 
     [Fact]
-    public void Allies_of_the_player_and_the_dead_do_not_count()
+    public void An_armed_character_on_the_player_s_side_does_not_count()
+    {
+        LevelDefinition level = Hall((new Vector2(0f, -300f), "pistol"));
+        level.Actors[0].Definition = level.Player.Definition;
+        GameWorld world = World(level);
+        Actor friend = Find(world, "g0");
+        Assert.False(friend.IsHostileTo(world.Player));
+        Assert.True(Threats(world).PlayerSees(friend));
+        Idle(world, 1f);
+        Assert.Empty(Threats(world).Threats);
+        Assert.Equal(1f, Threats(world).Scale);
+    }
+
+    [Fact]
+    public void The_dead_do_not_count()
     {
         GameWorld world = World(Hall((new Vector2(0f, -300f), "pistol")));
         Find(world, "g0").Kill();
@@ -324,6 +341,45 @@ public class Action02E1ThreatFramingTests
         world.AddProp(new Prop(new LevelProp { BlocksVision = true }, new TopDown.Core.Geometry.RectF(guard.Position.X - 60f, guard.Position.Y + 20f, 120f, 10f)));
         guard.Position += new Vector2(0f, -200f);
         Idle(world, 1f, w => Assert.Equal(1f, Threats(w).Scale));
+    }
+
+    [Fact]
+    public void A_threat_glimpsed_for_one_step_does_not_widen_the_view_once_hidden()
+    {
+        GameWorld world = World(Hall((new Vector2(0f, -300f), "pistol")));
+        Actor guard = Find(world, "g0");
+        var wall = new Prop(new LevelProp { BlocksVision = true }, new TopDown.Core.Geometry.RectF(guard.Position.X - 40f, guard.Position.Y + 30f, 80f, 10f));
+        Idle(world, Dt);
+        world.AddProp(wall);
+        float glimpsed = Threats(world).Scale;
+        Idle(world, 0.7f, w => Assert.True(Threats(w).Scale <= glimpsed + 0.0001f, $"{Threats(w).Scale} > {glimpsed}"));
+    }
+
+    [Fact]
+    public void A_hidden_threat_holds_the_view_where_it_was_last_seen_wherever_it_goes()
+    {
+        GameWorld world = World(Hall((new Vector2(0f, -300f), "pistol")));
+        Idle(world, 0.6f);
+        float wide = Threats(world).Scale;
+        Actor guard = Find(world, "g0");
+        world.AddProp(new Prop(new LevelProp { BlocksVision = true }, new TopDown.Core.Geometry.RectF(guard.Position.X - 400f, world.Player.Position.Y - 30f, 800f, 10f)));
+        // Out of sight, it comes right up to the wall in front of the player: the view does not tell.
+        guard.Position = world.Player.Position + new Vector2(0f, -60f);
+        Assert.False(Threats(world).PlayerSees(guard));
+        Idle(world, 0.7f, w => Assert.Equal(wide, Threats(w).Scale, 3));
+    }
+
+    [Fact]
+    public void The_view_never_passes_a_goal_that_moved_under_it()
+    {
+        // Widening fast toward a far gunman; the player steps closer to it: the new goal is just ahead of the view.
+        GameWorld world = World(Hall((new Vector2(0f, -380f), "pistol")));
+        Idle(world, 0.1f);
+        float now = Threats(world).Scale;
+        Actor guard = Find(world, "g0");
+        float goal = now + 0.02f;
+        world.Player.Position = guard.Position + new Vector2(0f, goal * 180f - 32f);
+        Idle(world, 0.5f, w => Assert.True(Threats(w).Scale <= goal + 0.0005f, $"{Threats(w).Scale} > {goal}"));
     }
 
     [Fact]

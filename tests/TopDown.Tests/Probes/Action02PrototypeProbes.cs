@@ -317,7 +317,7 @@ public class Action02PrototypeProbes
     // ------------------------------------------------------------------ encounters along a walk
 
     /// <summary>Where the player walks in each level, in tiles: through the rooms where the armed guards are.</summary>
-    private static readonly Dictionary<string, Vector2[]> Routes = new()
+    internal static readonly Dictionary<string, Vector2[]> Routes = new()
     {
         ["a02_hall"] = [new(6, 14), new(12, 14), new(18, 14.5f), new(25, 14.5f), new(25, 6), new(38, 6)],
         ["a02_hall_crowd"] = [new(6, 14), new(12, 14), new(18, 14.5f), new(25, 14.5f), new(25, 6), new(38, 6)],
@@ -327,7 +327,7 @@ public class Action02PrototypeProbes
         ["offices"] = [new(4, 8), new(12, 5), new(25, 6), new(40, 4), new(25, 17), new(15, 17)],
     };
 
-    private sealed class Walker(GameWorld world, Vector2[] route)
+    internal sealed class Walker(GameWorld world, Vector2[] route)
     {
         private readonly List<Vector2> _path = new();
         private int _leg, _index;
@@ -389,7 +389,7 @@ public class Action02PrototypeProbes
         text.AppendLine("level\tvariant\tdeaths\tmedianDeath\tshooters/run\tshots\tshotsOff16:9\tshotsOff4:3\tfirstShots\tfirstOff16:9\tfirstOff4:3\tnotice median\tnotice=0\tnotice<0.3s\twarning median\tviewChanges/run\ttimeChanging");
         foreach ((string id, Vector2[] route) in Routes)
         {
-            foreach (FairnessVariant variant in Enum.GetValues<FairnessVariant>())
+            foreach (FairnessVariant variant in new[] { FairnessVariant.A, FairnessVariant.B, FairnessVariant.C })
             {
                 var tally = new Tally();
                 for (int seed = 1; seed <= 30; seed++) Encounter(id, route, variant, seed, tally);
