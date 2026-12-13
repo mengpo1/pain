@@ -86,7 +86,13 @@ public sealed class PlayScreen : Screen
     {
         _attempt++;
         _world = GameWorld.Create(Level, Session.Content.Definitions, seed: _attempt * 7919, _modifier);
-        if (_world.Ground is { } ground) ground.PreferOverride = Host.Ground.Prefer;
+        if (_world.Ground is { } ground)
+        {
+            ground.PreferOverride = Host.Ground.Prefer;
+            ground.PreferDuoOverride = Host.Ground.PreferDuo;
+        }
+
+        _rivalSent = false;
         _groundHud.Clear();
         _effects.Clear();
         _gore.Clear();
@@ -155,6 +161,13 @@ public sealed class PlayScreen : Screen
             _pending.ReloadPressed = _pending.HealPressed = _pending.StrugglePressed = false;
             HandleEvents();
             _accumulator -= Step;
+        }
+
+        // ACTION-03/E1 captures: the J test key, pressed by itself at the time given on the command line.
+        if (!_rivalSent && Host.GroundRivalAt is { } rivalAt && _world.Time >= rivalAt && _world.Ground is not null && _world.Outcome == WorldOutcome.Playing)
+        {
+            _rivalSent = true;
+            SetPairOnRival();
         }
 
         if (_world.Outcome != WorldOutcome.Playing) _outcomeTime += frame;
@@ -260,6 +273,20 @@ public sealed class PlayScreen : Screen
                 : new Hit(0f, "door", true, 2.6f, back, 120f, null, HitMethod.Door));
         }
 
+        // ACTION-03/E1: V changes the configuration a pair prefers; J has the two enemies nearest to a character of
+        // another side floor it and finish it off (an AI attacked by a pair, in the scene that has one).
+        if (Input.KeyPressed(Microsoft.Xna.Framework.Input.Keys.V) && _world.Ground is { Settings.Duo.Enabled: true } pairs)
+        {
+            string[] order = TopDown.Core.Ground.DuoSettings.Known;
+            int index = choice.PreferDuo is null ? -1 : Array.IndexOf(order, choice.PreferDuo);
+            choice.PreferDuo = index + 1 < order.Length ? order[index + 1] : null;
+            pairs.PreferDuoOverride = choice.PreferDuo;
+            return false;
+        }
+
+        if (Input.KeyPressed(Microsoft.Xna.Framework.Input.Keys.J) && _world.Ground is not null && _world.Outcome == WorldOutcome.Playing)
+            SetPairOnRival();
+
         if (Input.KeyPressed(Microsoft.Xna.Framework.Input.Keys.B) && _world.Ground is { } ground)
         {
             choice.Prefer = choice.Prefer switch
@@ -288,6 +315,24 @@ public sealed class PlayScreen : Screen
         Host.ApplyGroundChoice();
         Restart();
         return true;
+    }
+
+    /// <summary>
+    /// ACTION-03/E1 test key: the character nearest to the player that is not of the enemies' side falls (conscious, as
+    /// from a thrown object) and the two nearest enemies are sent after it. They finish it off by the same rules as the
+    /// player's attackers, and it defends itself by the same rules as the player.
+    /// </summary>
+    private bool _rivalSent;
+
+    private void SetPairOnRival()
+    {
+        Actor? rival = _world.Actors.Where(a => !a.IsPlayer && a.IsAlive && a.Faction != "enemy" && a.CanAct)
+            .OrderBy(a => NVector2.Distance(a.Position, _world.Player.Position)).FirstOrDefault();
+        if (rival is null) return;
+        foreach (Actor enemy in _world.Actors.Where(a => a.IsAlive && a.Faction == "enemy" && a.Brain is not null && a.IsHostileTo(rival))
+                     .OrderBy(a => NVector2.Distance(a.Position, rival.Position)).Take(2))
+            enemy.Brain!.AlertTo(rival);
+        _world.Combat.ApplyHit(rival, new Hit(0f, "thrown", true, 2f, -Geo.FromAngle(rival.Facing), 60f, null, HitMethod.Thrown));
     }
 
     private void HandleEvents()
@@ -402,6 +447,16 @@ public sealed class PlayScreen : Screen
                 Audio.Play(Sounds.Throw, ended.Attacker.Position);
                 _effects.Smoke(WorldRenderer.ToXna(ended.Attacker.Position), colors.Fx * 0.3f, 3);
                 _camera.Shake(0.45f);
+                break;
+            // ACTION-03/E1: a pair forms, a counter-attack lands (existing sounds and effects, placeholders too).
+            case DuoFormed formed:
+                Audio.Play(Sounds.Footstep, formed.Assistant.Position, volume: 0.8f);
+                Flash(formed.Assistant);
+                break;
+            case CounterAttack counter:
+                Audio.Play(counter.Kind == TopDown.Core.Ground.CounterSettings.SecondName ? Sounds.Bounce : Sounds.Impact, counter.Target.Position);
+                _effects.Smoke(WorldRenderer.ToXna(counter.Target.Position), colors.Fx * 0.3f, counter.Kind == TopDown.Core.Ground.CounterSettings.SecondName ? 1 : 3);
+                if (counter.Defender.IsPlayer) _camera.Shake(0.35f);
                 break;
             case GetUpPress { Counted: true } press:
                 Audio.Play(Sounds.Footstep, press.Actor.Position, volume: 0.6f);

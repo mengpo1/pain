@@ -10,7 +10,7 @@ namespace TopDown.Content;
 internal static class ContentValidator
 {
     /// <summary>Experimental floor rules (ACTION-03): values that would stall or break a struggle, unknown names.</summary>
-    private static void ValidateGround(TopDown.Core.Ground.GroundSettings ground, DefinitionSet defs, DiagnosticList d, string source)
+    private static void ValidateGround(TopDown.Core.Ground.GroundSettings ground, DefinitionSet defs, DiagnosticList d, string source, IEnumerable<string> levels)
     {
         if (ground.Presses.MaxPerSecond < 0f) d.Error(source, "'presses.maxPerSecond' must be 0 (no limit) or more.");
         if (ground.Presses.SwallowAfter < 0f) d.Error(source, "'presses.swallowAfter' must be 0 or more.");
@@ -59,6 +59,57 @@ internal static class ContentValidator
                 d.Warning(source, $"'weaponForce.{weapon}': no such weapon.");
         }
 
+        if (ground.GetUp.PressesAfterEscape < 0f) d.Error(source, "'getUp.pressesAfterEscape' must be 0 (as any fall) or more.");
+        var counters = ground.Counters;
+        foreach ((string position, List<string> order) in counters.ByPosition)
+        {
+            if (position != TopDown.Core.Ground.GroundSettings.DefaultKey && !ground.Positions.ContainsKey(position))
+                d.Error(source, $"'counters.byPosition.{position}': no position '{position}' in 'positions'.");
+            foreach (string kind in order.Where(k => !TopDown.Core.Ground.CounterSettings.Known.Contains(k)))
+                d.Error(source, $"'counters.byPosition.{position}': unknown counter '{kind}'. Known: {string.Join(", ", TopDown.Core.Ground.CounterSettings.Known)}.");
+        }
+
+        if (counters.Kneel.Seconds < 0f || counters.Projection.Seconds < 0f || counters.Second.Seconds < 0f)
+            d.Error(source, "'counters': seconds must be 0 or more.");
+        if (counters.Kneel.PushSpeed < 0f || counters.Projection.Speed < 0f || counters.Projection.Room < 0f || counters.Second.PushSpeed < 0f)
+            d.Error(source, "'counters': speeds and room must be 0 or more.");
+        if (counters.Leg.Chance is < 0f or > 1f) d.Error(source, "'counters.leg.chance' must be between 0 and 1.");
+        foreach (string position in counters.Leg.Positions.Where(p => counters.Enabled && !ground.Positions.ContainsKey(p)))
+            d.Error(source, $"'counters.leg.positions': no position '{position}' in 'positions'.");
+
+        var duo = ground.Duo;
+        if (duo.CollectiveBonus is < -0.5f or > 1f) d.Error(source, "'duo.collectiveBonus' must be between -0.5 and 1.");
+        if (duo.Start is <= 0f or >= 1f) d.Error(source, "'duo.start' must be between 0 and 1, both excluded.");
+        if (duo.JoinCap is < 0f or >= 1f) d.Error(source, "'duo.joinCap' must be between 0 (included) and 1 (excluded).");
+        if (duo.Defender <= 0f) d.Error(source, "'duo.defender' must be > 0.");
+        if (duo.JoinRange < 0f || duo.Leash <= 0f) d.Error(source, "'duo.joinRange' must be 0 or more and 'duo.leash' > 0.");
+        foreach ((string position, List<string> order) in duo.Configurations)
+        {
+            if (position != TopDown.Core.Ground.GroundSettings.DefaultKey && !ground.Positions.ContainsKey(position))
+                d.Error(source, $"'duo.configurations.{position}': no position '{position}' in 'positions'.");
+            foreach (string name in order.Where(n => !TopDown.Core.Ground.DuoSettings.Known.Contains(n)))
+                d.Error(source, $"'duo.configurations.{position}': unknown configuration '{name}'. Known: {string.Join(", ", TopDown.Core.Ground.DuoSettings.Known)}.");
+        }
+
+        if (duo.Prefer.Length > 0 && !TopDown.Core.Ground.DuoSettings.Known.Contains(duo.Prefer))
+            d.Error(source, $"'duo.prefer': unknown configuration '{duo.Prefer}'.");
+        foreach ((string level, string position) in ground.Struggle.PreferByLevel)
+        {
+            if (!ground.Positions.ContainsKey(position)) d.Error(source, $"'struggle.preferByLevel.{level}': no position '{position}' in 'positions'.");
+            if (!levels.Contains(level)) d.Warning(source, $"'struggle.preferByLevel.{level}': no such level.");
+        }
+
+        foreach ((string level, string configuration) in duo.PreferByLevel)
+        {
+            if (!TopDown.Core.Ground.DuoSettings.Known.Contains(configuration)) d.Error(source, $"'duo.preferByLevel.{level}': unknown configuration '{configuration}'.");
+            if (!levels.Contains(level)) d.Warning(source, $"'duo.preferByLevel.{level}': no such level.");
+        }
+        foreach ((string role, List<string> keys) in ground.Animations)
+        {
+            if (!KnownPoseRoles.Contains(role)) d.Error(source, $"'animations.{role}': unknown role. Known: {string.Join(", ", KnownPoseRoles)}.");
+            if (keys.Count == 0 || keys.Any(string.IsNullOrWhiteSpace)) d.Error(source, $"'animations.{role}': give at least one pose key, none empty.");
+        }
+
         foreach ((string actor, var values) in ground.Actors)
         {
             if (actor != TopDown.Core.Ground.GroundSettings.DefaultKey && !defs.Actors.ContainsKey(actor))
@@ -68,6 +119,10 @@ internal static class ContentValidator
             if (values.PressRate is < 0f || values.Reaction is < 0f) d.Error(source, $"'actors.{actor}': 'pressRate' and 'reaction' must be 0 or more.");
         }
     }
+
+    /// <summary>Roles the ACTION-03/E1 floor rules give pose keys to (see GroundSystem.PoseKeys).</summary>
+    private static readonly string[] KnownPoseRoles =
+        ["duo.holder", "duo.striker", "struggle.attacker", "struggle.defender", "counter.kneel", "counter.projection", "counter.leg", "counter.second", "counter.push"];
 
     public static void Validate(ContentDatabase content)
     {
@@ -79,8 +134,8 @@ internal static class ContentValidator
         ValidateAnimations(content.Assets, d);
         if (content.Ground is { } ground)
         {
-            ValidateGround(ground.Settings, defs, d, ContentLoader.GroundFile);
-            foreach ((string name, var preset) in ground.Presets) ValidateGround(preset, defs, d, $"{ContentLoader.GroundFile} (preset {name})");
+            ValidateGround(ground.Settings, defs, d, ContentLoader.GroundFile, content.Levels.Keys);
+            foreach ((string name, var preset) in ground.Presets) ValidateGround(preset, defs, d, $"{ContentLoader.GroundFile} (preset {name})", content.Levels.Keys);
         }
 
         foreach (WeaponDefinition weapon in defs.Weapons.Values)

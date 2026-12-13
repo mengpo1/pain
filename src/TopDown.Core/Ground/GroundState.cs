@@ -78,6 +78,64 @@ public sealed class GroundState
 
     /// <summary>World time before which this character may not start an execution again.</summary>
     internal float NoExecuteUntil { get; set; } = float.NegativeInfinity;
+
+    /// <summary>ACTION-03/E1: last counter-attack this character underwent ("kneel", "projection", "leg", "second", "push"), and when.</summary>
+    public string? Counter { get; internal set; }
+    public float CounterAt { get; internal set; } = float.NegativeInfinity;
+    public float CounterSeconds { get; internal set; }
+
+    /// <summary>The counter-attack still shows (its pose and its marker).</summary>
+    public bool UnderCounter(float time) => Counter is not null && time - CounterAt < CounterSeconds;
+}
+
+/// <summary>ACTION-03/E1: what a member of a pair does on the body.</summary>
+public enum DuoRole
+{
+    /// <summary>Strikes from beside the body (stomp, weapon blows).</summary>
+    Striker,
+    /// <summary>Pins the body: astride, or kneeling beside it.</summary>
+    Holder,
+}
+
+/// <summary>
+/// ACTION-03/E1: two attackers on one victim. The leader is the victim's executioner (the reservation, and the
+/// final blow); the assistant joined it. Both stay in the execution state, each at its own place.
+/// </summary>
+public sealed class Duo
+{
+    internal Duo(Actor victim, Actor leader, Actor assistant, string configuration, DuoRole leaderRole, DuoRole assistantRole,
+        int leaderSide, int assistantSide, float time)
+    {
+        Victim = victim;
+        Leader = leader;
+        Assistant = assistant;
+        Configuration = configuration;
+        LeaderRole = leaderRole;
+        AssistantRole = assistantRole;
+        LeaderSide = leaderSide;
+        AssistantSide = assistantSide;
+        FormedAt = time;
+    }
+
+    public Actor Victim { get; }
+    public Actor Leader { get; }
+    public Actor Assistant { get; }
+
+    /// <summary>"lateralPair", "holdAndStrike" or "doubleHold".</summary>
+    public string Configuration { get; }
+
+    public DuoRole LeaderRole { get; }
+    public DuoRole AssistantRole { get; }
+
+    /// <summary>Side of the victim each one is on (+1 its right, -1 its left).</summary>
+    public int LeaderSide { get; }
+    public int AssistantSide { get; }
+    public float FormedAt { get; }
+
+    public bool Has(Actor actor) => actor == Leader || actor == Assistant;
+    public DuoRole RoleOf(Actor actor) => actor == Leader ? LeaderRole : AssistantRole;
+    public int SideOf(Actor actor) => actor == Leader ? LeaderSide : AssistantSide;
+    public Actor Other(Actor actor) => actor == Leader ? Assistant : Leader;
 }
 
 /// <summary>One attacker finishing off one conscious victim: a single gauge both press on.</summary>
@@ -93,17 +151,27 @@ public sealed class Struggle
         StartedAt = time;
     }
 
-    public Actor Attacker { get; }
+    /// <summary>The victim's executioner (it delivers the final blow). Can change when a pair loses its leader.</summary>
+    public Actor Attacker { get; internal set; }
     public Actor Defender { get; }
 
+    /// <summary>ACTION-03/E1: the second attacker of a pair, if any; its presses push with the attacker's.</summary>
+    public Actor? Assistant { get; internal set; }
+
+    /// <summary>Configuration of the pair ("lateralPair"…), null when one attacker struggles alone.</summary>
+    public string? Configuration { get; internal set; }
+
+    public bool IsAttacker(Actor actor) => actor == Attacker || actor == Assistant;
+
     /// <summary>Name of the position settings in use ("lateral", "lateralHold", "mounted"…).</summary>
-    public string Position { get; }
+    public string Position { get; internal set; }
 
     /// <summary>0 = the defender breaks free, 1 = the attacker delivers the final blow.</summary>
     public float Gauge { get; internal set; }
     public float StartGauge { get; }
     public float StartedAt { get; }
 
+    /// <summary>Presses of the attackers (both members of a pair), and of the defender.</summary>
     public int AttackerPresses { get; internal set; }
     public int DefenderPresses { get; internal set; }
     public float LastAttackerPress { get; internal set; } = float.NegativeInfinity;

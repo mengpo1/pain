@@ -5,6 +5,7 @@ using TopDown.Core.Ai;
 using TopDown.Core.Presentation;
 using TopDown.Core.Definitions;
 using TopDown.Core.Geometry;
+using TopDown.Core.Ground;
 using TopDown.Core.World;
 using NVector2 = System.Numerics.Vector2;
 
@@ -741,6 +742,14 @@ public sealed class WorldRenderer
             return;
         }
 
+        // ACTION-03/E1 placeholder: an attacker put on its knees by a counter-attack, unless a mapped animation shows it.
+        if (actor.State == ActorState.Stunned && actor.Ground is { Counter: CounterSettings.KneelName } kneel && kneel.UnderCounter(world.Time)
+            && !HasMappedAnimation(world, actor))
+        {
+            DrawKneeling(batch, actor, world.Time - kneel.CounterAt, position, facing, flatColor, time);
+            return;
+        }
+
         Pose pose = ActorPose.Of(actor, world);
         if (AnimationFor(actor, pose.Keys) is { } animation)
         {
@@ -797,6 +806,14 @@ public sealed class WorldRenderer
         ExecutionLook look = LookOf(actor, time);
         Pose pose = ActorPose.Of(actor, world);
 
+        // ACTION-03/E1 placeholder: a member of a pair that holds the body (astride or kneeling beside it) strains on
+        // each of its presses, unless a mapped animation shows it.
+        if (world.Ground?.DuoOf(actor) is { } duo && duo.Victim != actor && duo.RoleOf(actor) == DuoRole.Holder && !HasMappedAnimation(world, actor))
+        {
+            DrawHolder(batch, actor, world.Time, position, facing, flatColor, time);
+            return;
+        }
+
         // An execution drawn by the character's own animation (astride or standing) carries all the motion.
         if (AnimationFor(actor, pose.Keys.Take(1).ToList()) is { } own)
         {
@@ -834,6 +851,41 @@ public sealed class WorldRenderer
 
         SpriteFrame body = _assets.Sprite(look.Sprite, time);
         batch.Draw(body.Texture, bodyPosition, body.Source, flatColor ?? ActorTint(actor), facing, body.Origin, look.Scale, SpriteEffects.None, 0f);
+    }
+
+    /// <summary>The first pose key the floor rules map for this character has an animation in its set (ACTION-03/E1).</summary>
+    private bool HasMappedAnimation(GameWorld world, Actor actor) =>
+        world.Ground?.PoseKeys(actor) is { Count: > 0 } keys && AnimationFor(actor, [keys[0]]) is not null;
+
+    /// <summary>
+    /// Placeholder of a holder (ACTION-03/E1): the kneeling body, leaning into the victim on each press and shaking
+    /// with the effort. Replaced by an animation under the "duo.holder" keys of ground.json.
+    /// </summary>
+    private void DrawHolder(SpriteBatch batch, Actor actor, float worldTime, Vector2 position, float facing, Color? flatColor, float time)
+    {
+        ActorSprites sprites = actor.Definition.Sprites;
+        float since = actor.Ground is { } state ? worldTime - state.LastPressTime : float.MaxValue;
+        float push = Fade(since, 0.16f);
+        Vector2 forward = new(MathF.Cos(facing), MathF.Sin(facing));
+        Vector2 shake = new Vector2(MathF.Sin(time * 53f), MathF.Cos(time * 47f)) * (0.35f + 0.6f * push);
+        SpriteFrame body = _assets.Sprite(sprites.Mount ?? sprites.Body, time);
+        batch.Draw(body.Texture, position + forward * (2.5f * push - 0.5f) + shake, body.Source, flatColor ?? ActorTint(actor),
+            facing + MathF.Sin(time * 9f) * 0.04f, body.Origin, 1f + 0.04f * push, SpriteEffects.None, 0f);
+    }
+
+    /// <summary>
+    /// Placeholder of the pain pose (ACTION-03/E1): on its knees, bent forward, rocking, then straightening up as the
+    /// time runs out. Stylised, nothing graphic. Replaced by an animation under the "counter.kneel" keys of ground.json.
+    /// </summary>
+    private void DrawKneeling(SpriteBatch batch, Actor actor, float since, Vector2 position, float facing, Color? flatColor, float time)
+    {
+        ActorSprites sprites = actor.Definition.Sprites;
+        float drop = Smooth(since / 0.18f);
+        Vector2 forward = new(MathF.Cos(facing), MathF.Sin(facing));
+        float rock = MathF.Sin(time * 6f) * 0.07f;
+        SpriteFrame body = _assets.Sprite(sprites.Mount ?? sprites.Body, time);
+        batch.Draw(body.Texture, position + forward * (2f * drop), body.Source, flatColor ?? ActorTint(actor), facing + rock,
+            body.Origin, 1f - 0.1f * drop, SpriteEffects.None, 0f);
     }
 
     /// <summary>Sprite and offsets of an executioner's body, from the timing of its blows.</summary>

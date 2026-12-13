@@ -19,6 +19,9 @@ public sealed class GroundChoice
 
     /// <summary>Position preferred for executions ("lateral", "mounted"), or null to leave the settings decide.</summary>
     public string? Prefer { get; set; }
+
+    /// <summary>ACTION-03/E1: configuration of a pair preferred ("lateralPair"…), or null to leave the settings decide.</summary>
+    public string? PreferDuo { get; set; }
 }
 
 /// <summary>
@@ -67,6 +70,12 @@ public sealed class GroundHud
         string text = world.Ground is null
             ? $"{rules}   [G]"
             : $"{rules}   [G]   {Tx("ground.banner.preset", "preset")}: {preset} [N]   {Tx("ground.banner.position", "position")}: {prefer} [B]";
+        // ACTION-03/E1: the configuration a pair takes, when pairs are on.
+        if (world.Ground is { Settings.Duo.Enabled: true })
+        {
+            string duo = choice.PreferDuo is { } d ? Tx($"ground.duo.{d}", d) : Tx("ground.banner.any", "any");
+            text += $"   {Tx("ground.banner.duo", "pair")}: {duo} [V]";
+        }
         _ui.Text(batch, text, new Vector2(screen.Width * 0.5f, 8f * S), 14f, C.Text * 0.8f, Align.Center, 1f);
     }
 
@@ -78,6 +87,9 @@ public sealed class GroundHud
         {
             if (actor == player || !actor.IsAlive || actor.Ground is not { } state || !isVisible(actor)) continue;
             Vector2 at = camera.WorldToScreen(WorldRenderer.ToXna(actor.Position)) - new Vector2(0f, (actor.Radius + 14f) * camera.Zoom);
+            // ACTION-03/E1: the counter-attack an attacker undergoes, named over its head while it lasts (at most 3 s shown).
+            if (state.Counter is { } counter && counter != CounterSettings.PushName && world.Time - state.CounterAt < MathF.Min(state.CounterSeconds, 3f))
+                _ui.Text(batch, Tx($"ground.counter.{counter}", counter).ToUpperInvariant(), at - new Vector2(0f, 12f * S), 13f, C.Accent, Align.Center, 1f);
             Struggle? struggle = ground.StruggleOf(actor);
             if (struggle is not null && struggle.Attacker != player && struggle.Defender != player)
             {
@@ -96,8 +108,10 @@ public sealed class GroundHud
         GroundState? self = player.Ground;
         if (own is not null)
         {
-            bool attacks = own.Attacker == player;
+            bool attacks = own.IsAttacker(player);
             string position = Tx($"ground.position.{own.Position}", own.Position).ToUpperInvariant();
+            // ACTION-03/E1: against a pair, its configuration instead of the leader's position.
+            if (own.Configuration is { } configuration) position = $"{Tx("ground.duo.title", "TWO")} — {Tx($"ground.duo.{configuration}", configuration).ToUpperInvariant()}";
             string keys = attacks ? $"[{_hud.KeyLabel(GameAction.Attack)}] / [{StruggleKey()}]" : $"[{StruggleKey()}]";
             string verb = attacks ? Tx("ground.struggle.attack", "FINISH") : Tx("ground.struggle.defend", "PUSH BACK");
             _ui.Text(batch, $"{position} — {keys} {verb}", center - new Vector2(0f, 34f * S), 20f, C.Accent, Align.Center);

@@ -47,6 +47,8 @@ static LaunchOptions ParseArguments(string[] args)
                 break;
             case "--ground-preset": options.GroundPreset = Value(); break;
             case "--ground-prefer": options.GroundPrefer = Value(); break;
+            case "--ground-duo": options.GroundDuo = Value(); break;
+            case "--ground-rival": options.GroundRival = float.Parse(Value(), CultureInfo.InvariantCulture); break;
             case "--mash": options.Mash = float.Parse(Value(), CultureInfo.InvariantCulture); break;
             case "--passive": options.Autopilot = true; options.Passive = true; break;
             case "--size":
@@ -81,6 +83,8 @@ static void PrintUsage() => Console.WriteLine("""
       --ground <on|off>   ACTION-03 prototype pack: its floor rules, or the base rules on the same scenes
       --ground-preset <n> ACTION-03 prototype pack: a preset of its ground.json
       --ground-prefer <p> ACTION-03 prototype pack: preferred execution position (lateral, mounted)
+      --ground-duo <c>    ACTION-03/E1 pack: configuration a pair prefers (lateralPair, holdAndStrike, doubleHold)
+      --ground-rival <s>  ACTION-03/E1 pack: the J test key acts by itself <s> seconds into each attempt
       --mash <rate>       with --autopilot: presses per second on the floor and in a struggle (default 7)
       --passive           autopilot that stands still and only presses on the floor (the victim's side)
       --frames <n>        quit after n frames (testing)

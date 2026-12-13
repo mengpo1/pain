@@ -15,6 +15,7 @@ public sealed class GroundSystem
 {
     private readonly GameWorld _world;
     private readonly List<Struggle> _struggles = new();
+    private readonly List<Duo> _duos = new();
     private readonly Dictionary<ExecutionAnimation, string> _positions = new();
     private readonly Random _random;
     private float _playerSwallowUntil = float.NegativeInfinity;
@@ -42,6 +43,26 @@ public sealed class GroundSystem
     /// <summary>Struggles in progress.</summary>
     public IReadOnlyList<Struggle> Struggles => _struggles;
 
+    /// <summary>ACTION-03/E1: pairs of attackers on one victim.</summary>
+    public IReadOnlyList<Duo> Duos => _duos;
+
+    /// <summary>
+    /// ACTION-03/E1: configuration preferred from now on instead of the settings' <see cref="DuoSettings.Prefer"/>
+    /// (null = the settings', "" = none). For test scenes.
+    /// </summary>
+    public string? PreferDuoOverride { get; set; }
+
+    /// <summary>The pair this character belongs to, as attacker or as victim.</summary>
+    public Duo? DuoOf(Actor actor)
+    {
+        foreach (Duo duo in _duos)
+        {
+            if (duo.Leader == actor || duo.Assistant == actor || duo.Victim == actor) return duo;
+        }
+
+        return null;
+    }
+
     public GroundState StateOf(Actor actor) => actor.Ground ??= new GroundState();
 
     /// <summary>The struggle this character takes part in, as attacker or defender.</summary>
@@ -49,7 +70,7 @@ public sealed class GroundSystem
     {
         foreach (Struggle struggle in _struggles)
         {
-            if (struggle.Attacker == actor || struggle.Defender == actor) return struggle;
+            if (struggle.Attacker == actor || struggle.Defender == actor || struggle.Assistant == actor) return struggle;
         }
 
         return null;
@@ -67,23 +88,39 @@ public sealed class GroundSystem
         return floor + (1f - floor) * Math.Clamp(StateOf(actor).Endurance, 0f, 1f);
     }
 
-    /// <summary>How far one press of the attacker moves the gauge now.</summary>
-    public float AttackerStep(Struggle struggle)
+    /// <summary>How far one press of the attacker (the leader of a pair) moves the gauge now.</summary>
+    public float AttackerStep(Struggle struggle) => AttackerStep(struggle, struggle.Attacker);
+
+    /// <summary>
+    /// How far one press of this attacker moves the gauge now. In a pair, each press weighs (1 + bonus) / 2 of a lone
+    /// attacker's: two attackers pressing like one push the bonus harder than one alone, never twice as hard.
+    /// </summary>
+    public float AttackerStep(Struggle struggle, Actor attacker)
     {
-        ActorGroundValues attacker = Settings.ValuesOf(struggle.Attacker.Definition.Id);
+        ActorGroundValues values = Settings.ValuesOf(attacker.Definition.Id);
         ActorGroundValues defender = Settings.ValuesOf(struggle.Defender.Definition.Id);
-        float weapon = struggle.Attacker.ExecutionWeapon is { } w ? Settings.ForceOf(w.Id) : 1f;
-        return Settings.Struggle.AttackerStep * Settings.Position(struggle.Position).Attacker * weapon
-            * attacker.Strength / MathF.Max(0.01f, defender.Resistance) * PressWeight(struggle.Attacker);
+        float weapon = attacker.ExecutionWeapon is { } w ? Settings.ForceOf(w.Id) : 1f;
+        float pair = struggle.Assistant is null ? 1f : (1f + Settings.Duo.CollectiveBonus) / 2f;
+        return Settings.Struggle.AttackerStep * Settings.Position(struggle.Position).Attacker * weapon * pair
+            * values.Strength / MathF.Max(0.01f, defender.Resistance) * PressWeight(attacker);
     }
 
-    /// <summary>How far one press of the defender moves the gauge back now.</summary>
+    /// <summary>
+    /// How far one press of the defender moves the gauge back now. Against a pair: the pair's coefficient, and the
+    /// mean resistance of its two members.
+    /// </summary>
     public float DefenderStep(Struggle struggle)
     {
         ActorGroundValues attacker = Settings.ValuesOf(struggle.Attacker.Definition.Id);
         ActorGroundValues defender = Settings.ValuesOf(struggle.Defender.Definition.Id);
-        return Settings.Struggle.DefenderStep * Settings.Position(struggle.Position).Defender
-            * defender.Strength / MathF.Max(0.01f, attacker.Resistance) * PressWeight(struggle.Defender);
+        float resistance = attacker.Resistance, coefficient = Settings.Position(struggle.Position).Defender;
+        if (struggle.Assistant is { } assistant)
+        {
+            resistance = (resistance + Settings.ValuesOf(assistant.Definition.Id).Resistance) / 2f;
+            coefficient = Settings.Duo.Defender;
+        }
+
+        return Settings.Struggle.DefenderStep * coefficient * defender.Strength / MathF.Max(0.01f, resistance) * PressWeight(struggle.Defender);
     }
 
     /// <summary>
@@ -103,6 +140,13 @@ public sealed class GroundSystem
     internal void OnKnockedDown(Actor target, in Hit hit)
     {
         if (!Settings.Enabled || target.State != ActorState.KnockedDown) return;
+        if (_forcedFall is { } forced)
+        {
+            // A counter-attack's projection: knocked out for the counter's own time, whatever the causes say.
+            Floor(target, CounterCause, forced, 1f);
+            return;
+        }
+
         string key = CauseKey(hit);
         Settings.Causes.TryGetValue(key, out DownCauseSettings? cause);
         cause ??= NoCause;
@@ -148,13 +192,19 @@ public sealed class GroundSystem
 
     private static readonly DownCauseSettings NoCause = new();
 
+    /// <summary>Cause of a fall from a counter-attack (projection), for <see cref="GroundState.Cause"/>.</summary>
+    public const string CounterCause = "counter";
+
+    /// <summary>Seconds knocked out of the fall being applied by a counter-attack, if any.</summary>
+    private float? _forcedFall;
+
     /// <summary>What this character's presses are for now.</summary>
     public GroundRole RoleOf(Actor actor)
     {
         if (!Settings.Enabled || !actor.IsAlive) return GroundRole.None;
         if (actor.State == ActorState.KnockedDown) return actor.Ground is { ByEffort: true } ? GroundRole.Floor : GroundRole.None;
         if (StruggleOf(actor) is not { } struggle) return GroundRole.None;
-        return struggle.Attacker == actor ? GroundRole.Attacking : GroundRole.Defending;
+        return struggle.IsAttacker(actor) ? GroundRole.Attacking : GroundRole.Defending;
     }
 
     /// <summary>True when a press of this character would count now (cadence aside).</summary>
@@ -182,7 +232,7 @@ public sealed class GroundSystem
     /// <summary>Keeps the animations of the preferred position when the weapon offers some (test scenes).</summary>
     internal List<ExecutionAnimation> Preferred(List<ExecutionAnimation> animations)
     {
-        string prefer = PreferOverride ?? Settings.Struggle.Prefer;
+        string prefer = PreferOverride ?? (Settings.Struggle.PreferByLevel.TryGetValue(_world.Level.Id, out string? scene) ? scene : Settings.Struggle.Prefer);
         if (!Settings.Enabled || prefer.Length == 0) return animations;
         var kept = animations.Where(a => string.Equals(PositionOf(a), prefer, StringComparison.OrdinalIgnoreCase)).ToList();
         return kept.Count > 0 ? kept : animations;
@@ -200,7 +250,7 @@ public sealed class GroundSystem
         GroundState state = StateOf(player);
         Struggle? struggle = StruggleOf(player);
 
-        if (struggle is not null && struggle.Attacker == player)
+        if (struggle is not null && struggle.IsAttacker(player))
         {
             bool moving = commands.Move != Vector2.Zero;
             if (!moving) struggle.MoveReleased = true;
@@ -212,7 +262,7 @@ public sealed class GroundSystem
             };
             if (letGo)
             {
-                LetGo(struggle);
+                LetGo(struggle, player);
             }
             else if (commands.StrugglePressed || commands.AttackPressed)
             {
@@ -255,11 +305,13 @@ public sealed class GroundSystem
             }
 
             _struggles.Clear();
+            _duos.Clear();
             return;
         }
 
         _step = dt;
         foreach (Actor actor in _world.Actors) Tick(actor, dt);
+        SyncDuos(leash: true);
         SyncStruggles();
         foreach (Actor actor in _world.Actors) SchedulePress(actor);
         foreach (Actor actor in _world.Actors) GetUpPress(actor);
@@ -322,12 +374,38 @@ public sealed class GroundSystem
     /// <summary>Length of the step being simulated (to tell a press that is due from one that is long overdue).</summary>
     private float _step;
 
+    /// <summary>
+    /// End of a step: pairs and struggles follow what the step did to their members (a hit, a death, a release, a
+    /// second taking the victim over), so that no pair or struggle names somebody who left it. Starts nothing.
+    /// </summary>
+    internal void Settle()
+    {
+        if (!Settings.Enabled) return;
+        SyncDuos(leash: false);
+        EndStruggles();
+    }
+
     /// <summary>Ends the struggles whose execution is over, starts those whose attacker is now in position.</summary>
     private void SyncStruggles()
+    {
+        EndStruggles();
+        StartStruggles();
+    }
+
+    private void EndStruggles()
     {
         for (int i = _struggles.Count - 1; i >= 0; i--)
         {
             Struggle struggle = _struggles[i];
+            // ACTION-03/E1: the leader of a pair left and its second took the victim over: the struggle goes on, one against one.
+            if (struggle.Defender is { State: ActorState.BeingExecuted, Executioner: { } lead } && lead != struggle.Attacker && lead == struggle.Assistant)
+            {
+                struggle.Attacker = lead;
+                struggle.Assistant = null;
+                struggle.Position = PositionOf(lead.ExecutionAnimation);
+            }
+
+            SyncPair(struggle);
             Actor attacker = struggle.Attacker, defender = struggle.Defender;
             bool holds = attacker.State == ActorState.Executing && !attacker.ExecutionFinished && attacker.ExecutionTarget == defender
                 && defender.State == ActorState.BeingExecuted && defender.Executioner == attacker;
@@ -335,7 +413,10 @@ public sealed class GroundSystem
             _struggles.RemoveAt(i);
             _world.AddEvent(new StruggleEnded(attacker, defender, StruggleOutcome.Interrupted, struggle.Gauge));
         }
+    }
 
+    private void StartStruggles()
+    {
         foreach (Actor attacker in _world.Actors)
         {
             if (attacker.State != ActorState.Executing || attacker.ExecutionFinished || attacker.ExecutionTarget is not { } victim) continue;
@@ -343,13 +424,249 @@ public sealed class GroundSystem
             if (attacker.ExecutionElapsed < _world.Combat.ExecutionWindUp(attacker) || StruggleOf(attacker) is not null) continue;
 
             string position = PositionOf(attacker.ExecutionAnimation);
-            float start = Math.Clamp(Settings.Position(position).Start, 0.01f, 0.99f);
+            bool pair = DuoOf(victim) is not null;
+            float start = Math.Clamp(pair ? Settings.Duo.Start : Settings.Position(position).Start, 0.01f, 0.99f);
             // Blows already landed while the victim was out count as ground gained.
             float done = Math.Clamp(attacker.ExecutionStrikesDone / (float)Math.Max(1, attacker.ExecutionStrikesNeeded), 0f, 1f);
             float gauge = MathF.Min(0.99f, start + (1f - start) * done);
-            _struggles.Add(new Struggle(attacker, victim, position, gauge, _world.Time));
+            var started = new Struggle(attacker, victim, position, gauge, _world.Time);
+            if (DuoOf(victim) is { } duo)
+            {
+                started.Assistant = duo.Assistant;
+                started.Configuration = duo.Configuration;
+            }
+
+            _struggles.Add(started);
             _world.AddEvent(new StruggleStarted(attacker, victim, position, gauge));
         }
+    }
+
+    // --- ACTION-03/E1: two attackers on one victim ---
+
+    /// <summary>
+    /// True when <paramref name="joiner"/> could join the execution of <paramref name="victim"/> as its second, distance
+    /// aside: pairs allowed, the leader alone and of the joiner's side, both humans (by default), the victim too, the
+    /// joiner free and not carrying a loaded gun (it shoots instead), and some configuration has free places.
+    /// </summary>
+    public bool CouldJoin(Actor joiner, Actor victim)
+    {
+        DuoSettings duo = Settings.Duo;
+        if (!Settings.Enabled || !duo.Enabled || !joiner.IsAlive || !joiner.IsFreeToAct || !MayExecute(joiner)) return false;
+        if (victim.State != ActorState.BeingExecuted || victim.Executioner is not { } leader || leader == joiner || !joiner.IsHostileTo(victim)) return false;
+        if (joiner.IsHostileTo(leader) || leader.State != ActorState.Executing || leader.ExecutionFinished || leader.ExecutionPartner is not null) return false;
+        if (leader.ExecutionAnimation == ExecutionAnimation.Shoot || DuoOf(victim) is not null) return false;
+        if (!duo.Anatomies.Contains(victim.Definition.Anatomy) || !duo.Anatomies.Contains(joiner.Definition.Anatomy)
+            || !duo.Anatomies.Contains(leader.Definition.Anatomy)) return false;
+        WeaponDefinition weapon = _world.Combat.CurrentWeapon(joiner);
+        if (weapon.Execution.Mode == ExecutionMode.Shot && joiner.Weapon is { Definition.IsFirearm: true, IsEmpty: false }) return false;
+        return Plan(leader, joiner, victim) is not null;
+    }
+
+    /// <summary>Joins the nearest execution this character could join, in reach and in clear view. True if it did.</summary>
+    public bool TryJoin(Actor joiner)
+    {
+        if (!Settings.Enabled || !Settings.Duo.Enabled) return false;
+        Actor? best = null;
+        float bestGap = float.MaxValue;
+        foreach (Actor victim in _world.Actors)
+        {
+            if (victim.State != ActorState.BeingExecuted || !CouldJoin(joiner, victim)) continue;
+            float gap = Vector2.Distance(joiner.Position, victim.Position) - joiner.Radius - victim.Radius;
+            if (gap > Settings.Duo.JoinRange || !_world.Physics.HasLineOfSight(joiner.Position, victim.Position, Blocking.Movement)) continue;
+            if (gap < bestGap || (gap == bestGap && best is not null && victim.Id < best.Id))
+            {
+                best = victim;
+                bestGap = gap;
+            }
+        }
+
+        if (best is null || best.Executioner is not { } leader || Plan(leader, joiner, best) is not { } plan) return false;
+        WeaponDefinition weapon = _world.Combat.CurrentWeapon(joiner);
+        ExecutionDefinition execution = weapon.Execution;
+        int strikes = execution.Against.GetValueOrDefault(best.Definition.Anatomy)?.Strikes ?? execution.Strikes;
+        if (!joiner.JoinExecution(leader, weapon, plan.AssistantAnimation, strikes, plan.AssistantSide)) return false;
+        joiner.Velocity = Vector2.Zero;
+        var duo = new Duo(best, leader, joiner, plan.Configuration, plan.LeaderRole, plan.AssistantRole, plan.LeaderSide, plan.AssistantSide, _world.Time);
+        _duos.Add(duo);
+        _world.AddEvent(new DuoFormed(leader, joiner, best, plan.Configuration));
+        return true;
+    }
+
+    /// <summary>Roles, sides and animation of a pair, before it forms.</summary>
+    private readonly record struct DuoPlan(string Configuration, DuoRole LeaderRole, int LeaderSide, DuoRole AssistantRole, int AssistantSide,
+        ExecutionAnimation AssistantAnimation);
+
+    /// <summary>
+    /// The first configuration, in the order the settings give for the leader's position (the preferred one first),
+    /// whose places are free: no wall between the body and them. None: the second does not join.
+    /// </summary>
+    private DuoPlan? Plan(Actor leader, Actor joiner, Actor victim)
+    {
+        DuoSettings duo = Settings.Duo;
+        string position = PositionOf(leader.ExecutionAnimation);
+        bool astride = ExecutionPose.IsAstride(leader.ExecutionAnimation);
+        var order = new List<string>();
+        string prefer = PreferDuoOverride ?? (duo.PreferByLevel.TryGetValue(_world.Level.Id, out string? scene) ? scene : duo.Prefer);
+        if (prefer.Length > 0) order.Add(prefer);
+        if (duo.Configurations.TryGetValue(position, out List<string>? listed) || duo.Configurations.TryGetValue(GroundSettings.DefaultKey, out listed))
+            order.AddRange(listed);
+        else
+            order.AddRange(DuoSettings.Known);
+
+        WeaponDefinition weapon = _world.Combat.CurrentWeapon(joiner);
+        ExecutionAnimation strike = StrikeAnimation(weapon);
+        int side = leader.ExecutionSide, opposite = -leader.ExecutionSide;
+        foreach (string configuration in order.Distinct())
+        {
+            switch (configuration)
+            {
+                case DuoSettings.LateralPair when !astride:
+                    if (Free(victim, joiner, StrikerPlace(joiner, victim, strike, opposite).Position))
+                        return new DuoPlan(configuration, DuoRole.Striker, side, DuoRole.Striker, opposite, strike);
+                    break;
+                case DuoSettings.HoldAndStrike when astride:
+                    // The leader holds astride; the second strikes from whichever side is free.
+                    foreach (int s in new[] { side, opposite })
+                    {
+                        if (Free(victim, joiner, StrikerPlace(joiner, victim, strike, s).Position))
+                            return new DuoPlan(configuration, DuoRole.Holder, side, DuoRole.Striker, s, strike);
+                    }
+
+                    break;
+                case DuoSettings.HoldAndStrike:
+                    // The leader strikes from the side; the second sits astride and holds.
+                    return new DuoPlan(configuration, DuoRole.Striker, side, DuoRole.Holder, side, ExecutionAnimation.HeadBash);
+                case DuoSettings.DoubleHold:
+                    if (Free(victim, leader, KneelPlace(leader, victim, side).Position) && Free(victim, joiner, KneelPlace(joiner, victim, opposite).Position))
+                        return new DuoPlan(configuration, DuoRole.Holder, side, DuoRole.Holder, opposite, strike);
+                    break;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>A standing blow of the weapon (the side position), to strike from beside the body.</summary>
+    private ExecutionAnimation StrikeAnimation(WeaponDefinition weapon)
+    {
+        foreach (ExecutionAnimation animation in weapon.Execution.Animations)
+        {
+            if (animation != ExecutionAnimation.Shoot && !ExecutionPose.IsAstride(animation) && PositionOf(animation) == GroundSettings.Lateral) return animation;
+        }
+
+        return weapon.Execution.Animations.Count == 0 && weapon.Id == "unarmed" ? ExecutionAnimation.Stomp : ExecutionAnimation.Smash;
+    }
+
+    /// <summary>No wall between the body and a place, for a body of this size.</summary>
+    private bool Free(Actor victim, Actor who, Vector2 place)
+    {
+        Vector2 offset = place - victim.Position;
+        if (offset.LengthSquared() < 1f) return true;
+        Vector2 beyond = place + Vector2.Normalize(offset) * (who.Radius * 0.5f);
+        return _world.Physics.CanWalkStraight(victim.Position, beyond, who.Radius * 0.75f);
+    }
+
+    private static (Vector2 Position, float Facing) StrikerPlace(Actor who, Actor victim, ExecutionAnimation animation, int side) =>
+        ExecutionPose.For(who, victim, animation, side);
+
+    /// <summary>Kneeling beside the chest, facing the body, holding it down.</summary>
+    private static (Vector2 Position, float Facing) KneelPlace(Actor who, Actor victim, int side)
+    {
+        Vector2 forward = Geo.FromAngle(victim.Facing);
+        Vector2 right = Geo.Perpendicular(forward);
+        Vector2 place = victim.Position + forward * (victim.Radius * 0.15f) + right * (side * (victim.Radius * 0.5f + who.Radius * 0.85f));
+        return (place, Geo.ToAngle(victim.Position - place));
+    }
+
+    /// <summary>
+    /// Where a member of a pair stays on the body and which way it faces; null for anybody else (its execution's
+    /// usual place). Used by the execution code to put each one in place.
+    /// </summary>
+    public (Vector2 Position, float Facing)? PlaceOf(Actor actor, Actor victim)
+    {
+        if (DuoOf(actor) is not { } duo || duo.Victim != victim || duo.Victim == actor) return null;
+        DuoRole role = duo.RoleOf(actor);
+        int side = duo.SideOf(actor);
+        if (role == DuoRole.Striker) return StrikerPlace(actor, victim, actor.ExecutionAnimation, side);
+        if (duo.Configuration == DuoSettings.DoubleHold) return KneelPlace(actor, victim, side);
+        return ExecutionPose.For(actor, victim, ExecutionPose.IsAstride(actor.ExecutionAnimation) ? actor.ExecutionAnimation : ExecutionAnimation.HeadBash, side);
+    }
+
+    /// <summary>Position name of a member of a pair: astride → mounted, kneeling beside → lateralHold, striking → lateral.</summary>
+    private string PositionOf(Duo duo, Actor member) => duo.RoleOf(member) == DuoRole.Striker ? GroundSettings.Lateral
+        : duo.Configuration == DuoSettings.DoubleHold ? GroundSettings.LateralHold : GroundSettings.Mounted;
+
+    /// <summary>
+    /// Pairs stay whole only while both are on the body: a member that was hit, floored, killed, stunned, or moved
+    /// away from its place (after it had time to reach it) has left, and the other one goes on alone.
+    /// </summary>
+    private void SyncDuos(bool leash)
+    {
+        for (int i = _duos.Count - 1; i >= 0; i--)
+        {
+            Duo duo = _duos[i];
+            Actor victim = duo.Victim, leader = duo.Leader, assistant = duo.Assistant;
+            bool settled = leash && _world.Time - duo.FormedAt >= SettleTime;
+            Actor? strayed = settled ? Strayed(leader, victim) ?? Strayed(assistant, victim) : null;
+            if (strayed is not null) strayed.EndExecution();
+
+            bool whole = victim.State == ActorState.BeingExecuted && victim.Executioner == leader && leader.ExecutionPartner == assistant
+                && assistant.ExecutionPartner == leader && leader.State == ActorState.Executing && !leader.ExecutionFinished
+                && assistant.State == ActorState.Executing && assistant.ExecutionTarget == victim;
+            if (whole) continue;
+            _duos.RemoveAt(i);
+            if (!victim.IsAlive || victim.State != ActorState.BeingExecuted || leader.ExecutionFinished) continue;
+            // Somebody left while the victim is still held: whoever remains goes on alone.
+            Actor left = victim.Executioner == assistant ? leader : assistant;
+            _world.AddEvent(new DuoBroken(duo.Other(left), left, victim));
+        }
+    }
+
+    /// <summary>A member that is farther from its place than the leash allows.</summary>
+    private Actor? Strayed(Actor member, Actor victim)
+    {
+        if (member.State != ActorState.Executing || PlaceOf(member, victim) is not { } place) return null;
+        return Vector2.Distance(member.Position, place.Position) > Settings.Duo.Leash ? member : null;
+    }
+
+    /// <summary>Time a new pair has to get into place before the leash applies.</summary>
+    private const float SettleTime = 0.5f;
+
+    /// <summary>
+    /// Keeps a struggle's second in step with the pair: a second that joins moves the gauge towards the attackers
+    /// (the gap between the pair's start and the leader's, capped); a second that leaves changes nothing on the gauge.
+    /// </summary>
+    private void SyncPair(Struggle struggle)
+    {
+        Duo? duo = DuoOf(struggle.Defender);
+        Actor? assistant = duo is not null && duo.Leader == struggle.Attacker ? duo.Assistant : null;
+        if (assistant == struggle.Assistant) return;
+        bool joined = assistant is not null && struggle.Assistant is null;
+        struggle.Assistant = assistant;
+        struggle.Configuration = duo?.Configuration;
+        if (!joined) return;
+        float shift = MathF.Max(0f, Settings.Duo.Start - Settings.Position(struggle.Position).Start);
+        float cap = MathF.Max(struggle.Gauge, Math.Clamp(Settings.Duo.JoinCap, 0f, 0.99f));
+        struggle.Gauge = MathF.Min(struggle.Gauge + shift, cap);
+    }
+
+    /// <summary>
+    /// Pose keys the settings give for what this character is doing on the floor (a pair member's role, a struggle,
+    /// a counter-attack it undergoes); null for none. The pose shows the first key the animation set defines.
+    /// </summary>
+    public IReadOnlyList<string>? PoseKeys(Actor actor)
+    {
+        if (Settings.Animations.Count == 0) return null;
+        string? key = null;
+        if (actor.State == ActorState.Executing && DuoOf(actor) is { } duo && duo.Victim != actor)
+            key = duo.RoleOf(actor) == DuoRole.Holder ? "duo.holder" : "duo.striker";
+        else if (actor.State == ActorState.Executing && StruggleOf(actor) is not null)
+            key = "struggle.attacker";
+        else if (actor.State == ActorState.BeingExecuted && StruggleOf(actor) is not null)
+            key = "struggle.defender";
+        else if (actor.Ground is { } state && state.UnderCounter(_world.Time) && state.Counter is { } counter)
+            key = $"counter.{counter}";
+        return key is not null && Settings.Animations.TryGetValue(key, out List<string>? keys) && keys.Count > 0 ? keys : null;
     }
 
     /// <summary>The AI presses at its own rate, after its reaction time, like a person would.</summary>
@@ -469,30 +786,46 @@ public sealed class GroundSystem
     private void Exchange(Struggle struggle)
     {
         Actor attacker = struggle.Attacker, defender = struggle.Defender;
+        Actor? assistant = struggle.Assistant;
         GroundState attackerState = StateOf(attacker), defenderState = StateOf(defender);
 
-        // An AI that is spent and not winning lets go by itself (the player decides for itself).
+        // An AI that is spent and not winning lets go by itself (the player decides for itself). In a pair, the
+        // other one may go on.
         float giveUp = Settings.Ai.LetGoBelowEndurance;
-        if (!attacker.IsPlayer && giveUp > 0f && attackerState.Endurance < giveUp && struggle.Gauge <= struggle.StartGauge)
+        if (giveUp > 0f && struggle.Gauge <= struggle.StartGauge)
         {
-            LetGo(struggle);
-            return;
+            if (assistant is { IsPlayer: false } && StateOf(assistant).Endurance < giveUp)
+            {
+                LetGo(struggle, assistant);
+                return;
+            }
+
+            if (!attacker.IsPlayer && attackerState.Endurance < giveUp)
+            {
+                LetGo(struggle, attacker);
+                return;
+            }
         }
 
-        // Weights are read before anybody tires: a simultaneous press is weighed in the same state for both.
+        // Weights are read before anybody tires: a simultaneous press is weighed in the same state for all.
         float push = AttackerStep(struggle), pull = DefenderStep(struggle);
+        float second = assistant is null ? 0f : AttackerStep(struggle, assistant);
         bool attackerPressed = Accept(attacker, attackerState);
+        bool assistantPressed = assistant is not null && Accept(assistant, StateOf(assistant));
         bool defenderPressed = Accept(defender, defenderState);
-        if (!attackerPressed && !defenderPressed) return;
+        if (!attackerPressed && !assistantPressed && !defenderPressed) return;
 
         float change = 0f;
         if (attackerPressed)
         {
             change += push;
-            struggle.AttackerPresses++;
-            struggle.LastAttackerPress = _world.Time;
-            Tire(attacker, attackerState);
-            _world.Combat.ContestedBlow(attacker);
+            AttackerPressed(struggle, attacker, attackerState);
+        }
+
+        if (assistantPressed)
+        {
+            change += second;
+            AttackerPressed(struggle, assistant!, StateOf(assistant!));
         }
 
         if (defenderPressed)
@@ -504,7 +837,7 @@ public sealed class GroundSystem
         }
 
         struggle.Gauge = Math.Clamp(struggle.Gauge + change, 0f, 1f);
-        _world.AddEvent(new StruggleExchange(attacker, defender, attackerPressed, defenderPressed, struggle.Gauge));
+        _world.AddEvent(new StruggleExchange(attacker, defender, attackerPressed || assistantPressed, defenderPressed, struggle.Gauge));
 
         if (struggle.Gauge >= 1f - GaugeTolerance)
         {
@@ -518,33 +851,147 @@ public sealed class GroundSystem
         }
     }
 
+    /// <summary>A counted press of one attacker: tires it, and shows as a parried blow unless it holds the body.</summary>
+    private void AttackerPressed(Struggle struggle, Actor actor, GroundState state)
+    {
+        struggle.AttackerPresses++;
+        struggle.LastAttackerPress = _world.Time;
+        Tire(actor, state);
+        if (DuoOf(actor) is { } duo && duo.RoleOf(actor) == DuoRole.Holder) return;
+        _world.Combat.ContestedBlow(actor);
+    }
+
     private const float GaugeTolerance = 1e-4f;
 
-    /// <summary>The defender pushes the attacker away. It is free but still on the floor: getting up remains an effort.</summary>
+    /// <summary>
+    /// The defender wins: the E0 push, or (E1) a counter-attack on the attacker it throws off and a shove on the other
+    /// one of a pair. The defender is free but still on the floor: getting up remains an effort (E1: one press).
+    /// </summary>
     private void BreakFree(Struggle struggle)
     {
         Actor attacker = struggle.Attacker, defender = struggle.Defender;
-        PositionSettings position = Settings.Position(struggle.Position);
+        Actor? assistant = struggle.Assistant;
+        Duo? duo = DuoOf(defender);
         _struggles.Remove(struggle);
 
-        Vector2 away = PushDirection(attacker, defender);
-        attacker.EndExecution();
-        attacker.Velocity = away * position.PushSpeed;
-        attacker.Stun(position.Stagger);
-        StateOf(attacker).NoExecuteUntil = _world.Time + position.Stagger + Settings.Struggle.RetryDelay;
+        // The one in contact takes the counter: the holder of a pair, else the leader.
+        Actor primary = duo is not null && duo.AssistantRole == DuoRole.Holder && duo.LeaderRole != DuoRole.Holder ? duo.Assistant : attacker;
+        Actor? other = assistant is null ? null : primary == attacker ? assistant : attacker;
+        string primaryPosition = duo is null ? struggle.Position : PositionOf(duo, primary);
+        Vector2 primaryAway = PushDirection(primary, defender), otherAway = other is null ? Vector2.Zero : PushDirection(other, defender);
 
-        Release(defender, Settings.GetUp.CreditAfterEscape);
+        // Ends the second first, so that the leader leaving frees the victim instead of handing it over.
+        if (other is not null) other.EndExecution();
+        primary.EndExecution();
+        if (duo is not null) _duos.Remove(duo);
+
+        string kind = Settings.Counters.Enabled ? ChooseCounter(primary, primaryPosition, primaryAway) : CounterSettings.PushName;
+        Counter(primary, defender, kind, primaryAway, struggle.Position);
+        if (other is not null) Counter(other, defender, CounterSettings.SecondName, otherAway, struggle.Position);
+
+        Release(defender, Settings.GetUp.CreditAfterEscape, won: true);
         _world.AddEvent(new StruggleEnded(attacker, defender, StruggleOutcome.DefenderBrokeFree, 0f));
     }
 
-    private void LetGo(Struggle struggle)
+    /// <summary>
+    /// The first counter-attack the attacker can undergo, in the order its position lists: kneeling needs an anatomy
+    /// that kneels, a projection needs a character that can be knocked down and room behind it; the push always works.
+    /// Rarer, by chance: a leg hurt for good, when the character can be wounded.
+    /// </summary>
+    private string ChooseCounter(Actor target, string position, Vector2 away)
     {
-        Actor attacker = struggle.Attacker, defender = struggle.Defender;
-        _struggles.Remove(struggle);
+        CounterSettings counters = Settings.Counters;
+        if (counters.Leg.Chance > 0f && counters.Leg.Positions.Contains(position) && target.Definition.Wound is not null
+            && _random.NextDouble() < counters.Leg.Chance)
+            return CounterSettings.LegName;
+
+        if (!counters.ByPosition.TryGetValue(position, out List<string>? order)) counters.ByPosition.TryGetValue(GroundSettings.DefaultKey, out order);
+        foreach (string kind in order ?? [])
+        {
+            if (kind == CounterSettings.KneelName && counters.Kneel.Anatomies.Contains(target.Definition.Anatomy)) return kind;
+            if (kind == CounterSettings.ProjectionName && !target.Definition.KnockdownImmune
+                && _world.Physics.CanWalkStraight(target.Position, target.Position + away * counters.Projection.Room, target.Radius * 0.8f))
+                return kind;
+            if (kind == CounterSettings.PushName) return kind;
+        }
+
+        return CounterSettings.PushName;
+    }
+
+    /// <summary>Applies one counter-attack to one attacker (already out of its execution).</summary>
+    private void Counter(Actor target, Actor defender, string kind, Vector2 away, string position)
+    {
+        CounterSettings counters = Settings.Counters;
+        GroundState state = StateOf(target);
+        float seconds;
+        switch (kind)
+        {
+            case CounterSettings.KneelName:
+                seconds = counters.Kneel.Seconds;
+                target.Velocity = away * counters.Kneel.PushSpeed;
+                target.Stun(seconds);
+                break;
+            case CounterSettings.ProjectionName:
+                seconds = counters.Projection.Seconds;
+                _forcedFall = seconds;
+                try
+                {
+                    _world.Combat.ApplyHit(target, new Hit(0f, CounterCause, true, MathF.Max(seconds, 0.01f), away, counters.Projection.Speed, defender, HitMethod.Melee));
+                }
+                finally
+                {
+                    _forcedFall = null;
+                }
+
+                break;
+            case CounterSettings.LegName:
+                seconds = float.PositiveInfinity;
+                if (!_world.Combat.WoundBy(target, new Hit(0f, CounterCause, false, 0f, away, 140f, defender, HitMethod.Melee)))
+                {
+                    // Cannot be wounded after all: thrown off instead.
+                    Counter(target, defender, CounterSettings.ProjectionName, away, position);
+                    return;
+                }
+
+                break;
+            case CounterSettings.SecondName:
+                seconds = counters.Second.Seconds;
+                target.Velocity = away * counters.Second.PushSpeed;
+                target.Stun(seconds);
+                break;
+            default:
+                PositionSettings push = Settings.Position(position);
+                seconds = push.Stagger;
+                target.Velocity = away * push.PushSpeed;
+                target.Stun(seconds);
+                break;
+        }
+
+        if (!float.IsInfinity(seconds)) state.NoExecuteUntil = _world.Time + seconds + Settings.Struggle.RetryDelay;
+        state.Counter = kind;
+        state.CounterAt = _world.Time;
+        state.CounterSeconds = seconds;
+        _world.AddEvent(new CounterAttack(defender, target, kind));
+    }
+
+    /// <summary>One attacker lets go on purpose (or spent). The second of a pair keeps the victim if it is still there.</summary>
+    private void LetGo(Struggle struggle, Actor attacker)
+    {
+        Actor defender = struggle.Defender;
+        bool alone = struggle.Assistant is null;
+        if (alone) _struggles.Remove(struggle);
+        if (DuoOf(defender) is { } duo)
+        {
+            _duos.Remove(duo);
+            _world.AddEvent(new DuoBroken(duo.Other(attacker), attacker, defender));
+        }
+
         attacker.EndExecution();
+        if (struggle.Assistant == attacker) struggle.Assistant = null;
         float rest = attacker.IsPlayer ? 0f : RestToRecover(attacker);
         StateOf(attacker).NoExecuteUntil = _world.Time + Settings.Struggle.RetryDelay + rest;
-        Release(defender, 0f);
+        if (!alone) return;
+        Release(defender, 0f, won: false);
         _world.AddEvent(new StruggleEnded(attacker, defender, StruggleOutcome.AttackerLetGo, struggle.Gauge));
     }
 
@@ -556,15 +1003,28 @@ public sealed class GroundSystem
         return Settings.Fatigue.RestDelay + MathF.Max(0f, 0.5f - StateOf(actor).Endurance) / rate;
     }
 
-    /// <summary>The freed victim lies conscious on the floor, under the effort rule, with its effort so far.</summary>
-    private void Release(Actor defender, float credit)
+    /// <summary>
+    /// The freed victim lies conscious on the floor, under the effort rule. After a won struggle (E1), it needs only
+    /// <see cref="GetUpSettings.PressesAfterEscape"/> presses when that is set.
+    /// </summary>
+    private void Release(Actor defender, float credit, bool won)
     {
         if (defender.State != ActorState.KnockedDown) return;
         GroundState state = StateOf(defender);
         state.ByEffort = true;
         state.Cause = GroundSettings.ReleaseCause;
-        state.Effort = MathF.Max(0f, credit);
-        state.EffortNeeded = MathF.Max(0f, Settings.GetUp.Presses * ReleaseEffort);
+        float after = Settings.GetUp.PressesAfterEscape;
+        if (won && after > 0f)
+        {
+            state.Effort = 0f;
+            state.EffortNeeded = after;
+        }
+        else
+        {
+            state.Effort = MathF.Max(0f, credit);
+            state.EffortNeeded = MathF.Max(0f, Settings.GetUp.Presses * ReleaseEffort);
+        }
+
         state.ConsciousFor = Settings.GetUp.Delay;
     }
 

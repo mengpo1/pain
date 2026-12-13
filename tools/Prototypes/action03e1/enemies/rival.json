@@ -1,0 +1,65 @@
+[
+ {
+  "id": "a03e1_rival",
+  "nameKey": "actor.a03e1_rival.name",
+  "faction": "rival",
+  "health": 100,
+  "getUpDuration": 0.1,
+  "radius": 10,
+  "wound": {
+   "crawlSpeed": 30,
+   "bleedOutTime": 0
+  },
+  "speed": 90,
+  "runSpeed": 195,
+  "acceleration": 5000,
+  "friction": 5000,
+  "weaponId": "bat",
+  "sprites": {
+   "body": "actor.thug",
+   "animationSet": "actor.thug",
+   "legs": "actor.thug.legs",
+   "down": "actor.thug.down",
+   "dead": "actor.thug.dead",
+   "mount": "actor.thug.mount",
+   "kick": "actor.legs.kick",
+   "crawl": "actor.thug.crawl",
+   "torso": "actor.thug.torso",
+   "parts": [
+    {
+     "id": "head",
+     "sprite": "actor.thug.head",
+     "over": true
+    },
+    {
+     "id": "arm",
+     "sprite": "actor.thug.arm1"
+    },
+    {
+     "id": "arm",
+     "sprite": "actor.thug.arm2"
+    },
+    {
+     "id": "leg",
+     "sprite": "actor.thug.leg1"
+    },
+    {
+     "id": "leg",
+     "sprite": "actor.thug.leg2"
+    }
+   ]
+  },
+  "sounds": {
+   "death": "sound.death",
+   "hurt": "sound.groan"
+  },
+  "ai": {
+   "behavior": "patrol",
+   "visionRange": 400,
+   "visionAngleDegrees": 130,
+   "reactionTime": 0.25,
+   "turnSpeedDegrees": 520,
+   "alertAlliesRadius": 120
+  }
+ }
+]

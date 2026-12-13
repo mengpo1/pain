@@ -33,6 +33,12 @@ public sealed class LaunchOptions
     public string? GroundPreset { get; set; }
     public string? GroundPrefer { get; set; }
 
+    /// <summary>ACTION-03/E1: configuration a pair prefers (lateralPair, holdAndStrike, doubleHold).</summary>
+    public string? GroundDuo { get; set; }
+
+    /// <summary>ACTION-03/E1: seconds into each attempt at which the J test key is pressed by itself (captures).</summary>
+    public float? GroundRival { get; set; }
+
     /// <summary>Autopilot: presses per second on the floor and in a struggle.</summary>
     public float? Mash { get; set; }
 
@@ -87,6 +93,9 @@ public sealed class GameHost : Game
     /// <summary>Autopilot that stands still and only presses on the floor.</summary>
     public bool PassiveAutopilot => _options.Passive;
 
+    /// <summary>ACTION-03/E1: seconds into each attempt at which the J test key acts by itself, if set.</summary>
+    public float? GroundRivalAt => _options.GroundRival;
+
     /// <summary>
     /// Gives the definitions the floor rules chosen in <see cref="Ground"/>: the pack's settings or one of its
     /// presets, or none at all (the base rules). Does nothing without a ground.json.
@@ -133,6 +142,7 @@ public sealed class GameHost : Game
         if (_options.Ground is { } groundRules) Ground.Enabled = groundRules;
         Ground.Preset = _options.GroundPreset;
         Ground.Prefer = _options.GroundPrefer;
+        Ground.PreferDuo = _options.GroundDuo;
         ApplyGroundChoice();
         UpdateTitle();
         OnResize();

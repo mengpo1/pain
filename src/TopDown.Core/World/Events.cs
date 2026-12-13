@@ -139,3 +139,14 @@ public sealed record StruggleStarted(Actor Attacker, Actor Defender, string Posi
 public sealed record StruggleExchange(Actor Attacker, Actor Defender, bool AttackerPressed, bool DefenderPressed, float Gauge) : GameEvent;
 
 public sealed record StruggleEnded(Actor Attacker, Actor Defender, Ground.StruggleOutcome Outcome, float Gauge) : GameEvent;
+
+// --- ACTION-03/E1 (only emitted when the pack's ground.json turns pairs and counter-attacks on) ---
+
+/// <summary>A second attacker joined an execution: the pair, its configuration.</summary>
+public sealed record DuoFormed(Actor Leader, Actor Assistant, Actor Victim, string Configuration) : GameEvent;
+
+/// <summary>A pair came apart: <paramref name="Left"/> left it (hit, killed, moved, or the execution ended).</summary>
+public sealed record DuoBroken(Actor Remaining, Actor Left, Actor Victim) : GameEvent;
+
+/// <summary>A defender that won its struggle counter-attacked one attacker: "kneel", "projection", "leg", "second" or "push".</summary>
+public sealed record CounterAttack(Actor Defender, Actor Target, string Kind) : GameEvent;

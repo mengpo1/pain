@@ -1,0 +1,5 @@
+{
+  // The E1 test scenes, after those of the base pack and of the E0 prototype pack.
+  "extraLevels": ["arena", "demo", "a03_banc", "a03_porte", "a03_duel", "a03_agresseur", "a03_groupe", "a03_chien",
+    "a03e1_lateral", "a03e1_maintien", "a03e1_double", "a03e1_ia", "a03e1_reveil", "a03e1_mur", "a03e1_groupe"]
+}

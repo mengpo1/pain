@@ -726,7 +726,8 @@ public sealed class CombatSystem
         if (!Rules.Execution.Enabled || !actor.IsFreeToAct) return false;
         if (!actor.IsPlayer && !Rules.Execution.EnemiesCanExecute) return false;
         if (_world.Ground is { } ground && !ground.MayExecute(actor)) return false;
-        if (FindExecutionTarget(actor) is not { } victim) return false;
+        // ACTION-03/E1: with nobody free to finish off, a second attacker may join an execution in progress.
+        if (FindExecutionTarget(actor) is not { } victim) return _world.Ground?.TryJoin(actor) == true;
 
         WeaponDefinition weapon = CurrentWeapon(actor);
         ExecutionDefinition execution = weapon.Execution;
@@ -826,13 +827,15 @@ public sealed class CombatSystem
             if (actor.State != ActorState.Executing || actor.ExecutionFinished) continue;
             Actor? victim = actor.ExecutionTarget;
             WeaponDefinition? weapon = actor.ExecutionWeapon;
-            if (victim is null || weapon is null || victim.State != ActorState.BeingExecuted || victim.Executioner != actor)
+            if (victim is null || weapon is null || victim.State != ActorState.BeingExecuted || (victim.Executioner != actor && !actor.IsAssistingExecution))
             {
                 actor.EndExecution();
                 continue;
             }
 
             TakePose(actor, victim, dt);
+            // ACTION-03/E1: the second of a pair holds or strikes on the struggle's presses, never on its own.
+            if (victim.Executioner != actor) continue;
             Vector2 toVictim = ExecutionPose.HeadOf(victim) - actor.Position;
 
             ExecutionDefinition execution = weapon.Execution;
@@ -883,6 +886,22 @@ public sealed class CombatSystem
     internal float ExecutionWindUp(Actor actor) =>
         (actor.ExecutionWeapon?.Execution.WindUp ?? 0f) * ExecutionTimeScale(actor);
 
+    /// <summary>
+    /// ACTION-03/E1: a leg hurt for good by a counter-attack. The character falls, drops its weapon and crawls: the
+    /// existing wounded state, which never gets up. Returns false if it cannot be wounded (no wound in its definition).
+    /// </summary>
+    internal bool WoundBy(Actor target, in Hit hit)
+    {
+        if (target.Definition.Wound is null || target.IsWounded || !target.IsAlive) return false;
+        _world.AddEvent(new ActorHit(target, hit.Source, hit.Direction, hit.Method, hit.DamageType, 0f, hit.Weapon));
+        target.Wound(hit);
+        FallInDirection(target, hit.Direction);
+        target.Velocity = hit.Direction * hit.Knockback;
+        DropWeapon(target, hit.Direction * 60f);
+        _world.AddEvent(new ActorWounded(target, hit.Source, hit.Direction, hit.Method));
+        return true;
+    }
+
     /// <summary>A blow of a contested execution: the victim parries it, it only shows and sounds (ACTION-03 rules).</summary>
     internal void ContestedBlow(Actor actor)
     {
@@ -908,7 +927,7 @@ public sealed class CombatSystem
     /// </summary>
     private void TakePose(Actor actor, Actor victim, float dt)
     {
-        var (position, facing) = ExecutionPose.For(actor, victim, actor.ExecutionAnimation, actor.ExecutionSide);
+        var (position, facing) = _world.Ground?.PlaceOf(actor, victim) ?? ExecutionPose.For(actor, victim, actor.ExecutionAnimation, actor.ExecutionSide);
         actor.Facing = Geo.RotateTowards(actor.Facing, facing, PoseTurnSpeed * dt);
         Vector2 offset = position - actor.Position;
         float distance = offset.Length();

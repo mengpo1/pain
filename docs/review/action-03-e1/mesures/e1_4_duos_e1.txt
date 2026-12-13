@@ -1,0 +1,61 @@
+ACTION-03/E1 - two unarmed thugs (2 presses/s each, irregular) against the player pressing at a steady rate,
+and against the rival (an AI of another side, 2 presses/s). 40 seeds per line. E0 has no pairs: the 'e0' line
+is one thug alone, for comparison. Counter-attacks: what the defender's win did to the two (first+second).
+
+lateralPair (first attacker lateral)
+  player    0/s  e1 pair  free   0%  finished 100%  let go   0%  undecided   0%  length  1.80 s (min  1.68, max  1.92)   
+                e0 alone free   0%  finished 100%  let go   0%  undecided   0%  length  1.64 s (min  1.51, max  1.77)
+  player    2/s  e1 pair  free   0%  finished 100%  let go   0%  undecided   0%  length  8.15 s (min  7.71, max  9.00)   
+                e0 alone free   0%  finished 100%  let go   0%  undecided   0%  length 14.93 s (min  7.47, max 17.00)
+  player    3/s  e1 pair  free   0%  finished   0%  let go   0%  undecided 100%  length 30.01 s (min 30.01, max 30.01)   
+                e0 alone free   0%  finished   0%  let go 100%  undecided   0%  length  9.69 s (min  9.43, max  9.89)
+  player    4/s  e1 pair  free 100%  finished   0%  let go   0%  undecided   0%  length  3.55 s (min  3.26, max  4.01)   kneel+second x36, leg+second x4
+                e0 alone free 100%  finished   0%  let go   0%  undecided   0%  length  2.16 s (min  1.76, max  2.51)
+  player    5/s  e1 pair  free 100%  finished   0%  let go   0%  undecided   0%  length  2.21 s (min  2.21, max  2.21)   kneel+second x38, leg+second x2
+                e0 alone free 100%  finished   0%  let go   0%  undecided   0%  length  1.19 s (min  1.01, max  1.41)
+  player    6/s  e1 pair  free 100%  finished   0%  let go   0%  undecided   0%  length  1.61 s (min  1.34, max  1.67)   kneel+second x36, leg+second x4
+                e0 alone free 100%  finished   0%  let go   0%  undecided   0%  length  0.83 s (min  0.67, max  0.84)
+  player    8/s  e1 pair  free 100%  finished   0%  let go   0%  undecided   0%  length  1.01 s (min  1.01, max  1.01)   kneel+second x40
+                e0 alone free 100%  finished   0%  let go   0%  undecided   0%  length  0.51 s (min  0.51, max  0.51)
+  player   10/s  e1 pair  free 100%  finished   0%  let go   0%  undecided   0%  length  0.71 s (min  0.71, max  0.71)   kneel+second x40
+                e0 alone free 100%  finished   0%  let go   0%  undecided   0%  length  0.41 s (min  0.41, max  0.41)
+  rival (AI) 2/s     e1 pair  free   0%  finished 100%  let go   0%  undecided   0%  length  7.23 s (min  6.20, max  9.22)
+
+holdAndStrike (first attacker mounted)
+  player    0/s  e1 pair  free   0%  finished 100%  let go   0%  undecided   0%  length  1.80 s (min  1.68, max  1.92)   
+                e0 alone free   0%  finished 100%  let go   0%  undecided   0%  length  1.64 s (min  1.51, max  1.77)
+  player    2/s  e1 pair  free   0%  finished 100%  let go   0%  undecided   0%  length  8.15 s (min  7.71, max  9.00)   
+                e0 alone free   0%  finished 100%  let go   0%  undecided   0%  length  4.18 s (min  3.49, max  4.48)
+  player    3/s  e1 pair  free   0%  finished   0%  let go   0%  undecided 100%  length 30.01 s (min 30.01, max 30.01)   
+                e0 alone free   0%  finished 100%  let go   0%  undecided   0%  length 14.61 s (min 13.41, max 16.32)
+  player    4/s  e1 pair  free 100%  finished   0%  let go   0%  undecided   0%  length  3.55 s (min  3.26, max  4.01)   projection+second x40
+                e0 alone free   0%  finished   0%  let go 100%  undecided   0%  length  9.69 s (min  9.52, max  9.89)
+  player    5/s  e1 pair  free 100%  finished   0%  let go   0%  undecided   0%  length  2.21 s (min  2.21, max  2.21)   projection+second x40
+                e0 alone free   0%  finished   0%  let go 100%  undecided   0%  length  9.69 s (min  9.43, max  9.89)
+  player    6/s  e1 pair  free 100%  finished   0%  let go   0%  undecided   0%  length  1.61 s (min  1.34, max  1.67)   projection+second x40
+                e0 alone free 100%  finished   0%  let go   0%  undecided   0%  length  3.47 s (min  3.01, max  4.68)
+  player    8/s  e1 pair  free 100%  finished   0%  let go   0%  undecided   0%  length  1.01 s (min  1.01, max  1.01)   projection+second x40
+                e0 alone free 100%  finished   0%  let go   0%  undecided   0%  length  1.67 s (min  1.38, max  1.76)
+  player   10/s  e1 pair  free 100%  finished   0%  let go   0%  undecided   0%  length  0.71 s (min  0.71, max  0.71)   projection+second x40
+                e0 alone free 100%  finished   0%  let go   0%  undecided   0%  length  1.10 s (min  1.01, max  1.11)
+  rival (AI) 2/s     e1 pair  free   0%  finished 100%  let go   0%  undecided   0%  length  7.23 s (min  6.20, max  9.22)
+
+doubleHold (first attacker lateral)
+  player    0/s  e1 pair  free   0%  finished 100%  let go   0%  undecided   0%  length  1.80 s (min  1.68, max  1.92)   
+                e0 alone free   0%  finished 100%  let go   0%  undecided   0%  length  1.64 s (min  1.51, max  1.77)
+  player    2/s  e1 pair  free   0%  finished 100%  let go   0%  undecided   0%  length  8.15 s (min  7.71, max  9.00)   
+                e0 alone free   0%  finished 100%  let go   0%  undecided   0%  length 14.93 s (min  7.47, max 17.00)
+  player    3/s  e1 pair  free   0%  finished   0%  let go   0%  undecided 100%  length 30.01 s (min 30.01, max 30.01)   
+                e0 alone free   0%  finished   0%  let go 100%  undecided   0%  length  9.69 s (min  9.43, max  9.89)
+  player    4/s  e1 pair  free 100%  finished   0%  let go   0%  undecided   0%  length  3.55 s (min  3.26, max  4.01)   projection+second x40
+                e0 alone free 100%  finished   0%  let go   0%  undecided   0%  length  2.16 s (min  1.76, max  2.51)
+  player    5/s  e1 pair  free 100%  finished   0%  let go   0%  undecided   0%  length  2.21 s (min  2.21, max  2.21)   projection+second x40
+                e0 alone free 100%  finished   0%  let go   0%  undecided   0%  length  1.19 s (min  1.01, max  1.41)
+  player    6/s  e1 pair  free 100%  finished   0%  let go   0%  undecided   0%  length  1.61 s (min  1.34, max  1.67)   projection+second x40
+                e0 alone free 100%  finished   0%  let go   0%  undecided   0%  length  0.83 s (min  0.67, max  0.84)
+  player    8/s  e1 pair  free 100%  finished   0%  let go   0%  undecided   0%  length  1.01 s (min  1.01, max  1.01)   projection+second x40
+                e0 alone free 100%  finished   0%  let go   0%  undecided   0%  length  0.51 s (min  0.51, max  0.51)
+  player   10/s  e1 pair  free 100%  finished   0%  let go   0%  undecided   0%  length  0.71 s (min  0.71, max  0.71)   projection+second x40
+                e0 alone free 100%  finished   0%  let go   0%  undecided   0%  length  0.41 s (min  0.41, max  0.41)
+  rival (AI) 2/s     e1 pair  free   0%  finished 100%  let go   0%  undecided   0%  length  7.23 s (min  6.20, max  9.22)
+

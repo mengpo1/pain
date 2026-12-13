@@ -133,6 +133,8 @@ public sealed class GameWorld
         Combat.UpdateWorldWeapons(dt);
         FlushPending();
         _projectiles.RemoveAll(p => !p.Alive);
+        // ACTION-03/E1: pairs and struggles follow what the step did to their members (a hit, a death, a release).
+        Ground?.Settle();
 
         CollectItems();
         Triggers.Update(this);

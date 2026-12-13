@@ -1,0 +1,12 @@
+ACTION-03/E1 - symmetry, no hidden advantage, and the pair's formula. Regular AI (no irregularity), fatigue as
+in the pack. Same rates on both sides of the comparison: the same length must come out.
+
+  pair at 2/s each against a defender at 3/s: player defends DefenderBrokeFree in 18.675 s, rival (AI) defends DefenderBrokeFree in 18.675 s
+  pair at 2/s each against a defender at 5/s: player defends DefenderBrokeFree in 2.208 s, rival (AI) defends DefenderBrokeFree in 2.200 s
+  pair at 2/s each against a defender at 8/s: player defends DefenderBrokeFree in 1.008 s, rival (AI) defends DefenderBrokeFree in 1.000 s
+
+A pair at r presses/s each against one attacker at 1.25 r (the same weighted push): the defender at 1.4 r,
+so that the fight lasts and the press grid weighs little; lateral, no fatigue, regular, both from gauge 0.6.
+  r = 2: pair DefenderBrokeFree in 14.300 s; one at 2.5 DefenderBrokeFree in 14.300 s
+  r = 3: pair DefenderBrokeFree in 9.533 s; one at 3.75 DefenderBrokeFree in 8.825 s
+  r = 4: pair DefenderBrokeFree in 6.258 s; one at 5 DefenderBrokeFree in 6.083 s

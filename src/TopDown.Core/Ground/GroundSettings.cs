@@ -43,6 +43,19 @@ public sealed class GroundSettings
     public FatigueSettings Fatigue { get; set; } = new();
     public GroundAiSettings Ai { get; set; } = new();
 
+    /// <summary>ACTION-03/E1: what the defender does to its attackers when it wins a struggle. Off by default (E0: a push).</summary>
+    public CounterSettings Counters { get; set; } = new();
+
+    /// <summary>ACTION-03/E1: two attackers on one victim. Off by default (E0: one attacker holds a victim).</summary>
+    public DuoSettings Duo { get; set; } = new();
+
+    /// <summary>
+    /// ACTION-03/E1: pose keys of each floor role, most specific first ("duo.holder": ["struggle.hold", ...]).
+    /// The renderer shows the first key the character's animation set defines; without any, the built-in
+    /// placeholder of the role. Adding an animation under one of these keys replaces the placeholder: data only.
+    /// </summary>
+    public Dictionary<string, List<string>> Animations { get; set; } = new();
+
     public const string Lateral = "lateral";
     public const string LateralHold = "lateralHold";
     public const string Mounted = "mounted";
@@ -138,6 +151,12 @@ public sealed class GetUpSettings
 
     /// <summary>Presses credited towards getting up to a defender that has just broken free.</summary>
     public float CreditAfterEscape { get; set; }
+
+    /// <summary>
+    /// ACTION-03/E1: presses a defender that has just won a struggle needs to get up (1 = the last press). 0 = the
+    /// same as any fall (E0), minus <see cref="CreditAfterEscape"/>.
+    /// </summary>
+    public float PressesAfterEscape { get; set; }
 }
 
 /// <summary>How a player who attacks lets go of a struggle on purpose.</summary>
@@ -175,6 +194,9 @@ public sealed class StruggleSettings
     /// as before). For test scenes: "lateral" or "mounted".
     /// </summary>
     public string Prefer { get; set; } = "";
+
+    /// <summary>ACTION-03/E1: position preferred in one level (level id → position), before <see cref="Prefer"/>. For test scenes.</summary>
+    public Dictionary<string, string> PreferByLevel { get; set; } = new();
 
     /// <summary>Seconds before an attacker that let go, or was pushed away, may engage again.</summary>
     public float RetryDelay { get; set; } = 0.5f;
@@ -243,6 +265,140 @@ public sealed class GroundAiSettings
     /// no better for it than at the start. 0 = never lets go.
     /// </summary>
     public float LetGoBelowEndurance { get; set; } = 0.15f;
+}
+
+/// <summary>
+/// ACTION-03/E1: the counter-attack of a defender that wins a struggle, chosen from the position of the attacker
+/// it throws off and from what that attacker can undergo (anatomy, knock-down immunity, room behind it).
+/// </summary>
+public sealed class CounterSettings
+{
+    /// <summary>False: the E0 push (the attacker is pushed away and staggers, see <see cref="PositionSettings"/>).</summary>
+    public bool Enabled { get; set; }
+
+    /// <summary>
+    /// Counters to try, in order, for each position of the attacker ("lateral": ["kneel", "projection", "push"]).
+    /// The first one the attacker can undergo is used. Known counters: "kneel", "projection", "push". A position
+    /// that is not listed uses "default", else "push".
+    /// </summary>
+    public Dictionary<string, List<string>> ByPosition { get; set; } = new();
+
+    /// <summary>Low blow: the attacker drops to its knees in pain, out of the fight for a while, then gets up by itself.</summary>
+    public KneelCounterSettings Kneel { get; set; } = new();
+
+    /// <summary>The attacker is thrown off and lands knocked out (then gets up by effort, like any fall).</summary>
+    public ProjectionCounterSettings Projection { get; set; } = new();
+
+    /// <summary>Rarer: the attacker's leg is hurt for good: it falls and crawls (the existing wounded state).</summary>
+    public LegCounterSettings Leg { get; set; } = new();
+
+    /// <summary>The other attacker of a pair, when the defender breaks free: shoved off balance for a while.</summary>
+    public SecondCounterSettings Second { get; set; } = new();
+
+    public const string KneelName = "kneel";
+    public const string ProjectionName = "projection";
+    public const string PushName = "push";
+    public const string LegName = "leg";
+    public const string SecondName = "second";
+    public static readonly string[] Known = [KneelName, ProjectionName, PushName];
+}
+
+public sealed class KneelCounterSettings
+{
+    /// <summary>Seconds on its knees, unable to act (it can still be hit, shot or finished off by the usual rules).</summary>
+    public float Seconds { get; set; } = 3f;
+
+    /// <summary>Anatomies that can be put on their knees (a dog cannot).</summary>
+    public List<string> Anatomies { get; set; } = ["human"];
+
+    /// <summary>Short shove away from the defender (units/s).</summary>
+    public float PushSpeed { get; set; } = 120f;
+}
+
+public sealed class ProjectionCounterSettings
+{
+    /// <summary>Seconds knocked out where it lands (0 = it lands conscious).</summary>
+    public float Seconds { get; set; } = 2f;
+
+    /// <summary>Speed it is thrown at (units/s; walls stop it).</summary>
+    public float Speed { get; set; } = 320f;
+
+    /// <summary>Free distance needed behind the attacker; less than that (a wall), another counter is chosen.</summary>
+    public float Room { get; set; } = 24f;
+}
+
+public sealed class LegCounterSettings
+{
+    /// <summary>Chance (0..1) that the counter hurts a leg for good instead, when the attacker can be wounded. 0 = never.</summary>
+    public float Chance { get; set; }
+
+    /// <summary>Positions of the attacker it can happen from (a kick at a standing leg).</summary>
+    public List<string> Positions { get; set; } = ["lateral"];
+}
+
+public sealed class SecondCounterSettings
+{
+    /// <summary>Seconds the other attacker stays dazed.</summary>
+    public float Seconds { get; set; } = 1.5f;
+
+    /// <summary>Speed it is shoved away at (units/s).</summary>
+    public float PushSpeed { get; set; } = 200f;
+}
+
+/// <summary>
+/// ACTION-03/E1: a second attacker may join an execution in progress. The pair shares one struggle against the
+/// defender, on one gauge; their presses are added and normalised so that two attackers pressing like one push
+/// <see cref="CollectiveBonus"/> harder than one alone, never twice as hard.
+/// </summary>
+public sealed class DuoSettings
+{
+    public bool Enabled { get; set; }
+
+    /// <summary>
+    /// Extra weight of a pair over one attacker of the same strength and cadence (0.25 = +25 %): each press of a
+    /// pair member weighs (1 + bonus) / 2 of a lone attacker's.
+    /// </summary>
+    public float CollectiveBonus { get; set; } = 0.25f;
+
+    /// <summary>Gauge when a struggle begins with the pair already there.</summary>
+    public float Start { get; set; } = 0.6f;
+
+    /// <summary>
+    /// When the second attacker joins a struggle in progress, the gauge moves towards the attackers by the
+    /// difference between <see cref="Start"/> and the start of the first attacker's position, never past this value.
+    /// </summary>
+    public float JoinCap { get; set; } = 0.85f;
+
+    /// <summary>Multiplies the defender's presses against a pair.</summary>
+    public float Defender { get; set; } = 1f;
+
+    /// <summary>Distance (gap between bodies) within which a second attacker can join.</summary>
+    public float JoinRange { get; set; } = 40f;
+
+    /// <summary>A pair member farther than this from its place (moved, shoved) has left the pair.</summary>
+    public float Leash { get; set; } = 30f;
+
+    /// <summary>Anatomies of the victims a pair can hold, and of the characters that can join.</summary>
+    public List<string> Anatomies { get; set; } = ["human"];
+
+    /// <summary>
+    /// Configurations to try, in order, for the position of the first attacker ("lateral": ["lateralPair",
+    /// "holdAndStrike", "doubleHold"]). The first one whose places are free is used; none, the second does not join.
+    /// Known: "lateralPair" (two attackers beside the body), "holdAndStrike" (one holds astride or beside the body, the
+    /// other strikes from the side) and "doubleHold" (both hold, one on each side).
+    /// </summary>
+    public Dictionary<string, List<string>> Configurations { get; set; } = new();
+
+    /// <summary>Configuration preferred when it is possible ("" = the order above). For test scenes.</summary>
+    public string Prefer { get; set; } = "";
+
+    /// <summary>Configuration preferred in one level (level id → configuration), before <see cref="Prefer"/>: one test scene per configuration.</summary>
+    public Dictionary<string, string> PreferByLevel { get; set; } = new();
+
+    public const string LateralPair = "lateralPair";
+    public const string HoldAndStrike = "holdAndStrike";
+    public const string DoubleHold = "doubleHold";
+    public static readonly string[] Known = [LateralPair, HoldAndStrike, DoubleHold];
 }
 
 /// <summary>The settings of <c>ground.json</c> and one full set per entry of its <c>presets</c> object.</summary>

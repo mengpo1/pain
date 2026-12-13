@@ -118,6 +118,8 @@ public static class ContentLoader
         var variations = new List<(string, GroundSettings)>();
         foreach ((string name, JsonNode? changes) in presets ?? [])
         {
+            // A later pack drops a preset of an earlier one by setting it to null (ACTION-03/E1 over E0).
+            if (changes is null) continue;
             if (changes is not JsonObject patch)
             {
                 diagnostics.Error(GroundFile, $"Preset '{name}' must be an object.");
