@@ -1,0 +1,172 @@
+ACTION-03 - the attacker, group and dog scenes, the player standing still and pressing only on the floor (30 s, seed 1).
+
+a03_agresseur, player 0 presses/s
+    1.41 s  player on the floor, cause melee:unarmed, conscious
+    1.62 s  struggle: thug#2 on player, mounted, gauge 0.60
+    3.22 s  struggle ends: AttackerWon, gauge 1.00 (presses counted: attacker 5, defender 0; player endurance 1.00)
+    3.22 s  player dies (Execution, execution)
+  -> at 3.22 s: player dead
+
+a03_agresseur, player 4 presses/s
+    1.41 s  player on the floor, cause melee:unarmed, conscious
+    1.62 s  struggle: thug#2 on player, mounted, gauge 0.60
+   11.17 s  struggle ends: AttackerLetGo, gauge 0.57 (presses counted: attacker 29, defender 39; player endurance 0.00)
+   12.42 s  player gets up
+   12.57 s  player on the floor, cause melee:unarmed, conscious
+   13.92 s  player gets up
+   14.07 s  player on the floor, cause melee:unarmed, conscious
+   14.27 s  struggle: thug#2 on player, mounted, gauge 0.60
+   21.15 s  struggle ends: AttackerWon, gauge 1.00 (presses counted: attacker 20, defender 27; player endurance 0.00)
+   21.15 s  player dies (Execution, execution)
+  -> at 21.15 s: player dead
+
+a03_agresseur, player 6 presses/s
+    1.41 s  player on the floor, cause melee:unarmed, conscious
+    1.62 s  struggle: thug#2 on player, mounted, gauge 0.60
+    8.08 s  struggle ends: DefenderBrokeFree, gauge 0.00 (presses counted: attacker 19, defender 39; player endurance 0.00)
+    8.92 s  player gets up
+    9.23 s  player on the floor, cause melee:unarmed, conscious
+    9.69 s  struggle: thug#2 on player, mounted, gauge 0.60
+   17.22 s  struggle ends: AttackerLetGo, gauge 0.56 (presses counted: attacker 22, defender 45; player endurance 0.00)
+   17.91 s  player gets up
+   18.06 s  player on the floor, cause melee:unarmed, conscious
+   19.07 s  player gets up
+   19.22 s  player on the floor, cause melee:unarmed, conscious
+   20.32 s  struggle: thug#2 on player, mounted, gauge 0.60
+   26.55 s  struggle ends: AttackerLetGo, gauge 0.60 (presses counted: attacker 19, defender 37; player endurance 0.00)
+   27.24 s  player gets up
+   27.39 s  player on the floor, cause melee:unarmed, conscious
+   28.41 s  player gets up
+   28.56 s  player on the floor, cause melee:unarmed, conscious
+   29.59 s  struggle: thug#2 on player, lateral, gauge 0.50
+  -> at 30.00 s: player BeingExecuted
+
+a03_agresseur, player 8 presses/s
+    1.41 s  player on the floor, cause melee:unarmed, conscious
+    1.62 s  struggle: thug#2 on player, mounted, gauge 0.60
+    3.42 s  struggle ends: DefenderBrokeFree, gauge 0.00 (presses counted: attacker 5, defender 15; player endurance 0.55)
+    4.04 s  player gets up
+    4.57 s  player on the floor, cause melee:unarmed, conscious
+    5.03 s  struggle: thug#2 on player, mounted, gauge 0.60
+   12.32 s  struggle ends: DefenderBrokeFree, gauge 0.00 (presses counted: attacker 22, defender 59; player endurance 0.00)
+   12.95 s  player gets up
+   13.47 s  player on the floor, cause melee:unarmed, conscious
+   13.93 s  struggle: thug#2 on player, mounted, gauge 0.60
+   19.84 s  struggle ends: AttackerLetGo, gauge 0.09 (presses counted: attacker 17, defender 47; player endurance 0.00)
+   20.36 s  player gets up
+   20.51 s  player on the floor, cause melee:unarmed, conscious
+   21.27 s  player gets up
+   21.42 s  player on the floor, cause melee:unarmed, conscious
+   22.17 s  player gets up
+   22.32 s  player on the floor, cause melee:unarmed, conscious
+   22.83 s  struggle: thug#2 on player, lateral, gauge 0.50
+   25.71 s  struggle ends: DefenderBrokeFree, gauge 0.00 (presses counted: attacker 8, defender 24; player endurance 0.00)
+   26.33 s  player gets up
+   26.48 s  player on the floor, cause melee:unarmed, conscious
+   27.02 s  struggle: thug#2 on player, lateral, gauge 0.50
+  -> at 30.00 s: player BeingExecuted
+
+a03_agresseur, player 10 presses/s
+    1.41 s  player on the floor, cause melee:unarmed, conscious
+    1.62 s  struggle: thug#2 on player, mounted, gauge 0.60
+    2.72 s  struggle ends: DefenderBrokeFree, gauge 0.00 (presses counted: attacker 3, defender 12; player endurance 0.64)
+    3.22 s  player gets up
+    3.87 s  player on the floor, cause melee:unarmed, conscious
+    4.32 s  struggle: thug#2 on player, mounted, gauge 0.60
+    5.87 s  struggle ends: DefenderBrokeFree, gauge 0.00 (presses counted: attacker 4, defender 16; player endurance 0.29)
+    6.37 s  player gets up
+    7.02 s  player on the floor, cause melee:unarmed, conscious
+    7.48 s  struggle: thug#2 on player, mounted, gauge 0.60
+   12.63 s  struggle ends: DefenderBrokeFree, gauge 0.00 (presses counted: attacker 15, defender 52; player endurance 0.00)
+   13.13 s  player gets up
+   13.78 s  player on the floor, cause melee:unarmed, conscious
+   14.24 s  struggle: thug#2 on player, lateral, gauge 0.50
+   16.19 s  struggle ends: DefenderBrokeFree, gauge 0.00 (presses counted: attacker 5, defender 20; player endurance 0.00)
+   16.69 s  player gets up
+   16.96 s  player on the floor, cause melee:unarmed, conscious
+   17.50 s  struggle: thug#2 on player, lateral, gauge 0.50
+   19.77 s  struggle ends: DefenderBrokeFree, gauge 0.00 (presses counted: attacker 6, defender 23; player endurance 0.00)
+   20.27 s  player gets up
+   20.53 s  player on the floor, cause melee:unarmed, conscious
+   21.07 s  struggle: thug#2 on player, mounted, gauge 0.60
+   27.14 s  struggle ends: DefenderBrokeFree, gauge 0.00 (presses counted: attacker 17, defender 61; player endurance 0.00)
+   27.64 s  player gets up
+   28.29 s  player on the floor, cause melee:unarmed, conscious
+   28.75 s  struggle: thug#2 on player, mounted, gauge 0.60
+  -> at 30.00 s: player BeingExecuted
+
+a03_groupe, player 0 presses/s
+    1.44 s  player on the floor, cause melee:unarmed, conscious
+    1.65 s  struggle: thug#2 on player, mounted, gauge 0.60
+    3.25 s  struggle ends: AttackerWon, gauge 1.00 (presses counted: attacker 5, defender 0; player endurance 1.00)
+    3.25 s  player dies (Execution, execution)
+  -> at 3.25 s: player dead
+
+a03_groupe, player 4 presses/s
+    1.44 s  player on the floor, cause melee:unarmed, conscious
+    1.65 s  struggle: thug#2 on player, mounted, gauge 0.60
+   11.21 s  struggle ends: AttackerLetGo, gauge 0.57 (presses counted: attacker 29, defender 39; player endurance 0.00)
+   11.46 s  struggle: thug#3 on player, mounted, gauge 0.60
+   14.59 s  struggle ends: AttackerWon, gauge 1.00 (presses counted: attacker 9, defender 12; player endurance 0.00)
+   14.59 s  player dies (Execution, execution)
+  -> at 14.59 s: player dead
+
+a03_groupe, player 6 presses/s
+    1.44 s  player on the floor, cause melee:unarmed, conscious
+    1.65 s  struggle: thug#2 on player, mounted, gauge 0.60
+    8.12 s  struggle ends: DefenderBrokeFree, gauge 0.00 (presses counted: attacker 19, defender 39; player endurance 0.00)
+    8.37 s  struggle: thug#3 on player, mounted, gauge 0.60
+   20.12 s  struggle ends: AttackerLetGo, gauge 0.58 (presses counted: attacker 34, defender 71; player endurance 0.00)
+   20.33 s  struggle: thug#2 on player, mounted, gauge 0.60
+  -> at 30.00 s: player BeingExecuted
+
+a03_groupe, player 8 presses/s
+    1.44 s  player on the floor, cause melee:unarmed, conscious
+    1.65 s  struggle: thug#2 on player, mounted, gauge 0.60
+    3.45 s  struggle ends: DefenderBrokeFree, gauge 0.00 (presses counted: attacker 5, defender 15; player endurance 0.55)
+    3.70 s  struggle: thug#3 on player, mounted, gauge 0.60
+   11.82 s  struggle ends: DefenderBrokeFree, gauge 0.00 (presses counted: attacker 24, defender 66; player endurance 0.00)
+   12.03 s  struggle: thug#2 on player, mounted, gauge 0.60
+   21.81 s  struggle ends: AttackerLetGo, gauge 0.12 (presses counted: attacker 29, defender 78; player endurance 0.00)
+   22.02 s  struggle: thug#3 on player, lateral, gauge 0.50
+   26.57 s  struggle ends: DefenderBrokeFree, gauge 0.00 (presses counted: attacker 13, defender 37; player endurance 0.00)
+   26.78 s  struggle: thug#2 on player, lateral, gauge 0.50
+  -> at 30.00 s: player BeingExecuted
+
+a03_groupe, player 10 presses/s
+    1.44 s  player on the floor, cause melee:unarmed, conscious
+    1.65 s  struggle: thug#2 on player, mounted, gauge 0.60
+    2.75 s  struggle ends: DefenderBrokeFree, gauge 0.00 (presses counted: attacker 3, defender 12; player endurance 0.64)
+    3.00 s  struggle: thug#3 on player, mounted, gauge 0.60
+    5.85 s  struggle ends: DefenderBrokeFree, gauge 0.00 (presses counted: attacker 8, defender 29; player endurance 0.00)
+    6.06 s  struggle: thug#2 on player, mounted, gauge 0.60
+   12.55 s  struggle ends: DefenderBrokeFree, gauge 0.00 (presses counted: attacker 19, defender 65; player endurance 0.00)
+   12.76 s  struggle: thug#3 on player, lateral, gauge 0.50
+   14.85 s  struggle ends: DefenderBrokeFree, gauge 0.00 (presses counted: attacker 5, defender 21; player endurance 0.00)
+   15.06 s  struggle: thug#2 on player, lateral, gauge 0.50
+   17.35 s  struggle ends: DefenderBrokeFree, gauge 0.00 (presses counted: attacker 6, defender 23; player endurance 0.00)
+   17.56 s  struggle: thug#3 on player, mounted, gauge 0.60
+   24.05 s  struggle ends: DefenderBrokeFree, gauge 0.00 (presses counted: attacker 19, defender 65; player endurance 0.00)
+   24.26 s  struggle: thug#2 on player, mounted, gauge 0.60
+  -> at 30.00 s: player BeingExecuted
+
+a03_chien, player 0 presses/s
+    1.08 s  player dies (Melee, sharp)
+  -> at 1.08 s: player dead
+
+a03_chien, player 4 presses/s
+    1.08 s  player dies (Melee, sharp)
+  -> at 1.08 s: player dead
+
+a03_chien, player 6 presses/s
+    1.08 s  player dies (Melee, sharp)
+  -> at 1.08 s: player dead
+
+a03_chien, player 8 presses/s
+    1.08 s  player dies (Melee, sharp)
+  -> at 1.08 s: player dead
+
+a03_chien, player 10 presses/s
+    1.08 s  player dies (Melee, sharp)
+  -> at 1.08 s: player dead
+

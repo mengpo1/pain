@@ -1,0 +1,72 @@
+ACTION-03 - getting up by effort (prototype pack): seconds from the fall to standing again, the player alone.
+Evenly spaced presses from the first step. '-' = still on the floor after 20 s. Shipped ACTION get-up animation: 0.1 s (included).
+
+preset (trial values): 5 presses, at most 10/s (an early press is held), delay 0.25 s
+  presses per second             0      2      3      4      5      6      7      8     10     12     15
+  thrown object (conscious)             -   2.62   1.78   1.37   1.32   1.12   0.97   0.87   0.82   0.77   0.78
+  wooden door (knocked out 2.6 s)       -   5.12   4.45   4.12   3.92   3.78   3.55   3.49   3.42   3.43   3.38
+  metal door (knocked out 3 s)          -   5.62   4.78   4.37   4.32   4.12   3.98   3.87   3.82   3.77   3.78
+  test baton (knocked out 2.5 s)        -   5.12   4.45   3.87   3.72   3.62   3.55   3.37   3.32   3.27   3.32
+
+preset pressions-perdues: 5 presses, at most 10/s (an early press is lost), delay 0.25 s
+  presses per second             0      2      3      4      5      6      7      8     10     12     15
+  thrown object (conscious)             -   2.62   1.78   1.37   1.32   1.12   0.97   0.87   0.82   1.03   0.92
+  wooden door (knocked out 2.6 s)       -   5.12   4.45   4.12   3.92   3.78   3.55   3.49   3.42   3.70   3.52
+  metal door (knocked out 3 s)          -   5.62   4.78   4.37   4.32   4.12   3.98   3.87   3.82   4.03   3.92
+  test baton (knocked out 2.5 s)        -   5.12   4.45   3.87   3.72   3.62   3.55   3.37   3.32   3.53   3.45
+
+preset trois-pressions: 3 presses, at most 10/s (an early press is held), delay 0.25 s
+  presses per second             0      2      3      4      5      6      7      8     10     12     15
+  thrown object (conscious)             -   1.62   1.12   0.87   0.92   0.78   0.69   0.62   0.62   0.57   0.58
+  wooden door (knocked out 2.6 s)       -   4.12   3.78   3.62   3.52   3.45   3.27   3.24   3.22   3.23   3.18
+  metal door (knocked out 3 s)          -   4.62   4.12   3.87   3.92   3.78   3.69   3.62   3.62   3.57   3.58
+  test baton (knocked out 2.5 s)        -   4.12   3.78   3.37   3.32   3.28   3.27   3.12   3.12   3.07   3.12
+
+preset huit-pressions: 8 presses, at most 10/s (an early press is held), delay 0.25 s
+  presses per second             0      2      3      4      5      6      7      8     10     12     15
+  thrown object (conscious)             -   4.12   2.78   2.12   1.92   1.62   1.41   1.24   1.12   1.07   1.08
+  wooden door (knocked out 2.6 s)       -   6.62   5.45   4.87   4.52   4.28   3.98   3.87   3.72   3.73   3.68
+  metal door (knocked out 3 s)          -   7.12   5.78   5.12   4.92   4.62   4.41   4.24   4.12   4.07   4.08
+  test baton (knocked out 2.5 s)        -   6.62   5.45   4.62   4.32   4.12   3.98   3.74   3.62   3.57   3.62
+
+preset plafond-6: 5 presses, at most 6/s (an early press is held), delay 0.25 s
+  presses per second             0      2      3      4      5      6      7      8     10     12     15
+  thrown object (conscious)             -   2.62   1.78   1.37   1.32   1.12   1.07   1.03   1.08   1.03   1.05
+  wooden door (knocked out 2.6 s)       -   5.12   4.45   4.12   3.92   3.78   3.64   3.66   3.68   3.70   3.65
+  metal door (knocked out 3 s)          -   5.62   4.78   4.37   4.32   4.12   4.08   4.03   4.08   4.03   4.05
+  test baton (knocked out 2.5 s)        -   5.12   4.45   3.87   3.72   3.62   3.64   3.53   3.58   3.53   3.58
+
+preset sans-plafond: 5 presses, at most 0/s (an early press is held), delay 0.25 s
+  presses per second             0      2      3      4      5      6      7      8     10     12     15
+  thrown object (conscious)             -   2.62   1.78   1.37   1.32   1.12   0.97   0.87   0.82   0.70   0.65
+  wooden door (knocked out 2.6 s)       -   5.12   4.45   4.12   3.92   3.78   3.55   3.49   3.42   3.37   3.25
+  metal door (knocked out 3 s)          -   5.62   4.78   4.37   4.32   4.12   3.98   3.87   3.82   3.70   3.65
+  test baton (knocked out 2.5 s)        -   5.12   4.45   3.87   3.72   3.62   3.55   3.37   3.32   3.20   3.18
+
+preset reveil-rapide: 5 presses, at most 10/s (an early press is held), delay 0.25 s
+  presses per second             0      2      3      4      5      6      7      8     10     12     15
+  thrown object (conscious)             -   2.62   1.78   1.37   1.32   1.12   0.97   0.87   0.82   0.77   0.78
+  wooden door (knocked out 2.6 s)       -   3.62   2.78   2.37   2.12   1.95   1.83   1.74   1.62   1.60   1.58
+  metal door (knocked out 3 s)          -   3.62   2.78   2.37   2.12   1.95   1.83   1.74   1.62   1.60   1.58
+  test baton (knocked out 2.5 s)        -   3.62   2.78   2.37   2.12   1.95   1.83   1.74   1.62   1.60   1.58
+
+preset fatigue-forte: 5 presses, at most 10/s (an early press is held), delay 0.25 s
+  presses per second             0      2      3      4      5      6      7      8     10     12     15
+  thrown object (conscious)             -   3.12   2.12   1.62   1.52   1.28   1.12   0.99   0.92   0.87   0.88
+  wooden door (knocked out 2.6 s)       -   5.62   4.78   4.37   4.12   3.95   3.69   3.62   3.52   3.53   3.48
+  metal door (knocked out 3 s)          -   6.12   5.12   4.62   4.52   4.28   4.12   3.99   3.92   3.87   3.88
+  test baton (knocked out 2.5 s)        -   5.62   4.78   4.12   3.92   3.78   3.69   3.49   3.42   3.37   3.42
+
+Base rules for comparison (automatic): thrown bat 2.5 + 0.1 s, wooden door 2.6 + 0.1 s, metal door 3.0 + 0.1 s, whatever the player does.
+
+An AI character alone (pack values: 3 presses/s +-15 %, reaction 0.3 s), 40 seeds, thrown object then wooden door:
+  (trial values)   thrown  mean  2.00 s  min  1.87  max  2.13
+  (trial values)   door    mean  4.60 s  min  4.47  max  4.73
+  trois-pressions  thrown  mean  1.33 s  min  1.25  max  1.40
+  trois-pressions  door    mean  3.93 s  min  3.85  max  4.00
+  huit-pressions   thrown  mean  3.02 s  min  2.88  max  3.15
+  huit-pressions   door    mean  5.62 s  min  5.48  max  5.75
+  ia-lente         thrown  mean  2.67 s  min  2.47  max  2.88
+  ia-lente         door    mean  5.27 s  min  5.07  max  5.48
+  ia-rapide        thrown  mean  1.46 s  min  1.38  max  1.55
+  ia-rapide        door    mean  4.06 s  min  3.98  max  4.15
