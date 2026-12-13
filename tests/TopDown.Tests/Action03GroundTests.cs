@@ -444,6 +444,146 @@ public class Action03FloorTests
     }
 
     /// <summary>
+    /// Measured (probe P2): under "lost", pressing a little faster than the limit loses every other press, 12/s
+    /// counts as 6/s. Under "held" (the default) the early press waits for its turn: faster is never worse.
+    /// </summary>
+    [Theory]
+    [InlineData(EarlyPress.Lost, 12f, 12)]
+    [InlineData(EarlyPress.Lost, 15f, 15)]
+    [InlineData(EarlyPress.Held, 4f, 8)]
+    [InlineData(EarlyPress.Held, 10f, 20)]
+    [InlineData(EarlyPress.Held, 12f, 20)]
+    [InlineData(EarlyPress.Held, 15f, 20)]
+    [InlineData(EarlyPress.Held, 20f, 20)]
+    [InlineData(EarlyPress.Held, 120f, 20)]
+    public void A_press_too_soon_waits_or_is_lost_as_the_setting_says(EarlyPress early, float rate, int expected)
+    {
+        (GameWorld world, Actor player, _) = Scene(s =>
+        {
+            s.Presses.Early = early;
+            s.GetUp.Presses = 1000f;
+        });
+        Floor(world, player, HitMethod.Thrown, "thrown");
+
+        Mash(world, 2f, playerRate: rate);
+
+        Assert.InRange(player.Ground!.Counted, expected - 1, expected);
+        Assert.Equal(player.Ground.Counted, player.Ground.Effort, 3);
+    }
+
+    [Fact]
+    public void The_default_is_that_an_early_press_waits()
+    {
+        Assert.Equal(EarlyPress.Held, new GroundSettings().Presses.Early);
+    }
+
+    [Fact]
+    public void Only_one_early_press_waits_and_it_counts_at_the_first_instant_allowed()
+    {
+        (GameWorld world, Actor player, _) = Scene(s =>
+        {
+            s.Presses.Early = EarlyPress.Held;
+            s.GetUp.Presses = 1000f;
+        });
+        Floor(world, player, HitMethod.Thrown, "thrown");
+
+        PressOnce(world);
+        float first = player.Ground!.LastPressTime;
+        Steps(world, 2);
+        PressOnce(world);
+        Steps(world, 2);
+        PressOnce(world);
+        Assert.Equal(1, player.Ground.Counted);
+        Steps(world, 60);
+
+        Assert.Equal(2, player.Ground.Counted);
+        Assert.Equal(1, player.Ground.Lost);
+        Assert.Equal(0.1f, player.Ground.LastPressTime - first, 3);
+    }
+
+    [Fact]
+    public void Holding_the_key_is_still_one_press_when_early_presses_wait()
+    {
+        (GameWorld world, Actor player, _) = Scene(s => s.Presses.Early = EarlyPress.Held);
+        Floor(world, player, HitMethod.Thrown, "thrown");
+
+        world.Step(Dt, new PlayerCommands { StrugglePressed = true, AttackPressed = true, AttackHeld = true });
+        for (int i = 0; i < 600; i++) world.Step(Dt, new PlayerCommands { AttackHeld = true });
+
+        Assert.Equal(1f, player.Ground!.Effort);
+    }
+
+    /// <summary>A press made before being knocked out is not kept for the awakening.</summary>
+    [Fact]
+    public void A_waiting_press_does_not_survive_being_knocked_out()
+    {
+        (GameWorld world, Actor player, _) = Scene(s =>
+        {
+            s.Presses.Early = EarlyPress.Held;
+            s.GetUp.Presses = 1000f;
+        });
+        Floor(world, player, HitMethod.Thrown, "thrown");
+        PressOnce(world);
+        Steps(world, 2);
+        PressOnce(world);
+
+        Floor(world, player, HitMethod.Door, "door", 0.5f);
+        Steps(world, 120);
+
+        Assert.True(player.Ground!.Conscious);
+        Assert.Equal(1, player.Ground.Counted);
+        Assert.Equal(0f, player.Ground.Effort);
+    }
+
+    /// <summary>A press that waited while getting up is not spent in the struggle that follows, nor the other way round.</summary>
+    [Fact]
+    public void A_waiting_press_does_not_pass_from_one_situation_to_the_next()
+    {
+        (GameWorld world, Actor player, _) = Scene(s =>
+        {
+            s.Presses.Early = EarlyPress.Held;
+            s.GetUp.Presses = 2f;
+        });
+        Floor(world, player, HitMethod.Thrown, "thrown");
+        PressOnce(world);
+        Steps(world, 11);
+        // The second press completes the effort; a third one, too early, would wait.
+        PressOnce(world);
+        PressOnce(world);
+        Assert.Equal(ActorState.GettingUp, player.State);
+
+        Steps(world, 120);
+        Floor(world, player, HitMethod.Thrown, "thrown");
+        Steps(world, 60);
+
+        Assert.Equal(0f, player.Ground!.Effort);
+    }
+
+    /// <summary>The AI's rate is its setting whatever the length of a simulation step (measured by probe P6 before the fix).</summary>
+    [Theory]
+    [InlineData(30)]
+    [InlineData(60)]
+    [InlineData(120)]
+    [InlineData(240)]
+    public void The_AI_presses_at_its_rate_whatever_the_step_length(int stepsPerSecond)
+    {
+        (GameWorld world, _, Actor target) = Scene(s =>
+        {
+            s.Actors["default"].PressRate = 3.5f;
+            s.Actors["default"].Reaction = 0.3f;
+            s.GetUp.Presses = 13f;
+        });
+        Floor(world, target, HitMethod.Thrown, "thrown");
+
+        float dt = 1f / stepsPerSecond;
+        while (target.State == ActorState.KnockedDown && world.Time < 10f) world.Step(dt, default);
+
+        // First press after the reaction time, then twelve intervals.
+        float expected = 0.3f + 12f / 3.5f;
+        Assert.InRange(world.Time, expected - 1e-3f, expected + 2f * dt + 1e-3f);
+    }
+
+    /// <summary>
     /// The same presses in real time, grouped as a display at 30, 60 or 120 frames per second would deliver them
     /// (the play screen keeps a press for the first simulation step of the frame): the same effort.
     /// </summary>

@@ -258,6 +258,9 @@ public sealed class Hud
         Actor player = world.Player;
         if (world.Outcome != WorldOutcome.Playing) return;
 
+        // ACTION-03 floor rules: a struggle shows its own gauge (GroundHud), the count of blows means nothing then.
+        if (world.Ground?.StruggleOf(player) is not null) return;
+
         // During an execution that needs blows: show how many are left.
         if (player.State == ActorState.Executing && !player.ExecutionFinished && player.ExecutionWeapon is { Execution.StrikeOnInput: true } executionWeapon)
         {

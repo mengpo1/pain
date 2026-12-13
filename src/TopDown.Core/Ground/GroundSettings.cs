@@ -72,13 +72,27 @@ public sealed class GroundSettings
     private static readonly PositionSettings FallbackPosition = new();
 }
 
+/// <summary>What becomes of a press that comes sooner than the cadence limit allows.</summary>
+public enum EarlyPress
+{
+    Held,
+    Lost,
+}
+
 public sealed class PressSettings
 {
     /// <summary>
-    /// Presses counted per character and per second of simulation, at most. A press that comes sooner
-    /// after the previous counted one is lost (not delayed). 0 = no limit.
+    /// Presses counted per character and per second of simulation, at most: two counted presses are at
+    /// least 1 / maxPerSecond apart. 0 = no limit. What happens to a press that comes sooner: <see cref="Early"/>.
     /// </summary>
     public float MaxPerSecond { get; set; } = 10f;
+
+    /// <summary>
+    /// A press that comes sooner than the limit allows. <see cref="EarlyPress.Held"/>: it waits and counts
+    /// as soon as the limit allows (one waiting press at most, the others are lost), so pressing faster than the
+    /// limit is never worse than pressing at the limit. <see cref="EarlyPress.Lost"/>: it is lost.
+    /// </summary>
+    public EarlyPress Early { get; set; } = EarlyPress.Held;
 
     /// <summary>
     /// Seconds after the player's effort ends during which a press of the struggle key does not also

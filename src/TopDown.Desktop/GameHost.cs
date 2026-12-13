@@ -27,6 +27,17 @@ public sealed class LaunchOptions
     public bool Mute { get; set; }
     public int? Width { get; set; }
     public int? Height { get; set; }
+
+    /// <summary>ACTION-03 prototype: floor rules on or off, preset and preferred position (pack with a ground.json).</summary>
+    public bool? Ground { get; set; }
+    public string? GroundPreset { get; set; }
+    public string? GroundPrefer { get; set; }
+
+    /// <summary>Autopilot: presses per second on the floor and in a struggle.</summary>
+    public float? Mash { get; set; }
+
+    /// <summary>Autopilot that stands still and only presses on the floor.</summary>
+    public bool Passive { get; set; }
 }
 
 /// <summary>The MonoGame application: window, main loop, current screen and content session.</summary>
@@ -66,6 +77,46 @@ public sealed class GameHost : Game
     public UserSettings Settings { get; }
     public InputState Input { get; }
     public DebugOverlay Debug { get; } = new();
+
+    /// <summary>ACTION-03 prototype: the floor rules the next world gets (only with a pack that has a ground.json).</summary>
+    public GroundChoice Ground { get; } = new();
+
+    /// <summary>Autopilot: presses per second on the floor and in a struggle.</summary>
+    public float MashRate => _options.Mash ?? 7f;
+
+    /// <summary>Autopilot that stands still and only presses on the floor.</summary>
+    public bool PassiveAutopilot => _options.Passive;
+
+    /// <summary>
+    /// Gives the definitions the floor rules chosen in <see cref="Ground"/>: the pack's settings or one of its
+    /// presets, or none at all (the base rules). Does nothing without a ground.json.
+    /// </summary>
+    public void ApplyGroundChoice()
+    {
+        ContentDatabase content = Session.Content;
+        if (content.Ground is not { } catalog)
+        {
+            if (!Ground.Enabled || Ground.Preset is not null || Ground.Prefer is not null)
+                Log.Warning("Floor rule options are ignored: no loaded pack has a ground.json (see docs/review/action-03).");
+            return;
+        }
+
+        var settings = catalog.Settings;
+        if (Ground.Preset is { } name)
+        {
+            if (catalog.Preset(name) is { } preset)
+            {
+                settings = preset;
+            }
+            else
+            {
+                Log.Warning($"Unknown floor rules preset '{name}'. Known: {string.Join(", ", catalog.Presets.Select(p => p.Name))}.");
+                Ground.Preset = null;
+            }
+        }
+
+        content.Definitions.Ground = Ground.Enabled ? settings : null;
+    }
     public GameSession Session { get; private set; } = null!;
     public IReadOnlyList<ProfileDefinition> Profiles { get; private set; } = [];
 
@@ -79,6 +130,10 @@ public sealed class GameHost : Game
             profile = new ProfileDefinition { Id = profile.Id, NameKey = profile.NameKey, Mods = [.. profile.Mods, .. _options.ExtraMods] };
 
         Session = GameSession.Load(GraphicsDevice, Paths, Settings, profile, _audioAvailable);
+        if (_options.Ground is { } groundRules) Ground.Enabled = groundRules;
+        Ground.Preset = _options.GroundPreset;
+        Ground.Prefer = _options.GroundPrefer;
+        ApplyGroundChoice();
         UpdateTitle();
         OnResize();
         SetScreen(CreateFirstScreen());
@@ -158,6 +213,7 @@ public sealed class GameHost : Game
         _nextScreen = null;
         Session.Dispose();
         Session = GameSession.Load(GraphicsDevice, Paths, Settings, profile ?? Session.Profile, _audioAvailable);
+        ApplyGroundChoice();
         UpdateTitle();
         OnResize();
         SetScreen(new MenuScreen(this));

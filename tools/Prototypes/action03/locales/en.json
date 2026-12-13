@@ -1,0 +1,23 @@
+{
+  "level": {
+    "a03_banc": { "name": "ACTION-03: test bench (throw, punch, baton, kicks, mount)" },
+    "a03_porte": { "name": "ACTION-03: doors (knocked out, coming to)" },
+    "a03_agresseur": { "name": "ACTION-03: one unarmed attacker (the player defends)" },
+    "a03_groupe": { "name": "ACTION-03: group (third parties, direct shot during a struggle)" },
+    "a03_chien": { "name": "ACTION-03: dog (bite, assumed lateral hold)" }
+  },
+  "weapon": { "a03_baton": { "name": "Test baton (non-lethal)" } },
+  "ground": {
+    "banner": {
+      "on": "FLOOR: prototype", "off": "FLOOR: base rules", "preset": "preset", "default": "default",
+      "position": "position", "any": "any"
+    },
+    "position": { "lateral": "lateral", "lateralHold": "lateral hold", "mounted": "mounted" },
+    "knockedOut": "KNOCKED OUT",
+    "getUp": "GET UP",
+    "struggle": { "attack": "FINISH", "defend": "PUSH BACK", "letGo": "let go" },
+    "gauge": { "free": "FREE", "finish": "FINISHED" },
+    "lost": "lost",
+    "endurance": "endurance"
+  }
+}

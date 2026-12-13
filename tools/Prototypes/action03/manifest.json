@@ -1,0 +1,11 @@
+{
+  "id": "action03",
+  "name": "ACTION-03 prototype: getting up by effort and ground struggle",
+  "version": "0.1.0",
+  "formatVersion": 1,
+  "description": "Experimental prototype (docs/review/action-03): knocked out or conscious by cause, getting up by distinct presses, struggle on one gauge when a conscious character is finished off, with its test scenes. Not a game mod: load it with --mods tools/Prototypes --mod action03.",
+  "author": "TopDown contributors",
+  "dependencies": [
+    "base"
+  ]
+}

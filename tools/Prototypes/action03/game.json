@@ -1,0 +1,4 @@
+{
+  // The test scenes, listed in the level menu after those of the base pack.
+  "extraLevels": ["arena", "demo", "a03_banc", "a03_porte", "a03_agresseur", "a03_groupe", "a03_chien"]
+}

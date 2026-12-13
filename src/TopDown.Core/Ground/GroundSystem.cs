@@ -33,6 +33,12 @@ public sealed class GroundSystem
 
     public GroundSettings Settings { get; }
 
+    /// <summary>
+    /// Position preferred from now on instead of the settings' <see cref="StruggleSettings.Prefer"/> (null = the
+    /// settings', "" = none). Lets a test session switch between kicks and mounts without reloading.
+    /// </summary>
+    public string? PreferOverride { get; set; }
+
     /// <summary>Struggles in progress.</summary>
     public IReadOnlyList<Struggle> Struggles => _struggles;
 
@@ -176,7 +182,7 @@ public sealed class GroundSystem
     /// <summary>Keeps the animations of the preferred position when the weapon offers some (test scenes).</summary>
     internal List<ExecutionAnimation> Preferred(List<ExecutionAnimation> animations)
     {
-        string prefer = Settings.Struggle.Prefer;
+        string prefer = PreferOverride ?? Settings.Struggle.Prefer;
         if (!Settings.Enabled || prefer.Length == 0) return animations;
         var kept = animations.Where(a => string.Equals(PositionOf(a), prefer, StringComparison.OrdinalIgnoreCase)).ToList();
         return kept.Count > 0 ? kept : animations;
@@ -252,6 +258,7 @@ public sealed class GroundSystem
             return;
         }
 
+        _step = dt;
         foreach (Actor actor in _world.Actors) Tick(actor, dt);
         SyncStruggles();
         foreach (Actor actor in _world.Actors) SchedulePress(actor);
@@ -312,6 +319,9 @@ public sealed class GroundSystem
 
     private const float TimerTolerance = 1e-4f;
 
+    /// <summary>Length of the step being simulated (to tell a press that is due from one that is long overdue).</summary>
+    private float _step;
+
     /// <summary>Ends the struggles whose execution is over, starts those whose attacker is now in position.</summary>
     private void SyncStruggles()
     {
@@ -357,8 +367,18 @@ public sealed class GroundSystem
         bool changed = role != state.Role || ready != state.AiReady;
         state.Role = role;
         state.AiReady = ready;
-        if (actor.IsPlayer || !ready) return;
+        // A press never waits across a change of situation (knocked out, freed, standing): it was for the previous one.
+        if (changed || !ready) state.Held = false;
+        if (!ready) return;
 
+        // The waiting press takes the first instant the cadence limit allows, unless a new press takes it.
+        if (state.Held && !state.Pending && CadenceAllows(state))
+        {
+            state.Held = false;
+            state.Pending = true;
+        }
+
+        if (actor.IsPlayer) return;
         ActorGroundValues values = Settings.ValuesOf(actor.Definition.Id);
         if (changed)
         {
@@ -371,17 +391,28 @@ public sealed class GroundSystem
         float rate = Settings.Presses.MaxPerSecond > 0f ? MathF.Min(values.PressRate, Settings.Presses.MaxPerSecond) : values.PressRate;
         float jitter = Math.Clamp(Settings.Ai.Jitter, 0f, 0.9f);
         float factor = jitter > 0f ? 1f + jitter * ((float)_random.NextDouble() * 2f - 1f) : 1f;
-        state.NextAiPress = _world.Time + factor / rate;
+        // From the instant the press was due, not from the step that carried it: the rate does not depend on the step length.
+        float due = _world.Time - state.NextAiPress <= _step + TimerTolerance ? state.NextAiPress : _world.Time;
+        state.NextAiPress = due + factor / rate;
     }
 
-    /// <summary>Takes the pending press if the cadence limit allows it; otherwise it is lost.</summary>
+    private bool CadenceAllows(GroundState state)
+    {
+        float max = Settings.Presses.MaxPerSecond;
+        return max <= 0f || _world.Time - state.LastPressTime >= 1f / max - TimerTolerance;
+    }
+
+    /// <summary>
+    /// Takes the pending press if the cadence limit allows it. Otherwise it waits for its turn (one at most)
+    /// or is lost, as <see cref="PressSettings.Early"/> says.
+    /// </summary>
     private bool Accept(Actor actor, GroundState state)
     {
         if (!state.Pending) return false;
-        float max = Settings.Presses.MaxPerSecond;
-        if (max > 0f && _world.Time - state.LastPressTime < 1f / max - TimerTolerance)
+        if (!CadenceAllows(state))
         {
-            state.Lost++;
+            if (Settings.Presses.Early == EarlyPress.Held && !state.Held) state.Held = true;
+            else state.Lost++;
             return false;
         }
 

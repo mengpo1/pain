@@ -1,0 +1,102 @@
+{
+ "id": "a03_porte",
+ "nameKey": "level.a03_porte.name",
+ "tileSize": 32,
+ "legend": {
+  "#": "wall_brick",
+  ".": "floor_wood",
+  ",": "floor_tile",
+  ":": "floor_concrete"
+ },
+ "doorSymbols": {
+  "D": {
+   "tile": "floor_wood",
+   "door": "door_wood"
+  },
+  "M": {
+   "tile": "floor_wood",
+   "door": "door_metal"
+  }
+ },
+ "map": [
+  "##########################",
+  "#.......#........#.......#",
+  "#.......#........#.......#",
+  "#.......#........#.......#",
+  "#.......D........M.......#",
+  "#.......#........#.......#",
+  "#.......#........#.......#",
+  "#.......#........#.......#",
+  "##########################"
+ ],
+ "player": {
+  "definition": "player",
+  "position": [
+   3,
+   4
+  ],
+  "facingDegrees": 0,
+  "weaponId": "none"
+ },
+ "actors": [
+  {
+   "id": "derriere_bois",
+   "definition": "thug",
+   "position": [
+    8.65,
+    4
+   ],
+   "facingDegrees": 180,
+   "behavior": "dormant",
+   "weaponId": "none"
+  },
+  {
+   "id": "derriere_metal",
+   "definition": "guard",
+   "position": [
+    17.65,
+    4
+   ],
+   "facingDegrees": 180,
+   "behavior": "dormant",
+   "weaponId": "none"
+  },
+  {
+   "id": "fond",
+   "definition": "thug",
+   "position": [
+    22,
+    2
+   ],
+   "facingDegrees": 180,
+   "behavior": "dormant",
+   "weaponId": "none"
+  }
+ ],
+ "weapons": [
+  {
+   "definition": "a03_baton",
+   "position": [
+    3,
+    6
+   ],
+   "rotationDegrees": 0
+  }
+ ],
+ "objectives": [
+  {
+   "type": "reachZone",
+   "zone": "exit",
+   "textKey": "objective.reachExit"
+  }
+ ],
+ "zones": {
+  "exit": {
+   "x": 24,
+   "y": 7,
+   "width": 1,
+   "height": 1
+  }
+ },
+ "music": "music.action"
+}

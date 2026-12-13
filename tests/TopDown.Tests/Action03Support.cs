@@ -20,7 +20,7 @@ internal static class Action03Support
     {
         var settings = new GroundSettings
         {
-            Presses = { MaxPerSecond = 10f, SwallowAfter = 0.2f },
+            Presses = { MaxPerSecond = 10f, Early = EarlyPress.Lost, SwallowAfter = 0.2f },
             Causes =
             {
                 ["door"] = new DownCauseSettings { KnockedOut = true },

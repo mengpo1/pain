@@ -515,6 +515,8 @@ public sealed class WorldRenderer
         float wobble = actor.State switch
         {
             ActorState.GettingUp when !animated => MathF.Sin(actor.StateTimer * 30f) * 0.1f,
+            // ACTION-03 floor rules: a conscious character stirs, a knocked-out one lies still.
+            ActorState.KnockedDown when actor.Ground is { ByEffort: true, Conscious: true } => MathF.Sin(world.Time * 9f + actor.Id) * 0.06f,
             ActorState.BeingExecuted when !animated => MathF.Sin(actor.StateElapsed * 45f) * 0.04f,
             _ => 0f,
         };

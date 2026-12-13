@@ -69,6 +69,9 @@ public sealed class GroundState
     /// <summary>A press arrived this step (it is weighed with the others in <see cref="GroundSystem.Update"/>).</summary>
     internal bool Pending { get; set; }
 
+    /// <summary>A press that came sooner than the cadence limit allows, waiting for its turn (at most one).</summary>
+    internal bool Held { get; set; }
+
     /// <summary>AI: can press now, and world time of its next press.</summary>
     internal bool AiReady { get; set; }
     internal float NextAiPress { get; set; }

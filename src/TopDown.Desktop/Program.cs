@@ -36,6 +36,19 @@ static LaunchOptions ParseArguments(string[] args)
             case "--autopilot": options.Autopilot = true; break;
             case "--modifier": options.Modifier = Value(); break;
             case "--mute": options.Mute = true; break;
+            case "--ground":
+                string ground = Value();
+                options.Ground = ground switch
+                {
+                    "on" => true,
+                    "off" => false,
+                    _ => throw new ArgumentException($"--ground expects 'on' or 'off', not '{ground}'."),
+                };
+                break;
+            case "--ground-preset": options.GroundPreset = Value(); break;
+            case "--ground-prefer": options.GroundPrefer = Value(); break;
+            case "--mash": options.Mash = float.Parse(Value(), CultureInfo.InvariantCulture); break;
+            case "--passive": options.Autopilot = true; options.Passive = true; break;
             case "--size":
                 string[] size = Value().Split('x');
                 options.Width = int.Parse(size[0], CultureInfo.InvariantCulture);
@@ -65,6 +78,11 @@ static void PrintUsage() => Console.WriteLine("""
       --mute              no audio
       --autopilot         the game plays itself (testing)
       --modifier <id>     play with this modifier (overrides the saved choice)
+      --ground <on|off>   ACTION-03 prototype pack: its floor rules, or the base rules on the same scenes
+      --ground-preset <n> ACTION-03 prototype pack: a preset of its ground.json
+      --ground-prefer <p> ACTION-03 prototype pack: preferred execution position (lateral, mounted)
+      --mash <rate>       with --autopilot: presses per second on the floor and in a struggle (default 7)
+      --passive           autopilot that stands still and only presses on the floor (the victim's side)
       --frames <n>        quit after n frames (testing)
       --screenshot <png>  with --frames: save the last frame
     """);

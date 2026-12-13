@@ -33,6 +33,7 @@ public sealed class PlayScreen : Screen
     private readonly WorldRenderer _renderer;
     private readonly PostProcessor _post;
     private readonly Hud _hud;
+    private readonly GroundHud _groundHud;
     private readonly Autopilot? _autopilot;
     private readonly Dictionary<Actor, bool> _visibility = new();
     private readonly List<WorldLight> _lights = new();
@@ -65,7 +66,8 @@ public sealed class PlayScreen : Screen
         _renderer = new WorldRenderer(Session.Assets, theme, Session.Content.Game.Feel);
         _post = new PostProcessor(host.GraphicsDevice, Session.Assets, theme.Post);
         _hud = new Hud(Session.Ui, host.Input.Bindings, Session.Content.Game.Hud.Survival);
-        _autopilot = autopilot ? new Autopilot() : null;
+        _groundHud = new GroundHud(Session.Ui, _hud);
+        _autopilot = autopilot ? new Autopilot(host.MashRate, host.PassiveAutopilot) : null;
         _isVisible = IsVisible;
         _flashAmount = FlashAmount;
         Restart();
@@ -84,6 +86,8 @@ public sealed class PlayScreen : Screen
     {
         _attempt++;
         _world = GameWorld.Create(Level, Session.Content.Definitions, seed: _attempt * 7919, _modifier);
+        if (_world.Ground is { } ground) ground.PreferOverride = Host.Ground.Prefer;
+        _groundHud.Clear();
         _effects.Clear();
         _gore.Clear();
         _nextIdleSound.Clear();
@@ -137,6 +141,7 @@ public sealed class PlayScreen : Screen
             return;
         }
 
+        if (HandleGroundKeys()) return;
         GatherCommands();
         float frame = MathF.Min(dt, MaxFrameTime);
         // Hitstop: the simulation freezes for a few milliseconds on strong impacts. Inputs keep
@@ -147,7 +152,7 @@ public sealed class PlayScreen : Screen
         {
             _world.Step(Step, _pending);
             _pending.AttackPressed = _pending.PickupOrThrowPressed = _pending.InteractPressed = false;
-            _pending.ReloadPressed = _pending.HealPressed = false;
+            _pending.ReloadPressed = _pending.HealPressed = _pending.StrugglePressed = false;
             HandleEvents();
             _accumulator -= Step;
         }
@@ -168,6 +173,7 @@ public sealed class PlayScreen : Screen
         }
 
         _hud.Update(frame, _world);
+        _groundHud.Update(_world);
         Host.Debug.Update(dt);
         Host.Debug.HandleInput(Input);
         PlayFootsteps();
@@ -189,6 +195,7 @@ public sealed class PlayScreen : Screen
         _pending.Run = Input.Held(GameAction.Run);
         _pending.ReloadPressed |= Input.Pressed(GameAction.Reload);
         _pending.HealPressed |= Input.Pressed(GameAction.Heal);
+        _pending.StrugglePressed |= Input.Pressed(GameAction.Struggle);
         _autopilot?.Drive(_world, ref _pending, _time);
         if (_autopilot is not null) _aimWorld = WorldRenderer.ToXna(_pending.AimTarget);
     }
@@ -232,6 +239,55 @@ public sealed class PlayScreen : Screen
             case 1: Restart(); break;
             default: Host.SetScreen(new MenuScreen(Host)); break;
         }
+    }
+
+    /// <summary>
+    /// ACTION-03 prototype pack only: G switches between its floor rules and the base rules, N goes to the next
+    /// preset of ground.json (both restart the level), B changes the preferred execution position (kicks or mount).
+    /// </summary>
+    private bool HandleGroundKeys()
+    {
+        if (Session.Content.Ground is not { } catalog) return false;
+        GroundChoice choice = Host.Ground;
+        // Test falls of the player, through the real hit code: K as a thrown object would (conscious under the
+        // prototype's rules), L as a door would (knocked out). With the base rules both get up by themselves.
+        bool thrown = Input.KeyPressed(Microsoft.Xna.Framework.Input.Keys.K), door = Input.KeyPressed(Microsoft.Xna.Framework.Input.Keys.L);
+        if ((thrown || door) && _world.Player.CanAct && _world.Outcome == WorldOutcome.Playing)
+        {
+            NVector2 back = -Geo.FromAngle(_world.Player.Facing);
+            _world.Combat.ApplyHit(_world.Player, thrown
+                ? new Hit(0f, "thrown", true, 2f, back, 120f, null, HitMethod.Thrown)
+                : new Hit(0f, "door", true, 2.6f, back, 120f, null, HitMethod.Door));
+        }
+
+        if (Input.KeyPressed(Microsoft.Xna.Framework.Input.Keys.B) && _world.Ground is { } ground)
+        {
+            choice.Prefer = choice.Prefer switch
+            {
+                null => TopDown.Core.Ground.GroundSettings.Lateral,
+                TopDown.Core.Ground.GroundSettings.Lateral => TopDown.Core.Ground.GroundSettings.Mounted,
+                _ => null,
+            };
+            ground.PreferOverride = choice.Prefer;
+            return false;
+        }
+
+        bool rules = Input.KeyPressed(Microsoft.Xna.Framework.Input.Keys.G);
+        bool preset = Input.KeyPressed(Microsoft.Xna.Framework.Input.Keys.N) && choice.Enabled && catalog.Presets.Count > 0;
+        if (!rules && !preset) return false;
+        if (rules)
+        {
+            choice.Enabled = !choice.Enabled;
+        }
+        else
+        {
+            int index = catalog.Presets.ToList().FindIndex(p => p.Name == choice.Preset);
+            choice.Preset = index + 1 < catalog.Presets.Count ? catalog.Presets[index + 1].Name : null;
+        }
+
+        Host.ApplyGroundChoice();
+        Restart();
+        return true;
     }
 
     private void HandleEvents()
@@ -325,6 +381,36 @@ public sealed class PlayScreen : Screen
                 else if (gore == GoreSound.Tear) Audio.Play(Sounds.Tear, strike.Victim.Position);
                 Impact(strike.Final ? Feel.ExecutionFinish : Feel.ExecutionStrike, strike.Executioner, strike.Victim,
                     ExecutionPose.HeadOf(strike.Victim) - strike.Executioner.Position);
+                break;
+            // --- ACTION-03 floor rules: plain feedback with existing sounds, to be replaced by real assets ---
+            case StruggleExchange exchange:
+                if (exchange.AttackerPressed)
+                {
+                    Audio.Play(exchange.Attacker.ExecutionWeapon?.Sounds.Hit ?? Sounds.Impact, exchange.Defender.Position, volume: 0.45f);
+                    Flash(exchange.Defender);
+                }
+
+                if (exchange.DefenderPressed)
+                {
+                    Audio.Play(Sounds.Bounce, exchange.Defender.Position, volume: 0.5f);
+                    Flash(exchange.Attacker);
+                }
+
+                if (exchange.Attacker.IsPlayer || exchange.Defender.IsPlayer) _camera.Shake(0.12f);
+                break;
+            case StruggleEnded { Outcome: TopDown.Core.Ground.StruggleOutcome.DefenderBrokeFree } ended:
+                Audio.Play(Sounds.Throw, ended.Attacker.Position);
+                _effects.Smoke(WorldRenderer.ToXna(ended.Attacker.Position), colors.Fx * 0.3f, 3);
+                _camera.Shake(0.45f);
+                break;
+            case GetUpPress { Counted: true } press:
+                Audio.Play(Sounds.Footstep, press.Actor.Position, volume: 0.6f);
+                break;
+            case ActorCameTo awake:
+                Flash(awake.Actor);
+                break;
+            case ActorRose rose:
+                _effects.Smoke(WorldRenderer.ToXna(rose.Actor.Position), colors.Fx * 0.2f, 1);
                 break;
             case PlayerDied:
                 _hud.Clear();
@@ -487,6 +573,11 @@ public sealed class PlayScreen : Screen
         string levelName = T.Get(Level.NameKey);
         _hud.DrawMarkers(batch, _world, _camera, screen, _isVisible, _time);
         _hud.Draw(batch, _world, screen, _time, levelName);
+        if (Session.Content.Ground is not null)
+        {
+            _groundHud.Draw(batch, _world, _camera, screen, _isVisible);
+            _groundHud.DrawBanner(batch, screen, Host.Ground, _world);
+        }
         if (_world.Outcome == WorldOutcome.Defeat) _hud.DrawDeath(batch, screen, _outcomeTime);
         if (_world.Outcome == WorldOutcome.Victory) _hud.DrawVictory(batch, screen, _world, _time, _levelIndex + 1 < _playlist.Count);
         if (_paused) DrawPause(batch, screen);

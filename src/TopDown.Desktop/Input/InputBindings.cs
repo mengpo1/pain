@@ -17,6 +17,8 @@ public enum GameAction
     Run,
     Reload,
     Heal,
+    /// <summary>One press of effort under the experimental ACTION-03 floor rules (get up, push back, force the blow).</summary>
+    Struggle,
     Pause,
     MenuUp,
     MenuDown,
@@ -81,6 +83,7 @@ public sealed class InputBindings
         [GameAction.Run] = ["LeftShift", "RightShift"],
         [GameAction.Reload] = ["R"],
         [GameAction.Heal] = ["H"],
+        [GameAction.Struggle] = ["Space", "Mouse:Left"],
         [GameAction.Pause] = ["Escape", "P"],
         [GameAction.MenuUp] = ["Up", "W", "Z"],
         [GameAction.MenuDown] = ["Down", "S"],

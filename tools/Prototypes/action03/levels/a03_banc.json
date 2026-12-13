@@ -1,0 +1,180 @@
+{
+ "id": "a03_banc",
+ "nameKey": "level.a03_banc.name",
+ "tileSize": 32,
+ "legend": {
+  "#": "wall_brick",
+  ".": "floor_wood",
+  ",": "floor_tile",
+  ":": "floor_concrete"
+ },
+ "map": [
+  "##########################",
+  "#........................#",
+  "#........................#",
+  "#........................#",
+  "#........................#",
+  "#........................#",
+  "#........................#",
+  "#........................#",
+  "#........................#",
+  "#........................#",
+  "#........................#",
+  "#........................#",
+  "#........................#",
+  "##########################"
+ ],
+ "player": {
+  "definition": "player",
+  "position": [
+   4,
+   6.5
+  ],
+  "facingDegrees": 0,
+  "weaponId": "none"
+ },
+ "actors": [
+  {
+   "id": "cible1",
+   "definition": "thug",
+   "position": [
+    10,
+    3
+   ],
+   "facingDegrees": 180,
+   "behavior": "dormant",
+   "weaponId": "none"
+  },
+  {
+   "id": "cible2",
+   "definition": "thug",
+   "position": [
+    10,
+    6
+   ],
+   "facingDegrees": 180,
+   "behavior": "dormant",
+   "weaponId": "none"
+  },
+  {
+   "id": "cible3",
+   "definition": "thug",
+   "position": [
+    10,
+    10
+   ],
+   "facingDegrees": 180,
+   "behavior": "dormant",
+   "weaponId": "none"
+  },
+  {
+   "id": "cible4",
+   "definition": "guard",
+   "position": [
+    15,
+    4
+   ],
+   "facingDegrees": 180,
+   "behavior": "dormant",
+   "weaponId": "none"
+  },
+  {
+   "id": "cible5",
+   "definition": "guard",
+   "position": [
+    15,
+    9
+   ],
+   "facingDegrees": 180,
+   "behavior": "dormant",
+   "weaponId": "none"
+  },
+  {
+   "id": "cible6",
+   "definition": "thug",
+   "position": [
+    19,
+    6.5
+   ],
+   "facingDegrees": 180,
+   "behavior": "dormant",
+   "weaponId": "none"
+  }
+ ],
+ "weapons": [
+  {
+   "definition": "a03_baton",
+   "position": [
+    5,
+    4
+   ],
+   "rotationDegrees": 0
+  },
+  {
+   "definition": "bat",
+   "position": [
+    3,
+    3
+   ],
+   "rotationDegrees": 30
+  },
+  {
+   "definition": "pipe",
+   "position": [
+    3,
+    5
+   ],
+   "rotationDegrees": -20
+  },
+  {
+   "definition": "pistol",
+   "position": [
+    5,
+    9
+   ],
+   "rotationDegrees": 0,
+   "ammo": 0
+  },
+  {
+   "definition": "pistol",
+   "position": [
+    3,
+    9
+   ],
+   "rotationDegrees": 0
+  },
+  {
+   "definition": "knife",
+   "position": [
+    3,
+    11
+   ],
+   "rotationDegrees": 45
+  },
+  {
+   "definition": "revolver",
+   "position": [
+    5,
+    11
+   ],
+   "rotationDegrees": 10,
+   "ammo": 0
+  }
+ ],
+ "objectives": [
+  {
+   "type": "reachZone",
+   "zone": "exit",
+   "textKey": "objective.reachExit"
+  }
+ ],
+ "zones": {
+  "exit": {
+   "x": 24,
+   "y": 12,
+   "width": 1,
+   "height": 1
+  }
+ },
+ "music": "music.action"
+}
