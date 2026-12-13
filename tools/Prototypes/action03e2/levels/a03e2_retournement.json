@@ -1,0 +1,72 @@
+{
+ "id": "a03e2_retournement",
+ "nameKey": "level.a03e2_retournement.name",
+ "tileSize": 32,
+ "legend": {
+  "#": "wall_brick",
+  ".": "floor_wood",
+  ",": "floor_tile",
+  ":": "floor_concrete"
+ },
+ "map": [
+  "##################",
+  "#................#",
+  "#................#",
+  "#................#",
+  "#................#",
+  "#................#",
+  "#................#",
+  "#................#",
+  "#................#",
+  "#................#",
+  "##################"
+ ],
+ "player": {
+  "definition": "player",
+  "position": [
+   5,
+   5
+  ],
+  "facingDegrees": 0,
+  "weaponId": "none"
+ },
+ "actors": [
+  {
+   "id": "premier",
+   "definition": "thug",
+   "position": [
+    13,
+    5
+   ],
+   "facingDegrees": 180,
+   "behavior": "guard",
+   "weaponId": "none"
+  }
+ ],
+ "weapons": [
+  {
+   "definition": "pipe",
+   "position": [
+    3,
+    8
+   ],
+   "rotationDegrees": 0
+  }
+ ],
+ "objectives": [
+  {
+   "type": "reachZone",
+   "zone": "exit",
+   "textKey": "objective.reachExit"
+  }
+ ],
+ "zones": {
+  "exit": {
+   "x": 16,
+   "y": 9,
+   "width": 1,
+   "height": 1
+  }
+ },
+ "music": "music.action"
+}

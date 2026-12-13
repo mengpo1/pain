@@ -48,6 +48,7 @@ static LaunchOptions ParseArguments(string[] args)
             case "--ground-preset": options.GroundPreset = Value(); break;
             case "--ground-prefer": options.GroundPrefer = Value(); break;
             case "--ground-duo": options.GroundDuo = Value(); break;
+            case "--ground-reversal": options.GroundReversal = Value(); break;
             case "--ground-rival": options.GroundRival = float.Parse(Value(), CultureInfo.InvariantCulture); break;
             case "--mash": options.Mash = float.Parse(Value(), CultureInfo.InvariantCulture); break;
             case "--passive": options.Autopilot = true; options.Passive = true; break;
@@ -85,6 +86,7 @@ static void PrintUsage() => Console.WriteLine("""
       --ground-prefer <p> ACTION-03 prototype pack: preferred execution position (lateral, mounted)
       --ground-duo <c>    ACTION-03/E1 pack: configuration a pair prefers (lateralPair, holdAndStrike, doubleHold)
       --ground-rival <s>  ACTION-03/E1 pack: the J test key acts by itself <s> seconds into each attempt
+      --ground-reversal <m> ACTION-03/E2 pack: reversal mode (off, contextual, explicit)
       --mash <rate>       with --autopilot: presses per second on the floor and in a struggle (default 7)
       --passive           autopilot that stands still and only presses on the floor (the victim's side)
       --frames <n>        quit after n frames (testing)

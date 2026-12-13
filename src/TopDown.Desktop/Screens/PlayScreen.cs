@@ -90,9 +90,11 @@ public sealed class PlayScreen : Screen
         {
             ground.PreferOverride = Host.Ground.Prefer;
             ground.PreferDuoOverride = Host.Ground.PreferDuo;
+            ground.ReversalOverride = Host.Ground.Reversal;
         }
 
         _rivalSent = false;
+        _cues.Reset();
         _groundHud.Clear();
         _effects.Clear();
         _gore.Clear();
@@ -277,10 +279,21 @@ public sealed class PlayScreen : Screen
         // another side floor it and finish it off (an AI attacked by a pair, in the scene that has one).
         if (Input.KeyPressed(Microsoft.Xna.Framework.Input.Keys.V) && _world.Ground is { Settings.Duo.Enabled: true } pairs)
         {
-            string[] order = TopDown.Core.Ground.DuoSettings.Known;
+            // ACTION-03/E2: only the configurations the settings allow (no double hold in E2).
+            string[] order = TopDown.Core.Ground.DuoSettings.Known.Where(pairs.Settings.Duo.IsAllowed).ToArray();
             int index = choice.PreferDuo is null ? -1 : Array.IndexOf(order, choice.PreferDuo);
             choice.PreferDuo = index + 1 < order.Length ? order[index + 1] : null;
             pairs.PreferDuoOverride = choice.PreferDuo;
+            return false;
+        }
+
+        // ACTION-03/E2: T goes through the reversal modes (settings' → off → contextual → explicit → settings').
+        if (Input.KeyPressed(Microsoft.Xna.Framework.Input.Keys.T) && _world.Ground is { Settings.Counters.Enabled: true } reversals)
+        {
+            string[] modes = TopDown.Core.Ground.ReversalSettings.Modes;
+            int index = choice.Reversal is null ? -1 : Array.IndexOf(modes, choice.Reversal);
+            choice.Reversal = index + 1 < modes.Length ? modes[index + 1] : null;
+            reversals.ReversalOverride = choice.Reversal;
             return false;
         }
 
@@ -454,9 +467,19 @@ public sealed class PlayScreen : Screen
                 Flash(formed.Assistant);
                 break;
             case CounterAttack counter:
-                Audio.Play(counter.Kind == TopDown.Core.Ground.CounterSettings.SecondName ? Sounds.Bounce : Sounds.Impact, counter.Target.Position);
+                // ACTION-03/E2: a cue of ground.json's "feedback" replaces the E1 sound (audio only, never a noise the AI hears).
+                if (!PlayCue($"counter.{counter.Kind}", counter.Target.Position, recover: false))
+                    Audio.Play(counter.Kind == TopDown.Core.Ground.CounterSettings.SecondName ? Sounds.Bounce : Sounds.Impact, counter.Target.Position);
                 _effects.Smoke(WorldRenderer.ToXna(counter.Target.Position), colors.Fx * 0.3f, counter.Kind == TopDown.Core.Ground.CounterSettings.SecondName ? 1 : 3);
                 if (counter.Defender.IsPlayer) _camera.Shake(0.35f);
+                break;
+            case CounterRecovered recovered:
+                PlayCue($"counter.{recovered.Kind}", recovered.Actor.Position, recover: true);
+                break;
+            case Reversed reversed:
+                _effects.Smoke(WorldRenderer.ToXna(reversed.NewDefender.Position), colors.Fx * 0.3f, 2);
+                Flash(reversed.NewAttacker);
+                if (reversed.NewAttacker.IsPlayer || reversed.NewDefender.IsPlayer) _camera.Shake(0.4f);
                 break;
             case GetUpPress { Counted: true } press:
                 Audio.Play(Sounds.Footstep, press.Actor.Position, volume: 0.6f);
@@ -563,6 +586,22 @@ public sealed class PlayScreen : Screen
     private const float BackdropStrobeRate = 30f;
 
     private void Flash(Actor actor) => _flashUntil[actor] = _time + Feel.HitFlash;
+
+    /// <summary>ACTION-03/E2: sound variants of the floor feedback cues, without immediate repetition.</summary>
+    private readonly TopDown.Core.Presentation.CuePicker _cues = new();
+
+    /// <summary>
+    /// ACTION-03/E2: plays a feedback cue of ground.json at the event (impact and voice) or at its end (recovery), once.
+    /// False when the settings have no such cue (the caller keeps the E1 sound). Audio only: no noise of the simulation.
+    /// </summary>
+    private bool PlayCue(string cue, NVector2 position, bool recover)
+    {
+        if (_world.Ground is not { } ground || !ground.Settings.Feedback.TryGetValue(cue, out TopDown.Core.Ground.FeedbackCueSettings? settings)) return false;
+        // A cue without any sound (preset "e1", "coup-bas-son-e1") leaves the E1 sound.
+        if ((recover ? settings.Recover.Count : settings.Impact.Count + settings.Voice.Count) == 0) return false;
+        foreach (string id in _cues.Pick(cue, settings, recover, _world.Time)) Audio.Play(id, position, volume: settings.Volume, pitchVariation: 0.04f);
+        return true;
+    }
 
     private float FlashAmount(Actor actor) =>
         Feel.HitFlash > 0f && _flashUntil.TryGetValue(actor, out float until) ? Math.Clamp((until - _time) / Feel.HitFlash, 0f, 1f) : 0f;

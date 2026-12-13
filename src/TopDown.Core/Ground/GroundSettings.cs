@@ -56,6 +56,12 @@ public sealed class GroundSettings
     /// </summary>
     public Dictionary<string, List<string>> Animations { get; set; } = new();
 
+    /// <summary>
+    /// ACTION-03/E2: audio feedback of floor events, by logical cue ("counter.kneel"): sound ids of the variants, played
+    /// by the presentation only. Never a noise of the simulation (the AI does not hear it). Empty: the E1 sounds.
+    /// </summary>
+    public Dictionary<string, FeedbackCueSettings> Feedback { get; set; } = new();
+
     public const string Lateral = "lateral";
     public const string LateralHold = "lateralHold";
     public const string Mounted = "mounted";
@@ -295,11 +301,18 @@ public sealed class CounterSettings
     /// <summary>The other attacker of a pair, when the defender breaks free: shoved off balance for a while.</summary>
     public SecondCounterSettings Second { get; set; } = new();
 
+    /// <summary>
+    /// ACTION-03/E2: the defender of a duel rolls its attacker over and takes its place astride. Off by default
+    /// (<see cref="ReversalSettings.Mode"/> "off"): the counters above, as in E1.
+    /// </summary>
+    public ReversalSettings Reversal { get; set; } = new();
+
     public const string KneelName = "kneel";
     public const string ProjectionName = "projection";
     public const string PushName = "push";
     public const string LegName = "leg";
     public const string SecondName = "second";
+    public const string ReversalName = "reversal";
     public static readonly string[] Known = [KneelName, ProjectionName, PushName];
 }
 
@@ -313,6 +326,12 @@ public sealed class KneelCounterSettings
 
     /// <summary>Short shove away from the defender (units/s).</summary>
     public float PushSpeed { get; set; } = 120f;
+
+    /// <summary>
+    /// ACTION-03/E2: last seconds of <see cref="Seconds"/> shown as getting back up (pose key "counter.kneel.recover",
+    /// recovery sound). Presentation only: the time on its knees does not change. 0 = no recovery phase (E1).
+    /// </summary>
+    public float RecoverSeconds { get; set; }
 }
 
 public sealed class ProjectionCounterSettings
@@ -399,6 +418,84 @@ public sealed class DuoSettings
     public const string HoldAndStrike = "holdAndStrike";
     public const string DoubleHold = "doubleHold";
     public static readonly string[] Known = [LateralPair, HoldAndStrike, DoubleHold];
+
+    /// <summary>
+    /// ACTION-03/E2: the configurations that may be used at all. One that is not listed is skipped wherever it comes
+    /// from (<see cref="Configurations"/>, <see cref="Prefer"/>, <see cref="PreferByLevel"/>, a test key): the next
+    /// one is tried. Default: all known (E1).
+    /// </summary>
+    public List<string> Allowed { get; set; } = [.. Known];
+
+    public bool IsAllowed(string configuration) => Allowed.Contains(configuration);
+}
+
+/// <summary>
+/// ACTION-03/E2: the defender of a conscious duel who wins against an attacker astride it may roll it over and take its
+/// place: roles and anchors swap, a new struggle starts (no death without it). When it cannot (pair, third party
+/// near, weapon, anatomy, wound, no room, a chain of reversals too long), the E1 counter applies.
+/// </summary>
+public sealed class ReversalSettings
+{
+    /// <summary>"off" (E1 counters), "contextual" (whenever possible) or "explicit" (only when the defender asked for it).</summary>
+    public string Mode { get; set; } = Off;
+
+    /// <summary>Mode in one level (level id → mode), before <see cref="Mode"/>: test scenes.</summary>
+    public Dictionary<string, string> ModeByLevel { get; set; } = new();
+
+    /// <summary>Positions of the attacker it can be done from (astride by default).</summary>
+    public List<string> Positions { get; set; } = [GroundSettings.Mounted];
+
+    /// <summary>Anatomies of both characters (a dog is not rolled over, it does not roll a person over).</summary>
+    public List<string> Anatomies { get; set; } = ["human"];
+
+    /// <summary>Gauge of the new struggle (attacker's net advantage: start / step presses). 0 = the start of the new position.</summary>
+    public float Start { get; set; }
+
+    /// <summary>"explicit" mode: chance (0..1) that an AI asks for it, drawn when its struggle begins.</summary>
+    public float AiChance { get; set; } = 1f;
+
+    /// <summary>
+    /// Successive reversals between the same two characters, each less than <see cref="ChainWindow"/> s after the
+    /// previous one, beyond which the next win gives the E1 counter instead: no endless see-saw. 0 = no limit.
+    /// </summary>
+    public int MaxChain { get; set; } = 2;
+
+    public float ChainWindow { get; set; } = 10f;
+
+    /// <summary>
+    /// Free distance (units) needed beside the body to roll over, towards the attacker's side or the other one; less on
+    /// both sides (a corridor, a corner): no reversal, the E1 counter.
+    /// </summary>
+    public float Room { get; set; } = 24f;
+
+    /// <summary>A hostile of the defender standing and free within this gap (units): no reversal, the E1 counter.</summary>
+    public float ThirdPartyRange { get; set; } = 48f;
+
+    /// <summary>Seconds after a reversal during which the new attacker's let-go input is ignored (it was the defender's key).</summary>
+    public float LetGoGuard { get; set; } = 0.4f;
+
+    public const string Off = "off";
+    public const string Contextual = "contextual";
+    public const string Explicit = "explicit";
+    public static readonly string[] Modes = [Off, Contextual, Explicit];
+}
+
+/// <summary>ACTION-03/E2: sound variants of one feedback cue, and how often it may sound.</summary>
+public sealed class FeedbackCueSettings
+{
+    /// <summary>The hit itself, at the event.</summary>
+    public List<string> Impact { get; set; } = new();
+
+    /// <summary>The reaction of the one who undergoes it (a pained voice), at the event too.</summary>
+    public List<string> Voice { get; set; } = new();
+
+    /// <summary>When it gets back up (end of the effect).</summary>
+    public List<string> Recover { get; set; } = new();
+
+    /// <summary>The same cue does not sound again sooner than this (s), wherever it happens: no intrusive repetition.</summary>
+    public float MinInterval { get; set; } = 0.6f;
+
+    public float Volume { get; set; } = 1f;
 }
 
 /// <summary>The settings of <c>ground.json</c> and one full set per entry of its <c>presets</c> object.</summary>

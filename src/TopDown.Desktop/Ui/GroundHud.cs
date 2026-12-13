@@ -22,6 +22,9 @@ public sealed class GroundChoice
 
     /// <summary>ACTION-03/E1: configuration of a pair preferred ("lateralPair"…), or null to leave the settings decide.</summary>
     public string? PreferDuo { get; set; }
+
+    /// <summary>ACTION-03/E2: reversal mode ("off", "contextual", "explicit"), or null to leave the settings decide.</summary>
+    public string? Reversal { get; set; }
 }
 
 /// <summary>
@@ -76,6 +79,10 @@ public sealed class GroundHud
             string duo = choice.PreferDuo is { } d ? Tx($"ground.duo.{d}", d) : Tx("ground.banner.any", "any");
             text += $"   {Tx("ground.banner.duo", "pair")}: {duo} [V]";
         }
+
+        // ACTION-03/E2: the reversal mode in force, when the settings know reversals.
+        if (world.Ground is { } floor && (floor.Settings.Counters.Reversal.ModeByLevel.Count > 0 || floor.Settings.Counters.Reversal.Mode != ReversalSettings.Off || choice.Reversal is not null))
+            text += $"   {Tx("ground.banner.reversal", "reversal")}: {Tx($"ground.reversal.{floor.ReversalMode}", floor.ReversalMode)} [T]";
         _ui.Text(batch, text, new Vector2(screen.Width * 0.5f, 8f * S), 14f, C.Text * 0.8f, Align.Center, 1f);
     }
 
@@ -120,6 +127,13 @@ public sealed class GroundHud
             if (attacks && ground.Settings.Struggle.LetGo == LetGoInput.Throw)
                 _ui.Text(batch, $"[{_hud.KeyLabel(GameAction.PickupThrow)}] {Tx("ground.struggle.letGo", "let go")}", new Vector2(center.X, y + 16f * S), 14f, C.Text * 0.7f, Align.Center, 1f);
             Rhythm(batch, new Vector2(center.X, y), self);
+            // ACTION-03/E2, explicit reversal: whether the player asks for it, and the key that toggles it.
+            if (!attacks && ground.ReversalMode == ReversalSettings.Explicit && self is not null)
+            {
+                string answer = self.ReversalIntent ? Tx("ground.reversal.yes", "YES") : Tx("ground.reversal.no", "no");
+                _ui.Text(batch, $"[{_hud.KeyLabel(GameAction.PickupThrow)}] {Tx("ground.reversal.ask", "roll over")}: {answer}",
+                    new Vector2(center.X, y + 16f * S), 14f, self.ReversalIntent ? C.Accent : C.Text * 0.7f, Align.Center, 1f);
+            }
         }
         else if (self is not null && player.State == ActorState.BeingExecuted && !player.IsWounded)
         {

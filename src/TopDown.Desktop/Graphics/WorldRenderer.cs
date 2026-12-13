@@ -746,7 +746,10 @@ public sealed class WorldRenderer
         if (actor.State == ActorState.Stunned && actor.Ground is { Counter: CounterSettings.KneelName } kneel && kneel.UnderCounter(world.Time)
             && !HasMappedAnimation(world, actor))
         {
-            DrawKneeling(batch, actor, world.Time - kneel.CounterAt, position, facing, flatColor, time);
+            // ACTION-03/E2: the last moments (counters.kneel.recoverSeconds) show it getting back up.
+            float recover = world.Ground?.Settings.Counters.Kneel.RecoverSeconds ?? 0f;
+            float rising = recover > 0f ? Math.Clamp((world.Time - kneel.CounterAt - (kneel.CounterSeconds - recover)) / recover, 0f, 1f) : 0f;
+            DrawKneeling(batch, actor, world.Time - kneel.CounterAt, position, facing, flatColor, time, rising, hands: recover > 0f);
             return;
         }
 
@@ -876,16 +879,32 @@ public sealed class WorldRenderer
     /// <summary>
     /// Placeholder of the pain pose (ACTION-03/E1): on its knees, bent forward, rocking, then straightening up as the
     /// time runs out. Stylised, nothing graphic. Replaced by an animation under the "counter.kneel" keys of ground.json.
+    /// ACTION-03/E2 (<paramref name="hands"/>): both hands held at the crotch while it lasts, and a recovery phase
+    /// (<paramref name="rising"/> from 0 to 1) where it straightens up, stops rocking and lowers its hands.
     /// </summary>
-    private void DrawKneeling(SpriteBatch batch, Actor actor, float since, Vector2 position, float facing, Color? flatColor, float time)
+    private void DrawKneeling(SpriteBatch batch, Actor actor, float since, Vector2 position, float facing, Color? flatColor, float time,
+        float rising = 0f, bool hands = false)
     {
         ActorSprites sprites = actor.Definition.Sprites;
-        float drop = Smooth(since / 0.18f);
+        float drop = Smooth(since / 0.18f) * (1f - Smooth(rising));
         Vector2 forward = new(MathF.Cos(facing), MathF.Sin(facing));
-        float rock = MathF.Sin(time * 6f) * 0.07f;
+        Vector2 right = new(-forward.Y, forward.X);
+        float rock = MathF.Sin(time * 6f) * 0.07f * (1f - rising);
         SpriteFrame body = _assets.Sprite(sprites.Mount ?? sprites.Body, time);
-        batch.Draw(body.Texture, position + forward * (2f * drop), body.Source, flatColor ?? ActorTint(actor), facing + rock,
+        Color tint = flatColor ?? ActorTint(actor);
+        batch.Draw(body.Texture, position + forward * (2f * drop), body.Source, tint, facing + rock,
             body.Origin, 1f - 0.1f * drop, SpriteEffects.None, 0f);
+        if (!hands) return;
+        // Two fists pressed together low in front of the body (the crotch, seen from above), spreading back to the sides as it rises.
+        float spread = 1.6f + 3.4f * Smooth(rising);
+        float reach = (3.5f - 1.5f * Smooth(rising)) + 2f * drop;
+        Color fist = flatColor ?? Color.Lerp(tint, Color.Black, 0.35f);
+        Vector2 squeeze = forward * (MathF.Sin(time * 11f) * 0.35f * (1f - rising));
+        foreach (int side in new[] { -1, 1 })
+        {
+            Vector2 at = position + forward * reach + right * (side * spread) + squeeze;
+            batch.Draw(_assets.Pixel, at, null, fist, facing, new Vector2(0.5f), new Vector2(2.6f, 2.2f), SpriteEffects.None, 0f);
+        }
     }
 
     /// <summary>Sprite and offsets of an executioner's body, from the timing of its blows.</summary>

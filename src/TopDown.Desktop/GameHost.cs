@@ -36,6 +36,9 @@ public sealed class LaunchOptions
     /// <summary>ACTION-03/E1: configuration a pair prefers (lateralPair, holdAndStrike, doubleHold).</summary>
     public string? GroundDuo { get; set; }
 
+    /// <summary>ACTION-03/E2: reversal mode (off, contextual, explicit) instead of the settings'.</summary>
+    public string? GroundReversal { get; set; }
+
     /// <summary>ACTION-03/E1: seconds into each attempt at which the J test key is pressed by itself (captures).</summary>
     public float? GroundRival { get; set; }
 
@@ -143,6 +146,7 @@ public sealed class GameHost : Game
         Ground.Preset = _options.GroundPreset;
         Ground.Prefer = _options.GroundPrefer;
         Ground.PreferDuo = _options.GroundDuo;
+        Ground.Reversal = _options.GroundReversal;
         ApplyGroundChoice();
         UpdateTitle();
         OnResize();

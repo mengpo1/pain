@@ -104,6 +104,35 @@ internal static class ContentValidator
             if (!TopDown.Core.Ground.DuoSettings.Known.Contains(configuration)) d.Error(source, $"'duo.preferByLevel.{level}': unknown configuration '{configuration}'.");
             if (!levels.Contains(level)) d.Warning(source, $"'duo.preferByLevel.{level}': no such level.");
         }
+        // ACTION-03/E2: allowed configurations, reversal, feedback cues, recovery phase.
+        foreach (string name in duo.Allowed.Where(n => !TopDown.Core.Ground.DuoSettings.Known.Contains(n)))
+            d.Error(source, $"'duo.allowed': unknown configuration '{name}'. Known: {string.Join(", ", TopDown.Core.Ground.DuoSettings.Known)}.");
+        if (duo.Enabled && duo.Allowed.Count == 0) d.Warning(source, "'duo.allowed' is empty: no pair can form (use 'duo.enabled': false).");
+        if (counters.Kneel.RecoverSeconds < 0f || counters.Kneel.RecoverSeconds > counters.Kneel.Seconds)
+            d.Error(source, "'counters.kneel.recoverSeconds' must be between 0 and 'counters.kneel.seconds'.");
+        var reversal = counters.Reversal;
+        string modes = string.Join(", ", TopDown.Core.Ground.ReversalSettings.Modes);
+        if (!TopDown.Core.Ground.ReversalSettings.Modes.Contains(reversal.Mode)) d.Error(source, $"'counters.reversal.mode': unknown mode '{reversal.Mode}'. Known: {modes}.");
+        foreach ((string level, string mode) in reversal.ModeByLevel)
+        {
+            if (!TopDown.Core.Ground.ReversalSettings.Modes.Contains(mode)) d.Error(source, $"'counters.reversal.modeByLevel.{level}': unknown mode '{mode}'. Known: {modes}.");
+            if (!levels.Contains(level)) d.Warning(source, $"'counters.reversal.modeByLevel.{level}': no such level.");
+        }
+
+        bool reversals = reversal.Mode != TopDown.Core.Ground.ReversalSettings.Off || reversal.ModeByLevel.Count > 0;
+        foreach (string position in reversal.Positions.Where(p => reversals && !ground.Positions.ContainsKey(p)))
+            d.Error(source, $"'counters.reversal.positions': no position '{position}' in 'positions'.");
+        if (reversal.Start is < 0f or >= 1f) d.Error(source, "'counters.reversal.start' must be 0 (the position's start) or between 0 and 1, 1 excluded.");
+        if (reversal.AiChance is < 0f or > 1f) d.Error(source, "'counters.reversal.aiChance' must be between 0 and 1.");
+        if (reversal.MaxChain < 0 || reversal.ChainWindow < 0f || reversal.ThirdPartyRange < 0f || reversal.LetGoGuard < 0f || reversal.Room < 0f)
+            d.Error(source, "'counters.reversal': 'maxChain', 'chainWindow', 'thirdPartyRange', 'letGoGuard' and 'room' must be 0 or more.");
+        foreach ((string cue, var feedback) in ground.Feedback)
+        {
+            if (!KnownFeedbackCues.Contains(cue)) d.Error(source, $"'feedback.{cue}': unknown cue. Known: {string.Join(", ", KnownFeedbackCues)}.");
+            if (feedback.MinInterval < 0f || feedback.Volume is < 0f or > 1f) d.Error(source, $"'feedback.{cue}': 'minInterval' must be 0 or more and 'volume' between 0 and 1.");
+            if (feedback.Impact.Concat(feedback.Voice).Concat(feedback.Recover).Any(string.IsNullOrWhiteSpace)) d.Error(source, $"'feedback.{cue}': empty sound id.");
+        }
+
         foreach ((string role, List<string> keys) in ground.Animations)
         {
             if (!KnownPoseRoles.Contains(role)) d.Error(source, $"'animations.{role}': unknown role. Known: {string.Join(", ", KnownPoseRoles)}.");
@@ -122,7 +151,19 @@ internal static class ContentValidator
 
     /// <summary>Roles the ACTION-03/E1 floor rules give pose keys to (see GroundSystem.PoseKeys).</summary>
     private static readonly string[] KnownPoseRoles =
-        ["duo.holder", "duo.striker", "struggle.attacker", "struggle.defender", "counter.kneel", "counter.projection", "counter.leg", "counter.second", "counter.push"];
+        ["duo.holder", "duo.striker", "struggle.attacker", "struggle.defender", "counter.kneel", "counter.projection", "counter.leg", "counter.second", "counter.push",
+         TopDown.Core.Ground.GroundSystem.RecoverKey, "counter.reversal"];
+
+    /// <summary>Feedback cues the ACTION-03/E2 presentation plays (see PlayScreen): one per counter-attack.</summary>
+    internal static readonly string[] KnownFeedbackCues =
+        ["counter.kneel", "counter.projection", "counter.leg", "counter.second", "counter.push", "counter.reversal"];
+
+    /// <summary>ACTION-03/E2: every sound a feedback cue names exists in the assets.</summary>
+    private static void ValidateFeedback(TopDown.Core.Ground.GroundSettings ground, AssetCatalog assets, DiagnosticList d, string source)
+    {
+        foreach ((string cue, var feedback) in ground.Feedback)
+            Sound(assets, d, $"{source} (feedback.{cue})", [.. feedback.Impact, .. feedback.Voice, .. feedback.Recover]);
+    }
 
     public static void Validate(ContentDatabase content)
     {
@@ -135,6 +176,7 @@ internal static class ContentValidator
         if (content.Ground is { } ground)
         {
             ValidateGround(ground.Settings, defs, d, ContentLoader.GroundFile, content.Levels.Keys);
+            ValidateFeedback(ground.Settings, assets, d, ContentLoader.GroundFile);
             foreach ((string name, var preset) in ground.Presets) ValidateGround(preset, defs, d, $"{ContentLoader.GroundFile} (preset {name})", content.Levels.Keys);
         }
 

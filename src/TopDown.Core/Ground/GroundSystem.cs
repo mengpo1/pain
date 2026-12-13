@@ -52,6 +52,20 @@ public sealed class GroundSystem
     /// </summary>
     public string? PreferDuoOverride { get; set; }
 
+    /// <summary>ACTION-03/E2: reversal mode from now on instead of the settings' (null = the settings'). For test sessions.</summary>
+    public string? ReversalOverride { get; set; }
+
+    /// <summary>ACTION-03/E2: reversal mode in force here: the override, the level's, then the settings'.</summary>
+    public string ReversalMode
+    {
+        get
+        {
+            ReversalSettings reversal = Settings.Counters.Reversal;
+            string mode = ReversalOverride ?? (reversal.ModeByLevel.TryGetValue(_world.Level.Id, out string? scene) ? scene : reversal.Mode);
+            return Settings.Counters.Enabled && ReversalSettings.Modes.Contains(mode) ? mode : ReversalSettings.Off;
+        }
+    }
+
     /// <summary>The pair this character belongs to, as attacker or as victim.</summary>
     public Duo? DuoOf(Actor actor)
     {
@@ -241,7 +255,8 @@ public sealed class GroundSystem
     /// <summary>
     /// The player's presses for this step. Returns true when they belong to the floor rules: the same
     /// key must then not also attack or interact (it is shared with those actions by default).
-    /// <paramref name="letGo"/>: the player just released a struggle on purpose.
+    /// <paramref name="letGo"/>: the player just released a struggle on purpose, or (E2) used the throw key to ask for a
+    /// reversal: either way that key press must not also pick up or throw.
     /// </summary>
     internal bool TakePlayerInput(Actor player, in PlayerCommands commands, out bool letGo)
     {
@@ -260,6 +275,8 @@ public sealed class GroundSystem
                 LetGoInput.Move => moving && struggle.MoveReleased,
                 _ => false,
             };
+            // ACTION-03/E2: just after a reversal, the key the defender was using does not let go of the new victim.
+            if (letGo && _world.Time < state.LetGoGuardUntil) letGo = false;
             if (letGo)
             {
                 LetGo(struggle, player);
@@ -285,6 +302,12 @@ public sealed class GroundSystem
         if (onFloor)
         {
             if (commands.StrugglePressed) state.Pending = true;
+            // ACTION-03/E2, explicit reversal: the throw key (free while held down) asks for it, or no longer.
+            if (player.State == ActorState.BeingExecuted && commands.PickupOrThrowPressed && ReversalMode == ReversalSettings.Explicit)
+            {
+                state.ReversalIntent = !state.ReversalIntent;
+                letGo = true;
+            }
             _playerSwallowUntil = _world.Time + Settings.Presses.SwallowAfter;
             return true;
         }
@@ -336,6 +359,17 @@ public sealed class GroundSystem
             Floor(actor, GroundSettings.ReleaseCause, 0f, ReleaseEffort);
         state = actor.Ground;
         if (state is null) return;
+
+        // ACTION-03/E2: the end of a counter-attack's effect is announced once (recovery sound and pose).
+        if (state.Counter is { } counter && !state.CounterEndSent && counter != CounterSettings.ReversalName
+            && !float.IsInfinity(state.CounterSeconds) && _world.Time - state.CounterAt >= state.CounterSeconds - TimerTolerance)
+        {
+            state.CounterEndSent = true;
+            _world.AddEvent(new CounterRecovered(actor, counter));
+        }
+
+        if (actor.State != ActorState.BeingExecuted) state.ReversalIntent = false;
+        if (actor.State != ActorState.Executing) state.FromReversal = false;
 
         bool down = actor.State is ActorState.KnockedDown or ActorState.BeingExecuted;
         if (!down)
@@ -426,6 +460,14 @@ public sealed class GroundSystem
             string position = PositionOf(attacker.ExecutionAnimation);
             bool pair = DuoOf(victim) is not null;
             float start = Math.Clamp(pair ? Settings.Duo.Start : Settings.Position(position).Start, 0.01f, 0.99f);
+            // ACTION-03/E2: the struggle that follows a reversal starts at the reversal's gauge, if set.
+            GroundState attackerState = StateOf(attacker);
+            if (attackerState.FromReversal && !pair && Settings.Counters.Reversal.Start > 0f)
+                start = Math.Clamp(Settings.Counters.Reversal.Start, 0.01f, 0.99f);
+            attackerState.FromReversal = false;
+            // ACTION-03/E2, explicit reversal: an AI defender decides now whether it will ask for it (the player toggles).
+            if (!victim.IsPlayer && !pair && ReversalMode == ReversalSettings.Explicit)
+                StateOf(victim).ReversalIntent = _random.NextDouble() < Settings.Counters.Reversal.AiChance;
             // Blows already landed while the victim was out count as ground gained.
             float done = Math.Clamp(attacker.ExecutionStrikesDone / (float)Math.Max(1, attacker.ExecutionStrikesNeeded), 0f, 1f);
             float gauge = MathF.Min(0.99f, start + (1f - start) * done);
@@ -516,7 +558,8 @@ public sealed class GroundSystem
         WeaponDefinition weapon = _world.Combat.CurrentWeapon(joiner);
         ExecutionAnimation strike = StrikeAnimation(weapon);
         int side = leader.ExecutionSide, opposite = -leader.ExecutionSide;
-        foreach (string configuration in order.Distinct())
+        // ACTION-03/E2: a configuration that is not allowed is skipped wherever it comes from.
+        foreach (string configuration in order.Distinct().Where(duo.IsAllowed))
         {
             switch (configuration)
             {
@@ -665,8 +708,27 @@ public sealed class GroundSystem
         else if (actor.State == ActorState.BeingExecuted && StruggleOf(actor) is not null)
             key = "struggle.defender";
         else if (actor.Ground is { } state && state.UnderCounter(_world.Time) && state.Counter is { } counter)
+        {
             key = $"counter.{counter}";
+            // ACTION-03/E2: the last moments on its knees show it getting back up, if the settings map that pose.
+            float recover = Settings.Counters.Kneel.RecoverSeconds;
+            if (counter == CounterSettings.KneelName && recover > 0f && _world.Time - state.CounterAt >= state.CounterSeconds - recover
+                && Settings.Animations.ContainsKey(RecoverKey))
+                key = RecoverKey;
+        }
+
         return key is not null && Settings.Animations.TryGetValue(key, out List<string>? keys) && keys.Count > 0 ? keys : null;
+    }
+
+    /// <summary>Pose key of the end of the kneeling counter (ACTION-03/E2).</summary>
+    public const string RecoverKey = "counter.kneel.recover";
+
+    /// <summary>ACTION-03/E2: in the recovery phase of the kneeling counter (presentation: pose and sound).</summary>
+    public bool Recovering(Actor actor)
+    {
+        float recover = Settings.Counters.Kneel.RecoverSeconds;
+        return recover > 0f && actor.Ground is { Counter: CounterSettings.KneelName } state && state.UnderCounter(_world.Time)
+            && _world.Time - state.CounterAt >= state.CounterSeconds - recover;
     }
 
     /// <summary>The AI presses at its own rate, after its reaction time, like a person would.</summary>
@@ -872,6 +934,8 @@ public sealed class GroundSystem
         Actor attacker = struggle.Attacker, defender = struggle.Defender;
         Actor? assistant = struggle.Assistant;
         Duo? duo = DuoOf(defender);
+        // ACTION-03/E2: a duel won against an attacker astride may end in a reversal instead of a counter.
+        if (WantsReversal(defender) && TryReverse(struggle)) return;
         _struggles.Remove(struggle);
 
         // The one in contact takes the counter: the holder of a pair, else the leader.
@@ -971,6 +1035,7 @@ public sealed class GroundSystem
         state.Counter = kind;
         state.CounterAt = _world.Time;
         state.CounterSeconds = seconds;
+        state.CounterEndSent = false;
         _world.AddEvent(new CounterAttack(defender, target, kind));
     }
 
@@ -1027,6 +1092,148 @@ public sealed class GroundSystem
 
         state.ConsciousFor = Settings.GetUp.Delay;
     }
+
+    // --- ACTION-03/E2: rolling the attacker over ---
+
+    /// <summary>The defender wants a reversal if it wins: always in "contextual" mode, on its own request in "explicit".</summary>
+    public bool WantsReversal(Actor defender) => ReversalMode switch
+    {
+        ReversalSettings.Contextual => true,
+        ReversalSettings.Explicit => StateOf(defender).ReversalIntent,
+        _ => false,
+    };
+
+    /// <summary>Reasons a wanted reversal falls back to the E1 counter (<see cref="ReversalDeclined"/>).</summary>
+    public const string BlockPair = "pair", BlockPosition = "position", BlockAnatomy = "anatomy", BlockWound = "wound",
+        BlockUnconscious = "unconscious", BlockWeapon = "weapon", BlockThirdParty = "thirdParty", BlockRoom = "room", BlockChain = "chain";
+
+    /// <summary>
+    /// Why this defender could not roll this attacker over now, or null if it could: a duel only (no pair), from a
+    /// listed position, both of a listed anatomy and the attacker not immune to falls, the defender neither wounded nor
+    /// knocked out, a weapon that can be used astride, no free hostile near, room for the new places, and the chain of
+    /// reversals between the two not too long. Same rules for the player and the AI.
+    /// Room: the place astride is free and there is <see cref="ReversalSettings.Room"/> beside the body on one side.
+    /// </summary>
+    public string? ReversalBlock(Struggle struggle)
+    {
+        ReversalSettings reversal = Settings.Counters.Reversal;
+        Actor attacker = struggle.Attacker, defender = struggle.Defender;
+        if (struggle.Assistant is not null || DuoOf(defender) is not null) return BlockPair;
+        if (!reversal.Positions.Contains(struggle.Position)) return BlockPosition;
+        if (!reversal.Anatomies.Contains(attacker.Definition.Anatomy) || !reversal.Anatomies.Contains(defender.Definition.Anatomy)
+            || attacker.Definition.KnockdownImmune) return BlockAnatomy;
+        if (defender.IsWounded || attacker.IsWounded) return BlockWound;
+        if (!StateOf(defender).Conscious) return BlockUnconscious;
+        if (_world.Combat.AstrideAnimations(defender, attacker).Count == 0) return BlockWeapon;
+        foreach (Actor other in _world.Actors)
+        {
+            if (other == attacker || other == defender || !other.IsAlive || other.IsDown || !other.IsHostileTo(defender)) continue;
+            float gap = Vector2.Distance(other.Position, defender.Position) - other.Radius - defender.Radius;
+            if (gap <= reversal.ThirdPartyRange) return BlockThirdParty;
+        }
+
+        // The old attacker lies where the defender lay; the defender takes the place astride, which must be reachable.
+        ExecutionAnimation animation = _world.Combat.AstrideAnimations(defender, attacker)[0];
+        Vector2 place = ExecutionPose.For(defender, defender, animation, attacker.ExecutionSide).Position;
+        // Rolling over needs room beside the body, towards the attacker's side or the other one.
+        Vector2 right = Geo.Perpendicular(Geo.FromAngle(defender.Facing));
+        bool Rolls(int side) => _world.Physics.CanWalkStraight(defender.Position, defender.Position + right * (side * reversal.Room), defender.Radius * 0.75f);
+        if (!Free(defender, defender, place) || !_world.Physics.CanWalkStraight(defender.Position, attacker.Position, attacker.Radius * 0.75f)
+            || (!Rolls(attacker.ExecutionSide) && !Rolls(-attacker.ExecutionSide)))
+            return BlockRoom;
+        if (reversal.MaxChain > 0 && ChainOf(defender, attacker) > reversal.MaxChain) return BlockChain;
+        return null;
+    }
+
+    /// <summary>Rank of a reversal of <paramref name="attacker"/> by <paramref name="defender"/> now in their chain (1 = the first).</summary>
+    public int ChainOf(Actor defender, Actor attacker)
+    {
+        GroundState last = StateOf(attacker);
+        bool follows = last.ReversalPartner == defender && _world.Time - last.LastReversalAt <= Settings.Counters.Reversal.ChainWindow;
+        return follows ? last.ReversalChain + 1 : 1;
+    }
+
+    /// <summary>
+    /// Rolls the attacker over: it lies where the defender lay, conscious and on the floor (it drops its weapon by the
+    /// usual rule of a fall), and the defender comes up astride it at once; a new struggle starts there once the
+    /// defender is in place, at <see cref="ReversalSettings.Start"/>. False (nothing done) when it cannot.
+    /// </summary>
+    private bool TryReverse(Struggle struggle)
+    {
+        Actor attacker = struggle.Attacker, defender = struggle.Defender;
+        if (ReversalBlock(struggle) is { } reason)
+        {
+            _world.AddEvent(new ReversalDeclined(defender, attacker, reason));
+            return false;
+        }
+
+        int chain = ChainOf(defender, attacker);
+        ExecutionAnimation animation = _world.Combat.AstrideAnimations(defender, attacker)[0];
+        int side = attacker.ExecutionSide;
+        Vector2 floor = defender.Position, top = attacker.Position;
+        float facing = defender.Facing;
+        Vector2 away = PushDirection(attacker, defender);
+        _struggles.Remove(struggle);
+
+        attacker.EndExecution();
+        _forcedFall = 0f;
+        try
+        {
+            _world.Combat.ApplyHit(attacker, new Hit(0f, CounterCause, true, 0.01f, away, 0f, defender, HitMethod.Melee));
+        }
+        finally
+        {
+            _forcedFall = null;
+        }
+
+        if (attacker.State != ActorState.KnockedDown || defender.State != ActorState.KnockedDown)
+        {
+            // Something else got in the way (it cannot fall after all): the E1 counter on what is left.
+            _world.AddEvent(new ReversalDeclined(defender, attacker, BlockAnatomy));
+            if (attacker.State != ActorState.KnockedDown) Counter(attacker, defender, CounterSettings.PushName, away, struggle.Position);
+            Release(defender, Settings.GetUp.CreditAfterEscape, won: true);
+            _world.AddEvent(new StruggleEnded(attacker, defender, StruggleOutcome.DefenderBrokeFree, 0f));
+            return true;
+        }
+
+        // Anchors swap: the old attacker lies where the body was, the defender starts from where the attacker sat.
+        attacker.Position = floor;
+        attacker.Facing = facing;
+        attacker.Velocity = Vector2.Zero;
+        defender.Position = top;
+        defender.Velocity = Vector2.Zero;
+        if (!_world.Combat.BeginReversal(defender, attacker, animation, side))
+        {
+            Release(defender, Settings.GetUp.CreditAfterEscape, won: true);
+            _world.AddEvent(new StruggleEnded(attacker, defender, StruggleOutcome.DefenderBrokeFree, 0f));
+            return true;
+        }
+
+        GroundState winner = StateOf(defender), loser = StateOf(attacker);
+        // No press carries over from one role to the other: the next one counts in the new struggle only.
+        winner.Pending = winner.Held = loser.Pending = loser.Held = false;
+        winner.ReversalIntent = loser.ReversalIntent = false;
+        winner.FromReversal = true;
+        winner.ByEffort = false;
+        winner.Effort = 0f;
+        winner.LetGoGuardUntil = _world.Time + Settings.Counters.Reversal.LetGoGuard;
+        winner.ReversalPartner = attacker;
+        loser.ReversalPartner = defender;
+        winner.ReversalChain = loser.ReversalChain = chain;
+        winner.LastReversalAt = loser.LastReversalAt = _world.Time;
+        loser.Counter = CounterSettings.ReversalName;
+        loser.CounterAt = _world.Time;
+        loser.CounterSeconds = ReversalMarker;
+        loser.CounterEndSent = true;
+
+        _world.AddEvent(new CounterAttack(defender, attacker, CounterSettings.ReversalName));
+        _world.AddEvent(new Reversed(defender, attacker, chain));
+        _world.AddEvent(new StruggleEnded(attacker, defender, StruggleOutcome.DefenderReversed, 0f));
+        return true;
+    }
+
+    /// <summary>Seconds the "reversed" marker shows over the one rolled over (presentation only).</summary>
+    private const float ReversalMarker = 1.2f;
 
     /// <summary>Away from the body when standing beside it, to its side when sitting on it.</summary>
     private static Vector2 PushDirection(Actor attacker, Actor defender)

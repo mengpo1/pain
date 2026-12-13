@@ -1,0 +1,74 @@
+{
+ "id": "a03e2_tiers",
+ "nameKey": "level.a03e2_tiers.name",
+ "tileSize": 32,
+ "legend": {
+  "#": "wall_brick",
+  ".": "floor_wood",
+  ",": "floor_tile",
+  ":": "floor_concrete"
+ },
+ "map": [
+  "##################",
+  "#................#",
+  "#................#",
+  "#................#",
+  "#................#",
+  "#................#",
+  "#................#",
+  "#................#",
+  "#................#",
+  "#................#",
+  "##################"
+ ],
+ "player": {
+  "definition": "player",
+  "position": [
+   5,
+   5
+  ],
+  "facingDegrees": 0,
+  "weaponId": "none"
+ },
+ "actors": [
+  {
+   "id": "premier",
+   "definition": "thug",
+   "position": [
+    11,
+    5
+   ],
+   "facingDegrees": 180,
+   "behavior": "guard",
+   "weaponId": "none"
+  },
+  {
+   "id": "guetteur",
+   "definition": "thug",
+   "position": [
+    7,
+    7
+   ],
+   "facingDegrees": 270,
+   "behavior": "dormant",
+   "weaponId": "none"
+  }
+ ],
+ "weapons": [],
+ "objectives": [
+  {
+   "type": "reachZone",
+   "zone": "exit",
+   "textKey": "objective.reachExit"
+  }
+ ],
+ "zones": {
+  "exit": {
+   "x": 16,
+   "y": 9,
+   "width": 1,
+   "height": 1
+  }
+ },
+ "music": "music.action"
+}

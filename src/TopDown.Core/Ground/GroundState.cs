@@ -25,6 +25,8 @@ public enum StruggleOutcome
     AttackerLetGo,
     /// <summary>Something else ended it: the attacker was hit, a third party killed one of them…</summary>
     Interrupted,
+    /// <summary>ACTION-03/E2: the defender rolled the attacker over and took its place: a new struggle follows.</summary>
+    DefenderReversed,
 }
 
 /// <summary>
@@ -86,6 +88,26 @@ public sealed class GroundState
 
     /// <summary>The counter-attack still shows (its pose and its marker).</summary>
     public bool UnderCounter(float time) => Counter is not null && time - CounterAt < CounterSeconds;
+
+    /// <summary>ACTION-03/E2: the end of the current counter was announced (<see cref="CounterRecovered"/>).</summary>
+    internal bool CounterEndSent { get; set; }
+
+    /// <summary>
+    /// ACTION-03/E2, "explicit" reversal: this defender asks to roll its attacker over if it wins (the player's toggle,
+    /// the AI's draw when the struggle begins). Cleared when the struggle ends.
+    /// </summary>
+    public bool ReversalIntent { get; internal set; }
+
+    /// <summary>ACTION-03/E2: the last character this one reversed or was reversed by, when, and the length of the chain.</summary>
+    public Actor? ReversalPartner { get; internal set; }
+    public float LastReversalAt { get; internal set; } = float.NegativeInfinity;
+    public int ReversalChain { get; internal set; }
+
+    /// <summary>ACTION-03/E2: this character's execution comes from a reversal; its struggle starts at the reversal's gauge.</summary>
+    internal bool FromReversal { get; set; }
+
+    /// <summary>ACTION-03/E2: world time before which the let-go input of this attacker is ignored (just reversed).</summary>
+    internal float LetGoGuardUntil { get; set; } = float.NegativeInfinity;
 }
 
 /// <summary>ACTION-03/E1: what a member of a pair does on the body.</summary>

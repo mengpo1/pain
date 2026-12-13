@@ -150,3 +150,15 @@ public sealed record DuoBroken(Actor Remaining, Actor Left, Actor Victim) : Game
 
 /// <summary>A defender that won its struggle counter-attacked one attacker: "kneel", "projection", "leg", "second" or "push".</summary>
 public sealed record CounterAttack(Actor Defender, Actor Target, string Kind) : GameEvent;
+
+/// <summary>ACTION-03/E2: the effect of a counter-attack is over (the one on its knees gets back up).</summary>
+public sealed record CounterRecovered(Actor Actor, string Kind) : GameEvent;
+
+/// <summary>
+/// ACTION-03/E2: the defender of a duel rolled its attacker over and took its place astride; <paramref name="Chain"/>
+/// counts the successive reversals between the two (1 for the first).
+/// </summary>
+public sealed record Reversed(Actor NewAttacker, Actor NewDefender, int Chain) : GameEvent;
+
+/// <summary>ACTION-03/E2: a reversal was wanted but could not be done; the E1 counter applied. Reason: see GroundSystem.</summary>
+public sealed record ReversalDeclined(Actor Defender, Actor Attacker, string Reason) : GameEvent;

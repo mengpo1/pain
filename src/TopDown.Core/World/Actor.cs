@@ -499,6 +499,18 @@ public sealed class Actor
         StateTimer = Definition.GetUpDuration;
     }
 
+    /// <summary>
+    /// ACTION-03/E2: a defender that rolls its attacker over comes up astride it in the same movement: from the
+    /// floor straight to acting, without the usual getting-up time. Only from <see cref="ActorState.KnockedDown"/>.
+    /// </summary>
+    internal bool RollOver()
+    {
+        if (State != ActorState.KnockedDown || !IsAlive) return false;
+        SetState(ActorState.Active);
+        StateTimer = 0f;
+        return true;
+    }
+
     /// <summary>Shortest time on the floor after an interrupted execution.</summary>
     private const float MinimumDownTimeAfterRelease = 0.6f;
 

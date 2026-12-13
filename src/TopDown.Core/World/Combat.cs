@@ -741,6 +741,34 @@ public sealed class CombatSystem
         return true;
     }
 
+    /// <summary>
+    /// ACTION-03/E2: the astride execution animations this character's current weapon offers against this victim (no
+    /// shot): what a reversal can use. Empty: it cannot take the place astride.
+    /// </summary>
+    internal List<ExecutionAnimation> AstrideAnimations(Actor actor, Actor victim)
+    {
+        ExecutionDefinition execution = CurrentWeapon(actor).Execution;
+        ExecutionVariant? variant = execution.Against.GetValueOrDefault(victim.Definition.Anatomy);
+        List<ExecutionAnimation> listed = variant?.Animations is { Count: > 0 } list ? list : execution.Animations;
+        return listed.Where(a => a != ExecutionAnimation.Shoot && ExecutionPose.IsAstride(a)).ToList();
+    }
+
+    /// <summary>
+    /// ACTION-03/E2: a defender that rolled its attacker over (both on the floor now, the attacker conscious) comes up
+    /// astride it and finishes it off by the usual rules of its weapon: the floor rules make a struggle of it.
+    /// </summary>
+    internal bool BeginReversal(Actor actor, Actor victim, ExecutionAnimation animation, int side)
+    {
+        if (!actor.RollOver()) return false;
+        WeaponDefinition weapon = CurrentWeapon(actor);
+        ExecutionDefinition execution = weapon.Execution;
+        int strikes = execution.Against.GetValueOrDefault(victim.Definition.Anatomy)?.Strikes ?? execution.Strikes;
+        if (!actor.BeginExecution(victim, weapon, execution.WindUp * ExecutionTimeScale(actor), animation, strikes, side)) return false;
+        actor.Velocity = Vector2.Zero;
+        _world.AddEvent(new ExecutionStarted(actor, victim, animation));
+        return true;
+    }
+
     /// <summary>One of the listed animations; by default a shot if the gun can fire, a blow otherwise.</summary>
     private ExecutionAnimation ChooseAnimation(Actor actor, WeaponDefinition weapon, List<ExecutionAnimation> animations)
     {

@@ -1,0 +1,24 @@
+{
+  "level": {
+    "a03e2_duo": { "name": "ACTION-03/E2: two attackers, both beside or hold and strike (K to fall, V)" },
+    "a03e2_coup_bas": { "name": "ACTION-03/E2: low blow, sound and kneeling pose (K, then press fast)" },
+    "a03e2_retournement": { "name": "ACTION-03/E2: reversal astride, player (K, then press fast)" },
+    "a03e2_retournement_ia": { "name": "ACTION-03/E2: reversal astride, AI against AI (J)" },
+    "a03e2_coin": { "name": "ACTION-03/E2: reversal in a corner (fallback without room)" },
+    "a03e2_armes": { "name": "ACTION-03/E2: knife astride, bat from the side" },
+    "a03e2_tiers": { "name": "ACTION-03/E2: a third party close by (no reversal)" }
+  },
+  "actor": { "a03e2_rival": { "name": "Fast rival (test)" } },
+  "ground": {
+    "banner": { "reversal": "reversal" },
+    "reversal": {
+      "off": "off",
+      "contextual": "contextual",
+      "explicit": "on request",
+      "ask": "roll over",
+      "yes": "YES",
+      "no": "no"
+    },
+    "counter": { "reversal": "rolled over" }
+  }
+}
