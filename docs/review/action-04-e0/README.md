@@ -31,7 +31,7 @@ Convention de lecture, demandée par le mandat :
 - **Recommandation [H]** : un fichier optionnel `difficulty.json`, dans le seul pack ACTION, qui décrit des **niveaux de difficulté** comme des jeux de **coefficients appliqués au moment de la résolution** des valeurs (jamais en réécrivant les définitions), en quatre couches séparées : *caractéristiques individuelles* → *coefficients de style* (ACTION-05, #37) → *réglage global de difficulté* → *avantages propres au joueur, explicitement arbitrés*. Le niveau **« Référence »** est l'identité exacte : il doit jouer pas à pas comme le jeu sans le fichier.
 - **Gel demandé par le porteur respecté** : réaction, précision et vitesse de visée des ennemis restent **×1 à tous les niveaux** de la matrice proposée (§ 6). La difficulté ne peut donc, pour l'instant, jouer que sur les autres leviers : lutte au sol, relèvement, fatigue, duo, vision/ouïe, alerte, avantages joueur.
 - **Exemple du porteur au niveau maximal** (« se dégager d'un adversaire, pas de deux, sauf interruption extérieure ») : **pas faisable en données seules** aujourd'hui [V]. Le validateur refuse `duo.defender ≤ 0` (`ContentValidator.cs:84` sur E2), et une valeur très faible rend le duo seulement *pratiquement* inéchappable. Trois façons de l'obtenir sont décrites (§ 5.8) ; le choix reste au porteur.
-- **Dépendance caméra** (corrigée en R1) : la variante D retient un ennemi vivant, hostile, avec une arme à feu chargée, en vue directe depuis le joueur, **à une distance au plus égale à sa portée effective** : `min(portée de l'arme, VisionRange)` plus le rayon du joueur (`ThreatFraming.ReachOf`) [V]. **La portée de vision ennemie entre donc directement dans l'admissibilité d'une menace** : tout coefficient de difficulté ou de modificateur sur la vision change ce que D cadre (exemple : « Shadow », vision du garde 430 → 258, portée admise 268 au lieu de 440) [V par calcul]. Le porteur a arbitré que D suive cette portée effective (§ 4). Sa garantie mesurée (le tireur à l'écran 0,13 à 0,32 s avant son tir [M]) repose sur la réaction actuelle de 0,32 s. **Toute réaction plus courte qu'environ 0,2 s casserait cette garantie** [H d'après M] : un argument de plus pour garder le gel, et un test obligatoire si on le lève.
+- **Dépendance caméra** (corrigée en R1) : la variante D retient un ennemi vivant, hostile, avec une arme à feu chargée, en vue directe depuis le joueur, **à une distance au plus égale à sa portée effective** : `min(portée de l'arme, VisionRange)` plus le rayon du joueur (`ThreatFraming.ReachOf`) [V]. **La portée de vision ennemie entre donc directement dans l'admissibilité d'une menace** : tout coefficient de difficulté ou de modificateur sur la vision change ce que D cadre (exemple : « Shadow », vision du garde 430 → 258, portée admise 268 au lieu de 440) [V par calcul]. Le porteur a arbitré que D suive cette portée effective (§ 4). La marge mesurée sur #32 (le tireur à l'écran 0,13 à 0,32 s avant son tir [M]) est une **mesure de référence** sur les scènes et la configuration de #32, **pas une garantie** : le gel de la réaction ne suffit pas à la conserver quand la portée effective, les trajectoires ou le nombre de menaces changent. Elle doit être remesurée à chaque niveau et avec chaque modificateur pertinent (T6, T6d). Une réaction plus courte qu'environ 0,2 s la réduirait en plus directement [H d'après M] : un argument pour garder le gel.
 - **Coût d'intégration estimé [H]** : quatre lots courts (modèle de données et résolution sans effet ; menu et persistance ; leviers du combat au sol ; duo non échappable si arbitré). Détail au § 8.
 - **Arbitrages au porteur** : 10 points, § 10 (architecture, niveaux, défaut, duo au maximum, avantages joueur, levée future du gel, relation aux modificateurs et aux styles, score, changement en cours de partie).
 
@@ -198,7 +198,7 @@ Légende de la colonne « moteur » : **existe** (une valeur suffit), **partiel*
 | Cadence / effort de lutte | existe [V] | `actors.pressRate`, `strength`, `resistance`, `positions.*`, `weaponForce` | fort au sol ; mesures disponibles [M] | égalité durable à cadence égale (arbitrage A1 de E1) | libre, à arbitrer |
 | Relèvement | existe [V] | `getUp.presses`, `getUp.delay`, `pressesAfterEscape`, `actors.reaction` ; base : `getUpDuration` | moyen : temps hors combat | `getUp` est une règle **commune** (ennemis aussi) ; ne pas toucher aux durées d'assommement | libre ; assommement **préservé** |
 | Fatigue | existe [V] | `fatigue.perPress`, `floor`, `recovery`, `restDelay`, `ai.letGoBelowEndurance` | moyen, surtout en lutte longue | modifie qui lâche ; IA seule à lâcher d'elle-même | libre |
-| Duo non échappable | partiel [V] | `duo.defender` (> 0 imposé), `duo.start`, `collectiveBonus`, `joinCap` | très fort, binaire | voir § 5.8 ; interruption extérieure à définir | **proposition à arbitrer** |
+| Duo non échappable | partiel [V] | `duo.defender` (> 0 imposé), `duo.start`, `collectiveBonus`, `joinCap` | très fort, binaire | voir § 5.8 ; interruption extérieure à définir ; la perte d'un participant rend le duel ordinaire (§ 5.8) | **proposition à arbitrer** |
 | Nombre d'ennemis | hors moteur | données des niveaux | très fort | conception de niveaux, hors champ (LEVEL-04 préservé) | hors étude |
 | Létalité | existe [V] | `damage` 100, `health` 100, `damageTaken` | absolu | **préserver** : un coup tue | **préservé** |
 | Avantages joueur | partiel [V] | modificateurs ; `actors.player` dans `ground.json` | selon l'entrée | asymétrie à déclarer | à arbitrer un par un |
@@ -267,13 +267,13 @@ Exemple « Shadow » (`enemyVision` 0,6) [V par calcul, non mesuré en jeu] : un
 
 ### 4.4 Ce que la garantie de D suppose [M]
 
-Le tireur est entièrement à l'écran 0,00 à 0,10 s après être devenu visible (0,18 s au pire en zoom entier), et tire 0,317 s après. Marge : 0,13 à 0,32 s (rapport #32, § 0).
+Sur les scènes de #32 et dans sa configuration (vision de référence, sans modificateur), le tireur est entièrement à l'écran 0,00 à 0,10 s après être devenu visible (0,18 s au pire en zoom entier), et tire 0,317 s après. Marge : 0,13 à 0,32 s (rapport #32, § 0). **C'est une mesure de référence, pas un résultat valable pour les futurs niveaux de difficulté.**
 
 ### 4.5 Conséquences pour la difficulté
 
 - **Arbitré par le porteur (14 décembre 2026)** : D suit la **portée effective** de l'ennemi (vision modifiée comprise), en gardant la vision directe géométrique depuis le joueur, l'arme utilisable et les autres critères de D. Aucune modification du moteur n'est demandée maintenant : c'est déjà le comportement du code de #32.
 - Un coefficient de difficulté sur la vision doit donc s'appliquer **à un seul endroit**, la valeur effective `VisionRange`, et jamais à une copie que D ne lirait pas [H].
-- Réaction gelée → la marge de 0,13 à 0,32 s est inchangée à tous les niveaux. Si le gel est levé un jour, il faudra une **borne basse de réaction** (≈ 0,2 s, à mesurer) [H].
+- Le gel de la réaction **ne prouve pas** que la marge de 0,13 à 0,32 s reste la même à chaque niveau : la portée effective (vision modifiée), les trajectoires des ennemis et le nombre de menaces changent le moment où un tireur devient visible et la largeur de vue nécessaire. La marge doit être **remesurée** par niveau et par modificateur pertinent (T6), y compris les cas résiduels du § 4.3 et la vision augmentée (T6d). Si le gel est levé un jour, il faudra en plus une **borne basse de réaction** (≈ 0,2 s, à mesurer) [H].
 - `alertAlliesRadius` ne change que le **nombre** d'ennemis en poursuite, pas leur portée.
 - La variante C n'est pas retenue ; ce n'est pas un levier de difficulté à réintroduire sans arbitrage.
 
@@ -330,7 +330,9 @@ Ce sont des **mécaniques**, pas des valeurs de difficulté. Proposition [H] : l
 | O2. Drapeau explicite | `duo.escapable: false` : le défenseur ne fait plus reculer la jauge face à un duo ; validateur adapté | sémantique exacte de la proposition ; un test le prouve | petit changement moteur et validateur ; l'IA défendant contre un duo de joueurs n'existe pas, donc symétrique par principe |
 | O3. Duo = achèvement direct | départ de jauge à 1 quand le second rejoint | simple | supprime la lutte, contraire aux mécaniques validées ; non recommandé |
 
-**« Sauf interruption extérieure »** — ce que le moteur sait déjà faire [V] : une exécution prend fin dès que l'exécuteur quitte l'état d'exécution ou que la victime n'est plus tenue (`Combat.UpdateExecutions`, `Combat.cs:819-831` ; `Actor.EndExecution`, `Actor.cs:336-343`), la victime retombant alors au sol (`ReleaseFromExecution`, `Actor.cs:358`) ; quels coups font quitter cet état à l'exécuteur reste à mesurer par source [H], et un membre du duo qui s'éloigne de plus de `duo.leash` (30) le quitte (`GroundSettings.cs`, `DuoSettings.Leash`). Sources possibles d'interruption pour un joueur seul [H, à mesurer] : balle d'un autre ennemi (`friendlyFire.projectiles: true` dans `game.json`), explosion, porte poussée par un tiers. À arbitrer : ces sources suffisent-elles, ou faut-il une interruption propre (un allié, un objet de décor) ?
+**« Sauf interruption extérieure »** — ce que le moteur sait déjà faire [V] : une exécution prend fin dès que l'exécuteur quitte l'état d'exécution ou que la victime n'est plus tenue (`Combat.UpdateExecutions`, `Combat.cs:819-831` ; `Actor.EndExecution`, `Actor.cs:336-343`), la victime retombant alors au sol (`ReleaseFromExecution`, `Actor.cs:358`) ; quels coups font quitter cet état à l'exécuteur reste à mesurer par source [H], et un membre du duo qui s'éloigne de plus de `duo.leash` (30) le quitte (`GroundSettings.cs`, `DuoSettings.Leash`).
+
+**Perte d'un seul participant [V]** : aujourd'hui, un duo ne reste entier que tant que les deux membres sont sur le corps ; un membre touché, renversé, tué, étourdi ou écarté le quitte, et **celui qui reste continue seul** (`GroundSystem.SyncDuos`, `GroundSystem.cs:642-666` sur #38, évènement `DuoBroken`). Proposition, **si l'option « duo non échappable » est retenue** (D4 et D5 ouverts) [H] : le caractère non échappable ne vaut que tant que le duo est entier ; la perte d'un participant **rétablit les règles ordinaires du duel** si l'autre maintient effectivement sa prise (le défenseur peut de nouveau se dégager en luttant) ; la **libération complète** n'a lieu que s'il ne reste plus aucune prise valide. Sources possibles d'interruption pour un joueur seul [H, à mesurer] : balle d'un autre ennemi (`friendlyFire.projectiles: true` dans `game.json`), explosion, porte poussée par un tiers. À arbitrer : ces sources suffisent-elles, ou faut-il une interruption propre (un allié, un objet de décor) ?
 
 ---
 
@@ -371,7 +373,7 @@ Les tests reprennent le harnais existant (scènes déterministes, graines fixes,
 | T2 | Gel | valeurs effectives de `reactionTime`, `aimErrorDegrees`, `turnSpeedDegrees` de chaque ennemi à chaque niveau | égales aux définitions |
 | T3 | Monotonie | pour chaque levier, une métrique (taux de sortie, temps de relèvement, distance de détection) à chaque niveau | ordre strict ou large selon la matrice |
 | T4 | Duo au maximal | joueur de 3 à 10/s contre deux voyous, 40 graines, 30 s | 0 % de sortie au maximal ; au moins le taux de la Référence aux autres niveaux |
-| T5 | Interruption extérieure | même scène, un tiers touche un membre du duo à t = 1 s | le joueur est libéré (cause `release`) dans tous les cas |
+| T5 | Interruption extérieure (seulement si D4/D5 retiennent l'option) | même scène au niveau maximal : (a) un tiers neutralise **un** membre du duo à t = 1 s, l'autre garde sa prise ; (b) les **deux** perdent leur prise | (a) le duo est rompu (`DuoBroken`) et la lutte reprend aux règles ordinaires du duel : le joueur peut se dégager aux cadences mesurées pour un adversaire seul ; (b) libération complète (cause `release`) |
 | T6 | Caméra, à chaque niveau (et avec chaque modificateur, dont « Shadow ») | mesures de #32 : premiers tirs hors écran, délai écran → tir, entrées brutales dans la ligne de vue | 0 % hors écran ; marge ≥ 0,1 s (valeur d'essai) |
 | T6a | Portée admise = capacité de tir | pour chaque ennemi armé et chaque niveau : `ReachOf` comparé à `min(arme, VisionRange effective) + rayon` | égalité exacte |
 | T6b | Aucun tir hors portée admise | journal de chaque tir ennemi sur les parcours de #32 : distance au tir comparée à `ReachOf` du tireur à cet instant | 0 tir au-delà, ennemis déjà alertés compris |
@@ -422,7 +424,7 @@ Le combat au sol étant encore sur des branches non fusionnées (#29, #33, #38),
 - **D2. Niveaux.** Combien (3 ou 4), noms, et lequel est par défaut (recommandé : Référence = le jeu actuel) ?
 - **D3. Gel.** Le gel de la réaction, de la précision et de la vitesse de visée est-il pour toute la première version, ou seulement le temps des essais ? Si levé : borne basse liée à la variante D.
 - **D4. Duo au maximal.** Retenir l'idée ? Si oui : O1 (pratiquement, données seules), O2 (strictement, petit changement moteur) ou autre ?
-- **D5. Interruption extérieure.** Quelles sources comptent (tir d'un autre ennemi, explosion, porte, objet) ? Faut-il en créer une ?
+- **D5. Interruption extérieure.** Quelles sources comptent (tir d'un autre ennemi, explosion, porte, objet) ? Faut-il en créer une ? Proposition consignée (§ 5.8, T5) : la perte d'un participant rétablit le duel ordinaire si l'autre tient encore ; libération complète seulement sans aucune prise valide.
 - **D6. Avantages joueur.** Autoriser un bloc `playerAdvantages` ? Lesquels, à quels niveaux ? (Exemples existants : dispersion, dégâts reçus, vitesse d'exécution.)
 - **D7. Agressivité.** Créer un vrai paramètre (probabilité de rejoindre un duo, distance de poursuite…) ou s'en tenir aux leviers existants ?
 - **D8. Modificateurs.** Cumulables avec la difficulté ? Les modificateurs qui changent la létalité (« Armored ») restent-ils permis ?
@@ -478,6 +480,13 @@ Origine : relecture de la PR #39 (commentaire du 14 décembre 2026), puis arbitr
 | § 7 | T6 seul | T6 par niveau et par modificateur, plus T6a à T6d |
 | § 9 | — | point « vision et caméra » |
 | § 11 | — | vérifications de R1 |
+
+### R1, deuxième passe (réserves de la contre-revue, levées par l'orchestrateur)
+
+| Passage | Changement |
+|---|---|
+| § 0, § 4.4, § 4.5 | la marge de 0,13 à 0,32 s est qualifiée de mesure de référence sur les scènes de #32, non garantie par le gel ; remesure par niveau et modificateur (T6, T6d) |
+| § 3 (ligne duo), § 5.8, T5, D5 | perte d'un participant : retour au duel ordinaire si l'autre tient encore sa prise (déjà le comportement de `SyncDuos`), libération complète seulement sans prise valide ; présenté comme conditionnel à D4/D5 |
 
 Inchangés : la variante D, la réaction, la précision et la vitesse de visée des ennemis, le gel, les autres arbitrages (D1 à D10, non couverts par cet arbitrage).
 
