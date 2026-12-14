@@ -1,0 +1,5 @@
+diag errors=0 variant=D ground=True
+S1 joueur au sol, tireur visible 300u : scale avant=1.844, au sol min=1.844 max=1.844 ; états KnockedDown/True KnockedDown/True KnockedDown/True KnockedDown/True 
+S2 dropWeaponOnKnockdown=True : scale avant=1.035 ; tireur au sol état=KnockedDown parEffort=True arme= menace=False scale après 1 s=1.000
+S3 dropWeaponOnKnockdown=False : scale avant=1.035 ; tireur au sol état=KnockedDown parEffort=True arme=pistol menace=True scale après 1 s=1.000
+S4 lutte avec tireur visible : exécution engagée=True, scale avant=1.250, lutte 249 pas (2.08 s), scale pendant la lutte min=1.250 max=1.250 ; fin joueur=Active
