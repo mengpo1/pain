@@ -22,6 +22,11 @@ public class Action03E4Tests
 
     private static readonly Lazy<ContentDatabase> E4Pack = new(() => Pack4());
 
+    // Our own E3 load: a test of E3 changes a preset of the shared one for a moment (e3-jambe), in parallel.
+    private static readonly Lazy<ContentDatabase> E3Pack = new(() => Load("action03", "action03e1", "action03e2", "action03e3"));
+
+    private static ContentDatabase E3() => E3Pack.Value;
+
     /// <summary>A fresh load of the E4 pack (each test that changes the rules of a load takes its own).</summary>
     internal static ContentDatabase Pack4() => Load("action03", "action03e1", "action03e2", "action03e3", "action03e4");
 
@@ -38,14 +43,14 @@ public class Action03E4Tests
 
     private static StressSettings E4Stress() => Copy(E4Pack.Value.Impacts!.Stress);
 
-    private static StressSettings E3Stress() => Copy(Pack3().Impacts!.Stress);
+    private static StressSettings E3Stress() => Copy(E3().Impacts!.Stress);
 
     // ------------------------------------------------------------------ the pack
 
     [Fact]
     public void The_E4_pack_loads_without_error_and_adds_no_warning()
     {
-        ContentDatabase e4 = E4Pack.Value, e3 = Pack3();
+        ContentDatabase e4 = E4Pack.Value, e3 = E3();
         Assert.DoesNotContain(e4.Diagnostics.Items, d => d.Severity == Severity.Error);
         var before = e3.Diagnostics.Items.Where(d => d.Severity == Severity.Warning).Select(d => d.ToString()).ToHashSet();
         Assert.All(e4.Diagnostics.Items.Where(d => d.Severity == Severity.Warning), d => Assert.Contains(d.ToString(), before));
@@ -54,12 +59,12 @@ public class Action03E4Tests
     [Fact]
     public void Only_the_two_steps_change_and_they_stay_symmetric()
     {
-        GroundSettings e4 = E4Pack.Value.Ground!.Settings, e3 = Pack3().Ground!.Settings;
+        GroundSettings e4 = E4Pack.Value.Ground!.Settings, e3 = E3().Ground!.Settings;
         Assert.Equal(0.1f, e3.Struggle.AttackerStep);
         Assert.Equal(e4.Struggle.AttackerStep, e4.Struggle.DefenderStep);
         Assert.Equal(0.125f, e4.Struggle.AttackerStep);
         Assert.Equal(Text(e3), Text(WithSteps(e4, 0.1f)));
-        Assert.Equal(Text(E4Pack.Value.Definitions.Rules), Text(Pack3().Definitions.Rules));
+        Assert.Equal(Text(E4Pack.Value.Definitions.Rules), Text(E3().Definitions.Rules));
     }
 
     [Theory]
@@ -71,13 +76,13 @@ public class Action03E4Tests
         GroundSettings variant = E4Pack.Value.Ground!.Preset(preset)!;
         Assert.Equal(step, variant.Struggle.AttackerStep);
         Assert.Equal(step, variant.Struggle.DefenderStep);
-        Assert.Equal(Text(WithSteps(Pack3().Ground!.Settings, step)), Text(variant));
+        Assert.Equal(Text(WithSteps(E3().Ground!.Settings, step)), Text(variant));
     }
 
     [Fact]
     public void The_earlier_presets_keep_everything_but_take_the_default_steps()
     {
-        ContentDatabase e4 = E4Pack.Value, e3 = Pack3();
+        ContentDatabase e4 = E4Pack.Value, e3 = E3();
         foreach ((string name, GroundSettings preset) in e3.Ground!.Presets)
             Assert.Equal(Text(WithSteps(preset, e4.Ground!.Settings.Struggle.AttackerStep)), Text(e4.Ground.Preset(name)));
         Assert.Equal(["e3", "e4-125", "e4-15"], e4.Ground!.Presets.Select(p => p.Name).Except(e3.Ground.Presets.Select(p => p.Name)));
@@ -94,16 +99,16 @@ public class Action03E4Tests
             Assert.Equal(0.6f, s.Duo.Start);
             Assert.Equal(10f, s.Presses.MaxPerSecond);
             Assert.Equal(2f, s.ValuesOf("thug").PressRate);
-            Assert.Equal(Text(Pack3().Ground!.Settings.Counters), Text(s.Counters));
-            Assert.Equal(Text(Pack3().Ground!.Settings.Fatigue), Text(s.Fatigue));
-            Assert.Equal(Text(Pack3().Ground!.Settings.WeaponForce), Text(s.WeaponForce));
+            Assert.Equal(Text(E3().Ground!.Settings.Counters), Text(s.Counters));
+            Assert.Equal(Text(E3().Ground!.Settings.Fatigue), Text(s.Fatigue));
+            Assert.Equal(Text(E3().Ground!.Settings.WeaponForce), Text(s.WeaponForce));
         }
     }
 
     [Fact]
     public void The_E4_pack_changes_no_definition_no_scene_and_the_charter_only_by_its_red()
     {
-        ContentDatabase e4 = E4Pack.Value, e3 = Pack3();
+        ContentDatabase e4 = E4Pack.Value, e3 = E3();
         foreach ((string id, WeaponDefinition weapon) in e3.Definitions.Weapons) Assert.Equal(Text(weapon), Text(e4.Definitions.Weapons[id]));
         foreach ((string id, ActorDefinition actor) in e3.Definitions.Actors) Assert.Equal(Text(actor), Text(e4.Definitions.Actors[id]));
         foreach ((string id, LevelDefinition level) in e3.Levels) Assert.Equal(Text(level), Text(e4.Levels[id]));
