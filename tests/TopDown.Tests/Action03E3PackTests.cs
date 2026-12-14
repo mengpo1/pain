@@ -76,8 +76,11 @@ public class Action03E3PackTests
         var ids = charter.Classes.Values.SelectMany(c => c.Sounds.Layers()).SelectMany(l => l)
             .Concat(charter.Events.Values.Where(e => e.Sounds is not null).SelectMany(e => e.Sounds!.Layers()).SelectMany(l => l))
             .Concat([.. charter.Rhythm.Scuffle, .. charter.Rhythm.Attack, .. charter.Rhythm.Defend, .. charter.Rhythm.Breath])
+            .Concat(charter.Stress.Heartbeat)
             .Distinct().ToList();
-        Assert.True(ids.Count >= 35);
+        Assert.True(ids.Count >= 38);
+        Assert.True(charter.Stress.Enabled);
+        Assert.Equal(3, charter.Stress.Heartbeat.Count);
         foreach (string id in ids)
         {
             Assert.True(e3.Assets.Sounds.ContainsKey(id), id);
@@ -181,6 +184,8 @@ public class Action03E3PackTests
     [InlineData("""{ "rhythm": { "settle": 0 } }""", "(rhythm)")]
     [InlineData("""{ "audio": { "maxPerWindow": 2, "reserve": 2 } }""", "(audio)")]
     [InlineData("""{ "duoStagger": -1 }""", "'duoStagger'")]
+    [InlineData("""{ "stress": { "slowBeat": 0.4, "fastBeat": 0.9 } }""", "(stress)")]
+    [InlineData("""{ "stress": { "vignette": 2 } }""", "(stress)")]
     public void A_wrong_charter_value_is_reported(string impactsJson, string expected)
     {
         Assert.Contains(LoadCharter(impactsJson).Diagnostics.Items, d => d.Severity == Severity.Error && d.ToString().Contains(expected));

@@ -6,6 +6,7 @@ D = 'src/TopDown.Core/Presentation/Impacts/ImpactDirector.cs'
 K = 'src/TopDown.Core/Presentation/Impacts/ImpactCharter.cs'
 V = 'src/TopDown.Content/ContentValidator.cs'
 L = 'src/TopDown.Content/ContentLoader.cs'
+S = 'src/TopDown.Core/Presentation/Impacts/StressMeter.cs'
 M = [
 # 1. releases: nothing before the decision, local hold, sequence shapes
 ("the hold at the contact is skipped (accent ignored)", [(D, "        if (t <= c.Accent) return 1f;\n        return 1f - Smooth((t - c.Accent)", "        return 1f - Smooth((t)")]),
@@ -66,6 +67,17 @@ M = [
 ("a reserve as large as the window is accepted", [(V, "|| audio.Reserve >= audio.MaxPerWindow ||", "|| audio.Reserve > audio.MaxPerWindow ||")]),
 ("the charter's sounds are not checked", [(V, "            foreach (List<string> layer in c.Sounds.Layers()) Sound(assets, d, where, [.. layer]);\n", "")]),
 ("impacts.json of later packs is ignored", [(L, "ContentJson.Merge(impacts ??= new JsonObject(ContentJson.NodeOptions), impactsNode);", "impacts ??= impactsNode.DeepClone().AsObject();")]),
+# 6. stress of the player (porteur's request)
+("the stress ignores the gauge", [(S, "_settings.Pinned + _settings.Gauge * Math.Clamp(struggle.Gauge, 0f, 1f)", "_settings.Pinned")]),
+("a pair adds no stress", [(S, "(struggle.Assistant is not null ? _settings.Pair : 0f)", "0f")]),
+("the heart beats at the slow pace whatever the stress", [(S, "float interval = _settings.SlowBeat + (_settings.FastBeat - _settings.SlowBeat) * u;", "float interval = _settings.SlowBeat;")]),
+("the heart beats under the threshold", [(S, "if (Level < _settings.Threshold || !world.Player.IsAlive)", "if (!world.Player.IsAlive)")]),
+("the stress never falls back", [(S, "MathF.Max(Target, Level - rate * dt)", "Level")]),
+("a kick never fades", [(S, "private float Decay(float time) => time < _kickAt ? 1f : MathF.Exp(-_settings.KickDecay * (time - _kickAt));", "private float Decay(float time) => 1f;")]),
+("a disabled stress still kicks", [(S, "        if (!_settings.Enabled) return;\n        _kick", "        _kick")]),
+("a disabled stress still rises", [(S, "        Beat = false;\n        if (!_settings.Enabled) return;", "        Beat = false;")]),
+("the red edges do not pulse with the heart", [(S, "(0.6f + 0.4f * pulse)", "1f")]),
+("a reversed beat order is accepted", [(V, "|| stress.FastBeat > stress.SlowBeat", "")]),
 ]
 only = set(sys.argv[1:])
 os.makedirs('/tmp/mut3', exist_ok=True)

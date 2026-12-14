@@ -17,6 +17,7 @@ Standard library only. Run from anywhere: python3 tools/Prototypes/action03e3/to
   a03e3_strain_1..4      effort of the one underneath (voice, strangled)
   a03e3_breath_1..3      a breath taken while struggling
   a03e3_scuffle_1..4     soft cloth and grip noises of a struggle
+  a03e3_heart_1..3       a heartbeat heard from inside (low "lub-dub"), for the player's stress
 """
 import math
 import os
@@ -111,6 +112,16 @@ def scuffle(seed):
     return e2.normalize(grip, 0.35)
 
 
+def heart(seed, pitch, gap):
+    rng = random.Random(seed)
+    lub = decaying_sine(pitch, 0.55, 22, 0.22)
+    dub = decaying_sine(pitch * 1.2, 0.6, 28, 0.16)
+    thump = e2.envelope(e2.lowpass(e2.noise(0.05, rng), 160), 0.002, 0.004, 0.04)
+    out = e2.mix(lub, thump, 0, 0.5)
+    out = e2.mix(out, dub, gap, 0.7)
+    return e2.normalize(e2.lowpass(out, 220), 0.85)
+
+
 def breath(seed, length, centre):
     return e2.normalize(e2.breath_out(seed, length, centre), 0.35)
 
@@ -144,3 +155,5 @@ if __name__ == "__main__":
         e2.save(f"a03e3_breath_{i}", breath(3700 + i, l, c))
     for i in range(1, 5):
         e2.save(f"a03e3_scuffle_{i}", scuffle(3710 + i))
+    for i, (p, g) in enumerate(((52, 0.24), (48, 0.26), (56, 0.22)), 1):
+        e2.save(f"a03e3_heart_{i}", heart(3720 + i, p, g))

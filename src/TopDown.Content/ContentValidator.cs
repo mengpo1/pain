@@ -205,6 +205,12 @@ internal static class ContentValidator
         if (audio.Window <= 0f || audio.MaxPerWindow < 1 || audio.MaxPerActor < 1 || audio.Reserve < 0 || audio.Reserve >= audio.MaxPerWindow || audio.VoiceDelay < 0f)
             d.Error($"{source} (audio)", "'window' > 0, 'maxPerWindow' and 'maxPerActor' >= 1, 'reserve' from 0 to less than 'maxPerWindow', 'voiceDelay' >= 0.");
         if (charter.DuoStagger < 0f) d.Error(source, "'duoStagger' must be >= 0.");
+
+        var stress = charter.Stress;
+        if (stress.Rise <= 0f || stress.Fall <= 0f || stress.SlowBeat <= 0f || stress.FastBeat <= 0f || stress.FastBeat > stress.SlowBeat
+            || stress.Threshold is < 0f or >= 1f || stress.Vignette is < 0f or > 1f || stress.Tremor < 0f || stress.Kick < 0f || stress.KickDecay <= 0f || stress.Volume < 0f)
+            d.Error($"{source} (stress)", "'rise', 'fall', 'slowBeat', 'fastBeat' and 'kickDecay' > 0 with 'fastBeat' <= 'slowBeat', 'threshold' from 0 to less than 1, 'vignette' from 0 to 1, 'tremor', 'kick' and 'volume' >= 0.");
+        Sound(assets, d, $"{source} (stress)", [.. stress.Heartbeat]);
     }
 
     public static void Validate(ContentDatabase content)

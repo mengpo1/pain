@@ -17,13 +17,14 @@ Le porteur a confirmé l'équilibrage actuel. Ce lot ne change que **ce que l'on
 - **Le maintien d'accent est local (20 à 40 ms), sans gel.** La pose de contact tient quelques centièmes de seconde pendant que la simulation, les entrées, l'IA et le temps de jeu continuent. Le gel global existant (« hitstop ») est **désactivé pour ces contre-attaques** quand les accents visuels sont actifs.
 - **Secousse brève, de rendu seulement** : la visée n'est pas touchée (§ 6.2).
 - **La lutte a un rythme.** Chaque appui **compté** par la simulation donne une tentative de coup côté attaquant, un effort de maintien pour le teneur d'un duo, ou une opposition visible côté défenseur. L'intensité suit la cadence réelle et la progression de la jauge. Les sons d'effort sont plafonnés. Un appui perdu, répété ou hors contexte ne montre rien.
-- **35 sons originaux** (CC0, synthétisés par un script du dépôt), distincts pour l'impact, la réaction et la chute, avec plusieurs variantes chacun. Ils passent par des identifiants logiques remplaçables. Le budget sonore n'a pas de file infinie : 6 sons au plus par 0,25 s, et 2 places réservées aux impacts.
+- **Stress du joueur et vibration de l'image entière** (demande du porteur du 14/12, § 4 bis). Quand le joueur est maintenu au sol, son cœur bat de plus en plus vite, des bords rouges pulsent avec chaque battement et **toute l'image tremble**, HUD compris. Chaque coup reçu ou donné fait aussi sursauter l'image. C'est le porteur qui a choisi de faire trembler l'image et non la fenêtre du système. La visée n'est pas touchée.
+- **38 sons originaux** (CC0, synthétisés par un script du dépôt), distincts pour l'impact, la réaction et la chute, avec plusieurs variantes chacun. Ils passent par des identifiants logiques remplaçables. Le budget sonore n'a pas de file infinie : 6 sons au plus par 0,25 s, et 2 places réservées aux impacts.
 - **Charte générique des impacts**, pilotée par les données : six classes (léger, lourd, projection, contre, retournement, finale). Elle est réutilisable pour la boxe, le MMA ou le kung-fu, sans moteur de styles : voir [`charte_impacts.md`](charte_impacts.md).
 - **La partie est la même, pas à pas, en E2 et en E3.** Les mêmes entrées et les mêmes graines donnent un état de jeu identique sur 12 parties de 2 400 pas. La présentation a son propre générateur aléatoire. Le directeur ne fait que lire le monde.
 - **Opt-in et réversible.** Tout passe par le pack `action03e3`. Sans lui, E2 est inchangé. La touche `Y` ou l'option `--ground-fx` (`all`, `visual`, `sound`, `off`) coupe séparément les accents visuels et sonores, sans redémarrer.
 - **Preuves** :
-  - **1 225 tests, 0 échec** : les 1 157 tests de `f86e804` sans modification, plus 68 nouveaux dont 5 sondes ;
-  - **54 mutations sur 54 tuées** en passe finale ;
+  - **1 235 tests, 0 échec** : les 1 157 tests de `f86e804` sans modification, plus 78 nouveaux dont 5 sondes ;
+  - **64 mutations sur 64 tuées** en passe finale ;
   - mesures de latence, de durée, de coût et de saturation ;
   - captures et vidéos à vitesse réelle ;
   - CI réelle sur Linux, Windows et macOS.
@@ -42,7 +43,7 @@ Le porteur a confirmé l'équilibrage actuel. Ce lot ne change que **ce que l'on
 | Sons de présentation seulement | joués par `PlayScreen` à partir des repères du directeur ; aucun bruit de simulation (`NoiseMade`) n'est ajouté |
 | Pas de nouveau moteur de styles ni d'arts martiaux | la charte ne fait que décrire des classes d'impact ; § 8 de la charte |
 | NOCT, SIGNAL, LEVEL-04, IA-02B, ACTION-02, études #39 et #40 | non touchés |
-| Aucun asset de jeu existant | 35 sons synthétisés par `tools/make_sounds.py` (CC0, `assets/LICENSE.md`) ; la jambe réutilise les voix E2 du dépôt ; aucune image ajoutée |
+| Aucun asset de jeu existant | 38 sons synthétisés par `tools/make_sounds.py` (CC0, `assets/LICENSE.md`) ; la jambe réutilise les voix E2 du dépôt ; aucune image ajoutée |
 
 ## 2. Les séquences de dégagement
 
@@ -103,6 +104,42 @@ Une séquence s'arrête **au pas même** dans ces cas : mort, coup d'un tiers, n
 
 Tests : `Action03E3InterruptionTests` et `A_hit_a_death_or_the_end_of_a_struggle_cut_at_the_event_before_any_update`. Ce second test vérifie que la coupure a lieu à l'événement lui-même, avant toute mise à jour. `A_struggle_gone_or_a_character_dead_stops_its_drawing_even_without_the_event` couvre le cas où l'événement manquerait.
 
+## 4 bis. Stress du joueur et vibration de l'image (demande du porteur)
+
+Le 14/12, le porteur a demandé d'« ajouter du stress au joueur et faire vibrer la fenêtre ». Sur la carte de décision, il a choisi que ce soit **l'image entière** qui tremble, et non la fenêtre du système. Ce choix fonctionne en plein écran et sur les trois systèmes.
+
+**Niveau de stress.** Il est calculé par `StressMeter`, qui lit le monde après chaque pas et n'y écrit jamais, sans tirage aléatoire. Voici ce qu'il vaut selon la situation :
+
+| Situation du joueur | Niveau visé (valeurs d'essai) |
+|---|---|
+| maintenu au sol, en lutte | 0,35 + 0,55 × jauge (la part de l'attaquant), + 0,15 face à un duo |
+| au sol, sans lutte | 0,15 |
+| sous le coup final (lutte perdue) | 1 |
+| santé sous la moitié | + jusqu'à 0,3 |
+| debout | 0 |
+
+Le niveau suit cette cible en montant de 2,5 par seconde et en redescendant de 0,8 par seconde.
+
+**Ce qu'on perçoit** :
+- **Battement de cœur** au-dessus de 0,2. Il passe de 0,95 s à 0,4 s d'intervalle quand le stress monte, et une accélération prend effet tout de suite. Il y a trois sons originaux, joués à tour de rôle.
+- **Bords rouges** dont l'opacité atteint 0,5 au maximum et enfle à chaque battement.
+- **Tremblement de toute l'image**, HUD compris : jusqu'à 6 px à stress plein, selon le carré du niveau pour rester calme quand il est bas. On a mesuré de 1 à 4 px de décalage dans la scène de duo.
+- **À-coup de l'image** à chaque coup reçu ou donné par le joueur : jusqu'à 8 px, éteint en 0,3 s environ.
+
+**Comment c'est fait.** L'hôte dessine l'image dans une cible hors écran, puis la pose décalée. La souris, la visée et le monde ne bougent pas. Le réglage existant d'intensité des secousses (`ScreenShake`) s'applique aussi à ce tremblement. La touche `Y` coupe ces effets avec les autres accents : `image` garde les bords et le tremblement, `son` garde le battement.
+
+**Tests et mesures.** Huit tests couvrent ce comportement (`Action03E3StressTests`) :
+- montée du stress au sol ;
+- accélération quand on perd ;
+- part du duo ;
+- retour au calme ;
+- à-coup bref ;
+- arrêt complet quand c'est désactivé ;
+- partie identique avec ou sans le stress ;
+- battements identiques d'une partie à l'autre.
+
+Dix mutations sont dédiées au stress. La capture est [`e3_stress`](captures/e3_stress.mp4) (scène de duo, `--mash 3`), avec un [zoom](captures/e3_stress_zoom.mp4) et une [planche](captures/e3_stress_planche.jpg).
+
 ## 5. Charte des impacts
 
 Document complet : [`charte_impacts.md`](charte_impacts.md). Données : [`impacts.json`](../../../tools/Prototypes/action03e3/impacts.json).
@@ -153,17 +190,18 @@ Le coût est un temps machine : il varie d'une machine et d'une exécution à l'
 
 ## 8. Tests automatisés et mutations
 
-**1 225 tests, 0 échec** :
+**1 235 tests, 0 échec** :
 
 - les 1 157 tests de `f86e804`, sans modification ;
-- 63 tests E3 :
+- 73 tests E3 :
   - `Action03E3Tests.cs` : dégagements, rythme, interruptions, isolation ;
   - `Action03E3PackTests.cs` : pack, égalité E2/E3, validation ;
   - `Action03E3GuardTests.cs` : gardes ajoutées après la première passe de mutations ;
+  - `Action03E3StressTests.cs` : stress du joueur ;
   - aides dans `Action03E3Support.cs` ;
 - 5 sondes (`Probes/Action03E3Probes.cs`, inertes sans `PAIN_PROBE_OUT`).
 
-**Mutations.** Le script [`mesures/mutations_script.py`](mesures/mutations_script.py) applique chaque mutation, reconstruit, lance les tests `Action03` (E0 à E3), puis restaure le code. Une mutation qui ne compile pas est signalée comme telle. Les 54 mutations touchent :
+**Mutations.** Le script [`mesures/mutations_script.py`](mesures/mutations_script.py) applique chaque mutation, reconstruit, lance les tests `Action03` (E0 à E3), puis restaure le code. Une mutation qui ne compile pas est signalée comme telle. Les 64 mutations touchent :
 
 - le maintien d'accent et la durée ;
 - l'élan et le décalage du duo ;
@@ -179,7 +217,8 @@ Le coût est un temps machine : il varie d'une machine et d'une exécution à l'
 - les interrupteurs `Visual`, `Sound` et `Enabled` ;
 - la chaîne de repli et ses cycles ;
 - la validation ;
-- la fusion entre packs.
+- la fusion entre packs ;
+- le stress : part de la jauge et du duo, rythme du cœur, seuil, retombée, à-coup, désactivation, pulsation des bords, validation.
 
 Résultats :
 
@@ -187,18 +226,20 @@ Résultats :
   - des gardes redondantes, par exemple une interruption par événement doublée par la garde d'état à la mise à jour suivante ;
   - des détails que les tests larges ne regardaient pas : direction de l'unique élan en duo, tour entier, tremblement, espacements, réserve, interrupteur visuel du dessin, fusion entre packs.
 - **Corrections** : 13 tests de garde ajoutés (`Action03E3GuardTests`), dont un par survivante. La mutation M33 était équivalente, parce que la fin de lutte coupait par deux chemins ; elle a été réécrite pour retirer toute la coupure, et elle est tuée.
-- **Passe finale** ([`mutations_2_finale.txt`](mesures/mutations_2_finale.txt)) : **54 sur 54 tuées**.
+- **Stress** (ajouté ensuite) : 10 mutations. Au premier essai, 3 survivaient : la part du duo, l'à-coup désactivé et les bords rouges. Deux de ces survivantes étaient équivalentes, parce que le code contenait des tests redondants, qui ont été retirés ; les mutations correspondantes ont été réécrites. Des tests ont été renforcés.
+- **Passe finale** ([`mutations_2_finale.txt`](mesures/mutations_2_finale.txt)) : **64 sur 64 tuées**.
 
 Le jeu des sons par `PlayScreen`, la secousse de caméra et le dessin du renderer n'ont pas de tests unitaires, faute de périphérique graphique et audio en CI. Ils sont vérifiés par les captures et le protocole macOS.
 
 ## 9. Limites
 
-- **Sons non écoutés.** L'environnement est muet. Les 35 sons sont synthétiques (bruit filtré, oscillateurs, enveloppes) et vérifiés seulement par leur durée et leur forme d'onde. Le timbre, le volume relatif et la fatigue d'écoute restent **à juger à l'oreille** (arbitrage R3).
+- **Sons non écoutés.** L'environnement est muet. Les 38 sons sont synthétiques (bruit filtré, oscillateurs, enveloppes) et vérifiés seulement par leur durée et leur forme d'onde. Le timbre, le volume relatif et la fatigue d'écoute restent **à juger à l'oreille** (arbitrage R3).
 - **Pas d'animation dessinée.** Le roulé, le vol et l'effondrement sont des transformations du sprite existant : décalage, rotation, échelle. Le roulé est donc un vrai mouvement visuel, glissement et demi-tour sur 150 ms, mais pas un roulé dessiné membre par membre. Les phases de la charte sont prêtes pour de vraies planches.
 - **Position affichée en retard pendant le roulé.** La simulation échange les places au pas même ; le dessin rejoint les nouvelles places en 150 ms. Pendant ce temps, un tir vise la vraie position.
 - **Les lumières ne suivent pas la secousse** (§ 6.2) : l'écart est de 6 u au plus, pendant moins de 0,2 s.
 - **Repères quantifiés au pas de 1/120 s** : la voix arrive à +67 ms et non +60, le second impact du duo à +75 ms et non +70.
 - **Le maintien d'accent n'est montré que par le dessin**, puisque la simulation ne s'arrête pas. Le monde continue de bouger pendant ces 20 à 40 ms, comme le demande le mandat.
+- **Le tremblement emporte le HUD et le réticule dessiné.** Comme demandé, c'est toute l'image qui tremble. Le pointeur système et la visée, eux, restent fixes. Les personnes sensibles au mouvement peuvent baisser `ScreenShake` ou appuyer sur `Y`.
 - **Pas de gore ajouté.** La violence stylisée vient du rythme, des poses, de la secousse et des sons. Le sang et le démembrement restent ceux des armes, inchangés.
 
 ## 10. Arbitrages restant au porteur
@@ -209,6 +250,7 @@ Le jeu des sons par `PlayScreen`, la secousse de caméra et le dessin du rendere
 - **R4. Retournement.** Le substitut de roulé (glissement et demi-tour) suffit-il, ou faut-il commander une animation dessinée ?
 - **R5. Intensité du rythme.** Seuil de 8 appuis/s pour l'intensité pleine, plancher de 35 %, tremblement entre les appuis : lisible ou trop agité ?
 - **R6. Coups intermédiaires d'exécution** (`execution.strike`) : faut-il leur donner un accent aussi ?
+- **R8. Stress.** Faut-il plus ou moins de tremblement (6 px au maximum, à-coups de 8 px) ? Le battement de cœur est-il juste ou trop présent ? Les bords rouges sont-ils trop forts ? Le stress doit-il exister aussi en dehors du combat au sol ?
 - **R7. Charte.** Les six classes et le principe d'événements nommés conviennent-ils comme base pour la boxe, le MMA et le kung-fu (§ 8 de la charte) ?
 
 ## 11. Scènes d'essai et captures
@@ -244,6 +286,7 @@ Captures (Linux, xvfb, autopilote `--passive`, sons coupés par `--mute`) dans [
 | Duo maintien et frappeur | idem, avec `--ground-duo holdAndStrike` | image 220 | [mp4](captures/e3_duo_maintien.mp4) · [zoom](captures/e3_duo_maintien_zoom.mp4) · [planche](captures/e3_duo_maintien_planche.jpg) |
 | Cadence au plafond | `--level a03e2_duo --mash 30` | vers l'image 136 | [mp4](captures/e3_cadence.mp4) · [zoom](captures/e3_cadence_zoom.mp4) · [planche](captures/e3_cadence_planche.jpg) |
 | Interruptions | `--level a03e3_interruptions --mash 6` | — | [mp4](captures/e3_interruptions.mp4) |
+| Stress du joueur (§ 4 bis) | `--level a03e2_duo --mash 3` | lutte dès l'image 97 environ | [mp4](captures/e3_stress.mp4) · [zoom](captures/e3_stress_zoom.mp4) · [planche](captures/e3_stress_planche.jpg) |
 
 Ce que montrent les captures, observé image par image :
 
@@ -301,8 +344,9 @@ Déroulé :
 4. **Retournement.** `a03e2_retournement`, puis `K`, puis presser vite : le roulé et le plaquage au sol. Puis `a03e2_retournement_ia`, puis `J`.
 5. **Duo.** `a03e2_duo`, puis `K`. Changer de configuration avec `V`. Presser lentement, puis vite : les tentatives et les oppositions suivent la cadence.
 6. **Interruptions.** `a03e3_interruptions`, puis `K`. Si le rival tire dans la mêlée, toute séquence touchée doit s'arrêter net. À vérifier, car la capture automatique ne montre pas de tir.
-7. **Accents séparés.** `Y` sur `image` : plus aucun son de la charte. `Y` sur `son` : plus aucun dessin ni secousse, et le gel E2 revient.
-8. **Non-régression.** Sans le pack E3, E2 est inchangé :
+7. **Stress.** `a03e2_duo`, puis `K`, puis presser lentement : le cœur accélère, les bords rougissent et l'image tremble de plus en plus quand la jauge part du côté des attaquants. Presser vite pour se libérer : tout se calme.
+8. **Accents séparés.** `Y` sur `image` : plus aucun son de la charte. `Y` sur `son` : plus aucun dessin ni secousse, et le gel E2 revient.
+9. **Non-régression.** Sans le pack E3, E2 est inchangé :
 
 ```bash
 dotnet run --project src/TopDown.Desktop -c Release --no-build -- --profile action --mods tools/Prototypes --mod action03 --mod action03e1 --mod action03e2 --level a03e2_coup_bas
@@ -355,7 +399,7 @@ xvfb-run -a dotnet run --project src/TopDown.Desktop -c Release --no-build -- --
 **Inventaire.**
 
 - **Moteur, présentation seulement** :
-  - `src/TopDown.Core/Presentation/Impacts/` (nouveau) : `ImpactCharter.cs`, `ImpactDirector.cs`.
+  - `src/TopDown.Core/Presentation/Impacts/` (nouveau) : `ImpactCharter.cs`, `ImpactDirector.cs`, `StressMeter.cs`.
 - **Contenu** :
   - `ContentLoader.cs` : fusion de `impacts.json` ;
   - `ContentDatabase.cs` : propriété `Impacts` ;
@@ -365,12 +409,14 @@ xvfb-run -a dotnet run --project src/TopDown.Desktop -c Release --no-build -- --
   - `WorldRenderer.cs` : `ImpactFx` ;
   - `Camera2D.cs` : `Jolt`, de rendu seulement ;
   - `GroundHud.cs` : bandeau ;
+  - `GameHost.cs` : tremblement de l'image entière (`Tremor`) ;
+  - `PostProcessor.cs` : restitue la cible de rendu active au lieu de l'écran ;
   - `GameHost.cs` et `Program.cs` : options `--ground-fx` et `--record-from`.
 - **Pack** `tools/Prototypes/action03e3/` :
   - `impacts.json` ;
   - `ground.json`, qui ne contient que le préréglage `e3-jambe` ;
-  - `assets.json` et 35 fichiers `.wav` ;
+  - `assets.json` et 38 fichiers `.wav` ;
   - `game.json`, `locales`, la scène `a03e3_interruptions` ;
   - les scripts `make_sounds.py` et `make_scenes.py`.
-- **Tests** : `Action03E3Tests.cs`, `Action03E3PackTests.cs`, `Action03E3GuardTests.cs`, `Action03E3Support.cs`, `Probes/Action03E3Probes.cs`.
+- **Tests** : `Action03E3Tests.cs`, `Action03E3PackTests.cs`, `Action03E3GuardTests.cs`, `Action03E3StressTests.cs`, `Action03E3Support.cs`, `Probes/Action03E3Probes.cs`.
 - **Rapport** : ce fichier, `charte_impacts.md`, `mesures/`, captures.

@@ -95,6 +95,21 @@
   // At most 6 sounds in any 0.25 s (3 per character); efforts and breaths leave 2 places to the impacts. Dropped, never queued.
   "audio": { "window": 0.25, "maxPerWindow": 6, "maxPerActor": 3, "reserve": 2, "voiceDelay": 0.06 },
 
+  // The player's stress on the floor (porteur's request, 2026-12-14): pinned, it rises with the gauge going the
+  // attacker's way, against a pair and at low health; it shows as a heartbeat that quickens (0.95 s → 0.4 s), red
+  // edges pulsing with it and a tremor of the WHOLE image (up to 6 px, the aim does not move); every blow the
+  // player takes or gives kicks the image (up to 8 px, gone in about 0.3 s). Y turns it off with the other accents.
+  "stress": {
+    "enabled": true,
+    "rise": 2.5, "fall": 0.8,
+    "pinned": 0.35, "gauge": 0.55, "pair": 0.15, "down": 0.15, "hurt": 0.3, "executed": 1,
+    "threshold": 0.2, "slowBeat": 0.95, "fastBeat": 0.4,
+    "heartbeat": ["sound.a03e3.heart_1", "sound.a03e3.heart_2", "sound.a03e3.heart_3"],
+    "volume": 0.7,
+    "vignette": 0.5, "vignetteColor": "#8a0000",
+    "tremor": 6, "kick": 8, "kickDecay": 14
+  },
+
   // A pair thrown off at once: the second impact 0.07 s after the first.
   "duoStagger": 0.07
 }

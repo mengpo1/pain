@@ -1,15 +1,15 @@
 M01  KILLED  the hold at the contact is skipped (accent ignored)
     src/TopDown.Core/Presentation/Impacts/ImpactDirector.cs
-    Failed!  - Failed:     2, Passed:   509, Skipped:     0, Total:   511, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     2, Passed:   519, Skipped:     0, Total:   521, Duration: 3 s - TopDown.Tests.dll (net10.0)
     - Action03E3IsolationTests.The_contact_curve_holds_for_the_accent_then_settles_over_the_motion
     - Action03E3ReleaseTests.The_low_blow_strikes_recoils_and_holds_from_the_step_that_decides_it
 M02  KILLED  the motion lasts twice as long as the charter says
     src/TopDown.Core/Presentation/Impacts/ImpactDirector.cs
-    Failed!  - Failed:     1, Passed:   510, Skipped:     0, Total:   511, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     1, Passed:   520, Skipped:     0, Total:   521, Duration: 2 s - TopDown.Tests.dll (net10.0)
     - Action03E3IsolationTests.The_contact_curve_holds_for_the_accent_then_settles_over_the_motion
 M03  KILLED  the striker never lunges
     src/TopDown.Core/Presentation/Impacts/ImpactDirector.cs
-    Failed!  - Failed:     8, Passed:   503, Skipped:     0, Total:   511, Duration: 3 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     8, Passed:   513, Skipped:     0, Total:   521, Duration: 2 s - TopDown.Tests.dll (net10.0)
     - Action03E3GuardTests.A_hit_a_death_or_the_end_of_a_struggle_cut_at_the_event_before_any_update
     - Action03E3GuardTests.A_later_counter_of_the_same_striker_starts_at_once_with_its_own_strike
     - Action03E3GuardTests.A_pair_thrown_off_at_once_is_struck_towards_the_first_one
@@ -20,224 +20,265 @@ M03  KILLED  the striker never lunges
     - Action03E3ReleaseTests.The_low_blow_strikes_recoils_and_holds_from_the_step_that_decides_it
 M04  KILLED  every counter of a pair gets its own lunge
     src/TopDown.Core/Presentation/Impacts/ImpactDirector.cs
-    Failed!  - Failed:     1, Passed:   510, Skipped:     0, Total:   511, Duration: 3 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     1, Passed:   520, Skipped:     0, Total:   521, Duration: 2 s - TopDown.Tests.dll (net10.0)
     - Action03E3GuardTests.A_pair_thrown_off_at_once_is_struck_towards_the_first_one
 M05  KILLED  the pair's two impacts land together
     src/TopDown.Core/Presentation/Impacts/ImpactDirector.cs
-    Failed!  - Failed:     1, Passed:   510, Skipped:     0, Total:   511, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     1, Passed:   520, Skipped:     0, Total:   521, Duration: 2 s - TopDown.Tests.dll (net10.0)
     - Action03E3ReleaseTests.A_pair_thrown_off_at_once_gets_two_distinct_impacts_close_together
 M06  KILLED  the stagger index never resets
     src/TopDown.Core/Presentation/Impacts/ImpactDirector.cs
-    Failed!  - Failed:     1, Passed:   510, Skipped:     0, Total:   511, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     1, Passed:   520, Skipped:     0, Total:   521, Duration: 2 s - TopDown.Tests.dll (net10.0)
     - Action03E3GuardTests.A_later_counter_of_the_same_striker_starts_at_once_with_its_own_strike
 M07  KILLED  the E2 cue is played over (impact and voice twice)
     src/TopDown.Core/Presentation/Impacts/ImpactDirector.cs
-    Failed!  - Failed:     1, Passed:   510, Skipped:     0, Total:   511, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     1, Passed:   520, Skipped:     0, Total:   521, Duration: 2 s - TopDown.Tests.dll (net10.0)
     - Action03E3ReleaseTests.The_knees_hit_the_floor_once_at_the_fall_and_the_E2_cue_keeps_the_blow_and_the_voice
 M08  KILLED  the voice comes with the blow (no delay)
     src/TopDown.Core/Presentation/Impacts/ImpactDirector.cs
-    Failed!  - Failed:     2, Passed:   509, Skipped:     0, Total:   511, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     2, Passed:   519, Skipped:     0, Total:   521, Duration: 2 s - TopDown.Tests.dll (net10.0)
     - Action03E3ReleaseTests.A_leg_hurt_for_good_collapses_with_its_own_blow_its_voice_and_its_fall
     - Action03E3ReleaseTests.Without_the_E2_cue_the_charter_plays_the_blow_and_then_the_voice
 M09  KILLED  no fall sound, dust or shake at the landing
     src/TopDown.Core/Presentation/Impacts/ImpactDirector.cs
-    Failed!  - Failed:     4, Passed:   507, Skipped:     0, Total:   511, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     4, Passed:   517, Skipped:     0, Total:   521, Duration: 2 s - TopDown.Tests.dll (net10.0)
     - Action03E3InterruptionTests.A_shot_from_a_third_party_cuts_the_reaction_and_its_cues_at_once
     - Action03E3ReleaseTests.A_leg_hurt_for_good_collapses_with_its_own_blow_its_voice_and_its_fall
     - Action03E3ReleaseTests.A_projection_flies_turning_lands_heavily_and_ends_as_the_game_lays_it
     - Action03E3ReleaseTests.The_knees_hit_the_floor_once_at_the_fall_and_the_E2_cue_keeps_the_blow_and_the_voice
 M10  KILLED  the fall comes with the blow
     src/TopDown.Core/Presentation/Impacts/ImpactDirector.cs
-    Failed!  - Failed:     4, Passed:   507, Skipped:     0, Total:   511, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     4, Passed:   517, Skipped:     0, Total:   521, Duration: 2 s - TopDown.Tests.dll (net10.0)
     - Action03E3InterruptionTests.A_shot_from_a_third_party_cuts_the_reaction_and_its_cues_at_once
     - Action03E3ReleaseTests.A_leg_hurt_for_good_collapses_with_its_own_blow_its_voice_and_its_fall
     - Action03E3ReleaseTests.A_projection_flies_turning_lands_heavily_and_ends_as_the_game_lays_it
     - Action03E3ReleaseTests.The_knees_hit_the_floor_once_at_the_fall_and_the_E2_cue_keeps_the_blow_and_the_voice
 M11  KILLED  every reaction is a recoil
     src/TopDown.Core/Presentation/Impacts/ImpactDirector.cs
-    Failed!  - Failed:     4, Passed:   507, Skipped:     0, Total:   511, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     4, Passed:   517, Skipped:     0, Total:   521, Duration: 2 s - TopDown.Tests.dll (net10.0)
     - Action03E3GuardTests.A_thrown_body_spins_a_whole_turn_in_the_air
     - Action03E3ReleaseTests.A_leg_hurt_for_good_collapses_with_its_own_blow_its_voice_and_its_fall
     - Action03E3ReleaseTests.A_projection_flies_turning_lands_heavily_and_ends_as_the_game_lays_it
     - Action03E3ReleaseTests.The_low_blow_strikes_recoils_and_holds_from_the_step_that_decides_it
 M12  KILLED  the thrown body does not spin a whole turn
     src/TopDown.Core/Presentation/Impacts/ImpactDirector.cs
-    Failed!  - Failed:     1, Passed:   510, Skipped:     0, Total:   511, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     1, Passed:   520, Skipped:     0, Total:   521, Duration: 2 s - TopDown.Tests.dll (net10.0)
     - Action03E3GuardTests.A_thrown_body_spins_a_whole_turn_in_the_air
 M13  KILLED  the rolled body does not turn over
     src/TopDown.Core/Presentation/Impacts/ImpactDirector.cs
-    Failed!  - Failed:     2, Passed:   509, Skipped:     0, Total:   511, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     2, Passed:   519, Skipped:     0, Total:   521, Duration: 2 s - TopDown.Tests.dll (net10.0)
     - Action03E3ReleaseTests.A_reversal_rolls_both_from_the_other_s_place_to_their_own_the_same_for_player_and_AI(playerDefends:
 M14  KILLED  the pair is drawn in place (no crossing)
     src/TopDown.Core/Presentation/Impacts/ImpactDirector.cs
-    Failed!  - Failed:     2, Passed:   509, Skipped:     0, Total:   511, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     2, Passed:   519, Skipped:     0, Total:   521, Duration: 3 s - TopDown.Tests.dll (net10.0)
     - Action03E3ReleaseTests.A_reversal_rolls_both_from_the_other_s_place_to_their_own_the_same_for_player_and_AI(playerDefends:
 M15  KILLED  the winner crosses the wrong way
     src/TopDown.Core/Presentation/Impacts/ImpactDirector.cs
-    Failed!  - Failed:     2, Passed:   509, Skipped:     0, Total:   511, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     2, Passed:   519, Skipped:     0, Total:   521, Duration: 3 s - TopDown.Tests.dll (net10.0)
     - Action03E3ReleaseTests.A_reversal_rolls_both_from_the_other_s_place_to_their_own_the_same_for_player_and_AI(playerDefends:
 M16  KILLED  the reversal lands at once
     src/TopDown.Core/Presentation/Impacts/ImpactDirector.cs
-    Failed!  - Failed:     2, Passed:   509, Skipped:     0, Total:   511, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     2, Passed:   519, Skipped:     0, Total:   521, Duration: 2 s - TopDown.Tests.dll (net10.0)
     - Action03E3ReleaseTests.A_reversal_rolls_both_from_the_other_s_place_to_their_own_the_same_for_player_and_AI(playerDefends:
 M17  KILLED  reversals are treated as counters
     src/TopDown.Core/Presentation/Impacts/ImpactDirector.cs
-    Failed!  - Failed:     1, Passed:   510, Skipped:     0, Total:   511, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     1, Passed:   520, Skipped:     0, Total:   521, Duration: 3 s - TopDown.Tests.dll (net10.0)
     - Action03E3GuardTests.The_counter_of_a_reversal_is_drawn_only_by_the_reversal_itself
 M18  KILLED  a sequence ignores the time (offset before its event)
     src/TopDown.Core/Presentation/Impacts/ImpactDirector.cs
-    Failed!  - Failed:     1, Passed:   510, Skipped:     0, Total:   511, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     1, Passed:   520, Skipped:     0, Total:   521, Duration: 2 s - TopDown.Tests.dll (net10.0)
     - Action03E3GuardTests.A_thrown_body_spins_a_whole_turn_in_the_air
 M19  KILLED  a press counted earlier is shown again
     src/TopDown.Core/Presentation/Impacts/ImpactDirector.cs
-    Failed!  - Failed:     1, Passed:   510, Skipped:     0, Total:   511, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     1, Passed:   520, Skipped:     0, Total:   521, Duration: 2 s - TopDown.Tests.dll (net10.0)
     - Action03E3GuardTests.Only_the_attacker_whose_press_the_game_counted_shows_a_try
 M20  KILLED  the defender's press is never shown
     src/TopDown.Core/Presentation/Impacts/ImpactDirector.cs
-    Failed!  - Failed:     4, Passed:   507, Skipped:     0, Total:   511, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     4, Passed:   517, Skipped:     0, Total:   521, Duration: 3 s - TopDown.Tests.dll (net10.0)
     - Action03E3GuardTests.A_hit_a_death_or_the_end_of_a_struggle_cut_at_the_event_before_any_update
     - Action03E3GuardTests.A_struggle_gone_or_a_character_dead_stops_its_drawing_even_without_the_event
     - Action03E3InterruptionTests.A_struggle_that_ends_takes_its_rhythm_with_it
     - Action03E3RhythmTests.Each_counted_press_shows_one_try_or_one_push_back_and_a_lost_press_shows_nothing
 M21  KILLED  a holder jabs like a striker
     src/TopDown.Core/Presentation/Impacts/ImpactDirector.cs
-    Failed!  - Failed:     1, Passed:   510, Skipped:     0, Total:   511, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     1, Passed:   520, Skipped:     0, Total:   521, Duration: 2 s - TopDown.Tests.dll (net10.0)
     - Action03E3RhythmTests.In_hold_and_strike_the_holder_heaves_and_the_striker_tries_a_blow
 M22  KILLED  intensity ignores the rate
     src/TopDown.Core/Presentation/Impacts/ImpactDirector.cs
-    Failed!  - Failed:     1, Passed:   510, Skipped:     0, Total:   511, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     1, Passed:   520, Skipped:     0, Total:   521, Duration: 2 s - TopDown.Tests.dll (net10.0)
     - Action03E3RhythmTests.The_try_is_stronger_when_the_presses_come_faster
 M23  KILLED  the rate is never updated
     src/TopDown.Core/Presentation/Impacts/ImpactDirector.cs
-    Failed!  - Failed:     1, Passed:   510, Skipped:     0, Total:   511, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     1, Passed:   520, Skipped:     0, Total:   521, Duration: 2 s - TopDown.Tests.dll (net10.0)
     - Action03E3RhythmTests.The_try_is_stronger_when_the_presses_come_faster
 M24  KILLED  no tremble from the struggle
     src/TopDown.Core/Presentation/Impacts/ImpactDirector.cs
-    Failed!  - Failed:     1, Passed:   510, Skipped:     0, Total:   511, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     1, Passed:   520, Skipped:     0, Total:   521, Duration: 3 s - TopDown.Tests.dll (net10.0)
     - Action03E3GuardTests.Between_presses_the_struggling_bodies_tremble_then_settle
 M25  KILLED  efforts have no minimum interval
     src/TopDown.Core/Presentation/Impacts/ImpactDirector.cs
-    Failed!  - Failed:     1, Passed:   510, Skipped:     0, Total:   511, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     1, Passed:   520, Skipped:     0, Total:   521, Duration: 2 s - TopDown.Tests.dll (net10.0)
     - Action03E3GuardTests.Scuffles_and_efforts_keep_their_spacing_at_full_cadence_and_variants_never_repeat_back_to_back
 M26  KILLED  scuffles have no minimum interval
     src/TopDown.Core/Presentation/Impacts/ImpactDirector.cs
-    Failed!  - Failed:     1, Passed:   510, Skipped:     0, Total:   511, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     1, Passed:   520, Skipped:     0, Total:   521, Duration: 2 s - TopDown.Tests.dll (net10.0)
     - Action03E3GuardTests.Scuffles_and_efforts_keep_their_spacing_at_full_cadence_and_variants_never_repeat_back_to_back
 M27  KILLED  a hit does not cut its target's sequence
     src/TopDown.Core/Presentation/Impacts/ImpactDirector.cs
-    Failed!  - Failed:     1, Passed:   510, Skipped:     0, Total:   511, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     1, Passed:   520, Skipped:     0, Total:   521, Duration: 3 s - TopDown.Tests.dll (net10.0)
     - Action03E3GuardTests.A_hit_a_death_or_the_end_of_a_struggle_cut_at_the_event_before_any_update
 M28  KILLED  a killed character keeps moving
     src/TopDown.Core/Presentation/Impacts/ImpactDirector.cs
-    Failed!  - Failed:     1, Passed:   510, Skipped:     0, Total:   511, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     1, Passed:   520, Skipped:     0, Total:   521, Duration: 2 s - TopDown.Tests.dll (net10.0)
     - Action03E3GuardTests.A_hit_a_death_or_the_end_of_a_struggle_cut_at_the_event_before_any_update
 M29  KILLED  a state change does not cut the sequence
     src/TopDown.Core/Presentation/Impacts/ImpactDirector.cs
-    Failed!  - Failed:     1, Passed:   510, Skipped:     0, Total:   511, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     1, Passed:   520, Skipped:     0, Total:   521, Duration: 3 s - TopDown.Tests.dll (net10.0)
     - Action03E3InterruptionTests.A_character_that_changes_state_is_drawn_where_it_is_at_once
 M30  KILLED  a dead character's sequence goes on
     src/TopDown.Core/Presentation/Impacts/ImpactDirector.cs
-    Failed!  - Failed:     1, Passed:   510, Skipped:     0, Total:   511, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     1, Passed:   520, Skipped:     0, Total:   521, Duration: 2 s - TopDown.Tests.dll (net10.0)
     - Action03E3GuardTests.A_struggle_gone_or_a_character_dead_stops_its_drawing_even_without_the_event
 M31  KILLED  a struggle's presses outlive it
     src/TopDown.Core/Presentation/Impacts/ImpactDirector.cs
-    Failed!  - Failed:     1, Passed:   510, Skipped:     0, Total:   511, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     1, Passed:   520, Skipped:     0, Total:   521, Duration: 2 s - TopDown.Tests.dll (net10.0)
     - Action03E3GuardTests.A_struggle_gone_or_a_character_dead_stops_its_drawing_even_without_the_event
 M32  KILLED  a cut sequence keeps its cues
     src/TopDown.Core/Presentation/Impacts/ImpactDirector.cs
-    Failed!  - Failed:     1, Passed:   510, Skipped:     0, Total:   511, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     1, Passed:   520, Skipped:     0, Total:   521, Duration: 2 s - TopDown.Tests.dll (net10.0)
     - Action03E3InterruptionTests.A_shot_from_a_third_party_cuts_the_reaction_and_its_cues_at_once
 M33  KILLED  the end of a struggle cuts nothing (until the next update)
     src/TopDown.Core/Presentation/Impacts/ImpactDirector.cs
-    Failed!  - Failed:     1, Passed:   510, Skipped:     0, Total:   511, Duration: 3 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     1, Passed:   520, Skipped:     0, Total:   521, Duration: 3 s - TopDown.Tests.dll (net10.0)
     - Action03E3GuardTests.A_hit_a_death_or_the_end_of_a_struggle_cut_at_the_event_before_any_update
 M34  KILLED  no ceiling per window
     src/TopDown.Core/Presentation/Impacts/ImpactDirector.cs
-    Failed!  - Failed:     2, Passed:   509, Skipped:     0, Total:   511, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     2, Passed:   519, Skipped:     0, Total:   521, Duration: 3 s - TopDown.Tests.dll (net10.0)
     - Action03E3GuardTests.Efforts_leave_the_reserve_to_the_impacts
     - Action03E3RhythmTests.The_sounds_of_a_struggle_at_full_cadence_stay_under_the_ceiling_and_never_queue
 M35  KILLED  no reserve for impacts
     src/TopDown.Core/Presentation/Impacts/ImpactDirector.cs
-    Failed!  - Failed:     1, Passed:   510, Skipped:     0, Total:   511, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     1, Passed:   520, Skipped:     0, Total:   521, Duration: 2 s - TopDown.Tests.dll (net10.0)
     - Action03E3GuardTests.Efforts_leave_the_reserve_to_the_impacts
 M36  KILLED  the cap per character splits impacts too
     src/TopDown.Core/Presentation/Impacts/ImpactDirector.cs
-    Failed!  - Failed:     1, Passed:   510, Skipped:     0, Total:   511, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     1, Passed:   520, Skipped:     0, Total:   521, Duration: 3 s - TopDown.Tests.dll (net10.0)
     - Action03E3ReleaseTests.A_projection_flies_turning_lands_heavily_and_ends_as_the_game_lays_it
 M37  KILLED  the window never empties
     src/TopDown.Core/Presentation/Impacts/ImpactDirector.cs
-    Failed!  - Failed:     2, Passed:   509, Skipped:     0, Total:   511, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     2, Passed:   519, Skipped:     0, Total:   521, Duration: 3 s - TopDown.Tests.dll (net10.0)
     - Action03E3GuardTests.Scuffles_and_efforts_keep_their_spacing_at_full_cadence_and_variants_never_repeat_back_to_back
     - Action03E3ReleaseTests.A_projection_flies_turning_lands_heavily_and_ends_as_the_game_lays_it
 M38  KILLED  a variant may repeat at once
     src/TopDown.Core/Presentation/Impacts/ImpactDirector.cs
-    Failed!  - Failed:     1, Passed:   510, Skipped:     0, Total:   511, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     1, Passed:   520, Skipped:     0, Total:   521, Duration: 2 s - TopDown.Tests.dll (net10.0)
     - Action03E3GuardTests.Scuffles_and_efforts_keep_their_spacing_at_full_cadence_and_variants_never_repeat_back_to_back
 M39  KILLED  the variant is drawn when scheduled, not when heard
     src/TopDown.Core/Presentation/Impacts/ImpactDirector.cs
-    Failed!  - Failed:     2, Passed:   509, Skipped:     0, Total:   511, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     2, Passed:   519, Skipped:     0, Total:   521, Duration: 2 s - TopDown.Tests.dll (net10.0)
     - Action03E3GuardTests.Scuffles_and_efforts_keep_their_spacing_at_full_cadence_and_variants_never_repeat_back_to_back
     - Action03E3RhythmTests.The_sounds_of_a_struggle_at_full_cadence_stay_under_the_ceiling_and_never_queue
 M40  KILLED  the sound switch is ignored
     src/TopDown.Core/Presentation/Impacts/ImpactDirector.cs
-    Failed!  - Failed:     1, Passed:   510, Skipped:     0, Total:   511, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     1, Passed:   520, Skipped:     0, Total:   521, Duration: 2 s - TopDown.Tests.dll (net10.0)
     - Action03E3IsolationTests.Visual_accents_and_sounds_turn_off_separately_and_a_disabled_charter_does_nothing
 M41  KILLED  the visual switch is ignored by the cues
     src/TopDown.Core/Presentation/Impacts/ImpactDirector.cs
-    Failed!  - Failed:     1, Passed:   510, Skipped:     0, Total:   511, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     1, Passed:   520, Skipped:     0, Total:   521, Duration: 2 s - TopDown.Tests.dll (net10.0)
     - Action03E3IsolationTests.Visual_accents_and_sounds_turn_off_separately_and_a_disabled_charter_does_nothing
 M42  KILLED  the visual switch is ignored by the drawing
     src/TopDown.Core/Presentation/Impacts/ImpactDirector.cs
-    Failed!  - Failed:     1, Passed:   510, Skipped:     0, Total:   511, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     1, Passed:   520, Skipped:     0, Total:   521, Duration: 2 s - TopDown.Tests.dll (net10.0)
     - Action03E3GuardTests.The_visual_switch_stops_the_drawing_at_once_and_the_sound_switch_gives_the_older_sound_back
 M43  KILLED  a disabled charter still plays
     src/TopDown.Core/Presentation/Impacts/ImpactDirector.cs
-    Failed!  - Failed:     1, Passed:   510, Skipped:     0, Total:   511, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     1, Passed:   520, Skipped:     0, Total:   521, Duration: 3 s - TopDown.Tests.dll (net10.0)
     - Action03E3IsolationTests.Visual_accents_and_sounds_turn_off_separately_and_a_disabled_charter_does_nothing
 M44  KILLED  the E1 sound is skipped whatever the switch
     src/TopDown.Core/Presentation/Impacts/ImpactDirector.cs
-    Failed!  - Failed:     1, Passed:   510, Skipped:     0, Total:   511, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     1, Passed:   520, Skipped:     0, Total:   521, Duration: 3 s - TopDown.Tests.dll (net10.0)
     - Action03E3GuardTests.The_visual_switch_stops_the_drawing_at_once_and_the_sound_switch_gives_the_older_sound_back
 M45  KILLED  the fallback chain stops at the first class
     src/TopDown.Core/Presentation/Impacts/ImpactCharter.cs
-    Failed!  - Failed:     4, Passed:   507, Skipped:     0, Total:   511, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     4, Passed:   517, Skipped:     0, Total:   521, Duration: 2 s - TopDown.Tests.dll (net10.0)
     - Action03E3GuardTests.The_visual_switch_stops_the_drawing_at_once_and_the_sound_switch_gives_the_older_sound_back
     - Action03E3IsolationTests.A_class_without_a_sound_borrows_its_fallback_s_and_a_cycle_ends
     - Action03E3ReleaseTests.A_projection_flies_turning_lands_heavily_and_ends_as_the_game_lays_it
     - Action03E3ReleaseTests.Without_the_E2_cue_the_charter_plays_the_blow_and_then_the_voice
 M46  KILLED  a fallback cycle is followed forever (capped)
     src/TopDown.Core/Presentation/Impacts/ImpactCharter.cs
-    Failed!  - Failed:     1, Passed:   510, Skipped:     0, Total:   511, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     1, Passed:   520, Skipped:     0, Total:   521, Duration: 2 s - TopDown.Tests.dll (net10.0)
     - Action03E3IsolationTests.A_class_without_a_sound_borrows_its_fallback_s_and_a_cycle_ends
 M47  KILLED  an event's own sounds are ignored
     src/TopDown.Core/Presentation/Impacts/ImpactDirector.cs
-    Failed!  - Failed:     1, Passed:   510, Skipped:     0, Total:   511, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     1, Passed:   520, Skipped:     0, Total:   521, Duration: 3 s - TopDown.Tests.dll (net10.0)
     - Action03E3ReleaseTests.A_leg_hurt_for_good_collapses_with_its_own_blow_its_voice_and_its_fall
 M48  KILLED  a zero motion is accepted
     src/TopDown.Content/ContentValidator.cs
-    Failed!  - Failed:     1, Passed:   510, Skipped:     0, Total:   511, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     1, Passed:   520, Skipped:     0, Total:   521, Duration: 2 s - TopDown.Tests.dll (net10.0)
     - Action03E3PackTests.A_wrong_charter_value_is_reported(impactsJson:
 M49  KILLED  an unknown fallback is accepted
     src/TopDown.Content/ContentValidator.cs
-    Failed!  - Failed:     1, Passed:   510, Skipped:     0, Total:   511, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     1, Passed:   520, Skipped:     0, Total:   521, Duration: 2 s - TopDown.Tests.dll (net10.0)
     - Action03E3PackTests.A_wrong_charter_value_is_reported(impactsJson:
 M50  KILLED  an unknown reaction is accepted
     src/TopDown.Content/ContentValidator.cs
-    Failed!  - Failed:     1, Passed:   510, Skipped:     0, Total:   511, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     1, Passed:   520, Skipped:     0, Total:   521, Duration: 3 s - TopDown.Tests.dll (net10.0)
     - Action03E3PackTests.A_wrong_charter_value_is_reported(impactsJson:
 M51  KILLED  an unknown event is not reported
     src/TopDown.Content/ContentValidator.cs
-    Failed!  - Failed:     1, Passed:   510, Skipped:     0, Total:   511, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     1, Passed:   520, Skipped:     0, Total:   521, Duration: 3 s - TopDown.Tests.dll (net10.0)
     - Action03E3PackTests.An_unknown_sound_or_event_of_the_charter_is_a_warning
 M52  KILLED  a reserve as large as the window is accepted
     src/TopDown.Content/ContentValidator.cs
-    Failed!  - Failed:     1, Passed:   510, Skipped:     0, Total:   511, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     1, Passed:   520, Skipped:     0, Total:   521, Duration: 2 s - TopDown.Tests.dll (net10.0)
     - Action03E3PackTests.A_wrong_charter_value_is_reported(impactsJson:
 M53  KILLED  the charter's sounds are not checked
     src/TopDown.Content/ContentValidator.cs
-    Failed!  - Failed:     1, Passed:   510, Skipped:     0, Total:   511, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     1, Passed:   520, Skipped:     0, Total:   521, Duration: 2 s - TopDown.Tests.dll (net10.0)
     - Action03E3PackTests.An_unknown_sound_or_event_of_the_charter_is_a_warning
 M54  KILLED  impacts.json of later packs is ignored
     src/TopDown.Content/ContentLoader.cs
-    Failed!  - Failed:     1, Passed:   510, Skipped:     0, Total:   511, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    Failed!  - Failed:     1, Passed:   520, Skipped:     0, Total:   521, Duration: 2 s - TopDown.Tests.dll (net10.0)
     - Action03E3GuardTests.The_charters_of_several_packs_are_merged_in_order
+M55  KILLED  the stress ignores the gauge
+    src/TopDown.Core/Presentation/Impacts/StressMeter.cs
+    Failed!  - Failed:     2, Passed:   519, Skipped:     0, Total:   521, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E3StressTests.Against_a_pair_the_stress_takes_the_pair_s_share
+    - Action03E3StressTests.Losing_the_struggle_quickens_the_heart_and_deepens_the_red
+M56  KILLED  a pair adds no stress
+    src/TopDown.Core/Presentation/Impacts/StressMeter.cs
+    Failed!  - Failed:     1, Passed:   520, Skipped:     0, Total:   521, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E3StressTests.Against_a_pair_the_stress_takes_the_pair_s_share
+M57  KILLED  the heart beats at the slow pace whatever the stress
+    src/TopDown.Core/Presentation/Impacts/StressMeter.cs
+    Failed!  - Failed:     1, Passed:   520, Skipped:     0, Total:   521, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E3StressTests.Losing_the_struggle_quickens_the_heart_and_deepens_the_red
+M58  KILLED  the heart beats under the threshold
+    src/TopDown.Core/Presentation/Impacts/StressMeter.cs
+    Failed!  - Failed:     1, Passed:   520, Skipped:     0, Total:   521, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E3StressTests.Free_and_on_its_feet_the_player_calms_down_and_the_heart_stops
+M59  KILLED  the stress never falls back
+    src/TopDown.Core/Presentation/Impacts/StressMeter.cs
+    Failed!  - Failed:     1, Passed:   520, Skipped:     0, Total:   521, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E3StressTests.Free_and_on_its_feet_the_player_calms_down_and_the_heart_stops
+M60  KILLED  a kick never fades
+    src/TopDown.Core/Presentation/Impacts/StressMeter.cs
+    Failed!  - Failed:     1, Passed:   520, Skipped:     0, Total:   521, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E3StressTests.A_blow_kicks_the_whole_image_briefly
+M61  KILLED  a disabled stress still kicks
+    src/TopDown.Core/Presentation/Impacts/StressMeter.cs
+    Failed!  - Failed:     1, Passed:   520, Skipped:     0, Total:   521, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E3StressTests.Off_the_stress_shows_nothing_and_the_game_is_the_same_with_it
+M62  KILLED  a disabled stress still rises
+    src/TopDown.Core/Presentation/Impacts/StressMeter.cs
+    Failed!  - Failed:     1, Passed:   520, Skipped:     0, Total:   521, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E3StressTests.Off_the_stress_shows_nothing_and_the_game_is_the_same_with_it
+M63  KILLED  the red edges do not pulse with the heart
+    src/TopDown.Core/Presentation/Impacts/StressMeter.cs
+    Failed!  - Failed:     1, Passed:   520, Skipped:     0, Total:   521, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E3StressTests.The_red_edges_swell_with_each_beat
+M64  KILLED  a reversed beat order is accepted
+    src/TopDown.Content/ContentValidator.cs
+    Failed!  - Failed:     1, Passed:   520, Skipped:     0, Total:   521, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E3PackTests.A_wrong_charter_value_is_reported(impactsJson:

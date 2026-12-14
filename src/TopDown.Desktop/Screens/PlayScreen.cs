@@ -60,6 +60,9 @@ public sealed class PlayScreen : Screen
     private TopDown.Core.Presentation.Impacts.ImpactDirector? _director;
 
     /// <summary>ACTION-03/E3: some accents of the charter are on (it then replaces the E1/E2 placeholders it covers).</summary>
+    /// <summary>ACTION-03/E3: the player's stress on the floor (heartbeat, red edges, tremor of the whole image), if the charter asks.</summary>
+    private TopDown.Core.Presentation.Impacts.StressMeter? _stress;
+
     private bool FxOn => _director is { } director && (director.Visual || director.Sound);
 
     public PlayScreen(GameHost host, IReadOnlyList<LevelDefinition> playlist, int levelIndex, ModifierDefinition modifier, bool autopilot)
@@ -105,6 +108,10 @@ public sealed class PlayScreen : Screen
         _director = Session.Content.Impacts is { Enabled: true } charter && _world.Ground is not null
             ? new TopDown.Core.Presentation.Impacts.ImpactDirector(charter)
             : null;
+        _stress = Session.Content.Impacts is { Enabled: true, Stress.Enabled: true } stressed && _world.Ground is not null
+            ? new TopDown.Core.Presentation.Impacts.StressMeter(stressed.Stress)
+            : null;
+        Host.Tremor = Microsoft.Xna.Framework.Vector2.Zero;
         ApplyFxMode();
         _renderer.ImpactFx = _director is { } director ? director.Of : null;
         _groundHud.Impacts = _director is not null;
@@ -191,6 +198,9 @@ public sealed class PlayScreen : Screen
         bool lookFar = Input.Held(GameAction.LookFar) && !_world.Player.IsRunning;
         _camera.Update(frame, WorldRenderer.ToXna(playerPosition), _aimWorld, lookFar, Session.Content.Game.Camera, Host.Settings.ScreenShake);
         Audio.ListenerPosition = _camera.Position;
+        Host.Tremor = _stress is { } shaking && _director?.Visual == true && !_paused
+            ? WorldRenderer.ToXna(shaking.Tremor(_world.Time)) * Session.Ui.Scale * Host.Settings.ScreenShake
+            : Microsoft.Xna.Framework.Vector2.Zero;
         _effects.Update(frame);
         _backdropFlash = MathF.Max(0f, _backdropFlash - frame);
         foreach (Actor actor in _world.Actors)
@@ -383,6 +393,14 @@ public sealed class PlayScreen : Screen
         {
             director.Update(_world);
             PlayFx(director);
+        }
+
+        if (_stress is { } stress)
+        {
+            stress.Update(_world, Step);
+            var heart = stress.Settings.Heartbeat;
+            if (stress.Beat && _director?.Sound == true && heart.Count > 0)
+                Audio.Play(heart[(stress.Beats - 1) % heart.Count], _world.Player.Position, volume: stress.Settings.Volume * (0.6f + 0.4f * stress.Level));
         }
 
         _world.ClearEvents();
@@ -600,6 +618,8 @@ public sealed class PlayScreen : Screen
                     break;
                 case TopDown.Core.Presentation.Impacts.FxKind.Shake when cue.Player:
                     _camera.Jolt(WorldRenderer.ToXna(cue.Direction), cue.Amount);
+                    // The whole image kicks too (stress on), harder for heavier blows (a shake of 4 is a full kick).
+                    _stress?.Kick(cue.Direction, cue.Amount / 4f, _world.Time);
                     break;
                 case TopDown.Core.Presentation.Impacts.FxKind.Dust:
                     _effects.Smoke(WorldRenderer.ToXna(cue.Position), _renderer.Colors.Fx * 0.3f, Math.Max(1, (int)cue.Amount));
@@ -732,6 +752,7 @@ public sealed class PlayScreen : Screen
         _post.BeginScene(Backdrop(), _camera);
         _renderer.Draw(batch, _world, _camera, _effects, _gore, alpha, _time, _isVisible, _flashAmount);
         _post.EndScene(batch, _camera, CollectLights(), _paused ? 0f : dt);
+        DrawStress(batch);
 
         Host.Debug.DrawWorld(batch, Session.Assets.Pixel, _world, _camera, _aimWorld);
 
@@ -804,5 +825,21 @@ public sealed class PlayScreen : Screen
         }
     }
 
-    public override void Dispose() => _post.Dispose();
+    /// <summary>ACTION-03/E3: red edges that pulse with the heartbeat while the player is under pressure on the floor.</summary>
+    private void DrawStress(SpriteBatch batch)
+    {
+        if (_stress is not { } stress || _director?.Visual != true) return;
+        float alpha = stress.Vignette(_world.Time);
+        if (alpha <= 0.002f) return;
+        Color color = ColorParser.Parse(stress.Settings.VignetteColor, new Color(138, 0, 0));
+        batch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.LinearClamp);
+        batch.Draw(Session.Assets.Vignette, Host.GraphicsDevice.Viewport.Bounds, color * alpha);
+        batch.End();
+    }
+
+    public override void Dispose()
+    {
+        Host.Tremor = Microsoft.Xna.Framework.Vector2.Zero;
+        _post.Dispose();
+    }
 }

@@ -24,6 +24,9 @@ public sealed class ImpactCharter
 
     public ImpactAudioBudget Audio { get; set; } = new();
 
+    /// <summary>The player's stress on the floor: heartbeat, red edges and a tremor of the whole image. Off unless a pack sets it.</summary>
+    public StressSettings Stress { get; set; } = new();
+
     /// <summary>
     /// In a pair, the second impact of the same counter-attack sounds and flashes this long after the first (s):
     /// close but distinct. Its motion is not delayed (it follows the simulation).
@@ -227,4 +230,49 @@ public sealed class ImpactAudioBudget
 
     /// <summary>The reaction voice follows the contact by this much (s).</summary>
     public float VoiceDelay { get; set; } = 0.06f;
+}
+
+/// <summary>
+/// ACTION-03/E3 (porteur's request): the player's stress while on the floor, read from the game and never fed back to
+/// it. It rises while the player is pinned (more as the gauge goes the attacker's way, more against a pair, at low
+/// health) and shows as a heartbeat that quickens, red edges that pulse with it and a tremor of the whole image (the
+/// aim is not moved). Impacts the player takes or gives add a short kick of the image.
+/// </summary>
+public sealed class StressSettings
+{
+    public bool Enabled { get; set; }
+
+    /// <summary>How fast the level climbs to its target and falls back (per second).</summary>
+    public float Rise { get; set; } = 2.5f;
+    public float Fall { get; set; } = 0.8f;
+
+    /// <summary>Target while pinned (any struggle where the player defends), plus the gauge's share, plus a pair's.</summary>
+    public float Pinned { get; set; } = 0.35f;
+    public float Gauge { get; set; } = 0.55f;
+    public float Pair { get; set; } = 0.15f;
+
+    /// <summary>Lying on the floor without a struggle (an attacker may come).</summary>
+    public float Down { get; set; } = 0.15f;
+
+    /// <summary>Added as health runs out (full at 0 health, from half health down).</summary>
+    public float Hurt { get; set; } = 0.3f;
+
+    /// <summary>Under the final blow (the struggle is lost).</summary>
+    public float Executed { get; set; } = 1f;
+
+    /// <summary>The heartbeat starts above this level; its interval goes from slow to fast with the level (s).</summary>
+    public float Threshold { get; set; } = 0.2f;
+    public float SlowBeat { get; set; } = 0.95f;
+    public float FastBeat { get; set; } = 0.4f;
+    public List<string> Heartbeat { get; set; } = new();
+    public float Volume { get; set; } = 0.7f;
+
+    /// <summary>Red edges: opacity at full stress, pulsing with each beat.</summary>
+    public float Vignette { get; set; } = 0.5f;
+    public string VignetteColor { get; set; } = "#8a0000";
+
+    /// <summary>Tremor of the whole image at full stress (screen pixels), and the kick of an impact (pixels, decays per second).</summary>
+    public float Tremor { get; set; } = 3f;
+    public float Kick { get; set; } = 6f;
+    public float KickDecay { get; set; } = 14f;
 }

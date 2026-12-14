@@ -298,9 +298,22 @@ public sealed class GameHost : Game
     protected override void Draw(GameTime gameTime)
     {
         float dt = _options.Screenshot is not null ? 1f / 60f : (float)gameTime.ElapsedGameTime.TotalSeconds;
-        GraphicsDevice.SetRenderTarget(null);
+        // ACTION-03/E3: the screen asked the whole image to tremble: drawn off screen, then put down shifted.
+        Vector2 tremor = Tremor;
+        bool shifted = tremor != Vector2.Zero;
+        if (shifted) EnsureFrame();
+        GraphicsDevice.SetRenderTarget(shifted ? _frameTarget : null);
         GraphicsDevice.Clear(Color.Black);
         _screen?.Draw(_batch, dt);
+        if (shifted)
+        {
+            GraphicsDevice.SetRenderTarget(null);
+            GraphicsDevice.Clear(Color.Black);
+            _batch.Begin(SpriteSortMode.Deferred, BlendState.Opaque, SamplerState.PointClamp);
+            _batch.Draw(_frameTarget!, new Vector2(MathF.Round(tremor.X), MathF.Round(tremor.Y)), Color.White);
+            _batch.End();
+        }
+
         base.Draw(gameTime);
 
         _frame++;
@@ -313,6 +326,23 @@ public sealed class GameHost : Game
             Log.Info($"Stopping after {_frame} frames as requested.");
             Exit();
         }
+    }
+
+    /// <summary>
+    /// ACTION-03/E3: how far to move the whole drawn image this frame (screen pixels), set by the screen (the stress of
+    /// the floor fights). Zero: drawn straight to the window, as before. The aim and the mouse are not moved.
+    /// </summary>
+    public Vector2 Tremor { get; set; }
+
+    private RenderTarget2D? _frameTarget;
+
+    private void EnsureFrame()
+    {
+        int width = Math.Max(1, GraphicsDevice.PresentationParameters.BackBufferWidth);
+        int height = Math.Max(1, GraphicsDevice.PresentationParameters.BackBufferHeight);
+        if (_frameTarget is not null && _frameTarget.Width == width && _frameTarget.Height == height) return;
+        _frameTarget?.Dispose();
+        _frameTarget = new RenderTarget2D(GraphicsDevice, width, height, false, SurfaceFormat.Color, DepthFormat.None);
     }
 
     private void SaveScreenshot(string path, bool quiet = false)
@@ -333,6 +363,7 @@ public sealed class GameHost : Game
         _screen?.Dispose();
         Session?.Dispose();
         _batch?.Dispose();
+        _frameTarget?.Dispose();
         Log.Close();
         base.UnloadContent();
     }

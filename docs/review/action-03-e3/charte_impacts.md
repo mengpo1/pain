@@ -152,6 +152,29 @@ Un appui perdu, répété dans le même pas ou hors contexte ne montre rien.
 
 Les sons d'un impact (geste, contact, voix, chute) ont la priorité 0. Le plafond par personnage ne les sépare jamais.
 
+## 5 bis. Stress du joueur (`stress`)
+
+Cette section a été ajoutée à la demande du porteur, le 14/12. Elle ne concerne que la présentation et reste désactivée tant qu'un pack ne la remplit pas.
+
+**Niveau visé**, de 0 à 1 :
+
+- `pinned` + `gauge` × jauge, + `pair` face à un duo, quand le joueur est maintenu au sol ;
+- `down` au sol sans lutte ;
+- `executed` sous le coup final ;
+- + jusqu'à `hurt` en dessous de la moitié de la santé.
+
+Le niveau suit cette cible à la vitesse `rise` en montée et `fall` en descente.
+
+| champ | rôle |
+|---|---|
+| `threshold`, `slowBeat`, `fastBeat` | seuil du battement de cœur, puis intervalle lent et rapide |
+| `heartbeat`, `volume` | sons du battement (joués à tour de rôle), volume |
+| `vignette`, `vignetteColor` | bords colorés et leur opacité au maximum, qui enflent à chaque battement |
+| `tremor` | tremblement de l'image entière à stress plein, en pixels d'écran |
+| `kick`, `kickDecay` | à-coup d'un coup reçu ou donné, en pixels, et sa décroissance par seconde |
+
+Pour un futur style de combat (boxe, MMA), les mêmes champs peuvent servir à d'autres situations, par exemple être acculé dans les cordes. Il suffira d'ajouter une source de « niveau visé », ce qui demandera un mandat.
+
 ## 6. Replis et dégradation
 
 - **Événement sans classe**, ou charte absente (profil `action` livré) : la présentation d'E2 reste telle quelle.
