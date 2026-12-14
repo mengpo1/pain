@@ -213,7 +213,7 @@ Le jeu des sons par `PlayScreen`, la secousse de caméra et le dessin du rendere
 
 ## 11. Scènes d'essai et captures
 
-Les scènes E2 sont toutes rejouables avec E3. Une nouvelle scène est ajoutée : `a03e3_interruptions`. Deux voyous y attaquent le joueur au sol, pendant qu'un rival armé d'un pistolet, à distance, tire dans la mêlée. Elle sert à voir les coupures.
+Les scènes E2 sont toutes rejouables avec E3. Une nouvelle scène est ajoutée : `a03e3_interruptions`. Deux voyous y attaquent le joueur au sol, et un rival armé d'un pistolet attend en garde au fond de la pièce. Elle sert à essayer les coupures à la main.
 
 | Scène | Ce qu'elle montre |
 |---|---|
@@ -224,9 +224,38 @@ Les scènes E2 sont toutes rejouables avec E3. Une nouvelle scène est ajoutée 
 | `a03e2_retournement_ia` avec `--ground-rival 0.5` | retournement IA contre IA |
 | `a03e2_duo` (avec `V` ou `--ground-duo holdAndStrike`) | duo latéral ou maintien et frappeur ; deux impacts proches |
 | `a03e2_coin`, `a03e2_armes`, `a03e2_tiers` | murs, armes, tiers |
-| `a03e3_interruptions` | tirs d'un tiers pendant les séquences |
+| `a03e3_interruptions` | un tireur rival au fond pendant la mêlée (coupures à essayer au clavier) |
 
-CAPTURES_PLACEHOLDER
+Captures (Linux, xvfb, autopilote `--passive`, sons coupés par `--mute`) dans [`captures/`](captures/). Chaque scène est filmée sur 600 images, soit 10 s de jeu à 60 images/s. Pour chacune, on trouve :
+
+- `e3_<scène>.mp4` : la scène complète **à vitesse réelle** (960 × 540) ;
+- `e3_<scène>_zoom.mp4` : 2,5 s autour du dégagement, à vitesse réelle, recadrées et agrandies 3 fois (pixels nets) ;
+- `e3_<scène>_planche.jpg` : planche d'une image sur deux, de 4 images avant le dégagement à 32 images après. Le numéro d'image est en haut à gauche, une image vaut 16,7 ms.
+
+| Scène | Commande (en plus des packs) | Dégagement | Fichiers |
+|---|---|---|---|
+| Coup bas E3 | `--level a03e2_coup_bas --mash 6` | image 142 | [mp4](captures/e3_coup_bas.mp4) · [zoom](captures/e3_coup_bas_zoom.mp4) · [planche](captures/e3_coup_bas_planche.jpg) |
+| Coup bas, comparateur E2 | idem, avec `--ground-fx off` | image 142 (même partie) | [mp4](captures/e3_coup_bas_e2.mp4) · [zoom](captures/e3_coup_bas_e2_zoom.mp4) · [planche](captures/e3_coup_bas_e2_planche.jpg) |
+| Jambe | `--level a03e2_coup_bas --mash 6 --ground-preset e3-jambe` | image 142 | [mp4](captures/e3_jambe.mp4) · [zoom](captures/e3_jambe_zoom.mp4) · [planche](captures/e3_jambe_planche.jpg) |
+| Projection | `--level a03e2_retournement --mash 6 --ground-reversal off` | image 185 | [mp4](captures/e3_projection.mp4) · [zoom](captures/e3_projection_zoom.mp4) · [planche](captures/e3_projection_planche.jpg) |
+| Retournement, joueur | `--level a03e2_retournement --mash 6` | image 185 | [mp4](captures/e3_retournement.mp4) · [zoom](captures/e3_retournement_zoom.mp4) · [planche](captures/e3_retournement_planche.jpg) |
+| Retournement, IA contre IA | `--level a03e2_retournement_ia --ground-rival 0.5` | image 247 | [mp4](captures/e3_ia.mp4) · [zoom](captures/e3_ia_zoom.mp4) · [planche](captures/e3_ia_planche.jpg) |
+| Duo latéraux | `--level a03e2_duo --mash 6` | image 220 (second impact vers 224) | [mp4](captures/e3_duo.mp4) · [zoom](captures/e3_duo_zoom.mp4) · [planche](captures/e3_duo_planche.jpg) |
+| Duo maintien et frappeur | idem, avec `--ground-duo holdAndStrike` | image 220 | [mp4](captures/e3_duo_maintien.mp4) · [zoom](captures/e3_duo_maintien_zoom.mp4) · [planche](captures/e3_duo_maintien_planche.jpg) |
+| Cadence au plafond | `--level a03e2_duo --mash 30` | vers l'image 136 | [mp4](captures/e3_cadence.mp4) · [zoom](captures/e3_cadence_zoom.mp4) · [planche](captures/e3_cadence_planche.jpg) |
+| Interruptions | `--level a03e3_interruptions --mash 6` | — | [mp4](captures/e3_interruptions.mp4) |
+
+Ce que montrent les captures, observé image par image :
+
+- **Projection** : le corps fait un tour complet entre les images 186 et 196, puis la poussière se lève à l'atterrissage (vers l'image 199).
+- **Retournement** : on voit les deux corps glisser et le retourné pivoter entre les images 185 et 194 ; c'est la même chose en IA contre IA, entre les images 247 et 255.
+- **Coup bas** : l'éclair et le contact apparaissent dès l'image 142, sans gel du monde (le décor et le réticule continuent de bouger).
+
+Limites des captures :
+
+- **Écart E2/E3 peu visible sur les planches fixes du coup bas.** Il tient en quelques pixels à cette échelle. L'élan, le recul et la secousse se perçoivent surtout en mouvement, dans les vidéos zoomées.
+- **Aucune coupure par un tir dans la scène d'interruptions.** Dans les 10 s filmées par l'autopilote, on n'en voit pas, car le rival n'a pas tiré dans la mêlée pendant la capture. Les coupures sont démontrées par les tests et la mesure `e3_4` (§ 4). La scène reste à essayer au clavier.
+- **Aucune vidéo n'a de son**, car l'environnement est muet.
 
 ## 12. Protocole manuel macOS
 
@@ -271,7 +300,7 @@ Déroulé :
 3. **Projection.** `a03e2_retournement` avec `--ground-reversal off`, puis `K`, puis presser vite : le corps tourne une fois en l'air et retombe lourdement.
 4. **Retournement.** `a03e2_retournement`, puis `K`, puis presser vite : le roulé et le plaquage au sol. Puis `a03e2_retournement_ia`, puis `J`.
 5. **Duo.** `a03e2_duo`, puis `K`. Changer de configuration avec `V`. Presser lentement, puis vite : les tentatives et les oppositions suivent la cadence.
-6. **Interruptions.** `a03e3_interruptions`, puis `K` : le rival tire dans la mêlée, et toute séquence touchée s'arrête net.
+6. **Interruptions.** `a03e3_interruptions`, puis `K`. Si le rival tire dans la mêlée, toute séquence touchée doit s'arrêter net. À vérifier, car la capture automatique ne montre pas de tir.
 7. **Accents séparés.** `Y` sur `image` : plus aucun son de la charte. `Y` sur `son` : plus aucun dessin ni secousse, et le gel E2 revient.
 8. **Non-régression.** Sans le pack E3, E2 est inchangé :
 
