@@ -48,6 +48,15 @@ public sealed class WorldRenderer
 
     public ThemeColors Colors => _colors;
 
+    /// <summary>
+    /// ACTION-03/E3: how the charter of impacts moves a character's drawing (offset, twist, scale) at a time of the world's
+    /// clock. Drawing only: the character stays where the game puts it, for the game and for the aim. Null: none.
+    /// </summary>
+    public Func<Actor, float, TopDown.Core.Presentation.Impacts.ActorFx>? ImpactFx { get; set; }
+
+    private TopDown.Core.Presentation.Impacts.ActorFx FxOf(Actor actor, GameWorld world) =>
+        ImpactFx?.Invoke(actor, world.Time) ?? TopDown.Core.Presentation.Impacts.ActorFx.None;
+
     public void Draw(SpriteBatch batch, GameWorld world, Camera2D camera, EffectsLayer effects, GoreLayer gore, float alpha, float time,
         Func<Actor, bool> isVisible, Func<Actor, float> flash)
     {
@@ -512,6 +521,8 @@ public sealed class WorldRenderer
     private void DrawFallen(SpriteBatch batch, GameWorld world, Actor actor, float alpha, GoreLayer gore)
     {
         Vector2 position = ToXna(NVector2.Lerp(actor.PreviousPosition, actor.Position, alpha));
+        TopDown.Core.Presentation.Impacts.ActorFx fx = FxOf(actor, world);
+        position += ToXna(fx.Offset);
         bool animated = AnimationFor(actor, ActorPose.Of(actor, world).Keys) is not null;
         float wobble = actor.State switch
         {
@@ -535,9 +546,9 @@ public sealed class WorldRenderer
             tug = 1.2f + 2.8f * Fade(SinceLastBlow(executioner), 0.18f) + MathF.Sin(actor.StateElapsed * 40f) * 0.4f;
         }
 
-        float rotation = actor.Facing + wobble;
+        float rotation = actor.Facing + wobble + fx.Turn;
         // An animated fall shows the impact itself; otherwise the body is slammed down for a few frames.
-        float scale = animated ? 1f : FallScale(actor);
+        float scale = (animated ? 1f : FallScale(actor)) * fx.Scale;
         ActorSprites sprites = actor.Definition.Sprites;
         BodyDamage? damage = gore.Damage(actor);
         bool inPieces = sprites.Torso is not null && sprites.Parts.Count > 0 && (damage?.Torn.Count > 0 || pulled >= 0);
@@ -732,8 +743,9 @@ public sealed class WorldRenderer
     /// <summary>Held weapon then body. Also used for the drop shadow (with a flat colour).</summary>
     private void DrawActorBody(SpriteBatch batch, GameWorld world, Actor actor, float alpha, float time, Vector2 offset, Color? flatColor)
     {
-        Vector2 position = ToXna(NVector2.Lerp(actor.PreviousPosition, actor.Position, alpha)) + offset;
-        float facing = actor.PreviousFacing + Geo.AngleDifference(actor.PreviousFacing, actor.Facing) * alpha;
+        TopDown.Core.Presentation.Impacts.ActorFx fx = FxOf(actor, world);
+        Vector2 position = ToXna(NVector2.Lerp(actor.PreviousPosition, actor.Position, alpha)) + offset + ToXna(fx.Offset);
+        float facing = actor.PreviousFacing + Geo.AngleDifference(actor.PreviousFacing, actor.Facing) * alpha + fx.Turn;
         Vector2 forward = new(MathF.Cos(facing), MathF.Sin(facing));
         Vector2 right = new(-forward.Y, forward.X);
         if (actor.State == ActorState.Executing)

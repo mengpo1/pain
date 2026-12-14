@@ -47,6 +47,9 @@ public sealed class ContentDatabase
     /// </summary>
     public TopDown.Core.Ground.GroundCatalog? Ground { get; init; }
 
+    /// <summary>ACTION-03/E3: the merged impacts.json of the packs (presentation only), null when no pack brings one.</summary>
+    public TopDown.Core.Presentation.Impacts.ImpactCharter? Impacts { get; init; }
+
     /// <summary>Levels that failed validation and must not be started.</summary>
     public HashSet<string> InvalidLevels { get; } = new();
 

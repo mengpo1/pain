@@ -33,6 +33,7 @@ static LaunchOptions ParseArguments(string[] args)
             case "--lang": options.Language = Value(); break;
             case "--screenshot": options.Screenshot = Value(); break;
             case "--frames": options.Frames = int.Parse(Value(), CultureInfo.InvariantCulture); break;
+            case "--record-from": options.RecordFrom = int.Parse(Value(), CultureInfo.InvariantCulture); break;
             case "--autopilot": options.Autopilot = true; break;
             case "--modifier": options.Modifier = Value(); break;
             case "--mute": options.Mute = true; break;
@@ -49,6 +50,7 @@ static LaunchOptions ParseArguments(string[] args)
             case "--ground-prefer": options.GroundPrefer = Value(); break;
             case "--ground-duo": options.GroundDuo = Value(); break;
             case "--ground-reversal": options.GroundReversal = Value(); break;
+            case "--ground-fx": options.GroundFx = Value(); break;
             case "--ground-rival": options.GroundRival = float.Parse(Value(), CultureInfo.InvariantCulture); break;
             case "--mash": options.Mash = float.Parse(Value(), CultureInfo.InvariantCulture); break;
             case "--passive": options.Autopilot = true; options.Passive = true; break;
@@ -87,8 +89,10 @@ static void PrintUsage() => Console.WriteLine("""
       --ground-duo <c>    ACTION-03/E1 pack: configuration a pair prefers (lateralPair, holdAndStrike, doubleHold)
       --ground-rival <s>  ACTION-03/E1 pack: the J test key acts by itself <s> seconds into each attempt
       --ground-reversal <m> ACTION-03/E2 pack: reversal mode (off, contextual, explicit)
+      --ground-fx <m>       ACTION-03/E3 pack: accents of impacts.json (all, visual, sound, off)
       --mash <rate>       with --autopilot: presses per second on the floor and in a struggle (default 7)
       --passive           autopilot that stands still and only presses on the floor (the victim's side)
       --frames <n>        quit after n frames (testing)
       --screenshot <png>  with --frames: save the last frame
+      --record-from <n>   with --screenshot and --frames: also save every frame from n on (60 per game second)
     """);

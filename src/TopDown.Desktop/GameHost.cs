@@ -22,6 +22,9 @@ public sealed class LaunchOptions
     public string? Language { get; set; }
     public string? Screenshot { get; set; }
     public int? Frames { get; set; }
+
+    /// <summary>With <see cref="Screenshot"/>: also save every frame from this one on (name_0123.png), 60 per game second, for videos.</summary>
+    public int? RecordFrom { get; set; }
     public bool Autopilot { get; set; }
     public string? Modifier { get; set; }
     public bool Mute { get; set; }
@@ -38,6 +41,9 @@ public sealed class LaunchOptions
 
     /// <summary>ACTION-03/E2: reversal mode (off, contextual, explicit) instead of the settings'.</summary>
     public string? GroundReversal { get; set; }
+
+    /// <summary>ACTION-03/E3: accents of the charter of impacts ("all", "visual", "sound", "off"), null for all.</summary>
+    public string? GroundFx { get; set; }
 
     /// <summary>ACTION-03/E1: seconds into each attempt at which the J test key is pressed by itself (captures).</summary>
     public float? GroundRival { get; set; }
@@ -147,6 +153,7 @@ public sealed class GameHost : Game
         Ground.Prefer = _options.GroundPrefer;
         Ground.PreferDuo = _options.GroundDuo;
         Ground.Reversal = _options.GroundReversal;
+        Ground.Fx = _options.GroundFx;
         ApplyGroundChoice();
         UpdateTitle();
         OnResize();
@@ -297,6 +304,9 @@ public sealed class GameHost : Game
         base.Draw(gameTime);
 
         _frame++;
+        if (_options.RecordFrom is { } from && _frame >= from && _options.Screenshot is { } pattern
+            && !(_options.Frames is { } last && _frame >= last))
+            SaveScreenshot(Path.Combine(Path.GetDirectoryName(pattern) ?? ".", $"{Path.GetFileNameWithoutExtension(pattern)}_{_frame:0000}.png"), quiet: true);
         if (_options.Frames is { } frames && _frame >= frames)
         {
             if (_options.Screenshot is { } path) SaveScreenshot(path);
@@ -305,7 +315,7 @@ public sealed class GameHost : Game
         }
     }
 
-    private void SaveScreenshot(string path)
+    private void SaveScreenshot(string path, bool quiet = false)
     {
         int width = GraphicsDevice.PresentationParameters.BackBufferWidth;
         int height = GraphicsDevice.PresentationParameters.BackBufferHeight;
@@ -315,7 +325,7 @@ public sealed class GameHost : Game
         texture.SetData(data);
         using FileStream stream = File.Create(path);
         texture.SaveAsPng(stream, width, height);
-        Log.Info($"Screenshot saved to {path}.");
+        if (!quiet) Log.Info($"Screenshot saved to {path}.");
     }
 
     protected override void UnloadContent()

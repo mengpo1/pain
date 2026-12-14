@@ -25,6 +25,11 @@ public sealed class GroundChoice
 
     /// <summary>ACTION-03/E2: reversal mode ("off", "contextual", "explicit"), or null to leave the settings decide.</summary>
     public string? Reversal { get; set; }
+
+    /// <summary>ACTION-03/E3: accents of impacts.json shown ("all", "visual", "sound", "off"), null for all.</summary>
+    public string? Fx { get; set; }
+
+    public static readonly string[] FxModes = ["all", "visual", "sound", "off"];
 }
 
 /// <summary>
@@ -37,6 +42,9 @@ public sealed class GroundHud
     private readonly Hud _hud;
     private readonly Queue<float> _presses = new();
     private int _counted, _lost;
+
+    /// <summary>ACTION-03/E3: a pack brings a charter of impacts (the banner shows its accents and the key Y).</summary>
+    public bool Impacts { get; set; }
 
     public GroundHud(UiContext ui, Hud hud)
     {
@@ -83,6 +91,11 @@ public sealed class GroundHud
         // ACTION-03/E2: the reversal mode in force, when the settings know reversals.
         if (world.Ground is { } floor && (floor.Settings.Counters.Reversal.ModeByLevel.Count > 0 || floor.Settings.Counters.Reversal.Mode != ReversalSettings.Off || choice.Reversal is not null))
             text += $"   {Tx("ground.banner.reversal", "reversal")}: {Tx($"ground.reversal.{floor.ReversalMode}", floor.ReversalMode)} [T]";
+        if (Impacts && world.Ground is not null)
+        {
+            string fx = choice.Fx ?? GroundChoice.FxModes[0];
+            text += $"   {Tx("ground.banner.fx", "impacts")}: {Tx($"ground.fx.{fx}", fx)} [Y]";
+        }
         _ui.Text(batch, text, new Vector2(screen.Width * 0.5f, 8f * S), 14f, C.Text * 0.8f, Align.Center, 1f);
     }
 

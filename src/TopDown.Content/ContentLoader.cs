@@ -57,6 +57,7 @@ public static class ContentLoader
         var locales = new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
         var game = new JsonObject(ContentJson.NodeOptions);
         JsonObject? ground = null;
+        JsonObject? impacts = null;
 
         foreach (ContentPack pack in packs)
         {
@@ -67,6 +68,8 @@ public static class ContentLoader
                 ContentJson.Merge(game, gameNode);
             if (ReadJson(Path.Combine(pack.RootDirectory, GroundFile), diagnostics, optional: true) is JsonObject groundNode)
                 ContentJson.Merge(ground ??= new JsonObject(ContentJson.NodeOptions), groundNode);
+            if (ReadJson(Path.Combine(pack.RootDirectory, ImpactsFile), diagnostics, optional: true) is JsonObject impactsNode)
+                ContentJson.Merge(impacts ??= new JsonObject(ContentJson.NodeOptions), impactsNode);
         }
 
         GroundCatalog? groundCatalog = ground is null ? null : BuildGround(ground, diagnostics);
@@ -95,6 +98,7 @@ public static class ContentLoader
             diagnostics)
         {
             Ground = groundCatalog,
+            Impacts = impacts is null ? null : TryDeserialize<TopDown.Core.Presentation.Impacts.ImpactCharter>(impacts, ImpactsFile, diagnostics),
         };
 
         ContentValidator.Validate(database);
@@ -103,6 +107,9 @@ public static class ContentLoader
 
     /// <summary>Optional file of a pack: the experimental floor rules (ACTION-03).</summary>
     public const string GroundFile = "ground.json";
+
+    /// <summary>Optional file of a pack: the charter of impacts (ACTION-03/E3), presentation only, merged like ground.json.</summary>
+    public const string ImpactsFile = "impacts.json";
 
     /// <summary>
     /// The merged <c>ground.json</c>: the settings, then one full set per entry of its <c>presets</c>

@@ -1,0 +1,23 @@
+# e3_2 rythme et plafond sonore (5 s ou fin de la lutte)
+cas | cadence/s | appuis comptés déf. | perdus déf. | oppositions | tentatives att. | portée max u | sons demandés | joués | abandonnés | max/fenêtre | max en attente
+duel latéral | 2 | 10 | 0 | 10 | 15 | 1.27 | 37 | 37 | 0 | 4 | 0
+duel latéral | 4 | 10 | 0 | 9 | 7 | 1.17 | 22 | 22 | 0 | 3 | 2
+duel latéral | 6 | 6 | 0 | 5 | 3 | 1.32 | 11 | 10 | 1 | 4 | 2
+duel latéral | 8 | 5 | 0 | 4 | 2 | 1.58 | 7 | 7 | 0 | 4 | 2
+duel latéral | 10 | 4 | 0 | 3 | 1 | 1.58 | 6 | 5 | 1 | 4 | 2
+duel latéral | 30 | 4 | 6 | 3 | 1 | 1.58 | 6 | 5 | 1 | 4 | 2
+duel latéral | chaque pas | 4 | 33 | 3 | 1 | 1.58 | 6 | 5 | 1 | 4 | 2
+duo latéraux | 2 | 5 | 0 | 5 | 14 | 1.30 | 26 | 26 | 0 | 4 | 0
+duo latéraux | 4 | 20 | 0 | 20 | 30 | 1.24 | 68 | 64 | 4 | 4 | 0
+duo latéraux | 6 | 16 | 0 | 15 | 16 | 1.32 | 43 | 33 | 10 | 4 | 5
+duo latéraux | 8 | 11 | 0 | 10 | 8 | 1.58 | 20 | 17 | 3 | 4 | 5
+duo latéraux | 10 | 10 | 0 | 9 | 6 | 1.58 | 16 | 13 | 3 | 4 | 5
+duo latéraux | 30 | 10 | 18 | 9 | 6 | 1.58 | 16 | 13 | 3 | 4 | 5
+duo latéraux | chaque pas | 10 | 99 | 9 | 6 | 1.58 | 16 | 13 | 3 | 4 | 5
+duo maintien+frappeur | 2 | 5 | 0 | 5 | 14 | 1.30 | 26 | 26 | 0 | 4 | 0
+duo maintien+frappeur | 4 | 20 | 0 | 20 | 30 | 1.24 | 68 | 64 | 4 | 4 | 0
+duo maintien+frappeur | 6 | 16 | 0 | 15 | 16 | 1.32 | 46 | 35 | 11 | 6 | 7
+duo maintien+frappeur | 8 | 11 | 0 | 10 | 8 | 1.58 | 23 | 20 | 3 | 5 | 7
+duo maintien+frappeur | 10 | 10 | 0 | 9 | 6 | 1.58 | 19 | 16 | 3 | 5 | 7
+duo maintien+frappeur | 30 | 10 | 18 | 9 | 6 | 1.58 | 19 | 16 | 3 | 5 | 7
+duo maintien+frappeur | chaque pas | 10 | 99 | 9 | 6 | 1.58 | 19 | 16 | 3 | 5 | 7

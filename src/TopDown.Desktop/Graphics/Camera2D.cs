@@ -13,6 +13,14 @@ public sealed class Camera2D
     private float _trauma;
     private Vector2 _punch;
     private float _swayTime;
+    private Vector2 _joltDirection;
+    private float _jolt, _joltTime;
+
+    /// <summary>
+    /// ACTION-03/E3: a short jolt of the drawn view only (world units). It moves the picture, never the camera the aim
+    /// is read through (<see cref="Transform"/>, <see cref="ScreenToWorld"/>), so a jolt cannot move the aim.
+    /// </summary>
+    public Vector2 JoltOffset { get; private set; }
 
     public Vector2 Position { get; private set; }
     public Vector2 ShakeOffset { get; private set; }
@@ -37,14 +45,14 @@ public sealed class Camera2D
     {
         get
         {
-            Vector2 center = Position + ShakeOffset;
+            Vector2 center = Position + ShakeOffset + JoltOffset;
             return PixelScale == 0 ? center : new Vector2(MathF.Floor(center.X), MathF.Floor(center.Y));
         }
     }
 
     /// <summary>World to scene image: the screen transform, or one unit per pixel around the snapped centre.</summary>
     public Matrix SceneTransform => PixelScale == 0
-        ? Transform
+        ? Matrix.CreateTranslation(new Vector3(-JoltOffset, 0f)) * Transform
         : Matrix.CreateTranslation(new Vector3(-Snapped, 0f)) * Matrix.CreateTranslation(SceneSize.X / 2, SceneSize.Y / 2, 0f);
 
     /// <summary>
@@ -56,7 +64,7 @@ public sealed class Camera2D
         get
         {
             if (PixelScale == 0) return new Rectangle(0, 0, (int)ViewportSize.X, (int)ViewportSize.Y);
-            Vector2 fraction = Position + ShakeOffset - Snapped;
+            Vector2 fraction = Position + ShakeOffset + JoltOffset - Snapped;
             Vector2 topLeft = ViewportSize * 0.5f - (fraction + new Vector2(SceneSize.X / 2, SceneSize.Y / 2)) * PixelScale;
             return new Rectangle((int)MathF.Round(topLeft.X), (int)MathF.Round(topLeft.Y), SceneSize.X * PixelScale, SceneSize.Y * PixelScale);
         }
@@ -87,6 +95,8 @@ public sealed class Camera2D
         _trauma = 0f;
         _punch = Vector2.Zero;
         ShakeOffset = Vector2.Zero;
+        _jolt = 0f;
+        JoltOffset = Vector2.Zero;
     }
 
     /// <summary>Moves toward <paramref name="target"/>, leaning toward <paramref name="aim"/>.</summary>
@@ -109,6 +119,10 @@ public sealed class Camera2D
             ? new Vector2((float)_random.NextDouble() * 2f - 1f, (float)_random.NextDouble() * 2f - 1f) * shake
             : Vector2.Zero;
         _punch *= MathF.Exp(-PunchRecovery * dt);
+        // The jolt: a few fast swings along the blow, gone in about a tenth of a second.
+        _joltTime += dt;
+        _jolt *= MathF.Exp(-JoltRecovery * dt);
+        JoltOffset = _jolt > 0.05f ? _joltDirection * (_jolt * MathF.Cos(_joltTime * JoltRate) * shakeScale) : Vector2.Zero;
         ShakeOffset += _punch * shakeScale;
 
         // Hovering drift: two slow sines at unrelated rates, so the path never visibly repeats.
@@ -131,6 +145,18 @@ public sealed class Camera2D
     }
 
     private const float MaxPunch = 14f;
+    private const float JoltRecovery = 28f;
+    private const float JoltRate = 70f;
+    private const float MaxJolt = 6f;
+
+    /// <summary>ACTION-03/E3: jolts the drawn view along <paramref name="direction"/> by <paramref name="amount"/> world units.</summary>
+    public void Jolt(Vector2 direction, float amount)
+    {
+        if (direction.LengthSquared() < 0.0001f || amount <= 0f) return;
+        _joltDirection = Vector2.Normalize(direction);
+        _jolt = MathF.Min(MaxJolt, MathF.Max(_jolt, amount));
+        _joltTime = 0f;
+    }
 
     /// <summary>Adds screen shake; <paramref name="amount"/> around 0.1–1.</summary>
     public void Shake(float amount) => _trauma = Math.Clamp(_trauma + amount, 0f, 1f);

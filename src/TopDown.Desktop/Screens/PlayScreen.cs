@@ -56,6 +56,12 @@ public sealed class PlayScreen : Screen
     private Vector2 _aimWorld;
     private int _lastLegFrame = -1;
 
+    /// <summary>ACTION-03/E3: the charter of impacts at work (a pack brings impacts.json and the floor rules are on).</summary>
+    private TopDown.Core.Presentation.Impacts.ImpactDirector? _director;
+
+    /// <summary>ACTION-03/E3: some accents of the charter are on (it then replaces the E1/E2 placeholders it covers).</summary>
+    private bool FxOn => _director is { } director && (director.Visual || director.Sound);
+
     public PlayScreen(GameHost host, IReadOnlyList<LevelDefinition> playlist, int levelIndex, ModifierDefinition modifier, bool autopilot)
         : base(host)
     {
@@ -95,6 +101,13 @@ public sealed class PlayScreen : Screen
 
         _rivalSent = false;
         _cues.Reset();
+        // ACTION-03/E3: a new director for each attempt (same choices of variants again), drawing only.
+        _director = Session.Content.Impacts is { Enabled: true } charter && _world.Ground is not null
+            ? new TopDown.Core.Presentation.Impacts.ImpactDirector(charter)
+            : null;
+        ApplyFxMode();
+        _renderer.ImpactFx = _director is { } director ? director.Of : null;
+        _groundHud.Impacts = _director is not null;
         _groundHud.Clear();
         _effects.Clear();
         _gore.Clear();
@@ -297,6 +310,15 @@ public sealed class PlayScreen : Screen
             return false;
         }
 
+        // ACTION-03/E3: Y goes through the accents of the charter of impacts (all → visual → sound → off), no restart.
+        if (Input.KeyPressed(Microsoft.Xna.Framework.Input.Keys.Y) && _director is not null)
+        {
+            int index = Array.IndexOf(GroundChoice.FxModes, choice.Fx ?? GroundChoice.FxModes[0]);
+            choice.Fx = GroundChoice.FxModes[(index + 1) % GroundChoice.FxModes.Length];
+            ApplyFxMode();
+            return false;
+        }
+
         if (Input.KeyPressed(Microsoft.Xna.Framework.Input.Keys.J) && _world.Ground is not null && _world.Outcome == WorldOutcome.Playing)
             SetPairOnRival();
 
@@ -353,7 +375,14 @@ public sealed class PlayScreen : Screen
         foreach (GameEvent gameEvent in _world.Events)
         {
             Host.Debug.Record(gameEvent);
+            _director?.Observe(_world, gameEvent);
             HandleEvent(gameEvent);
+        }
+
+        if (_director is { } director)
+        {
+            director.Update(_world);
+            PlayFx(director);
         }
 
         _world.ClearEvents();
@@ -385,12 +414,12 @@ public sealed class PlayScreen : Screen
                 Flash(hit.Target);
                 if (hit.Damage > 0f)
                     _effects.BloodSpray(WorldRenderer.ToXna(hit.Target.Position), WorldRenderer.ToXna(hit.Direction), 10, Blood(hit.Target));
-                if (hit.Method == HitMethod.Melee || hit.Method == HitMethod.Thrown) Impact(Feel.Hit, hit.Source, hit.Target, hit.Direction);
+                if ((hit.Method == HitMethod.Melee || hit.Method == HitMethod.Thrown) && !LocalAccent(hit.Target)) Impact(Feel.Hit, hit.Source, hit.Target, hit.Direction);
                 break;
             case ActorWounded wounded:
                 Audio.Play(wounded.Target.Definition.Sounds.Hurt ?? wounded.Target.Definition.Sounds.Death, wounded.Target.Position);
                 _gore.Wounded(wounded, _effects, Blood(wounded.Target), _time);
-                Impact(Feel.Kill, wounded.Source, wounded.Target, wounded.Direction);
+                if (!LocalAccent(wounded.Target)) Impact(Feel.Kill, wounded.Source, wounded.Target, wounded.Direction);
                 if (wounded.Target == _lockTarget) _lockTarget = null;
                 break;
             case LootReceived loot:
@@ -415,7 +444,7 @@ public sealed class PlayScreen : Screen
                 break;
             case ActorKnockedDown down:
                 _effects.Smoke(WorldRenderer.ToXna(down.Target.Position), colors.Fx * 0.25f, 2);
-                Impact(Feel.Knockdown, down.Source, down.Target, down.Source is { } source ? FromTo(source, down.Target) : NVector2.Zero);
+                if (!LocalAccent(down.Target)) Impact(Feel.Knockdown, down.Source, down.Target, down.Source is { } source ? FromTo(source, down.Target) : NVector2.Zero);
                 break;
             case PointsScored points:
                 _hud.ShowPoints(points.Position, points.Points);
@@ -441,6 +470,9 @@ public sealed class PlayScreen : Screen
                     ExecutionPose.HeadOf(strike.Victim) - strike.Executioner.Position);
                 break;
             // --- ACTION-03 floor rules: plain feedback with existing sounds, to be replaced by real assets ---
+            // ACTION-03/E3: the rhythm of the charter replaces these placeholders of each press.
+            case StruggleExchange when FxOn:
+                break;
             case StruggleExchange exchange:
                 if (exchange.AttackerPressed)
                 {
@@ -457,8 +489,9 @@ public sealed class PlayScreen : Screen
                 if (exchange.Attacker.IsPlayer || exchange.Defender.IsPlayer) _camera.Shake(0.12f);
                 break;
             case StruggleEnded { Outcome: TopDown.Core.Ground.StruggleOutcome.DefenderBrokeFree } ended:
-                Audio.Play(Sounds.Throw, ended.Attacker.Position);
                 _effects.Smoke(WorldRenderer.ToXna(ended.Attacker.Position), colors.Fx * 0.3f, 3);
+                if (FxOn) break;
+                Audio.Play(Sounds.Throw, ended.Attacker.Position);
                 _camera.Shake(0.45f);
                 break;
             // ACTION-03/E1: a pair forms, a counter-attack lands (existing sounds and effects, placeholders too).
@@ -468,10 +501,10 @@ public sealed class PlayScreen : Screen
                 break;
             case CounterAttack counter:
                 // ACTION-03/E2: a cue of ground.json's "feedback" replaces the E1 sound (audio only, never a noise the AI hears).
-                if (!PlayCue($"counter.{counter.Kind}", counter.Target.Position, recover: false))
+                if (!PlayCue($"counter.{counter.Kind}", counter.Target.Position, recover: false) && _director?.Covers($"counter.{counter.Kind}") != true)
                     Audio.Play(counter.Kind == TopDown.Core.Ground.CounterSettings.SecondName ? Sounds.Bounce : Sounds.Impact, counter.Target.Position);
                 _effects.Smoke(WorldRenderer.ToXna(counter.Target.Position), colors.Fx * 0.3f, counter.Kind == TopDown.Core.Ground.CounterSettings.SecondName ? 1 : 3);
-                if (counter.Defender.IsPlayer) _camera.Shake(0.35f);
+                if (counter.Defender.IsPlayer && !FxOn) _camera.Shake(0.35f);
                 break;
             case CounterRecovered recovered:
                 PlayCue($"counter.{recovered.Kind}", recovered.Actor.Position, recover: true);
@@ -479,7 +512,7 @@ public sealed class PlayScreen : Screen
             case Reversed reversed:
                 _effects.Smoke(WorldRenderer.ToXna(reversed.NewDefender.Position), colors.Fx * 0.3f, 2);
                 Flash(reversed.NewAttacker);
-                if (reversed.NewAttacker.IsPlayer || reversed.NewDefender.IsPlayer) _camera.Shake(0.4f);
+                if ((reversed.NewAttacker.IsPlayer || reversed.NewDefender.IsPlayer) && !FxOn) _camera.Shake(0.4f);
                 break;
             case GetUpPress { Counted: true } press:
                 Audio.Play(Sounds.Footstep, press.Actor.Position, volume: 0.6f);
@@ -546,6 +579,46 @@ public sealed class PlayScreen : Screen
     }
 
     private FeelSettings Feel => Session.Content.Game.Feel;
+
+    /// <summary>
+    /// ACTION-03/E3: a counter-attack or a reversal of this very step hit this character: the charter shows its accent on
+    /// the bodies themselves, so the whole game is not frozen for it (no hitstop: the simulation, the inputs and the
+    /// AI go on).
+    /// </summary>
+    private bool LocalAccent(Actor target) =>
+        FxOn && _director!.Visual && target.Ground is { } state && state.CounterAt == _world.Time && state.Counter is not null;
+
+    /// <summary>ACTION-03/E3: what the charter asks for now: sounds, jolts of the drawn view (player involved), dust, flashes.</summary>
+    private void PlayFx(TopDown.Core.Presentation.Impacts.ImpactDirector director)
+    {
+        foreach (TopDown.Core.Presentation.Impacts.FxCue cue in director.Drain())
+        {
+            switch (cue.Kind)
+            {
+                case TopDown.Core.Presentation.Impacts.FxKind.Sound:
+                    Audio.Play(cue.Sound, cue.Position, volume: cue.Amount, pitchVariation: 0.04f);
+                    break;
+                case TopDown.Core.Presentation.Impacts.FxKind.Shake when cue.Player:
+                    _camera.Jolt(WorldRenderer.ToXna(cue.Direction), cue.Amount);
+                    break;
+                case TopDown.Core.Presentation.Impacts.FxKind.Dust:
+                    _effects.Smoke(WorldRenderer.ToXna(cue.Position), _renderer.Colors.Fx * 0.3f, Math.Max(1, (int)cue.Amount));
+                    break;
+                case TopDown.Core.Presentation.Impacts.FxKind.Flash:
+                    Flash(cue.Actor);
+                    break;
+            }
+        }
+    }
+
+    /// <summary>ACTION-03/E3: the accents chosen with Y or --ground-fx (all, visual, sound, off).</summary>
+    private void ApplyFxMode()
+    {
+        if (_director is null) return;
+        string mode = Host.Ground.Fx ?? GroundChoice.FxModes[0];
+        _director.Visual = mode is "all" or "visual";
+        _director.Sound = mode is "all" or "sound";
+    }
 
     /// <summary>
     /// A creature lying in wait gives itself away now and then (breathing, clicking), only when the

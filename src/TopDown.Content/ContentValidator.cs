@@ -165,6 +165,48 @@ internal static class ContentValidator
             Sound(assets, d, $"{source} (feedback.{cue})", [.. feedback.Impact, .. feedback.Voice, .. feedback.Recover]);
     }
 
+    /// <summary>
+    /// ACTION-03/E3: the charter of impacts. Its values are presentation timings and sizes: the trial ranges of the
+    /// mandate are not enforced (they are values to try), only what would break the drawing or the sound.
+    /// </summary>
+    private static void ValidateImpacts(TopDown.Core.Presentation.Impacts.ImpactCharter charter, AssetCatalog assets, DiagnosticList d, string source)
+    {
+        foreach ((string name, var c) in charter.Classes)
+        {
+            string where = $"{source} (classes.{name})";
+            if (c.Anticipation < 0f || c.Accent < 0f || c.Motion <= 0f || c.Fall < 0f || c.Settle <= 0f)
+                d.Error(where, "'anticipation', 'accent' and 'fall' must be >= 0, 'motion' and 'settle' > 0.");
+            if (c.Lunge < 0f || c.Recoil < 0f || c.Lift < 0f || c.Spin < 0f || c.Shake < 0f || c.Dust < 0 || c.Volume < 0f)
+                d.Error(where, "'lunge', 'recoil', 'lift', 'spin', 'shake', 'dust' and 'volume' must be >= 0.");
+            if (c.Squash is < 0f or >= 1f) d.Error(where, "'squash' must be from 0 to less than 1.");
+            if (c.Flash is < 0f or > 1f) d.Error(where, "'flash' must be from 0 to 1.");
+            if (c.Fallback is { } fallback && !charter.Classes.ContainsKey(fallback)) d.Error(where, $"'fallback': unknown class '{fallback}'.");
+            foreach (List<string> layer in c.Sounds.Layers()) Sound(assets, d, where, [.. layer]);
+        }
+
+        foreach ((string key, var mapped) in charter.Events)
+        {
+            string where = $"{source} (events.{key})";
+            if (!TopDown.Core.Presentation.Impacts.ImpactCharter.KnownEvents.Contains(key))
+                d.Warning(where, $"Unknown event '{key}' (never played). Known: {string.Join(", ", TopDown.Core.Presentation.Impacts.ImpactCharter.KnownEvents)}.");
+            if (!charter.Classes.ContainsKey(mapped.Class)) d.Error(where, $"'class': unknown class '{mapped.Class}'.");
+            if (!TopDown.Core.Presentation.Impacts.ImpactEvent.Reactions.Contains(mapped.Reaction))
+                d.Error(where, $"'reaction': unknown reaction '{mapped.Reaction}'. Known: {string.Join(", ", TopDown.Core.Presentation.Impacts.ImpactEvent.Reactions)}.");
+            if (mapped.Sounds is { } own) foreach (List<string> layer in own.Layers()) Sound(assets, d, where, [.. layer]);
+        }
+
+        var rhythm = charter.Rhythm;
+        if (rhythm.Jab < 0f || rhythm.Hold < 0f || rhythm.Oppose < 0f || rhythm.Twist < 0f || rhythm.Tremble < 0f || rhythm.Rise < 0f || rhythm.Settle <= 0f
+            || rhythm.RateFull <= 0f || rhythm.Floor is < 0f or > 1f || rhythm.ScuffleInterval < 0f || rhythm.EffortInterval < 0f || rhythm.BreathInterval < 0f || rhythm.Volume < 0f)
+            d.Error($"{source} (rhythm)", "Rhythm sizes, intervals and volume must be >= 0, 'settle' and 'rateFull' > 0, 'floor' from 0 to 1.");
+        Sound(assets, d, $"{source} (rhythm)", [.. rhythm.Scuffle, .. rhythm.Attack, .. rhythm.Defend, .. rhythm.Breath]);
+
+        var audio = charter.Audio;
+        if (audio.Window <= 0f || audio.MaxPerWindow < 1 || audio.MaxPerActor < 1 || audio.Reserve < 0 || audio.Reserve >= audio.MaxPerWindow || audio.VoiceDelay < 0f)
+            d.Error($"{source} (audio)", "'window' > 0, 'maxPerWindow' and 'maxPerActor' >= 1, 'reserve' from 0 to less than 'maxPerWindow', 'voiceDelay' >= 0.");
+        if (charter.DuoStagger < 0f) d.Error(source, "'duoStagger' must be >= 0.");
+    }
+
     public static void Validate(ContentDatabase content)
     {
         DiagnosticList d = content.Diagnostics;
@@ -179,6 +221,8 @@ internal static class ContentValidator
             ValidateFeedback(ground.Settings, assets, d, ContentLoader.GroundFile);
             foreach ((string name, var preset) in ground.Presets) ValidateGround(preset, defs, d, $"{ContentLoader.GroundFile} (preset {name})", content.Levels.Keys);
         }
+
+        if (content.Impacts is { } impacts) ValidateImpacts(impacts, assets, d, ContentLoader.ImpactsFile);
 
         foreach (WeaponDefinition weapon in defs.Weapons.Values)
         {
