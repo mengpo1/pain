@@ -1,0 +1,39 @@
+ACTION-03/E4 - the fastest possible ends: one side at the cap (10/s), the other passive, one seed (the AI irregularity
+plays no part). Seconds of simulation from the first counted step of the struggle to its end, and counted presses.
+
+player frees itself, lateral, thug passive
+  e3      DefenderBrokeFree in  0.31 s, presses player 4 / AI 0
+  e4-125  DefenderBrokeFree in  0.21 s, presses player 3 / AI 0
+  e4-15   DefenderBrokeFree in  0.21 s, presses player 3 / AI 0
+player frees itself, astride, thug passive
+  e3      DefenderBrokeFree in  0.51 s, presses player 6 / AI 0
+  e4-125  DefenderBrokeFree in  0.41 s, presses player 5 / AI 0
+  e4-15   DefenderBrokeFree in  0.31 s, presses player 4 / AI 0
+player frees itself, pair passive (lateralPair)
+  e3      DefenderBrokeFree in  0.61 s, presses player 7 / AI 0
+  e4-125  DefenderBrokeFree in  0.41 s, presses player 5 / AI 0
+  e4-15   DefenderBrokeFree in  0.41 s, presses player 5 / AI 0
+player finishes, lateral, unarmed, thug passive
+  e3      AttackerWon in  0.71 s, presses player 8 / AI 0
+  e4-125  AttackerWon in  0.51 s, presses player 6 / AI 0
+  e4-15   AttackerWon in  0.41 s, presses player 5 / AI 0
+player finishes, astride, knife, thug passive
+  e3      AttackerWon in  0.31 s, presses player 4 / AI 0
+  e4-125  AttackerWon in  0.21 s, presses player 3 / AI 0
+  e4-15   AttackerWon in  0.21 s, presses player 3 / AI 0
+thug finishes the passive player, lateral, unarmed (2/s)
+  e3      AttackerWon in  3.75 s, presses player 0 / AI 8
+  e4-125  AttackerWon in  2.80 s, presses player 0 / AI 6
+  e4-15   AttackerWon in  2.25 s, presses player 0 / AI 5
+thug finishes the passive player, astride, knife (2/s)
+  e3      AttackerWon in  1.71 s, presses player 0 / AI 4
+  e4-125  AttackerWon in  1.25 s, presses player 0 / AI 3
+  e4-15   AttackerWon in  1.25 s, presses player 0 / AI 3
+thug at the cap (10/s) finishes the passive player, astride, knife
+  e3      AttackerWon in  0.61 s, presses player 0 / AI 4
+  e4-125  AttackerWon in  0.51 s, presses player 0 / AI 3
+  e4-15   AttackerWon in  0.51 s, presses player 0 / AI 3
+pair finishes the passive player (holdAndStrike, 2/s each)
+  e3      AttackerWon in  1.73 s, presses player 0 / AI 7
+  e4-125  AttackerWon in  1.37 s, presses player 0 / AI 6
+  e4-15   AttackerWon in  1.19 s, presses player 0 / AI 5

@@ -1,4 +1,5 @@
 using System.Numerics;
+using TopDown.Core.Ground;
 using TopDown.Core.World;
 
 namespace TopDown.Core.Presentation.Impacts;
@@ -29,6 +30,15 @@ public sealed class StressMeter
     /// <summary>What the game situation asks for now (the level follows it at <see cref="StressSettings.Rise"/>/<see cref="StressSettings.Fall"/>).</summary>
     public float Target { get; private set; }
 
+    /// <summary>
+    /// ACTION-03/E4: the danger, 0 to 1 (<see cref="StressSettings.DangerFrom"/>…): how close the pinned player is to losing
+    /// the struggle. It drives the red that grows toward a faint; it follows its target at a limited speed both ways.
+    /// </summary>
+    public float Danger { get; private set; }
+
+    /// <summary>What the struggle asks of the danger now.</summary>
+    public float DangerTarget { get; private set; }
+
     /// <summary>True at the step a heartbeat sounds (then cleared at the next update).</summary>
     public bool Beat { get; private set; }
 
@@ -38,6 +48,7 @@ public sealed class StressMeter
     public void Reset()
     {
         Level = Target = 0f;
+        Danger = DangerTarget = 0f;
         Beat = false;
         _nextBeat = float.NaN;
         _lastBeat = float.NegativeInfinity;
@@ -54,6 +65,10 @@ public sealed class StressMeter
         Target = TargetOf(world);
         float rate = Target > Level ? _settings.Rise : _settings.Fall;
         Level = Target > Level ? MathF.Min(Target, Level + rate * dt) : MathF.Max(Target, Level - rate * dt);
+        DangerTarget = DangerOf(world);
+        Danger = DangerTarget > Danger
+            ? MathF.Min(DangerTarget, Danger + _settings.DangerRise * dt)
+            : MathF.Max(DangerTarget, Danger - _settings.DangerFall * dt);
 
         float now = world.Time;
         if (Level < _settings.Threshold || !world.Player.IsAlive)
@@ -83,14 +98,30 @@ public sealed class StressMeter
         _kickAt = now;
     }
 
-    /// <summary>The red edges' opacity at <paramref name="time"/>: the level, swelling just after each beat.</summary>
-    public float Vignette(float time)
+    /// <summary>
+    /// The red edges' opacity at <paramref name="time"/>: the level, swelling just after each beat (E3), plus, with E4, a
+    /// steady deepening with the danger, scaled by <paramref name="red"/> (the player's "stress red" setting, 0 to 1).
+    /// </summary>
+    public float Vignette(float time, float red = 1f)
     {
         if (!_settings.Enabled) return 0f;
         float since = time - _lastBeat;
         float pulse = since >= 0f && since < 0.35f ? 1f - since / 0.35f : 0f;
-        return Math.Clamp(_settings.Vignette * Level * (0.6f + 0.4f * pulse), 0f, 1f);
+        return Math.Clamp(_settings.Vignette * Level * (0.6f + 0.4f * pulse) + _settings.Deepen * Danger * Red(red), 0f, 1f);
     }
+
+    /// <summary>ACTION-03/E4: how much of the clear middle the red edges take now (0 = E3's edges; the stress off, the danger stays 0).</summary>
+    public float Spread(float red = 1f) => Math.Clamp(_settings.Spread * Danger * Red(red), 0f, 0.7f);
+
+    /// <summary>ACTION-03/E4: opacity of the dark red veil over the whole picture now (none below <see cref="StressSettings.VeilFrom"/>).</summary>
+    public float Veil(float red = 1f)
+    {
+        float u = Math.Clamp((Danger - _settings.VeilFrom) / MathF.Max(1e-3f, 1f - _settings.VeilFrom), 0f, 1f);
+        // Smooth start: the veil comes in without a visible threshold.
+        return Math.Clamp(_settings.Veil * u * u * (3f - 2f * u) * Red(red), 0f, 0.6f);
+    }
+
+    private static float Red(float red) => Math.Clamp(red, 0f, 1f);
 
     /// <summary>How far to move the whole image at <paramref name="time"/> (screen pixels): a tremor with the level, plus the kick.</summary>
     public Vector2 Tremor(float time)
@@ -104,6 +135,18 @@ public sealed class StressMeter
     }
 
     private float Decay(float time) => time < _kickAt ? 1f : MathF.Exp(-_settings.KickDecay * (time - _kickAt));
+
+    private float DangerOf(GameWorld world)
+    {
+        // Dead, the player is in no struggle and under no blow: the danger goes back to 0.
+        Actor player = world.Player;
+        Struggle? struggle = world.Ground?.StruggleOf(player);
+        if (player.State == ActorState.BeingExecuted && struggle is null) return _settings.DangerExecuted;
+        if (struggle is null || struggle.Defender != player) return 0f;
+        float gauge = Math.Clamp(struggle.Gauge, 0f, 1f);
+        float share = Math.Clamp((gauge - _settings.DangerFrom) / MathF.Max(1e-3f, 1f - _settings.DangerFrom), 0f, 1f);
+        return Math.Clamp(share + (struggle.Assistant is not null ? _settings.DangerPair * gauge : 0f), 0f, 1f);
+    }
 
     private float TargetOf(GameWorld world)
     {

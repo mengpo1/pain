@@ -210,6 +210,11 @@ internal static class ContentValidator
         if (stress.Rise <= 0f || stress.Fall <= 0f || stress.SlowBeat <= 0f || stress.FastBeat <= 0f || stress.FastBeat > stress.SlowBeat
             || stress.Threshold is < 0f or >= 1f || stress.Vignette is < 0f or > 1f || stress.Tremor < 0f || stress.Kick < 0f || stress.KickDecay <= 0f || stress.Volume < 0f)
             d.Error($"{source} (stress)", "'rise', 'fall', 'slowBeat', 'fastBeat' and 'kickDecay' > 0 with 'fastBeat' <= 'slowBeat', 'threshold' from 0 to less than 1, 'vignette' from 0 to 1, 'tremor', 'kick' and 'volume' >= 0.");
+        // ACTION-03/E4: the red never hides the scene. A veil above 0.6 or edges taking more than 70 % of the middle are refused.
+        if (stress.DangerFrom is < 0f or >= 1f || stress.DangerPair is < 0f or > 1f || stress.DangerExecuted is < 0f or > 1f
+            || stress.DangerRise <= 0f || stress.DangerFall <= 0f || stress.Deepen is < 0f or > 1f || stress.Spread is < 0f or > 0.7f
+            || stress.Veil is < 0f or > 0.6f || stress.VeilFrom is < 0f or >= 1f)
+            d.Error($"{source} (stress)", "'dangerFrom' and 'veilFrom' from 0 to less than 1, 'dangerPair', 'dangerExecuted' and 'deepen' from 0 to 1, 'dangerRise' and 'dangerFall' > 0, 'spread' from 0 to 0.7, 'veil' from 0 to 0.6.");
         Sound(assets, d, $"{source} (stress)", [.. stress.Heartbeat]);
     }
 

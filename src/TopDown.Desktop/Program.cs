@@ -52,6 +52,8 @@ static LaunchOptions ParseArguments(string[] args)
             case "--ground-reversal": options.GroundReversal = Value(); break;
             case "--ground-fx": options.GroundFx = Value(); break;
             case "--ground-rival": options.GroundRival = float.Parse(Value(), CultureInfo.InvariantCulture); break;
+            case "--pause-at": options.PauseAt = float.Parse(Value(), CultureInfo.InvariantCulture); break;
+            case "--stress-red": options.StressRed = float.Parse(Value(), CultureInfo.InvariantCulture); break;
             case "--mash": options.Mash = float.Parse(Value(), CultureInfo.InvariantCulture); break;
             case "--passive": options.Autopilot = true; options.Passive = true; break;
             case "--size":
@@ -90,6 +92,8 @@ static void PrintUsage() => Console.WriteLine("""
       --ground-rival <s>  ACTION-03/E1 pack: the J test key acts by itself <s> seconds into each attempt
       --ground-reversal <m> ACTION-03/E2 pack: reversal mode (off, contextual, explicit)
       --ground-fx <m>       ACTION-03/E3 pack: accents of impacts.json (all, visual, sound, off)
+      --pause-at <s>        ACTION-03/E4 pack: the game pauses by itself <s> seconds into each attempt, for one second
+      --stress-red <0..1>   ACTION-03/E4 pack: how much of the stress red is drawn (in place of the setting)
       --mash <rate>       with --autopilot: presses per second on the floor and in a struggle (default 7)
       --passive           autopilot that stands still and only presses on the floor (the victim's side)
       --frames <n>        quit after n frames (testing)

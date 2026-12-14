@@ -50,6 +50,8 @@ public sealed class PlayScreen : Screen
     private float _time;
     private float _outcomeTime;
     private bool _paused;
+    private bool _pauseSent;
+    private float _autoResume;
     private int _pauseIndex;
     private int _attempt;
     private Actor? _lockTarget;
@@ -103,6 +105,8 @@ public sealed class PlayScreen : Screen
         }
 
         _rivalSent = false;
+        _pauseSent = false;
+        _autoResume = 0f;
         _cues.Reset();
         // ACTION-03/E3: a new director for each attempt (same choices of variants again), drawing only.
         _director = Session.Content.Impacts is { Enabled: true } charter && _world.Ground is not null
@@ -149,10 +153,24 @@ public sealed class PlayScreen : Screen
             Audio.Play(Sounds.UiSelect, channel: AudioChannel.Interface);
         }
 
+        // ACTION-03/E4 captures: a pause by itself at the time given on the command line, one second long.
+        if (!_pauseSent && Host.PauseAt is { } pauseAt && _world.Time >= pauseAt && _world.Outcome == WorldOutcome.Playing)
+        {
+            _pauseSent = true;
+            _paused = true;
+            _autoResume = 1f;
+        }
+
         if (_paused)
         {
-            UpdatePauseMenu();
-            return;
+            // ACTION-03/E4 (review of #42): the picture stays still while paused (no tremor offset frozen on it).
+            Host.Tremor = Microsoft.Xna.Framework.Vector2.Zero;
+            if (_autoResume > 0f && (_autoResume -= dt) <= 0f) _paused = false;
+            else
+            {
+                UpdatePauseMenu();
+                return;
+            }
         }
 
         // In a survival game the key also reloads: it only restarts after death (or from the pause menu).
@@ -829,11 +847,32 @@ public sealed class PlayScreen : Screen
     private void DrawStress(SpriteBatch batch)
     {
         if (_stress is not { } stress || _director?.Visual != true) return;
-        float alpha = stress.Vignette(_world.Time);
-        if (alpha <= 0.002f) return;
-        Color color = ColorParser.Parse(stress.Settings.VignetteColor, new Color(138, 0, 0));
+        float red = Host.StressRed;
+        float alpha = stress.Vignette(_world.Time, red), veil = stress.Veil(red);
+        if (alpha <= 0.002f && veil <= 0.002f) return;
+        Rectangle screen = Host.GraphicsDevice.Viewport.Bounds;
         batch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.LinearClamp);
-        batch.Draw(Session.Assets.Vignette, Host.GraphicsDevice.Viewport.Bounds, color * alpha);
+        // ACTION-03/E4: under the edges, a dark red veil over the whole picture at high danger (none in E3).
+        if (veil > 0.002f)
+            batch.Draw(Session.Assets.Pixel, screen, ColorParser.Parse(stress.Settings.VeilColor, new Color(42, 0, 0)) * veil);
+        if (alpha > 0.002f)
+        {
+            Color color = ColorParser.Parse(stress.Settings.VignetteColor, new Color(138, 0, 0)) * alpha;
+            // ACTION-03/E4: the edges creep toward the middle: the vignette is drawn in a smaller rectangle and the bands
+            // around it are filled with its outer colour (its border is fully opaque, so there is no seam). Spread 0 = E3.
+            float spread = stress.Spread(red);
+            int dx = (int)MathF.Round(screen.Width * spread / 2f), dy = (int)MathF.Round(screen.Height * spread / 2f);
+            Rectangle inner = new(screen.X + dx, screen.Y + dy, screen.Width - 2 * dx, screen.Height - 2 * dy);
+            batch.Draw(Session.Assets.Vignette, inner, color);
+            if (dx > 0 || dy > 0)
+            {
+                batch.Draw(Session.Assets.Pixel, new Rectangle(screen.X, screen.Y, screen.Width, dy), color);
+                batch.Draw(Session.Assets.Pixel, new Rectangle(screen.X, inner.Bottom, screen.Width, screen.Bottom - inner.Bottom), color);
+                batch.Draw(Session.Assets.Pixel, new Rectangle(screen.X, inner.Y, dx, inner.Height), color);
+                batch.Draw(Session.Assets.Pixel, new Rectangle(inner.Right, inner.Y, screen.Right - inner.Right, inner.Height), color);
+            }
+        }
+
         batch.End();
     }
 

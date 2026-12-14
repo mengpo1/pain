@@ -48,6 +48,12 @@ public sealed class LaunchOptions
     /// <summary>ACTION-03/E1: seconds into each attempt at which the J test key is pressed by itself (captures).</summary>
     public float? GroundRival { get; set; }
 
+    /// <summary>ACTION-03/E4: seconds into each attempt at which the game pauses by itself for one second (captures).</summary>
+    public float? PauseAt { get; set; }
+
+    /// <summary>ACTION-03/E4: the "stress red" setting for this run (0 to 1), in place of the saved one.</summary>
+    public float? StressRed { get; set; }
+
     /// <summary>Autopilot: presses per second on the floor and in a struggle.</summary>
     public float? Mash { get; set; }
 
@@ -104,6 +110,12 @@ public sealed class GameHost : Game
 
     /// <summary>ACTION-03/E1: seconds into each attempt at which the J test key acts by itself, if set.</summary>
     public float? GroundRivalAt => _options.GroundRival;
+
+    /// <summary>ACTION-03/E4: seconds into each attempt at which the game pauses by itself for one second, if set.</summary>
+    public float? PauseAt => _options.PauseAt;
+
+    /// <summary>ACTION-03/E4: how much of the stress red is drawn (the command line's, else the player's setting).</summary>
+    public float StressRed => Math.Clamp(_options.StressRed ?? Settings.StressRed, 0f, 1f);
 
     /// <summary>
     /// Gives the definitions the floor rules chosen in <see cref="Ground"/>: the pack's settings or one of its

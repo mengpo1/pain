@@ -275,4 +275,31 @@ public sealed class StressSettings
     public float Tremor { get; set; } = 3f;
     public float Kick { get; set; } = 6f;
     public float KickDecay { get; set; } = 14f;
+
+    // ACTION-03/E4: the red grows toward an imminent faint. With deepen, spread and veil at 0 (the defaults) the picture is
+    // E3's exactly; the danger is still measured, never shown.
+
+    /// <summary>
+    /// The danger, 0 to 1, pinned: the attacker's share of the gauge above <see cref="DangerFrom"/> (0 below it, 1 at the
+    /// final blow), plus <see cref="DangerPair"/> times the gauge against a pair; <see cref="DangerExecuted"/> under the final
+    /// blow. Never the time spent on the floor.
+    /// </summary>
+    public float DangerFrom { get; set; } = 0.4f;
+    public float DangerPair { get; set; } = 0.2f;
+    public float DangerExecuted { get; set; } = 1f;
+
+    /// <summary>How fast the danger climbs to what the struggle asks and falls back (per second): no jump.</summary>
+    public float DangerRise { get; set; } = 1.2f;
+    public float DangerFall { get; set; } = 0.6f;
+
+    /// <summary>Opacity added to the red edges at full danger (on top of E3's pulsing edges, without pulse of its own).</summary>
+    public float Deepen { get; set; }
+
+    /// <summary>How much of the clear middle the red edges take at full danger (0: E3's edges; 0.45: the middle shrinks by 45 %).</summary>
+    public float Spread { get; set; }
+
+    /// <summary>Dark red veil over the whole picture: its opacity at full danger, from a danger of <see cref="VeilFrom"/> up.</summary>
+    public float Veil { get; set; }
+    public float VeilFrom { get; set; } = 0.5f;
+    public string VeilColor { get; set; } = "#2a0000";
 }

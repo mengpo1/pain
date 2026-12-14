@@ -1,0 +1,132 @@
+M01  KILLED  the default steps are not symmetric
+    tools/Prototypes/action03e4/ground.json
+    Failed!  - Failed:     2, Passed:   564, Skipped:     0, Total:   566, Duration: 3 s - TopDown.Tests.dll (net10.0)
+    - Action03E4Tests.Only_the_two_steps_change_and_they_stay_symmetric
+    - Action03E4Tests.The_earlier_presets_keep_everything_but_take_the_default_steps
+M02  KILLED  the E3 preset is not E3
+    tools/Prototypes/action03e4/ground.json
+    Failed!  - Failed:     5, Passed:   561, Skipped:     0, Total:   566, Duration: 3 s - TopDown.Tests.dll (net10.0)
+    - Action03E4Tests.Each_variant_is_E3_with_its_two_steps(preset:
+    - Action03E4Tests.With_the_E3_preset_the_game_is_E3_s_step_for_step(scene:
+M03  KILLED  the 0.15 variant is not symmetric
+    tools/Prototypes/action03e4/ground.json
+    Failed!  - Failed:     2, Passed:   564, Skipped:     0, Total:   566, Duration: 3 s - TopDown.Tests.dll (net10.0)
+    - Action03E4Tests.Each_variant_is_E3_with_its_two_steps(preset:
+    - Action03E4Tests.The_earlier_presets_keep_everything_but_take_the_default_steps
+M04  KILLED  the pack also raises the cap of presses
+    tools/Prototypes/action03e4/ground.json
+    Failed!  - Failed:     6, Passed:   560, Skipped:     0, Total:   566, Duration: 3 s - TopDown.Tests.dll (net10.0)
+    - Action03E4Tests.Each_variant_is_E3_with_its_two_steps(preset:
+    - Action03E4Tests.Only_the_two_steps_change_and_they_stay_symmetric
+    - Action03E4Tests.Starts_cap_AI_rates_and_counters_are_E3_s
+    - Action03E4Tests.The_earlier_presets_keep_everything_but_take_the_default_steps
+M05  KILLED  the pack also moves a start
+    tools/Prototypes/action03e4/ground.json
+    Failed!  - Failed:     9, Passed:   557, Skipped:     0, Total:   566, Duration: 3 s - TopDown.Tests.dll (net10.0)
+    - Action03E4Tests.Each_variant_is_E3_with_its_two_steps(preset:
+    - Action03E4Tests.Only_the_two_steps_change_and_they_stay_symmetric
+    - Action03E4Tests.Starts_cap_AI_rates_and_counters_are_E3_s
+    - Action03E4Tests.The_earlier_presets_keep_everything_but_take_the_default_steps
+    - Action03E4Tests.With_the_E3_preset_the_game_is_E3_s_step_for_step(scene:
+M06  KILLED  the pack also changes a validated stress value
+    tools/Prototypes/action03e4/impacts.json
+    Failed!  - Failed:     3, Passed:   563, Skipped:     0, Total:   566, Duration: 3 s - TopDown.Tests.dll (net10.0)
+    - Action03E4Tests.Near_the_final_blow_the_E3_stress_is_untouched_by_the_danger
+    - Action03E4Tests.The_E4_pack_changes_no_definition_no_scene_and_the_charter_only_by_its_red
+    - Action03E4Tests.Without_its_red_the_E4_meter_is_E3_s_and_with_it_only_the_red_moves
+M07  KILLED  the danger ignores where it starts
+    src/TopDown.Core/Presentation/Impacts/StressMeter.cs
+    Failed!  - Failed:     5, Passed:   561, Skipped:     0, Total:   566, Duration: 3 s - TopDown.Tests.dll (net10.0)
+    - Action03E4Tests.Free_dead_or_attacking_the_player_has_no_danger
+    - Action03E4Tests.The_red_follows_the_attacker_s_share_of_the_gauge_not_the_time
+    - Action03E4Tests.The_red_rises_and_falls_without_jumps
+    - Action03E4Tests.The_veil_comes_only_at_high_danger_and_never_hides_the_scene
+    - Action03E4Tests.Winning_the_struggle_shows_no_red_of_E4
+M08  KILLED  a pair adds nothing
+    src/TopDown.Core/Presentation/Impacts/StressMeter.cs
+    Failed!  - Failed:     2, Passed:   564, Skipped:     0, Total:   566, Duration: 3 s - TopDown.Tests.dll (net10.0)
+    - Action03E4Tests.A_pair_adds_its_share_of_danger
+    - Action03E4Tests.Winning_the_struggle_shows_no_red_of_E4
+M09  KILLED  a pair adds its whole share whatever the gauge
+    src/TopDown.Core/Presentation/Impacts/StressMeter.cs
+    Failed!  - Failed:     2, Passed:   564, Skipped:     0, Total:   566, Duration: 3 s - TopDown.Tests.dll (net10.0)
+    - Action03E4Tests.A_pair_adds_its_share_of_danger
+    - Action03E4Tests.Winning_the_struggle_shows_no_red_of_E4
+M10  KILLED  under the final blow, no danger
+    src/TopDown.Core/Presentation/Impacts/StressMeter.cs
+    Failed!  - Failed:     1, Passed:   565, Skipped:     0, Total:   566, Duration: 3 s - TopDown.Tests.dll (net10.0)
+    - Action03E4Tests.Under_the_final_blow_the_danger_is_the_executed_one_and_a_reset_clears_it
+M11  KILLED  the danger jumps up
+    src/TopDown.Core/Presentation/Impacts/StressMeter.cs
+    Failed!  - Failed:     2, Passed:   564, Skipped:     0, Total:   566, Duration: 3 s - TopDown.Tests.dll (net10.0)
+    - Action03E4Tests.The_earlier_presets_keep_everything_but_take_the_default_steps
+    - Action03E4Tests.The_red_rises_and_falls_without_jumps
+M12  KILLED  the danger drops at once
+    src/TopDown.Core/Presentation/Impacts/StressMeter.cs
+    Failed!  - Failed:     1, Passed:   565, Skipped:     0, Total:   566, Duration: 3 s - TopDown.Tests.dll (net10.0)
+    - Action03E4Tests.The_red_rises_and_falls_without_jumps
+M13  KILLED  the danger never falls back
+    src/TopDown.Core/Presentation/Impacts/StressMeter.cs
+    Failed!  - Failed:     3, Passed:   563, Skipped:     0, Total:   566, Duration: 3 s - TopDown.Tests.dll (net10.0)
+    - Action03E4Tests.Free_dead_or_attacking_the_player_has_no_danger
+    - Action03E4Tests.The_earlier_presets_keep_everything_but_take_the_default_steps
+    - Action03E4Tests.The_red_rises_and_falls_without_jumps
+M14  KILLED  a reset keeps the danger
+    src/TopDown.Core/Presentation/Impacts/StressMeter.cs
+    Failed!  - Failed:     2, Passed:   564, Skipped:     0, Total:   566, Duration: 3 s - TopDown.Tests.dll (net10.0)
+    - Action03E4Tests.The_earlier_presets_keep_everything_but_take_the_default_steps
+    - Action03E4Tests.Under_the_final_blow_the_danger_is_the_executed_one_and_a_reset_clears_it
+M15  KILLED  the danger leaks into the tremor
+    src/TopDown.Core/Presentation/Impacts/StressMeter.cs
+    Failed!  - Failed:     1, Passed:   565, Skipped:     0, Total:   566, Duration: 3 s - TopDown.Tests.dll (net10.0)
+    - Action03E4Tests.Near_the_final_blow_the_E3_stress_is_untouched_by_the_danger
+M16  KILLED  the danger is measured with the stress off
+    src/TopDown.Core/Presentation/Impacts/StressMeter.cs
+    Failed!  - Failed:     2, Passed:   564, Skipped:     0, Total:   566, Duration: 3 s - TopDown.Tests.dll (net10.0)
+    - Action03E3StressTests.Off_the_stress_shows_nothing_and_the_game_is_the_same_with_it
+    - Action03E4Tests.Off_the_meter_draws_no_red
+M17  KILLED  the danger is read for the attacker too
+    src/TopDown.Core/Presentation/Impacts/StressMeter.cs
+    Failed!  - Failed:     1, Passed:   565, Skipped:     0, Total:   566, Duration: 3 s - TopDown.Tests.dll (net10.0)
+    - Action03E4Tests.The_player_finishing_off_an_enemy_has_no_danger
+M18  KILLED  the deeper red pulses with the heart
+    src/TopDown.Core/Presentation/Impacts/StressMeter.cs
+    Failed!  - Failed:     1, Passed:   565, Skipped:     0, Total:   566, Duration: 3 s - TopDown.Tests.dll (net10.0)
+    - Action03E4Tests.The_red_of_E4_has_no_pulse_of_its_own
+M19  KILLED  the player's setting does not tone the edges down
+    src/TopDown.Core/Presentation/Impacts/StressMeter.cs
+    Failed!  - Failed:     1, Passed:   565, Skipped:     0, Total:   566, Duration: 4 s - TopDown.Tests.dll (net10.0)
+    - Action03E4Tests.Without_its_red_the_E4_meter_is_E3_s_and_with_it_only_the_red_moves
+M20  KILLED  the player's setting does not tone the veil down
+    src/TopDown.Core/Presentation/Impacts/StressMeter.cs
+    Failed!  - Failed:     2, Passed:   564, Skipped:     0, Total:   566, Duration: 4 s - TopDown.Tests.dll (net10.0)
+    - Action03E4Tests.The_veil_comes_only_at_high_danger_and_never_hides_the_scene
+    - Action03E4Tests.Without_its_red_the_E4_meter_is_E3_s_and_with_it_only_the_red_moves
+M21  KILLED  the spread is not capped
+    src/TopDown.Core/Presentation/Impacts/StressMeter.cs
+    Failed!  - Failed:     1, Passed:   565, Skipped:     0, Total:   566, Duration: 3 s - TopDown.Tests.dll (net10.0)
+    - Action03E4Tests.The_veil_comes_only_at_high_danger_and_never_hides_the_scene
+M22  KILLED  the veil is not capped
+    src/TopDown.Core/Presentation/Impacts/StressMeter.cs
+    Failed!  - Failed:     1, Passed:   565, Skipped:     0, Total:   566, Duration: 4 s - TopDown.Tests.dll (net10.0)
+    - Action03E4Tests.The_veil_comes_only_at_high_danger_and_never_hides_the_scene
+M23  KILLED  the veil comes from the first danger
+    src/TopDown.Core/Presentation/Impacts/StressMeter.cs
+    Failed!  - Failed:     1, Passed:   565, Skipped:     0, Total:   566, Duration: 4 s - TopDown.Tests.dll (net10.0)
+    - Action03E4Tests.The_veil_comes_only_at_high_danger_and_never_hides_the_scene
+M24  KILLED  a veil that hides the scene is accepted
+    src/TopDown.Content/ContentValidator.cs
+    Failed!  - Failed:     1, Passed:   565, Skipped:     0, Total:   566, Duration: 3 s - TopDown.Tests.dll (net10.0)
+    - Action03E4Tests.A_red_that_would_hide_the_scene_or_jump_is_refused(impactsJson:
+M25  KILLED  edges that take the whole middle are accepted
+    src/TopDown.Content/ContentValidator.cs
+    Failed!  - Failed:     1, Passed:   565, Skipped:     0, Total:   566, Duration: 3 s - TopDown.Tests.dll (net10.0)
+    - Action03E4Tests.A_red_that_would_hide_the_scene_or_jump_is_refused(impactsJson:
+M26  KILLED  a danger that never rises is accepted
+    src/TopDown.Content/ContentValidator.cs
+    Failed!  - Failed:     1, Passed:   565, Skipped:     0, Total:   566, Duration: 4 s - TopDown.Tests.dll (net10.0)
+    - Action03E4Tests.A_red_that_would_hide_the_scene_or_jump_is_refused(impactsJson:
+M27  KILLED  a pair's danger above 1 is accepted
+    src/TopDown.Content/ContentValidator.cs
+    Failed!  - Failed:     1, Passed:   565, Skipped:     0, Total:   566, Duration: 3 s - TopDown.Tests.dll (net10.0)
+    - Action03E4Tests.A_red_that_would_hide_the_scene_or_jump_is_refused(impactsJson:
