@@ -2,6 +2,7 @@
 
 Mandat : [mengpo1/pain#36](https://github.com/mengpo1/pain/issues/36) (étude de nuit, sans activation ni arbitrage définitif).
 Branche documentaire : `claude/project-thread-b20h7k`, partie de `main` au SHA de référence **`bdfffd0593d6b52e19259ca2750d394ad36bf53e`**. Ce SHA a été vérifié : c'est bien la tête de `main` au moment de l'étude (fusion de la PR #24, IA-02A). **Aucune divergence.**
+Révision R1 (14 décembre 2026, après relecture et arbitrage du porteur sur la PR #39) : correction de la dépendance de la variante D à la vision ennemie (§ 0, § 3, § 4, § 6, § 7, § 9, § 13). Voir [§ 13](#13-révision-r1--portée-effective-et-variante-d).
 Statut : **rapport seul.** Aucune ligne du moteur, des profils, des packs, des tests ni de la difficulté actuelle n'est modifiée. Aucune fusion demandée.
 
 Références examinées, sans les modifier :
@@ -30,7 +31,7 @@ Convention de lecture, demandée par le mandat :
 - **Recommandation [H]** : un fichier optionnel `difficulty.json`, dans le seul pack ACTION, qui décrit des **niveaux de difficulté** comme des jeux de **coefficients appliqués au moment de la résolution** des valeurs (jamais en réécrivant les définitions), en quatre couches séparées : *caractéristiques individuelles* → *coefficients de style* (ACTION-05, #37) → *réglage global de difficulté* → *avantages propres au joueur, explicitement arbitrés*. Le niveau **« Référence »** est l'identité exacte : il doit jouer pas à pas comme le jeu sans le fichier.
 - **Gel demandé par le porteur respecté** : réaction, précision et vitesse de visée des ennemis restent **×1 à tous les niveaux** de la matrice proposée (§ 6). La difficulté ne peut donc, pour l'instant, jouer que sur les autres leviers : lutte au sol, relèvement, fatigue, duo, vision/ouïe, alerte, avantages joueur.
 - **Exemple du porteur au niveau maximal** (« se dégager d'un adversaire, pas de deux, sauf interruption extérieure ») : **pas faisable en données seules** aujourd'hui [V]. Le validateur refuse `duo.defender ≤ 0` (`ContentValidator.cs:84` sur E2), et une valeur très faible rend le duo seulement *pratiquement* inéchappable. Trois façons de l'obtenir sont décrites (§ 5.8) ; le choix reste au porteur.
-- **Dépendance caméra** : la variante D lit seulement « ennemi vivant, hostile, arme à feu chargée, en vue directe » [V], pas les paramètres d'IA. Mais sa garantie mesurée (le tireur à l'écran 0,13 à 0,32 s avant son tir [M]) repose sur la réaction actuelle de 0,32 s. **Toute réaction plus courte qu'environ 0,2 s casserait cette garantie** [H d'après M] : un argument de plus pour garder le gel, et un test obligatoire si on le lève.
+- **Dépendance caméra** (corrigée en R1) : la variante D retient un ennemi vivant, hostile, avec une arme à feu chargée, en vue directe depuis le joueur, **à une distance au plus égale à sa portée effective** : `min(portée de l'arme, VisionRange)` plus le rayon du joueur (`ThreatFraming.ReachOf`) [V]. **La portée de vision ennemie entre donc directement dans l'admissibilité d'une menace** : tout coefficient de difficulté ou de modificateur sur la vision change ce que D cadre (exemple : « Shadow », vision du garde 430 → 258, portée admise 268 au lieu de 440) [V par calcul]. Le porteur a arbitré que D suive cette portée effective (§ 4). Sa garantie mesurée (le tireur à l'écran 0,13 à 0,32 s avant son tir [M]) repose sur la réaction actuelle de 0,32 s. **Toute réaction plus courte qu'environ 0,2 s casserait cette garantie** [H d'après M] : un argument de plus pour garder le gel, et un test obligatoire si on le lève.
 - **Coût d'intégration estimé [H]** : quatre lots courts (modèle de données et résolution sans effet ; menu et persistance ; leviers du combat au sol ; duo non échappable si arbitré). Détail au § 8.
 - **Arbitrages au porteur** : 10 points, § 10 (architecture, niveaux, défaut, duo au maximum, avantages joueur, levée future du gel, relation aux modificateurs et aux styles, score, changement en cours de partie).
 
@@ -193,7 +194,7 @@ Légende de la colonne « moteur » : **existe** (une valeur suffit), **partiel*
 | Précision | existe [V] | `ai.aimErrorDegrees`, `spreadDegrees` des armes | fort à distance | tirage aléatoire à chaque tir, nombre de tirages inchangé | **gelé** |
 | Vitesse de visée | existe [V] | `ai.turnSpeedDegrees` | fort contre un joueur qui contourne | interagit avec la réaction (un ennemi lent à tourner tire plus tard) | **gelé** |
 | Agressivité | à créer [V par absence] | aujourd'hui indirecte : `behavior`, `preferredRangeFactor`, `alertAlliesRadius`, `loseTargetTime`, `searchDuration`, bond | moyen à fort, mais diffus | aucun paramètre unique ; risque de toucher IA-02B (trajectoires) si on modifie les déplacements | libre, à arbitrer |
-| Vision / ouïe | existe [V] | `visionRange` (déjà × `enemyVision`), `visionAngleDegrees`, `hearingMultiplier`, `closeDetectionRadius` | moyen : moment de la détection | aucune dépendance caméra (D ne lit pas la vision ennemie [V]) | libre |
+| Vision / ouïe | existe [V] | `visionRange` (déjà × `enemyVision`), `visionAngleDegrees`, `hearingMultiplier`, `closeDetectionRadius` | moyen : moment de la détection | **dépendance caméra directe** : la portée admise par D est `min(arme, VisionRange) + rayon du joueur` (§ 4) [V] ; `visionAngleDegrees`, `hearingMultiplier` et `closeDetectionRadius` n'y entrent pas [V] | libre ; D suit la portée effective (arbitré) |
 | Cadence / effort de lutte | existe [V] | `actors.pressRate`, `strength`, `resistance`, `positions.*`, `weaponForce` | fort au sol ; mesures disponibles [M] | égalité durable à cadence égale (arbitrage A1 de E1) | libre, à arbitrer |
 | Relèvement | existe [V] | `getUp.presses`, `getUp.delay`, `pressesAfterEscape`, `actors.reaction` ; base : `getUpDuration` | moyen : temps hors combat | `getUp` est une règle **commune** (ennemis aussi) ; ne pas toucher aux durées d'assommement | libre ; assommement **préservé** |
 | Fatigue | existe [V] | `fatigue.perPress`, `floor`, `recovery`, `restDelay`, `ai.letGoBelowEndurance` | moyen, surtout en lutte longue | modifie qui lâche ; IA seule à lâcher d'elle-même | libre |
@@ -208,13 +209,73 @@ Observation [M] utile pour hiérarchiser les leviers du sol : le seuil de cadenc
 
 ## 4. Dépendance à la caméra (variante D)
 
-- **Ce que D lit [V]** (`ThreatFraming`, `FairnessRuntime.cs:33-35` sur #32) : la variante, les acteurs vivants hostiles tenant une arme à feu chargée, et la ligne de vue optique depuis le joueur. **Elle ne lit aucun paramètre d'IA** et ne tire aucun nombre aléatoire.
-- **Ce que la garantie de D suppose [M]** : le tireur est entièrement à l'écran 0,00 à 0,10 s après être devenu visible (0,18 s au pire en zoom entier), et tire 0,317 s après. Marge : 0,13 à 0,32 s.
-- **Conséquences [H]** :
-  - réaction gelée → D inchangée à tous les niveaux de la matrice ;
-  - si le gel est levé un jour, une **borne basse de réaction** (≈ 0,2 s, à mesurer) doit accompagner D, et le test T6 (§ 7) doit tourner à chaque niveau ;
-  - un niveau qui rend les ennemis plus nombreux à s'alerter (`alertAlliesRadius`) ou qui garde leurs armes chargées plus longtemps n'agit sur D que par le **nombre** de menaces : plus de dézooms, jusqu'au plafond de 800 unités, au-delà duquel des menaces opposées très éloignées ne tiennent plus toutes [M, rapport #32 § 0] ;
-  - la variante C (préparation de visée, `engagement.prepareTime`) n'est pas retenue ; elle n'est pas un levier de difficulté à réintroduire sans arbitrage.
+Corrigé en R1 : la première version disait que D « ne lit aucun paramètre d'IA », ce qui est faux pour la portée de vision.
+
+### 4.1 Ce que D lit [V]
+
+Sur #32 (`e66f686`), `src/TopDown.Core/Fairness/ThreatFraming.cs` :
+
+- l. 182 : un acteur est une menace si `IsArmedThreat(actor)` (vivant, hostile au joueur, arme à feu non vide) **et** `distance ≤ ReachOf(actor)`, puis s'il est vu (`PlayerSees` : ligne de vue optique depuis le centre du joueur vers le centre ou un bord du corps ennemi) ;
+- l. 116-126, `ReachOf(actor)` :
+
+  ```csharp
+  float weapon = actor.Weapon?.Definition.Range ?? 0f;
+  float reach = _settings.Reach switch
+  {
+      ThreatReach.Weapon => weapon,
+      ThreatReach.Engagement => actor.Brain is { } brain ? MathF.Min(weapon, brain.VisionRange) : weapon,
+      _ => float.PositiveInfinity,
+  };
+  return reach + (_world.Player?.Radius ?? 0f);
+  ```
+
+  Le mode par défaut est `engagement` (`fairness.json` du pack d'essai, `"reach": "engagement"`). Les préréglages `d-portee-arme` (`weapon`) et le mode `unlimited` ne lisent pas la vision.
+- `brain.VisionRange` est une propriété lue à chaque appel : `_ai.VisionRange * _world.Modifier.EnemyVision` (`EnemyBrain.cs:123` sur #32 ; l. 105 sur `main`). Un coefficient de modificateur ou de difficulté appliqué à cette valeur passe donc **directement** dans D.
+- D ne lit ni l'angle de vision ennemi, ni l'orientation de l'ennemi, ni l'ouïe, ni la réaction, ni la précision [V].
+
+Deux grandeurs distinctes se cumulent dans `ReachOf` :
+
+| Terme | Ce que c'est | Source |
+|---|---|---|
+| portée de l'arme | distance maximale de tir de l'arme tenue (pistolet 900, revolver 1 000, fusil à pompe 420) | `weapons/firearms.json` |
+| portée de vision | distance à laquelle l'ennemi peut voir le joueur (garde 430) × `enemyVision` | `enemies/*.json`, modificateur |
+| rayon du joueur | 10 unités, ajouté **une fois** après le minimum : ce n'est pas une portée, c'est la marge qui fait compter le joueur dès que le bord de son corps est atteint | `characters/player.json` |
+
+### 4.2 Portée de détection et capacité réelle de tir [V]
+
+L'arbitrage demande de ne pas confondre les deux. Vérification dans `EnemyBrain.cs` sur #32 :
+
+- **Voir** : `CanSee` (l. 334-344) exige `distance ≤ VisionRange + rayon de la cible`, l'angle de vision (sauf à moins de `closeDetectionRadius`) et une ligne de vue optique.
+- **Tirer** : en poursuite, `UpdateChase` (l. 463-481) **s'arrête si l'ennemi ne voit pas sa cible** (`if (!CanSeeTarget) … return;`) ; il ne tire (l. 516) que si de plus `distance ≤ weapon.Range` et la ligne de tir est dégagée.
+- **Ennemis déjà alertés** : l'alerte (vue, bruit, allié) les met en poursuite, mais **ne lève pas la condition de vue** : un garde alerté ne tire pas au-delà de `VisionRange + rayon du joueur`. Il court vers la dernière position connue, puis cherche après `loseTargetTime`. Aucun cas de tir au-delà de la portée de détection n'existe dans ce code.
+- Donc, pour un ennemi armé : **distance de tir réelle ≤ min(weapon.Range, VisionRange + rayon)** ≤ `ReachOf`. La règle de D couvre toujours la capacité réelle de tir, avec au plus 10 unités de marge quand l'arme est le facteur limitant.
+
+Exemple « Shadow » (`enemyVision` 0,6) [V par calcul, non mesuré en jeu] : un garde au pistolet voit à 430 × 0,6 = 258 unités. D l'admet jusqu'à min(900, 258) + 10 = 268 unités, au lieu de min(900, 430) + 10 = 440 sans modificateur. Il ne peut tirer qu'à 268 unités au plus. D reste donc cohérente avec ce qu'il peut faire, et cadre **moins loin**.
+
+### 4.3 Cas résiduels à consigner [V sur le code, H sur la fréquence]
+
+| Cas | Effet sur D | Gravité |
+|---|---|---|
+| D ignore l'angle de vision et l'orientation : un garde de dos à 400 u est admis, même s'il ne peut pas voir le joueur | dézoom « de précaution » | prudent, voulu (#30) |
+| Lignes de vue non identiques : D teste depuis le joueur vers le centre **ou un bord** du corps ennemi ; l'ennemi teste de son centre vers le centre du joueur | D peut admettre un tireur qui ne voit pas encore le joueur | prudent |
+| Vitre : visible pour les deux ; l'ennemi tire à travers en la cassant (`LineOfFireClear`, l. 680-692) | cohérent | aucun |
+| Mode `unlimited` ou `weapon` (préréglages) | ignore la vision : dézoome plus loin que la capacité de tir | voulu pour comparer |
+| Coefficient de difficulté sur la vision changé **en cours de niveau** | `VisionRange` relue à chaque pas : D suit aussitôt | à tester si le changement en partie est retenu (D10) |
+| Vision très augmentée (au-delà de la hauteur maximale de 800 u) | des menaces lointaines opposées peuvent ne plus tenir toutes à l'écran | **à mesurer** si un niveau dépasse la vision actuelle |
+| Variante C (`returnFireTime`, `answerShotsTime`) | non retenue ; ne lève pas non plus la condition de vue | sans objet |
+| Ennemi sans cerveau (`Brain` nul) | `ReachOf` = portée de l'arme | sans objet en ACTION |
+
+### 4.4 Ce que la garantie de D suppose [M]
+
+Le tireur est entièrement à l'écran 0,00 à 0,10 s après être devenu visible (0,18 s au pire en zoom entier), et tire 0,317 s après. Marge : 0,13 à 0,32 s (rapport #32, § 0).
+
+### 4.5 Conséquences pour la difficulté
+
+- **Arbitré par le porteur (14 décembre 2026)** : D suit la **portée effective** de l'ennemi (vision modifiée comprise), en gardant la vision directe géométrique depuis le joueur, l'arme utilisable et les autres critères de D. Aucune modification du moteur n'est demandée maintenant : c'est déjà le comportement du code de #32.
+- Un coefficient de difficulté sur la vision doit donc s'appliquer **à un seul endroit**, la valeur effective `VisionRange`, et jamais à une copie que D ne lirait pas [H].
+- Réaction gelée → la marge de 0,13 à 0,32 s est inchangée à tous les niveaux. Si le gel est levé un jour, il faudra une **borne basse de réaction** (≈ 0,2 s, à mesurer) [H].
+- `alertAlliesRadius` ne change que le **nombre** d'ennemis en poursuite, pas leur portée.
+- La variante C n'est pas retenue ; ce n'est pas un levier de difficulté à réintroduire sans arbitrage.
 
 ---
 
@@ -282,7 +343,7 @@ Ce sont des **mécaniques**, pas des valeurs de difficulté. Proposition [H] : l
 | Réaction, précision, visée des ennemis | ×1 gelé | ×1 | ×1 gelé | ×1 gelé |
 | Létalité (un coup tue) | inchangée | inchangée | inchangée | inchangée |
 | Durées d'assommement | inchangées | inchangées | inchangées | inchangées |
-| Vision / ouïe des ennemis | plus courtes | ×1 | plus longues | plus longues |
+| Vision / ouïe des ennemis (D suit la vision effective, § 4) | plus courtes | ×1 | plus longues (T6d) | plus longues (T6d) |
 | Rayon d'alerte des alliés | plus petit | ×1 | plus grand | plus grand |
 | Cadence de lutte des ennemis | plus lente | E1 | plus rapide | plus rapide |
 | Force / résistance au sol des ennemis | plus faibles | ×1 | plus fortes | plus fortes |
@@ -311,7 +372,11 @@ Les tests reprennent le harnais existant (scènes déterministes, graines fixes,
 | T3 | Monotonie | pour chaque levier, une métrique (taux de sortie, temps de relèvement, distance de détection) à chaque niveau | ordre strict ou large selon la matrice |
 | T4 | Duo au maximal | joueur de 3 à 10/s contre deux voyous, 40 graines, 30 s | 0 % de sortie au maximal ; au moins le taux de la Référence aux autres niveaux |
 | T5 | Interruption extérieure | même scène, un tiers touche un membre du duo à t = 1 s | le joueur est libéré (cause `release`) dans tous les cas |
-| T6 | Caméra | mesures de #32 (premiers tirs hors écran, délai écran → tir) à chaque niveau | 0 % hors écran, marge ≥ 0,1 s (valeur d'essai) |
+| T6 | Caméra, à chaque niveau (et avec chaque modificateur, dont « Shadow ») | mesures de #32 : premiers tirs hors écran, délai écran → tir, entrées brutales dans la ligne de vue | 0 % hors écran ; marge ≥ 0,1 s (valeur d'essai) |
+| T6a | Portée admise = capacité de tir | pour chaque ennemi armé et chaque niveau : `ReachOf` comparé à `min(arme, VisionRange effective) + rayon` | égalité exacte |
+| T6b | Aucun tir hors portée admise | journal de chaque tir ennemi sur les parcours de #32 : distance au tir comparée à `ReachOf` du tireur à cet instant | 0 tir au-delà, ennemis déjà alertés compris |
+| T6c | Bascule de vision | scène : un garde à 350 u, vision de référence (430) puis « Shadow » (258) | admis puis non admis ; il ne tire pas dans le second cas |
+| T6d | Vision augmentée | niveau dont la vision dépasse 430 : menaces opposées lointaines | part des premiers tirs hors écran mesurée et consignée |
 | T7 | Symétrie | joueur défend / rival défend, mêmes cadences, à chaque niveau | durées égales sauf avantage joueur déclaré |
 | T8 | Avantages joueur | pour chaque entrée de `playerAdvantages` : effet sur le joueur, aucun effet sur l'IA | les deux tests verts |
 | T9 | Persistance | aller-retour `settings.json` ; ancien fichier sans clé ; identifiant inconnu | niveau conservé ; défaut ; défaut + avertissement |
@@ -341,6 +406,7 @@ Le combat au sol étant encore sur des branches non fusionnées (#29, #33, #38),
 - **Difficulté adaptative** (le jeu s'ajuste aux échecs) : non étudiée en profondeur ; contraire à la rejouabilité déterministe d'une tentative et au score. À mentionner seulement.
 - **Difficulté par niveau de campagne** plutôt que par partie : possible avec la même structure (un niveau peut forcer un plancher) ; à arbitrer.
 - **Score** : un multiplicateur de score par difficulté est courant ; aujourd'hui le score ne dépend que des actions (`rules.score`). À arbitrer.
+- **Vision et caméra** : un niveau qui change la vision change aussi le cadrage de D (§ 4). Les deux coefficients se multiplient (modificateur × difficulté) dans la même valeur `VisionRange` [H sur la forme, V sur le point de lecture].
 - **Modificateur et difficulté cumulés** : le modificateur « Armored » multiplie les dégâts reçus par le joueur par 0,5 (`Combat.cs:290`) [V]. Avec des armes à 100 de dégâts et 100 points de vie, le joueur survit donc à un premier coup qui le tuerait sans lui [V par calcul, non mesuré en jeu] : c'est déjà un avantage joueur qui change la létalité de référence. À clarifier dans l'arbitrage D8.
 - **Rejouer une tentative** : la graine dépend de la tentative, pas de la difficulté ; deux joueurs à deux difficultés voient les mêmes tirages de patrouille tant qu'aucun levier n'ajoute de tirage.
 - **IA-02B** (trajectoires) : aucun levier proposé ne touche au pathfinding ; « agressivité » par déplacement est à éviter tant qu'IA-02B est ouvert.
@@ -371,6 +437,7 @@ Le combat au sol étant encore sur des branches non fusionnées (#29, #33, #38),
 - Lecture des définitions, du code et des rapports cités, aux SHA du tableau d'en-tête. Les numéros de ligne renvoient à ces SHA.
 - Aucune mesure nouvelle n'a été faite : les mesures [M] sont reprises des rapports de #32 et #33/#38.
 - Le diff de cette PR ne contient que ce fichier : aucun test n'est ajouté ni modifié. La CI est lancée sur Linux, Windows et macOS (étiquette `macos`) pour confirmer que la base reste verte.
+- R1 : lecture de `ThreatFraming.ReachOf` et de `EnemyBrain` (`CanSee`, `UpdateChase`, tir, `LineOfFireClear`) sur #32 à `e66f686`. Aucune mesure nouvelle ; l'exemple « Shadow » est un calcul.
 
 ## 12. Commandes d'essai macOS
 
@@ -397,3 +464,20 @@ git checkout claude/project-thread-2wsw8p && dotnet build TopDown.slnx -c Releas
 ```bash
 dotnet run --project src/TopDown.Desktop -c Release --no-build -- --profile action --mods tools/Prototypes --mod action03 --mod action03e1 --mod action03e2 --level a03e1_groupe
 ```
+
+## 13. Révision R1 : portée effective et variante D
+
+Origine : relecture de la PR #39 (commentaire du 14 décembre 2026), puis arbitrage du porteur : D suit la portée effective de l'ennemi ; correction documentaire autorisée sur cette branche, sans règle nouvelle ni code.
+
+| Passage | Avant | Après |
+|---|---|---|
+| § 0, dépendance caméra | « D lit seulement… pas les paramètres d'IA » | D admet une menace à `min(arme, VisionRange) + rayon du joueur` ; la vision ennemie entre dans D ; exemple « Shadow » |
+| § 3, ligne vision / ouïe | « aucune dépendance caméra » | dépendance directe par `VisionRange` ; angle, ouïe et détection rapprochée n'y entrent pas |
+| § 4 | « Elle ne lit aucun paramètre d'IA » | réécrit : `ReachOf` expliqué, trois grandeurs distinguées, vue et tir comparés (ennemis alertés compris), cas résiduels, arbitrage consigné |
+| § 6, ligne vision | sens seul | renvoi au § 4 et au test T6d |
+| § 7 | T6 seul | T6 par niveau et par modificateur, plus T6a à T6d |
+| § 9 | — | point « vision et caméra » |
+| § 11 | — | vérifications de R1 |
+
+Inchangés : la variante D, la réaction, la précision et la vitesse de visée des ennemis, le gel, les autres arbitrages (D1 à D10, non couverts par cet arbitrage).
+
