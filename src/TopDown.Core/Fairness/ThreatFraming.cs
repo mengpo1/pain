@@ -30,6 +30,12 @@ public sealed class ThreatFraming
     private readonly Dictionary<Actor, Seen> _seen = new();
     private readonly List<Actor> _forget = new();
     private readonly List<Threat> _threats = new();
+
+    /// <summary>
+    /// INTEGRATION-01/E1 (residual R1 (b) of #32): a threat was let go this step because it went out of sight. With no
+    /// hold (holdTime 0) it is not among the threats any more, yet it must not carry the view on either.
+    /// </summary>
+    private bool _lostFromSight;
     private float _velocity;
 
     /// <summary>What is kept of a threat once seen: where, and for how long it has been out of sight.</summary>
@@ -155,6 +161,7 @@ public sealed class ThreatFraming
     {
         PreviousScale = Scale;
         _threats.Clear();
+        _lostFromSight = false;
         if (_world.Player is { IsAlive: true } player) Look(player, dt);
         else _seen.Clear();
 
@@ -169,7 +176,9 @@ public sealed class ThreatFraming
         if (_threats.Count == 0 || Demand <= 1f || Demand > Goal || Demand < Goal - band) Goal = Demand;
         // A goal the band keeps above the demand never widens the view while a threat is out of sight: the view may
         // keep its width, not grow toward a goal that only a hidden threat explained.
-        else if (_threats.Exists(t => !t.Visible)) Goal = MathF.Max(Demand, MathF.Min(Goal, Scale));
+        // The same the step a threat is let go out of sight (at once without a hold): the band never carries the view on
+        // toward a goal that only that threat explained.
+        else if (_lostFromSight || _threats.Exists(t => !t.Visible)) Goal = MathF.Max(Demand, MathF.Min(Goal, Scale));
 
         Follow(dt);
     }
@@ -197,6 +206,7 @@ public sealed class ThreatFraming
             if (visible || held.HiddenFor + dt > _settings.HoldTime || _settings.HoldTime <= 0f)
             {
                 _forget.Add(actor);
+                if (!visible) _lostFromSight = true;
                 continue;
             }
 
