@@ -147,7 +147,9 @@ public sealed class PostProcessor : IDisposable
             sampler = whole > 1 || scale >= 1f ? SamplerState.PointClamp : SamplerState.LinearClamp;
         }
 
-        _device.SetRenderTarget(null);
+        // INTEGRATION-01/E1, S1: back to the target bound when the scene began (the host's frame while the whole image
+        // trembles), never to the screen itself: drawn on the screen, the scene was then covered by the empty frame (black).
+        _device.SetRenderTarget(_output);
         batch.Begin(SpriteSortMode.Deferred, BlendState.Opaque, sampler);
         batch.Draw(source, origin, null, Color.White, 0f, Vector2.Zero, scale, SpriteEffects.None, 0f);
         batch.End();
