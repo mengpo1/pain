@@ -1,0 +1,17 @@
+{
+  "id": "integration01",
+  "name": "INTEGRATION-01 prototype: camera D and floor fight together",
+  "version": "0.1.0",
+  "formatVersion": 1,
+  "description": "Small combining pack (docs/review/integration-01-e1), loaded last over the camera pack (action02) and the floor packs (action03 to action03e4): it only lists the test scenes of both chains in one menu (deduplicated union, camera scenes first, each list in its own order) and adds one combined scene (a gunman seen from afar while the player fights on the floor). No rule, no setting. Not a game mod: load it with --mods tools/Prototypes --mod action02 --mod action03 --mod action03e1 --mod action03e2 --mod action03e3 --mod action03e4 --mod integration01.",
+  "author": "TopDown contributors",
+  "dependencies": [
+    "base",
+    "action02",
+    "action03",
+    "action03e1",
+    "action03e2",
+    "action03e3",
+    "action03e4"
+  ]
+}
