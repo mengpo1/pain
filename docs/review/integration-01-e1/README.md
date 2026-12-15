@@ -25,7 +25,7 @@ Le cadre vient de l'étude #45 (PR #46, rapport `docs/review/integration-01-e0/`
   - les cas nommés du mandat.
 - **Mutations** : 22 mutations ciblées, chacune contre toute la suite (ou contre un rendu réel pour S1). 20 sont tuées. Les 2 survivantes sont expliquées au § 8 : l'une est équivalente, l'autre touche un comportement de D antérieur à l'intégration, soumis à l'arbitrage.
 - **LEVEL-04** : une fusion d'essai jetable de `57ec3e0` passe sans conflit et donne 1 791 tests verts.
-- **CI** : Linux, Windows et macOS (label `macos`). État au SHA final : voir la PR.
+- **CI** : verte sur Linux, Windows et macOS (label `macos`) depuis `1700c38`. Sur les machines GitHub, 15 empreintes de traces sol diffèrent de celles du conteneur de travail, de la même façon sur les trois OS. Les têtes sources y donnent exactement ces mêmes 15 empreintes. La CI compare donc l'intégration à ses têtes **sur la même machine** (§ 4).
 
 ## 1. Références
 
@@ -52,7 +52,9 @@ Commits de la branche, dans l'ordre :
 | `aa3a4ee` | cas nommés (roulé, rouge et calme, clic au relevé) |
 | `fad7219` | résiduel R1 (b) ; borne de (a) |
 | `543593f` | tests ajoutés après les mutations ; T1 reconnaît LEVEL-04 |
-| (dernier) | ce rapport, mesures, captures |
+| `0589f25` | ce rapport, mesures, captures |
+| `1700c38` | T1 à T3 comparés à machine égale en CI |
+| (dernier) | rapport mis à jour |
 
 ## 2. Conflits textuels résolus (fusion sol)
 
@@ -103,7 +105,20 @@ Hors blocs, aucun fichier n'est retouché par la fusion. L'ordre de mise à jour
 
 Tout est identique. Par ailleurs, sans préréglage, le pack sol joue exactement `8460f8b` sous e4-15, et non plus son défaut e4-125 (test rouge avant le changement, vert après).
 
-S'y ajoutent deux scénarios ciblés sur `offices` : la porte de la rangée 14 et le passage sous les tables de la rangée 13. LEVEL-04 déplace ces tables : l'entrée `_level04` de l'instantané consigne le changement attendu (`57ec3e0` : arrivée en 14,00 / 11,81 au lieu de 12,31). Ces empreintes couvrent la **simulation** seulement. Le rendu est couvert par T6 et T7, le temps réel par l'essai macOS.
+S'y ajoutent deux scénarios ciblés sur `offices` : la porte de la rangée 14 et le passage sous les tables de la rangée 13. LEVEL-04 déplace ces tables : l'entrée `_level04` de l'instantané consigne le changement attendu (`57ec3e0` : arrivée en 14,00 / 11,81 au lieu de 12,31). **Portabilité des empreintes.** Sur les runners GitHub (Linux x64, Windows x64, macOS ARM64), 15 des 220 empreintes diffèrent de celles du conteneur de travail, toutes sur des scènes sol de 30 s. Les trois runners donnent les mêmes valeurs. Les têtes sources, recalculées sur ces mêmes runners, donnent **exactement** ces mêmes valeurs : l'intégration reste donc identique à ses têtes, et l'écart vient de la machine, pas du code.
+
+La cause n'est pas identifiée. Ont été écartés, chacun en reproduisant la course en local :
+
+- la version du SDK (10.0.116 source-built, 10.0.116 et 10.0.405 de Microsoft) ;
+- le runtime (10.0.16 des deux côtés) ;
+- les jeux d'instructions (AVX-512, AVX2, FMA, intrinsèques coupées) ;
+- la culture et la compilation par paliers ;
+- l'ordre et le parallélisme des tests, y compris les traces jouées en dernier sans parallélisme ;
+- le chemin et la fraîcheur du clone.
+
+Pour cette raison, la CI recalcule les références sur sa propre machine à partir des trois têtes (`tools/ci/trace_references.py`), puis la suite les lit (`PAIN_TRACE_REFERENCES`) au lieu du fichier versionné. Le journal liste les entrées qui diffèrent du fichier versionné. Hors CI, c'est le fichier versionné qui fait référence.
+
+Ces empreintes couvrent la **simulation** seulement. Le rendu est couvert par T6 et T7, le temps réel par l'essai macOS.
 
 ## 5. Rendu réel (T7), D en lutte (T5) et cas nommés
 
@@ -249,7 +264,7 @@ dotnet "$GAME" --profile action $PACKS --level a02_opposed --preset d-sans-maint
 
 - Le rendu réel est vérifié sous Xvfb (Mesa, Linux). Le job macOS refait la même vérification à titre informatif ; seul l'essai du porteur vaut pour macOS.
 - Le contrôle d'image mesure la présence du contenu et du HUD par couleurs, pas leur exactitude au pixel près.
-- Les traces sont des empreintes de simulation sur 30 s scriptées : elles ne garantissent pas l'identité du rendu, ni des parties plus longues.
+- Les traces sont des empreintes de simulation sur 30 s scriptées : elles ne garantissent pas l'identité du rendu, ni des parties plus longues. Elles ne sont pas portables d'une machine à l'autre sur 15 scènes sol, pour une cause non identifiée (§ 4). La comparaison se fait donc à machine égale.
 - Les sons ne sont pas écoutés. Le budget sonore n'a pas changé (option A).
 - Pause et Y sont mesurés sur des images réelles à des instants fixes, sans test automatique en CI.
 - R1 (a) et A-I3 ne sont pas tranchés (§ 10).
