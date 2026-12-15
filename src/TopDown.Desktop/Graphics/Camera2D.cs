@@ -92,7 +92,9 @@ public sealed class Camera2D
         get
         {
             if (PixelScale == 0) return Vector2.Zero;
-            Vector2 fraction = Position + ShakeOffset - Snapped;
+            // INTEGRATION-01/E1, S2: the jolt is in Snapped, so it must be here too, as in SceneDestination. Without it
+            // the image was put back exactly where the jolt had moved it from (no jolt seen) and left a band undrawn.
+            Vector2 fraction = Position + ShakeOffset + JoltOffset - Snapped;
             return ViewportSize * 0.5f - (fraction + new Vector2(SceneSize.X / 2, SceneSize.Y / 2)) * SceneScale;
         }
     }
