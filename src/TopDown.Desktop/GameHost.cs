@@ -358,6 +358,7 @@ public sealed class GameHost : Game
         // ACTION-03/E3: the screen asked the whole image to tremble: drawn off screen, then put down shifted.
         Vector2 tremor = Tremor;
         bool shifted = tremor != Vector2.Zero;
+        _drawnTremor = tremor;
         if (shifted) EnsureFrame();
         GraphicsDevice.SetRenderTarget(shifted ? _frameTarget : null);
         GraphicsDevice.Clear(Color.Black);
@@ -396,6 +397,9 @@ public sealed class GameHost : Game
 
     private RenderTarget2D? _frameTarget;
 
+    /// <summary>The tremor of the last frame drawn (INTEGRATION-01/E1, T7: written to the log with the screenshot).</summary>
+    private Vector2 _drawnTremor;
+
     private void EnsureFrame()
     {
         int width = Math.Max(1, GraphicsDevice.PresentationParameters.BackBufferWidth);
@@ -415,7 +419,10 @@ public sealed class GameHost : Game
         texture.SetData(data);
         using FileStream stream = File.Create(path);
         texture.SaveAsPng(stream, width, height);
-        if (!quiet) Log.Info($"Screenshot saved to {path}.");
+        if (quiet) return;
+        Log.Info($"Screenshot saved to {path}.");
+        Log.Info(FormattableString.Invariant(
+            $"Screenshot state: tremor {_drawnTremor.X:0.00},{_drawnTremor.Y:0.00} (drawn off screen: {(_drawnTremor != Vector2.Zero ? "yes" : "no")}); {_screen?.CaptureNote ?? "-"}"));
     }
 
     protected override void UnloadContent()

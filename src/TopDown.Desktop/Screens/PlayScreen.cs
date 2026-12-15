@@ -845,6 +845,10 @@ public sealed class PlayScreen : Screen
     }
 
     /// <summary>What is being compared, in one line at the top of the screen.</summary>
+    /// <inheritdoc/>
+    public override string? CaptureNote => FormattableString.Invariant(
+        $"level {Level.Id}; zoom x{_camera.Zoom:0.000} {_camera.PixelZoom.ToString().ToLowerInvariant()}; threat scale {_world.Fairness?.Threats.Scale ?? 1f:0.000}; struggle {(_world.Ground?.StruggleOf(_world.Player) is not null ? "yes" : "no")}; stress {_stress?.Level ?? 0f:0.00} danger {_stress?.Danger ?? 0f:0.00}; paused {(_paused ? "yes" : "no")}");
+
     private void DrawFairnessLabel(SpriteBatch batch, Rectangle screen)
     {
         if (_world.Fairness is not { } fairness || Session.Content.Fairness is not { } catalog) return;

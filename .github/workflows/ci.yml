@@ -74,6 +74,17 @@ jobs:
           done
           # The Noct prototype: the autopilot plays the whole mission (about 25 s), the last frame is the result.
           xvfb-run -a -s "-screen 0 1280x720x24" dotnet $game --profile noct --level installation --autopilot --mute --frames 4200 --size 1280x720 --screenshot installation.png
+      # INTEGRATION-01/E1 (T7): a real frame of the combined scene, the view widened by D (zoom not whole) while the
+      # floor stress makes the whole image tremble (drawn off screen first): black before the fix S1. The script checks
+      # what the frame was taken of (the game's log), the picture (not black, floor, banners, gauge) and, as a negative
+      # witness, that the same frame broken on purpose is rejected.
+      - name: Combined render, camera D and floor fight (INTEGRATION-01, T7)
+        run: |
+          game=src/TopDown.Desktop/bin/Release/net10.0/TopDown.dll
+          packs="--mods tools/Prototypes --mod action02 --mod action03 --mod action03e1 --mod action03e2 --mod action03e3 --mod action03e4 --mod integration01"
+          xvfb-run -a -s "-screen 0 1280x720x24" dotnet $game --profile action $packs --level i01_combinee --passive --mash 2 --mute --frames 240 --size 1280x720 --screenshot integration01.png > integration01.log 2>&1 || { cat integration01.log; exit 1; }
+          cat integration01.log
+          python3 tools/ci/check_render.py integration01.png integration01.log --self-test
       - uses: actions/upload-artifact@v4
         with:
           name: screenshots-linux
@@ -93,6 +104,11 @@ jobs:
       - run: dotnet build src/TopDown.Desktop -c Release
       - run: dotnet src/TopDown.Desktop/bin/Release/net10.0/TopDown.dll --level first_night --autopilot --mute --frames 300 --size 1280x720 --screenshot first_night.png
       - run: dotnet src/TopDown.Desktop/bin/Release/net10.0/TopDown.dll --profile noct --level installation --autopilot --mute --frames 600 --size 1280x720 --screenshot installation.png
+      - name: Combined render, camera D and floor fight (INTEGRATION-01, T7)
+        run: |
+          dotnet src/TopDown.Desktop/bin/Release/net10.0/TopDown.dll --profile action --mods tools/Prototypes --mod action02 --mod action03 --mod action03e1 --mod action03e2 --mod action03e3 --mod action03e4 --mod integration01 --level i01_combinee --passive --mash 2 --mute --frames 240 --size 1280x720 --screenshot integration01.png > integration01.log 2>&1 || { cat integration01.log; exit 1; }
+          cat integration01.log
+          python3 tools/ci/check_render.py integration01.png integration01.log --self-test
       - uses: actions/upload-artifact@v4
         if: always()
         with:
