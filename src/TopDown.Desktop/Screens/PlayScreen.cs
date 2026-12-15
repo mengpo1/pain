@@ -374,8 +374,7 @@ public sealed class PlayScreen : Screen
         }
         else
         {
-            int index = catalog.Presets.ToList().FindIndex(p => p.Name == choice.Preset);
-            choice.Preset = index + 1 < catalog.Presets.Count ? catalog.Presets[index + 1].Name : null;
+            choice.NextPreset(catalog);
         }
 
         Host.ApplyGroundChoice();
@@ -855,7 +854,9 @@ public sealed class PlayScreen : Screen
             : fairness.ThreatFramingActive ? fairness.Threats.HalfSize.Y * 2f : Session.Content.Game.Camera.ViewHeight;
         string text = FormattableString.Invariant(
             $"ACTION-02  {fairness.Variant}  [{preset}]  {_camera.PixelZoom.ToString().ToLowerInvariant()} x{_camera.Zoom:0.00}  {viewHeight:0}");
-        Session.Ui.Text(batch, text, new Vector2(screen.Width * 0.5f, 6f * Session.Ui.Scale), 14f, Color.White * 0.8f, Align.Center, shadow: 1f);
+        // INTEGRATION-01/E1, S3: under the floor rules' banner when a floor pack draws one (same condition as Draw).
+        float top = DiagnosticBanners.FairnessTop(Session.Ui.Scale, groundBanner: Session.Content.Ground is not null);
+        Session.Ui.Text(batch, text, new Vector2(screen.Width * 0.5f, top), DiagnosticBanners.TextSize, Color.White * 0.8f, Align.Center, shadow: 1f);
     }
 
     /// <summary>

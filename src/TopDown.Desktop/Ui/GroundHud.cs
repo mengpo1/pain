@@ -30,6 +30,30 @@ public sealed class GroundChoice
     public string? Fx { get; set; }
 
     public static readonly string[] FxModes = ["all", "visual", "sound", "off"];
+
+    /// <summary>
+    /// The floor rules this choice gives (refactored out of <see cref="GameHost.ApplyGroundChoice"/> for INTEGRATION-01/E1,
+    /// unchanged): none when switched off; the named preset; else the pack's own settings (e4-15 on the integration branch).
+    /// An unknown preset name is dropped, so that the next restart does not ask for it again.
+    /// </summary>
+    public GroundSettings? Resolve(GroundCatalog catalog)
+    {
+        GroundSettings settings = catalog.Settings;
+        if (Preset is { } name)
+        {
+            if (catalog.Preset(name) is { } preset) settings = preset;
+            else Preset = null;
+        }
+
+        return Enabled ? settings : null;
+    }
+
+    /// <summary>The N key (unchanged, moved here for INTEGRATION-01/E1): the pack's settings, then each preset in turn, then back.</summary>
+    public void NextPreset(GroundCatalog catalog)
+    {
+        int index = catalog.Presets.ToList().FindIndex(p => p.Name == Preset);
+        Preset = index + 1 < catalog.Presets.Count ? catalog.Presets[index + 1].Name : null;
+    }
 }
 
 /// <summary>
@@ -96,7 +120,7 @@ public sealed class GroundHud
             string fx = choice.Fx ?? GroundChoice.FxModes[0];
             text += $"   {Tx("ground.banner.fx", "impacts")}: {Tx($"ground.fx.{fx}", fx)} [Y]";
         }
-        _ui.Text(batch, text, new Vector2(screen.Width * 0.5f, 8f * S), 14f, C.Text * 0.8f, Align.Center, 1f);
+        _ui.Text(batch, text, new Vector2(screen.Width * 0.5f, DiagnosticBanners.GroundTop(S)), DiagnosticBanners.TextSize, C.Text * 0.8f, Align.Center, 1f);
     }
 
     public void Draw(SpriteBatch batch, GameWorld world, Camera2D camera, Rectangle screen, Func<Actor, bool> isVisible)

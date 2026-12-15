@@ -161,21 +161,9 @@ public sealed class GameHost : Game
             return;
         }
 
-        var settings = catalog.Settings;
-        if (Ground.Preset is { } name)
-        {
-            if (catalog.Preset(name) is { } preset)
-            {
-                settings = preset;
-            }
-            else
-            {
-                Log.Warning($"Unknown floor rules preset '{name}'. Known: {string.Join(", ", catalog.Presets.Select(p => p.Name))}.");
-                Ground.Preset = null;
-            }
-        }
-
-        content.Definitions.Ground = Ground.Enabled ? settings : null;
+        if (Ground.Preset is { } name && catalog.Preset(name) is null)
+            Log.Warning($"Unknown floor rules preset '{name}'. Known: {string.Join(", ", catalog.Presets.Select(p => p.Name))}.");
+        content.Definitions.Ground = Ground.Resolve(catalog);
     }
     public GameSession Session { get; private set; } = null!;
     public IReadOnlyList<ProfileDefinition> Profiles { get; private set; } = [];
