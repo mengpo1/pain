@@ -3,6 +3,7 @@
 Mandat : [mengpo1/pain#36](https://github.com/mengpo1/pain/issues/36) (étude de nuit, sans activation ni arbitrage définitif).
 Branche documentaire : `claude/project-thread-b20h7k`, partie de `main` au SHA de référence **`bdfffd0593d6b52e19259ca2750d394ad36bf53e`**. Ce SHA a été vérifié : c'est bien la tête de `main` au moment de l'étude (fusion de la PR #24, IA-02A). **Aucune divergence.**
 Révision R1 (14 décembre 2026, après relecture et arbitrage du porteur sur la PR #39) : correction de la dépendance de la variante D à la vision ennemie (§ 0, § 3, § 4, § 6, § 7, § 9, § 13). Voir [§ 13](#13-révision-r1--portée-effective-et-variante-d).
+**Arbitrages D1 à D10 rendus par le porteur le 15 décembre 2026** : consignés au [§ 14](#14-décisions-du-porteur-du-15-décembre-2026), qui prime sur les recommandations et options des sections précédentes. Aucune modification du moteur.
 Statut : **rapport seul.** Aucune ligne du moteur, des profils, des packs, des tests ni de la difficulté actuelle n'est modifiée. Aucune fusion demandée.
 
 Références examinées, sans les modifier :
@@ -420,6 +421,8 @@ Le combat au sol étant encore sur des branches non fusionnées (#29, #33, #38),
 
 ## 10. Arbitrages restant au porteur
 
+> **Tranchés le 15 décembre 2026** : voir le [§ 14](#14-décisions-du-porteur-du-15-décembre-2026). La liste ci-dessous est conservée telle qu'elle a été soumise.
+
 - **D1. Architecture.** Fichier `difficulty.json` (B, recommandé), extension des modificateurs (A), ou un mod par difficulté (C) ?
 - **D2. Niveaux.** Combien (3 ou 4), noms, et lequel est par défaut (recommandé : Référence = le jeu actuel) ?
 - **D3. Gel.** Le gel de la réaction, de la précision et de la vitesse de visée est-il pour toute la première version, ou seulement le temps des essais ? Si levé : borne basse liée à la variante D.
@@ -489,4 +492,25 @@ Origine : relecture de la PR #39 (commentaire du 14 décembre 2026), puis arbitr
 | § 3 (ligne duo), § 5.8, T5, D5 | perte d'un participant : retour au duel ordinaire si l'autre tient encore sa prise (déjà le comportement de `SyncDuos`), libération complète seulement sans prise valide ; présenté comme conditionnel à D4/D5 |
 
 Inchangés : la variante D, la réaction, la précision et la vitesse de visée des ennemis, le gel, les autres arbitrages (D1 à D10, non couverts par cet arbitrage).
+
+## 14. Décisions du porteur du 15 décembre 2026
+
+Source : commentaire du porteur sur la PR #39 (15 décembre 2026). Ces décisions priment sur les options et recommandations des sections précédentes. **Elles sont consignées, pas mises en œuvre** : aucune modification du moteur, des profils, des données ni des tests. Les valeurs numériques finales restent à mesurer et à arbitrer plus tard.
+
+| # | Décision |
+|---|---|
+| D1 | **Option B** : un fichier `difficulty.json` optionnel, par pack, dans le pack ACTION. |
+| D2 | **Quatre niveaux : Facile, Normal, Difficile, Extrême.** **Normal** est l'identité du gameplay de référence intégré, à modificateur et style identiques (il remplace le niveau appelé « Référence » dans ce rapport ; T1 s'applique à Normal). |
+| D3 | **Gel** de la réaction, de la précision et de la vitesse de visée des ennemis **pour toute la première version**. |
+| D4 | **Option O2** : en Extrême, impossibilité **stricte** de se dégager tant que **deux prises valides** subsistent. La lutte contre un adversaire seul est conservée. |
+| D5 | Interruptions par les **effets physiques existants**, sans source nouvelle. Si un membre du duo est neutralisé et que l'autre maintient sa prise : **retour au duel** ; libération complète seulement s'il ne reste **aucune prise valide** (§ 5.8, T5). |
+| D6 | **Aucun avantage propre au joueur** au départ : le bloc `playerAdvantages` reste vide. |
+| D7 | **Leviers existants d'abord**, avant tout paramètre d'agressivité supplémentaire. |
+| D8 | **Modificateurs cumulables** avec la difficulté ; chacun garde ses effets propres, sans être confondu avec ceux de la difficulté. **Normal sans modificateur reste la référence.** La difficulté ne retouche **pas la létalité**. |
+| D9 | Ordre des couches : **individuel → style → difficulté → avantages joueur** (dernière couche neutre au départ). |
+| D10 | Choix de la difficulté **entre les niveaux** de campagne ; **persistance par profil** ; **aucun multiplicateur de score** au départ. |
+
+Caméra : la variante D suit la **portée effective** ; la marge de référence (0,13 à 0,32 s) est à **remesurer à chaque niveau de difficulté**, comme en R1 (§ 4, T6, T6d).
+
+Suite : les lots E1 à E4 (§ 8) feront l'objet de **mandats distincts**, après l'intégration d'ACTION. Cette PR reste un brouillon documentaire, sans fusion.
 
