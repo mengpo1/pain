@@ -62,7 +62,8 @@ public class Action03E4Tests
         GroundSettings e4 = E4Pack.Value.Ground!.Settings, e3 = E3().Ground!.Settings;
         Assert.Equal(0.1f, e3.Struggle.AttackerStep);
         Assert.Equal(e4.Struggle.AttackerStep, e4.Struggle.DefenderStep);
-        Assert.Equal(0.125f, e4.Struggle.AttackerStep);
+        // INTEGRATION-01/E1 (#48): e4-15 is the default on the integration branch (0.125 on the E4 head 8460f8b).
+        Assert.Equal(0.15f, e4.Struggle.AttackerStep);
         Assert.Equal(Text(e3), Text(WithSteps(e4, 0.1f)));
         Assert.Equal(Text(E4Pack.Value.Definitions.Rules), Text(E3().Definitions.Rules));
     }
