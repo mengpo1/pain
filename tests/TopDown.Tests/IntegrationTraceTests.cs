@@ -32,7 +32,14 @@ public class IntegrationTraceTests
         }
     }
 
-    private static string SnapshotPath => Path.Combine(Root, "tests", "TopDown.Tests", "Snapshots", "integration_traces.json");
+    /// <summary>
+    /// The versioned references, or those the CI wrote on its own machine from the same heads
+    /// (<c>PAIN_TRACE_REFERENCES</c>, tools/ci/trace_references.py): the 30 s floor runs are chaotic enough to give other
+    /// fingerprints on another machine for the same code, so the comparison is made at equal machine.
+    /// </summary>
+    private static string SnapshotPath => Environment.GetEnvironmentVariable("PAIN_TRACE_REFERENCES") is { Length: > 0 } machine
+        ? machine
+        : Path.Combine(Root, "tests", "TopDown.Tests", "Snapshots", "integration_traces.json");
 
     private static readonly string[] FloorPacks = ["action03", "action03e1", "action03e2", "action03e3", "action03e4"];
 

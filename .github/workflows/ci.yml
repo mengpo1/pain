@@ -37,6 +37,13 @@ jobs:
         with:
           dotnet-version: '10.0.x'
       - run: dotnet build TopDown.slnx -c Release
+      # INTEGRATION-01/E1 (T1 to T3): the trace references of the source heads, computed on this machine (see the script).
+      - name: Trace references of the source heads on this machine
+        shell: bash
+        run: |
+          PY=$(command -v python3 || command -v python)
+          "$PY" tools/ci/trace_references.py "$RUNNER_TEMP/integration_traces.json"
+          echo "PAIN_TRACE_REFERENCES=$RUNNER_TEMP/integration_traces.json" >> "$GITHUB_ENV"
       - run: dotnet test tests/TopDown.Tests -c Release --no-build
 
   build-and-test-macos:
@@ -49,6 +56,13 @@ jobs:
         with:
           dotnet-version: '10.0.x'
       - run: dotnet build TopDown.slnx -c Release
+      # INTEGRATION-01/E1 (T1 to T3): the trace references of the source heads, computed on this machine (see the script).
+      - name: Trace references of the source heads on this machine
+        shell: bash
+        run: |
+          PY=$(command -v python3 || command -v python)
+          "$PY" tools/ci/trace_references.py "$RUNNER_TEMP/integration_traces.json"
+          echo "PAIN_TRACE_REFERENCES=$RUNNER_TEMP/integration_traces.json" >> "$GITHUB_ENV"
       - run: dotnet test tests/TopDown.Tests -c Release --no-build
 
   # Runs the real game (OpenGL software rendering) on every level, the game playing itself.
