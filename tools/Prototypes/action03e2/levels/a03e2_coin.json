@@ -1,0 +1,63 @@
+{
+ "id": "a03e2_coin",
+ "nameKey": "level.a03e2_coin.name",
+ "tileSize": 32,
+ "legend": {
+  "#": "wall_brick",
+  ".": "floor_wood",
+  ",": "floor_tile",
+  ":": "floor_concrete"
+ },
+ "map": [
+  "##################",
+  "#................#",
+  "#................#",
+  "#................#",
+  "#................#",
+  "#................#",
+  "#................#",
+  "#................#",
+  "#................#",
+  "#................#",
+  "##################"
+ ],
+ "player": {
+  "definition": "player",
+  "position": [
+   1.55,
+   1.55
+  ],
+  "facingDegrees": 180,
+  "weaponId": "none"
+ },
+ "actors": [
+  {
+   "id": "premier",
+   "definition": "thug",
+   "position": [
+    8,
+    4
+   ],
+   "facingDegrees": 180,
+   "behavior": "guard",
+   "weaponId": "none"
+  }
+ ],
+ "weapons": [],
+ "objectives": [
+  {
+   "type": "reachZone",
+   "zone": "exit",
+   "textKey": "objective.reachExit"
+  }
+ ],
+ "zones": {
+  "exit": {
+   "x": 16,
+   "y": 9,
+   "width": 1,
+   "height": 1
+  }
+ },
+ "music": "music.action"
+}

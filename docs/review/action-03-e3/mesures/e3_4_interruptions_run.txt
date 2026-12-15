@@ -1,0 +1,9 @@
+# e3_4 interruptions (un pas après la cause ; « dessin » = le personnage est-il encore déplacé)
+# « mort » et « relevé » : les repères restants appartiennent à la cible du coup (l'attaquant à genoux), pas au mort ; ils jouent normalement.
+cause | sur | séquences restantes | dessin | repères en attente avant → après | annulées
+tir d'un tiers (5 pv) | attaquant à genoux | 0 | non | 2 → 0 | 3
+mort (tir) | défenseur qui frappe | 0 | non | 2 → 2 | 3
+relevé (changement d'état) | défenseur qui frappe | 0 | non | 2 → 2 | 3
+tir d'un tiers | corps projeté en vol | 0 | non | 4 → 0 | 5
+tir d'un tiers | roulé du retournement | 0 | non | 5 → 0 | 5
+libération (attaquant tué) | défenseur qui s'oppose | 0 | non | — | 1

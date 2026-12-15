@@ -1,0 +1,9 @@
+ACTION-03/E1 - after the defender's win: seconds until the player acts (pressing on at 6/s), until the countered
+attacker acts again. One unarmed thug (or two). No invulnerability anywhere: these are windows, not shields.
+
+  lateral: kneel                               won in  0.51 s (kneel); player acts after  0.23 s; first attacker acts after  3.00 s
+  lateral: leg (chance forced to 1)            won in  0.51 s (leg); player acts after  0.23 s; first attacker acts after   NaN s
+  astride: projection                          won in  0.76 s (projection); player acts after  0.23 s; first attacker acts after  3.55 s
+  pair lateralPair: kneel + second             won in  1.01 s (kneel+second); player acts after  0.23 s; first attacker acts after  3.00 s
+  pair holdAndStrike: projection + second      won in  1.01 s (projection+second); player acts after  0.23 s; first attacker acts after  3.62 s
+  E0 push (preset e0)                          won in  0.51 s (push); player acts after  0.73 s; first attacker acts after  0.61 s

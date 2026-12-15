@@ -1,0 +1,25 @@
+ACTION-03/E4 - the stress picture, E3 charter against E4 charter, the player pinned (lateral, one thug; and against a pair),
+the gauge held at each value for 3 s (settled). Edge opacity at the read time / once the beat pulse is over, spread of the edges
+(share of the clear middle taken), veil opacity, danger. The E3 numbers must not move with the E4 pack's absence.
+
+against one attacker
+  gauge 0.05   E3: level 0.38 edges 0.11/0.11 spread 0.00 veil 0.00 danger 0.00   E4: level 0.38 edges 0.11/0.11 spread 0.00 veil 0.00 danger 0.00
+  gauge 0.20   E3: level 0.46 edges 0.14/0.14 spread 0.00 veil 0.00 danger 0.00   E4: level 0.46 edges 0.14/0.14 spread 0.00 veil 0.00 danger 0.00
+  gauge 0.30   E3: level 0.52 edges 0.15/0.15 spread 0.00 veil 0.00 danger 0.00   E4: level 0.52 edges 0.15/0.15 spread 0.00 veil 0.00 danger 0.00
+  gauge 0.45   E3: level 0.60 edges 0.18/0.24 spread 0.00 veil 0.00 danger 0.08   E4: level 0.60 edges 0.20/0.25 spread 0.02 veil 0.00 danger 0.08
+  gauge 0.60   E3: level 0.68 edges 0.20/0.20 spread 0.00 veil 0.00 danger 0.33   E4: level 0.68 edges 0.27/0.27 spread 0.08 veil 0.00 danger 0.33
+  gauge 0.75   E3: level 0.76 edges 0.23/0.34 spread 0.00 veil 0.00 danger 0.58   E4: level 0.76 edges 0.35/0.46 spread 0.15 veil 0.01 danger 0.58
+  gauge 0.90   E3: level 0.85 edges 0.25/0.25 spread 0.00 veil 0.00 danger 0.83   E4: level 0.85 edges 0.42/0.42 spread 0.21 veil 0.15 danger 0.83
+  gauge 0.98   E3: level 0.89 edges 0.27/0.44 spread 0.00 veil 0.00 danger 0.97   E4: level 0.89 edges 0.46/0.63 spread 0.24 veil 0.20 danger 0.97
+against a pair
+  gauge 0.05   E3: level 0.53 edges 0.16/0.26 spread 0.00 veil 0.00 danger 0.01   E4: level 0.53 edges 0.16/0.26 spread 0.00 veil 0.00 danger 0.01
+  gauge 0.20   E3: level 0.61 edges 0.18/0.23 spread 0.00 veil 0.00 danger 0.04   E4: level 0.61 edges 0.19/0.24 spread 0.01 veil 0.00 danger 0.04
+  gauge 0.30   E3: level 0.67 edges 0.20/0.20 spread 0.00 veil 0.00 danger 0.06   E4: level 0.67 edges 0.21/0.21 spread 0.02 veil 0.00 danger 0.06
+  gauge 0.45   E3: level 0.75 edges 0.22/0.36 spread 0.00 veil 0.00 danger 0.17   E4: level 0.75 edges 0.26/0.39 spread 0.04 veil 0.00 danger 0.17
+  gauge 0.60   E3: level 0.83 edges 0.25/0.28 spread 0.00 veil 0.00 danger 0.45   E4: level 0.83 edges 0.34/0.37 spread 0.11 veil 0.00 danger 0.45
+  gauge 0.75   E3: level 0.91 edges 0.27/0.40 spread 0.00 veil 0.00 danger 0.73   E4: level 0.91 edges 0.42/0.54 spread 0.18 veil 0.09 danger 0.73
+  gauge 0.90   E3: level 1.00 edges 0.30/0.46 spread 0.00 veil 0.00 danger 1.00   E4: level 1.00 edges 0.50/0.66 spread 0.25 veil 0.20 danger 1.00
+  gauge 0.98   E3: level 1.00 edges 0.30/0.43 spread 0.00 veil 0.00 danger 1.00   E4: level 1.00 edges 0.50/0.63 spread 0.25 veil 0.20 danger 1.00
+
+Decay (E4): danger and veil, seconds after the gauge drops from 0.95 to 0.1 (winning the struggle back):
+  0.25 s: 0.77/0.11  0.50 s: 0.62/0.03  0.75 s: 0.47/0.00  1.00 s: 0.32/0.00  1.25 s: 0.17/0.00  1.50 s: 0.02/0.00  1.75 s: 0.00/0.00  2.00 s: 0.00/0.00

@@ -1,0 +1,133 @@
+{
+  // ACTION-03 experimental floor rules (mengpo1/pain#27, docs/review/action-03).
+  // Every number here is a TRIAL VALUE for the owner's comparison on macOS, not a balance decision.
+  // Without this file (shipped action, noct and signal) none of these rules exist.
+  "enabled": true,
+
+  "presses": {
+    // Counted presses per character and per second of simulation, at most (0 = no limit): two counted presses
+    // are at least 1/10 s apart. The AI is under the same limit.
+    "maxPerSecond": 10,
+    // A press that comes sooner: "held" = it waits and counts as soon as the limit allows (one waiting press at
+    // most, the others are lost); "lost" = it is lost. Measured: under "lost", 12 presses/s count as 6.
+    "early": "held",
+    // After the player's effort ends, a press of the struggle key does not also attack or interact for this long.
+    "swallowAfter": 0.2
+  },
+
+  // How each cause of a fall leaves its victim. Keys: "method:damageType", then the method (door, thrown, melee,
+  // firearm), then "release" (freed from an interrupted execution) and "default".
+  "causes": {
+    // A door slammed into a character: knocked out for the door's own knockdown duration (wood 2.6 s, metal 3 s).
+    "door": { "knockedOut": true },
+    // A direct blow of a blunt weapon that knocks down without killing: knocked out for the weapon's knockdown
+    // duration. No shipped ACTION weapon does this (bat and pipe kill); the pack's test baton does.
+    "melee:blunt": { "knockedOut": true },
+    // A punch floors conscious, unless the puncher is much stronger than the victim resists
+    // (strength / resistance >= 1.5): then knocked out for 1.2 s. With the values below nobody who punches
+    // reaches 1.5 (a brute would, but a brute's own fists kill). Preset "poing-assomme": every punch knocks out.
+    "melee:unarmed": { "knockedOut": true, "seconds": 1.2, "minForceRatio": 1.5 },
+    // A thrown blunt object, a thrown firearm included: on the floor, conscious.
+    "thrown": { "knockedOut": false },
+    "release": { "knockedOut": false },
+    // Anything else that would knock down (nothing in the shipped ACTION content): conscious.
+    "default": { "knockedOut": false }
+  },
+
+  "getUp": {
+    // Distinct presses to get up when nobody holds the character.
+    "presses": 5,
+    // A new fall while on the floor loses the effort made so far.
+    "resetOnHit": true,
+    // Seconds conscious on the floor before presses count (the fall itself, or coming to).
+    "delay": 0.25,
+    "usesEndurance": false,
+    "creditAfterEscape": 0
+  },
+
+  "struggle": {
+    "enabled": true,
+    // Gauge from 0 (the defender is free) to 1 (final blow). One press moves it by step x position x weapon
+    // x strength / the other's resistance x fatigue.
+    "attackerStep": 0.1,
+    "defenderStep": 0.1,
+    // A point-blank shot is not contested.
+    "contestShots": false,
+    "woundedStruggle": false,
+    // The attacking player lets go with the pick up / throw button ("throw"), by moving ("move"), or cannot ("none").
+    "letGo": "throw",
+    // "" = the execution animation is drawn at random as in the shipped game; "lateral" or "mounted" to force it.
+    "prefer": "",
+    "retryDelay": 0.5
+  },
+
+  // lateral: blows from beside the body, no hold (kicks, stomp, weapon blows).
+  // lateralHold: held from the side. No shipped execution is one; the dog's bite is filed here as a hypothesis.
+  // mounted: sitting astride the body.
+  "positions": {
+    "lateral":     { "start": 0.5,  "attacker": 1.2, "defender": 1.3, "pushSpeed": 260, "stagger": 0.6 },
+    "lateralHold": { "start": 0.55, "attacker": 1.0, "defender": 1.0, "pushSpeed": 220, "stagger": 0.7 },
+    "mounted":     { "start": 0.6,  "attacker": 1.0, "defender": 0.85, "pushSpeed": 200, "stagger": 0.9 }
+  },
+  "animationPositions": {
+    "smash": "lateral", "stomp": "lateral", "behead": "lateral", "shoot": "lateral",
+    "bite": "lateralHold",
+    "headBash": "mounted", "stab": "mounted", "tearLegs": "mounted", "tearHead": "mounted"
+  },
+
+  // Weight of the attacker's presses by execution weapon.
+  "weaponForce": {
+    "default": 1.5, "unarmed": 1, "a03_baton": 2, "pipe": 2, "bat": 2.5, "knife": 3, "machete": 3,
+    "bite": 1.5, "claws": 2, "brute_fists": 2.5
+  },
+
+  // Per character: strength (own presses), resistance (divides the other's presses), endurance (tires slower,
+  // recovers faster), pressRate (AI presses per second) and reaction (seconds before the AI's first press).
+  "actors": {
+    "default": { "strength": 1, "resistance": 1, "endurance": 1, "pressRate": 3, "reaction": 0.3 },
+    "brute": { "strength": 1.5, "resistance": 2 },
+    "dog": { "strength": 0.8, "resistance": 0.7, "pressRate": 4, "reaction": 0.2 }
+  },
+
+  "fatigue": {
+    // Endurance (1 fresh, 0 spent) one press of a struggle costs.
+    "perPress": 0.03,
+    // Weight of a press when spent, as a share of a fresh one.
+    "floor": 0.4,
+    // Endurance recovered per second after restDelay seconds without pressing.
+    "recovery": 0.2,
+    "restDelay": 0.5
+  },
+
+  "ai": {
+    // Each interval between two presses of the AI is longer or shorter by up to this share.
+    "jitter": 0.15,
+    // A spent AI that is not winning lets go by itself below this endurance (0 = never).
+    "letGoBelowEndurance": 0.15
+  },
+
+  // Variations to compare: each entry is merged over the settings above. In game: N goes to the next one;
+  // at launch: --ground-preset <name>.
+  "presets": {
+    "trois-pressions": { "getUp": { "presses": 3 } },
+    "huit-pressions": { "getUp": { "presses": 8 } },
+    "poing-assomme": { "causes": { "melee:unarmed": { "minForceRatio": 0 } } },
+    "reveil-rapide": { "causes": { "door": { "seconds": 0.8 }, "melee:blunt": { "seconds": 0.8 } } },
+    "ia-lente": { "actors": { "default": { "pressRate": 2 } } },
+    "ia-rapide": { "actors": { "default": { "pressRate": 5 } } },
+    "sans-fatigue": { "fatigue": { "perPress": 0 } },
+    "fatigue-forte": { "fatigue": { "perPress": 0.06 }, "getUp": { "usesEndurance": true } },
+    "plafond-6": { "presses": { "maxPerSecond": 6 } },
+    "sans-plafond": { "presses": { "maxPerSecond": 0 } },
+    "pressions-perdues": { "presses": { "early": "lost" } },
+    "positions-egales": {
+      "positions": {
+        "lateral": { "start": 0.5, "attacker": 1, "defender": 1 },
+        "lateralHold": { "start": 0.5, "attacker": 1, "defender": 1 },
+        "mounted": { "start": 0.5, "attacker": 1, "defender": 1 }
+      }
+    },
+    "lacher-en-bougeant": { "struggle": { "letGo": "move" } },
+    "sans-lutte": { "struggle": { "enabled": false } }
+  }
+}

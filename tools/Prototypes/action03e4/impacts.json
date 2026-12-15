@@ -1,0 +1,16 @@
+{
+  // ACTION-03/E4: the red of the player's stress grows toward an imminent faint (presentation only; the game never
+  // reads it). E3's heartbeat, tremor, kicks and pulsing edges are kept as they are; this adds, on top of them, a
+  // "danger" that follows the attacker's share of the gauge (and a pair), never the time spent on the floor:
+  //   - the red edges darken (deepen) and creep toward the centre (spread: the clear middle shrinks);
+  //   - past veilFrom, a dark red veil over the whole picture (at most veil: the scene stays readable).
+  // The danger climbs at dangerRise per second and falls back at dangerFall: winning the struggle back, or getting free,
+  // clears it progressively. No flicker of its own. Y (picture off) and the "stress red" setting turn it down or off.
+  // Every number is a trial value.
+  "stress": {
+    "dangerFrom": 0.4, "dangerPair": 0.2, "dangerExecuted": 1,
+    "dangerRise": 1.2, "dangerFall": 0.6,
+    "deepen": 0.2, "spread": 0.25,
+    "veil": 0.2, "veilFrom": 0.5, "veilColor": "#2a0000"
+  }
+}

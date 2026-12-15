@@ -40,6 +40,9 @@ public sealed class PostProcessor : IDisposable
     private float _glitchTimer;
     private float _flicker;
 
+    /// <summary>The target bound when the scene began (the host's frame when the whole image trembles), restored at the end.</summary>
+    private RenderTarget2D? _output;
+
     public PostProcessor(GraphicsDevice device, AssetCache assets, PostEffects settings)
     {
         _device = device;
@@ -61,6 +64,8 @@ public sealed class PostProcessor : IDisposable
         _sceneScale = Math.Max(1, camera.ContinuousPixels ? (int)MathF.Round(camera.SceneScale) : camera.PixelScale);
         Ensure(ref _scene, Math.Max(1, scene.X), Math.Max(1, scene.Y));
         Ensure(ref _lights, width, height);
+        RenderTargetBinding[] bound = _device.GetRenderTargets();
+        _output = bound.Length > 0 ? bound[0].RenderTarget as RenderTarget2D : null;
         _device.SetRenderTarget(_scene);
         _device.Clear(clear);
     }
@@ -78,7 +83,7 @@ public sealed class PostProcessor : IDisposable
         }
         else
         {
-            _device.SetRenderTarget(null);
+            _device.SetRenderTarget(_output);
             batch.Begin(SpriteSortMode.Deferred, BlendState.Opaque, SamplerState.PointClamp);
             batch.Draw(_scene!, _sceneDestination, Color.White);
             batch.End();

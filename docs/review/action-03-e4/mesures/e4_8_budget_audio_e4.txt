@@ -1,0 +1,34 @@
+ACTION-03/E4 - every sound of the floor rules, as the screen plays them: the charter's (its own cap: 6 per 0.25 s),
+the heartbeat (outside that cap) and the E2 feedback cues of ground.json (outside it too, one per cue every 0.6 s),
+or the E1 sound they replace. Not counted: weapons, footsteps, pain of the shipped game. 12 s of each E2 scene, the
+player pressing at the rate under an attacker, seed 7919. 'most' = most sounds started in any 0.25 s window; 'loud' =
+largest sum of their volumes (before the player's volume settings) in such a window; heart = its share of the starts.
+
+a03e2_duo
+  E3 player  0/s   14 sounds (1.2/s; heart 5, E2 cues 0, charter 9)  most 4 per 0.25 s  loud 2.13
+  E4 player  0/s   12 sounds (1.0/s; heart 4, E2 cues 0, charter 8)  most 4 per 0.25 s  loud 2.12
+  E3 player  4/s   97 sounds (8.1/s; heart 15, E2 cues 3, charter 79)  most 6 per 0.25 s  loud 5.11
+  E4 player  4/s   87 sounds (7.3/s; heart 13, E2 cues 3, charter 71)  most 6 per 0.25 s  loud 4.60
+  E3 player  8/s   67 sounds (5.6/s; heart 11, E2 cues 3, charter 53)  most 6 per 0.25 s  loud 4.80
+  E4 player  8/s   42 sounds (3.5/s; heart 7, E2 cues 0, charter 35)  most 7 per 0.25 s  loud 5.32
+a03e2_coup_bas
+  E3 player  0/s   13 sounds (1.1/s; heart 5, E2 cues 0, charter 8)  most 5 per 0.25 s  loud 2.68
+  E4 player  0/s   10 sounds (0.8/s; heart 4, E2 cues 0, charter 6)  most 3 per 0.25 s  loud 1.69
+  E3 player  4/s   99 sounds (8.3/s; heart 16, E2 cues 8, charter 75)  most 6 per 0.25 s  loud 4.48
+  E4 player  4/s   89 sounds (7.4/s; heart 16, E2 cues 11, charter 62)  most 7 per 0.25 s  loud 4.41
+  E3 player  8/s   78 sounds (6.5/s; heart 14, E2 cues 11, charter 53)  most 6 per 0.25 s  loud 4.32
+  E4 player  8/s   88 sounds (7.3/s; heart 16, E2 cues 19, charter 53)  most 7 per 0.25 s  loud 5.76
+a03e2_retournement
+  E3 player  0/s   14 sounds (1.2/s; heart 6, E2 cues 0, charter 8)  most 3 per 0.25 s  loud 1.65
+  E4 player  0/s   11 sounds (0.9/s; heart 5, E2 cues 0, charter 6)  most 3 per 0.25 s  loud 1.64
+  E3 player  4/s   65 sounds (5.4/s; heart 9, E2 cues 0, charter 56)  most 5 per 0.25 s  loud 3.88
+  E4 player  4/s   56 sounds (4.7/s; heart 8, E2 cues 0, charter 48)  most 5 per 0.25 s  loud 3.88
+  E3 player  8/s   53 sounds (4.4/s; heart 6, E2 cues 0, charter 47)  most 6 per 0.25 s  loud 4.33
+  E4 player  8/s   41 sounds (3.4/s; heart 6, E2 cues 0, charter 35)  most 5 per 0.25 s  loud 3.89
+a03e2_armes
+  E3 player  0/s   10 sounds (0.8/s; heart 4, E2 cues 0, charter 6)  most 4 per 0.25 s  loud 2.10
+  E4 player  0/s    9 sounds (0.8/s; heart 4, E2 cues 0, charter 5)  most 4 per 0.25 s  loud 2.10
+  E3 player  4/s  131 sounds (10.9/s; heart 19, E2 cues 0, charter 112)  most 6 per 0.25 s  loud 2.96
+  E4 player  4/s  115 sounds (9.6/s; heart 16, E2 cues 0, charter 99)  most 6 per 0.25 s  loud 4.60
+  E3 player  8/s   70 sounds (5.8/s; heart 11, E2 cues 5, charter 54)  most 6 per 0.25 s  loud 5.16
+  E4 player  8/s   65 sounds (5.4/s; heart 11, E2 cues 6, charter 48)  most 6 per 0.25 s  loud 4.60

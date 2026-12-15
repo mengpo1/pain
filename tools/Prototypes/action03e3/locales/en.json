@@ -1,0 +1,9 @@
+{
+  "level": {
+    "a03e3_interruptions": { "name": "ACTION-03/E3: interruptions (K to fall, a rival gunman at the far end)" }
+  },
+  "ground": {
+    "banner": { "fx": "impacts" },
+    "fx": { "all": "all", "visual": "picture", "sound": "sound", "off": "off" }
+  }
+}

@@ -1,0 +1,17 @@
+ACTION-03/E4 - (a) equal cadence: the player defends at the AI's 2/s (lateral, unarmed), 120 s at most; the steps
+do not decide a lasting tie, the head start and fatigue do. (b) Symmetry player / AI: regular AI (no irregularity),
+the player defending at r against the AI at 2/s, then the rival (an AI of another side) defending at r the same way.
+
+  (a) e3      both at 2/s: free   0%  finished  60%  undecided  40%  time 83.17 ± 34.05 s (43.50-120.00)  presses player 166.9 / AI 166.4
+  (a) e4-125  both at 2/s: free   0%  finished  92%  undecided   7%  time 48.82 ± 23.43 s (34.43-120.00)  presses player 98.0 / AI 97.8
+  (a) e4-15   both at 2/s: free   0%  finished 100%  undecided   0%  time 38.61 ± 11.97 s (30.96-110.50)  presses player 77.6 / AI 77.4
+
+  (b) e3      defender at 3/s: player DefenderBrokeFree in 2.675 s; rival (AI) DefenderBrokeFree in 2.667 s
+  (b) e3      defender at 5/s: player DefenderBrokeFree in 1.008 s; rival (AI) DefenderBrokeFree in 1.000 s
+  (b) e3      defender at 8/s: player DefenderBrokeFree in 0.508 s; rival (AI) DefenderBrokeFree in 0.500 s
+  (b) e4-125  defender at 3/s: player DefenderBrokeFree in 1.675 s; rival (AI) DefenderBrokeFree in 1.667 s
+  (b) e4-125  defender at 5/s: player DefenderBrokeFree in 0.608 s; rival (AI) DefenderBrokeFree in 0.600 s
+  (b) e4-125  defender at 8/s: player DefenderBrokeFree in 0.258 s; rival (AI) DefenderBrokeFree in 0.250 s
+  (b) e4-15   defender at 3/s: player DefenderBrokeFree in 1.675 s; rival (AI) DefenderBrokeFree in 1.667 s
+  (b) e4-15   defender at 5/s: player DefenderBrokeFree in 0.608 s; rival (AI) DefenderBrokeFree in 0.600 s
+  (b) e4-15   defender at 8/s: player DefenderBrokeFree in 0.258 s; rival (AI) DefenderBrokeFree in 0.250 s

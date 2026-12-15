@@ -1,0 +1,106 @@
+{
+  // ACTION-03/E2 (mengpo1/pain#35, docs/review/action-03-e2), merged over the E0 and E1 files. Every number here is a
+  // TRIAL VALUE for the owner's test on macOS. Nothing validated in E1 changes: durations, cadences, getting up,
+  // lethality, struggle values. Preset "e1" gives E1 back for comparison; loading action03 + action03e1 alone does too.
+
+  // 1. No more double hold: the configurations a pair may take at all (the key V, duo.prefer, duo.preferByLevel and
+  // --ground-duo skip the others). The E1 data that name it (E1 lists, the scene a03e1_double) stay loadable: the
+  // next allowed configuration is used instead.
+  "duo": {
+    "allowed": ["lateralPair", "holdAndStrike"],
+    "configurations": {
+      "lateral": ["lateralPair", "holdAndStrike"],
+      "mounted": ["holdAndStrike"],
+      "default": ["holdAndStrike", "lateralPair"]
+    }
+  },
+
+  "struggle": {
+    "preferByLevel": {
+      "a03e2_coup_bas": "lateral", "a03e2_retournement": "mounted", "a03e2_retournement_ia": "mounted",
+      "a03e2_coin": "mounted", "a03e2_armes": "mounted", "a03e2_tiers": "mounted"
+    }
+  },
+
+  "counters": {
+    // 2. Low blow: the last 0.6 s of the 3 s on its knees show it getting back up (presentation only: 3 s unchanged).
+    "kneel": { "recoverSeconds": 0.6 },
+
+    // 3. Reversal astride, OPT-IN: off by default, on in its test scenes (modeByLevel), with T or --ground-reversal.
+    // "contextual": the defender that wins a duel against an attacker astride rolls it over whenever it can;
+    // "explicit": only if it asked (the player with the throw key while held down, the AI by aiChance).
+    "reversal": {
+      "mode": "off",
+      "modeByLevel": {
+        "a03e2_retournement": "contextual", "a03e2_retournement_ia": "contextual", "a03e2_coin": "contextual",
+        "a03e2_armes": "contextual", "a03e2_tiers": "contextual"
+      },
+      "positions": ["mounted"],
+      "anatomies": ["human"],
+      // 0: the new struggle starts like any struggle astride (mounted start 0.5: 5 presses of net advantage).
+      "start": 0,
+      "aiChance": 1,
+      // A third reversal between the same two within 10 s gives the E1 counter (projection) instead: the see-saw ends.
+      "maxChain": 2,
+      "chainWindow": 10,
+      // Room needed beside the body to roll over (one side at least): in a corridor or a corner, the E1 counter.
+      "room": 24,
+      // A free hostile of the defender closer than this: a duel no longer, the E1 counter.
+      "thirdPartyRange": 48,
+      "letGoGuard": 0.4
+    }
+  },
+
+  // Audio feedback of the low blow, by logical cue: one variant per layer, never the same twice in a row, at most one
+  // cue every 0.6 s. Played by the presentation only: no noise of the simulation, the AI hears nothing more than in E1.
+  "feedback": {
+    "counter.kneel": {
+      "impact": ["sound.a03e2.lowblow_1", "sound.a03e2.lowblow_2", "sound.a03e2.lowblow_3"],
+      "voice": ["sound.a03e2.pain_1", "sound.a03e2.pain_2", "sound.a03e2.pain_3"],
+      "recover": ["sound.a03e2.recover_1", "sound.a03e2.recover_2"],
+      "minInterval": 0.6,
+      "volume": 1
+    }
+  },
+
+  // The getting-up phase of the low blow (its own pose key, then the kneeling one; the placeholder without either).
+  "animations": {
+    "counter.kneel.recover": ["pain.recover", "pain.kneel"]
+  },
+
+  // The fast rival of the AI reversal scene (another side, presses at 4/s: it can win astride against a thug at 2/s).
+  "actors": { "a03e2_rival": { "pressRate": 4 } },
+
+  "presets": {
+    // E1 as a comparator: double hold allowed again, no reversal, no recovery phase, E1 sounds.
+    "e1": {
+      "duo": {
+        "allowed": ["lateralPair", "holdAndStrike", "doubleHold"],
+        "configurations": {
+          "lateral": ["lateralPair", "holdAndStrike", "doubleHold"],
+          "mounted": ["holdAndStrike", "doubleHold"],
+          "default": ["holdAndStrike", "lateralPair", "doubleHold"]
+        }
+      },
+      "counters": {
+        "kneel": { "recoverSeconds": 0 },
+        "reversal": { "mode": "off", "modeByLevel": { "a03e2_retournement": "off", "a03e2_retournement_ia": "off", "a03e2_coin": "off", "a03e2_armes": "off", "a03e2_tiers": "off" } }
+      },
+      "feedback": { "counter.kneel": { "impact": [], "voice": [], "recover": [] } }
+    },
+    // E2 without reversal anywhere (the E1 counters in the reversal scenes too).
+    "sans-retournement": {
+      "counters": { "reversal": { "mode": "off", "modeByLevel": { "a03e2_retournement": "off", "a03e2_retournement_ia": "off", "a03e2_coin": "off", "a03e2_armes": "off", "a03e2_tiers": "off" } } }
+    },
+    // Reversal everywhere, whenever possible.
+    "retournement-contextuel": { "counters": { "reversal": { "mode": "contextual" } } },
+    // Reversal on request only: the throw key (right click) while held down; the AI asks one time in two.
+    "retournement-explicite": {
+      "counters": { "reversal": { "mode": "explicit", "aiChance": 0.5, "modeByLevel": { "a03e2_retournement": "explicit", "a03e2_retournement_ia": "explicit", "a03e2_coin": "explicit", "a03e2_armes": "explicit", "a03e2_tiers": "explicit" } } }
+    },
+    // No end to a chain of reversals (to measure the see-saw).
+    "retournement-sans-limite": { "counters": { "reversal": { "maxChain": 0 } } },
+    // The low blow with the E1 sound (to compare the feedback alone).
+    "coup-bas-son-e1": { "feedback": { "counter.kneel": { "impact": [], "voice": [], "recover": [] } } }
+  }
+}

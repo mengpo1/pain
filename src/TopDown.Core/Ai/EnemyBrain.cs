@@ -345,6 +345,24 @@ public sealed class EnemyBrain
 
     private void Perceive(float dt)
     {
+        // ACTION-03/E1, floor rules of a test pack only: a character of another side that a test scene sent this one
+        // after (AlertTo) is watched like the player would be, until it is dead. Never happens without the rules.
+        if (_world.Ground is not null && Target is { IsPlayer: false, IsAlive: true } other && _self.IsHostileTo(other))
+        {
+            CanSeeTarget = CanSee(other);
+            if (CanSeeTarget)
+            {
+                LastKnownTargetPosition = other.Position;
+                TimeSinceTargetSeen = 0f;
+            }
+            else
+            {
+                TimeSinceTargetSeen += dt;
+            }
+
+            return;
+        }
+
         Actor player = _world.Player;
         bool sawBefore = CanSeeTarget;
         CanSeeTarget = _self.IsHostileTo(player) && CanSee(player);
@@ -612,6 +630,15 @@ public sealed class EnemyBrain
         Actor target = Target!;
         if (target.State == ActorState.BeingExecuted)
         {
+            // ACTION-03/E1: a second attacker may join the execution in progress (two at most).
+            if (_world.Ground is { } ground && ground.CouldJoin(_self, target))
+            {
+                TurnTowards(targetAngle, dt, 1f);
+                if (ground.TryJoin(_self)) return true;
+                MoveTo(target.Position, _self.Definition.RunSpeed, dt, faceMovement: false);
+                return true;
+            }
+
             if (distance > WaitingDistance) MoveTo(target.Position, _self.Definition.RunSpeed, dt, faceMovement: false);
             else Stop();
             SpreadFromAllies();

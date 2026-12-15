@@ -1,0 +1,48 @@
+{
+  "level": {
+    "a03e1_lateral": {
+      "name": "ACTION-03/E1: two attackers, both beside the body (K to fall)"
+    },
+    "a03e1_maintien": {
+      "name": "ACTION-03/E1: two attackers, one holds and one strikes (K to fall)"
+    },
+    "a03e1_double": {
+      "name": "ACTION-03/E1: two attackers, double hold (K to fall)"
+    },
+    "a03e1_ia": {
+      "name": "ACTION-03/E1: an AI attacked by two (J)"
+    },
+    "a03e1_reveil": {
+      "name": "ACTION-03/E1: knocked out, coming to during the execution (L, preset reveil-rapide)"
+    },
+    "a03e1_mur": {
+      "name": "ACTION-03/E1: against a wall (configuration fallback)"
+    },
+    "a03e1_groupe": {
+      "name": "ACTION-03/E1: four enemies (two at most on the body, the others free)"
+    }
+  },
+  "actor": {
+    "a03e1_rival": {
+      "name": "Rival (test)"
+    }
+  },
+  "ground": {
+    "banner": {
+      "duo": "pair"
+    },
+    "duo": {
+      "title": "TWO",
+      "lateralPair": "both beside",
+      "holdAndStrike": "hold and strike",
+      "doubleHold": "double hold"
+    },
+    "counter": {
+      "kneel": "on its knees",
+      "projection": "thrown off",
+      "leg": "leg hurt",
+      "second": "off balance",
+      "push": "pushed back"
+    }
+  }
+}

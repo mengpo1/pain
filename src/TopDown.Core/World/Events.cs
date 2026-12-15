@@ -127,3 +127,47 @@ public sealed record LeapStarted(Actor Actor, Actor Target) : GameEvent;
 public sealed record LeapLaunched(Actor Actor, Vector2 Direction) : GameEvent;
 
 public sealed record LeapLanded(Actor Actor, bool HitSomeone) : GameEvent;
+
+// --- ACTION-03 experimental floor rules (only emitted when a pack brings ground.json) ---
+
+/// <summary>A character fell under the floor rules: by which cause, knocked out or conscious.</summary>
+public sealed record ActorFloored(Actor Actor, string Cause, bool KnockedOut, float Seconds) : GameEvent;
+
+/// <summary>A knocked-out character regained consciousness (still on the floor).</summary>
+public sealed record ActorCameTo(Actor Actor) : GameEvent;
+
+/// <summary>A press towards getting up. Not counted: knocked out, or faster than the cadence limit.</summary>
+public sealed record GetUpPress(Actor Actor, float Effort, float Needed, bool Counted) : GameEvent;
+
+/// <summary>The effort to get up is complete: the character starts rising.</summary>
+public sealed record ActorRose(Actor Actor) : GameEvent;
+
+public sealed record StruggleStarted(Actor Attacker, Actor Defender, string Position, float Gauge) : GameEvent;
+
+/// <summary>Presses weighed in one step of a struggle and the gauge after them.</summary>
+public sealed record StruggleExchange(Actor Attacker, Actor Defender, bool AttackerPressed, bool DefenderPressed, float Gauge) : GameEvent;
+
+public sealed record StruggleEnded(Actor Attacker, Actor Defender, Ground.StruggleOutcome Outcome, float Gauge) : GameEvent;
+
+// --- ACTION-03/E1 (only emitted when the pack's ground.json turns pairs and counter-attacks on) ---
+
+/// <summary>A second attacker joined an execution: the pair, its configuration.</summary>
+public sealed record DuoFormed(Actor Leader, Actor Assistant, Actor Victim, string Configuration) : GameEvent;
+
+/// <summary>A pair came apart: <paramref name="Left"/> left it (hit, killed, moved, or the execution ended).</summary>
+public sealed record DuoBroken(Actor Remaining, Actor Left, Actor Victim) : GameEvent;
+
+/// <summary>A defender that won its struggle counter-attacked one attacker: "kneel", "projection", "leg", "second" or "push".</summary>
+public sealed record CounterAttack(Actor Defender, Actor Target, string Kind) : GameEvent;
+
+/// <summary>ACTION-03/E2: the effect of a counter-attack is over (the one on its knees gets back up).</summary>
+public sealed record CounterRecovered(Actor Actor, string Kind) : GameEvent;
+
+/// <summary>
+/// ACTION-03/E2: the defender of a duel rolled its attacker over and took its place astride; <paramref name="Chain"/>
+/// counts the successive reversals between the two (1 for the first).
+/// </summary>
+public sealed record Reversed(Actor NewAttacker, Actor NewDefender, int Chain) : GameEvent;
+
+/// <summary>ACTION-03/E2: a reversal was wanted but could not be done; the E1 counter applied. Reason: see GroundSystem.</summary>
+public sealed record ReversalDeclined(Actor Defender, Actor Attacker, string Reason) : GameEvent;

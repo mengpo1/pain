@@ -1,0 +1,48 @@
+{
+  "level": {
+    "a03e1_lateral": {
+      "name": "ACTION-03/E1 : à deux, latéraux (K pour tomber)"
+    },
+    "a03e1_maintien": {
+      "name": "ACTION-03/E1 : à deux, un maintien et un frappeur (K pour tomber)"
+    },
+    "a03e1_double": {
+      "name": "ACTION-03/E1 : à deux, double immobilisation (K pour tomber)"
+    },
+    "a03e1_ia": {
+      "name": "ACTION-03/E1 : une IA attaquée à deux (J)"
+    },
+    "a03e1_reveil": {
+      "name": "ACTION-03/E1 : assommé, réveil pendant l'exécution (L, préréglage reveil-rapide)"
+    },
+    "a03e1_mur": {
+      "name": "ACTION-03/E1 : contre un mur (repli de configuration)"
+    },
+    "a03e1_groupe": {
+      "name": "ACTION-03/E1 : quatre adversaires (deux au plus sur le corps, tiers libres)"
+    }
+  },
+  "actor": {
+    "a03e1_rival": {
+      "name": "Rival (essai)"
+    }
+  },
+  "ground": {
+    "banner": {
+      "duo": "à deux"
+    },
+    "duo": {
+      "title": "À DEUX",
+      "lateralPair": "latéraux",
+      "holdAndStrike": "maintien et frappeur",
+      "doubleHold": "double immobilisation"
+    },
+    "counter": {
+      "kneel": "à genoux",
+      "projection": "projeté",
+      "leg": "jambe touchée",
+      "second": "déséquilibré",
+      "push": "repoussé"
+    }
+  }
+}

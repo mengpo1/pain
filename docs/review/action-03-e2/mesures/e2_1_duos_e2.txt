@@ -1,0 +1,10 @@
+ACTION-03/E2 - configuration a pair takes, E1 (preset e1) and E2, two unarmed thugs on the player.
+Ordered as the pack lists them for the first attacker's position; 'prefer' = what the settings, V or --ground-duo ask for.
+
+  lateral first, no preference           E1: lateralPair    E2: lateralPair
+  astride first, no preference           E1: holdAndStrike  E2: holdAndStrike
+  lateral first, prefer doubleHold       E1: doubleHold     E2: lateralPair
+  astride first, prefer doubleHold       E1: doubleHold     E2: holdAndStrike
+  lateral first, prefer holdAndStrike    E1: holdAndStrike  E2: holdAndStrike
+
+Key V in E2 cycles: free -> lateralPair -> holdAndStrike -> free (E1: also doubleHold).

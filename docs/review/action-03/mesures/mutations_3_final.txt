@@ -1,0 +1,417 @@
+M01  KILLED  a character under the effort rule gets up by itself when the timer ends
+    src/TopDown.Core/World/Actor.cs
+    Failed!  - Failed:    21, Passed:   206, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03FloorTests.A_door_knocks_out_for_its_own_duration
+    - Action03FloorTests.Holding_the_key_is_one_press
+    - Action03FloorTests.Nobody_gets_up_without_an_effort(player: False)
+    - Action03FloorTests.Nobody_gets_up_without_an_effort(player: True)
+    - Action03FloorTests.Rules_switched_off_in_play_give_the_automatic_get_up_back
+    - Action03FloorTests.The_AI_does_not_press_while_knocked_out_and_reacts_after_coming_to
+    - Action03FloorTests.The_AI_presses_at_its_rate_whatever_the_step_length(stepsPerSecond: 120)
+    - Action03FloorTests.The_AI_presses_at_its_rate_whatever_the_step_length(stepsPerSecond: 240)
+    - Action03FloorTests.The_AI_presses_at_its_rate_whatever_the_step_length(stepsPerSecond: 30)
+    - Action03FloorTests.The_AI_presses_at_its_rate_whatever_the_step_length(stepsPerSecond: 60)
+    - Action03FloorTests.The_effort_does_not_depend_on_the_frame_rate(stepsPerFrame: 1)
+    - Action03FloorTests.The_effort_does_not_depend_on_the_frame_rate(stepsPerFrame: 2)
+    ... and 9 more
+M02  KILLED  presses count while knocked out
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     4, Passed:   223, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03FloorTests.A_waiting_press_does_not_survive_being_knocked_out
+    - Action03FloorTests.Presses_made_while_knocked_out_do_not_count
+    - Action03FloorTests.The_AI_does_not_press_while_knocked_out_and_reacts_after_coming_to
+    - Action03FloorTests.The_fall_itself_can_take_a_moment_before_presses_count
+M03  KILLED  the delay after the fall is ignored
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   226, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03FloorTests.The_fall_itself_can_take_a_moment_before_presses_count
+M04  KILLED  a held key presses at every step (no distinct presses)
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     3, Passed:   224, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03FloorTests.Holding_the_key_is_one_press
+    - Action03FloorTests.Holding_the_key_is_still_one_press_when_early_presses_wait
+    - Action03StruggleTests.Holding_gains_nothing_in_a_struggle_either(playerAttacks: False)
+M05  KILLED  no cadence limit
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:    14, Passed:   213, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03FloorTests.A_press_too_soon_is_lost_not_delayed
+    - Action03FloorTests.A_press_too_soon_waits_or_is_lost_as_the_setting_says(early: Held, rate: 12, expected: 20)
+    - Action03FloorTests.A_press_too_soon_waits_or_is_lost_as_the_setting_says(early: Held, rate: 120, expected: 20)
+    - Action03FloorTests.A_press_too_soon_waits_or_is_lost_as_the_setting_says(early: Held, rate: 15, expected: 20)
+    - Action03FloorTests.A_press_too_soon_waits_or_is_lost_as_the_setting_says(early: Held, rate: 20, expected: 20)
+    - Action03FloorTests.A_press_too_soon_waits_or_is_lost_as_the_setting_says(early: Lost, rate: 12, expected: 12)
+    - Action03FloorTests.A_press_too_soon_waits_or_is_lost_as_the_setting_says(early: Lost, rate: 15, expected: 15)
+    - Action03FloorTests.A_waiting_press_does_not_survive_being_knocked_out
+    - Action03FloorTests.Only_one_early_press_waits_and_it_counts_at_the_first_instant_allowed
+    - Action03FloorTests.The_cadence_limit_caps_what_counts(limit: 10, rate: 120, expected: 20)
+    - Action03FloorTests.The_cadence_limit_caps_what_counts(limit: 10, rate: 20, expected: 20)
+    - Action03FloorTests.The_cadence_limit_caps_what_counts(limit: 6, rate: 120, expected: 12)
+    ... and 2 more
+M06  KILLED  an early press is always lost (never waits)
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     3, Passed:   224, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03FloorTests.A_press_too_soon_waits_or_is_lost_as_the_setting_says(early: Held, rate: 12, expected: 20)
+    - Action03FloorTests.A_press_too_soon_waits_or_is_lost_as_the_setting_says(early: Held, rate: 15, expected: 20)
+    - Action03FloorTests.Only_one_early_press_waits_and_it_counts_at_the_first_instant_allowed
+M07  KILLED  every early press waits (none is lost under "lost")
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     3, Passed:   224, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03FloorTests.A_press_too_soon_is_lost_not_delayed
+    - Action03FloorTests.A_press_too_soon_waits_or_is_lost_as_the_setting_says(early: Lost, rate: 12, expected: 12)
+    - Action03FloorTests.A_press_too_soon_waits_or_is_lost_as_the_setting_says(early: Lost, rate: 15, expected: 15)
+M08  KILLED  a waiting press survives a change of situation
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   226, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03FloorTests.A_waiting_press_does_not_survive_being_knocked_out
+M09  KILLED  the AI schedules its next press from the step that carried it (rate drifts with the step length)
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     4, Passed:   223, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03FloorTests.The_AI_presses_at_its_rate_whatever_the_step_length(stepsPerSecond: 120)
+    - Action03FloorTests.The_AI_presses_at_its_rate_whatever_the_step_length(stepsPerSecond: 240)
+    - Action03FloorTests.The_AI_presses_at_its_rate_whatever_the_step_length(stepsPerSecond: 30)
+    - Action03FloorTests.The_AI_presses_at_its_rate_whatever_the_step_length(stepsPerSecond: 60)
+M10  KILLED  the AI ignores its reaction time
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     6, Passed:   221, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03FloorTests.The_AI_does_not_press_while_knocked_out_and_reacts_after_coming_to
+    - Action03FloorTests.The_AI_gets_up_at_its_own_press_rate_after_its_reaction_time
+    - Action03FloorTests.The_AI_presses_at_its_rate_whatever_the_step_length(stepsPerSecond: 120)
+    - Action03FloorTests.The_AI_presses_at_its_rate_whatever_the_step_length(stepsPerSecond: 240)
+    - Action03FloorTests.The_AI_presses_at_its_rate_whatever_the_step_length(stepsPerSecond: 30)
+    - Action03FloorTests.The_AI_presses_at_its_rate_whatever_the_step_length(stepsPerSecond: 60)
+M11  KILLED  the AI is not under the cadence limit when scheduling
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     8, Passed:   219, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03FloorTests.The_AI_does_not_press_while_knocked_out_and_reacts_after_coming_to
+    - Action03FloorTests.The_AI_gets_up_at_its_own_press_rate_after_its_reaction_time
+    - Action03FloorTests.The_AI_presses_at_its_rate_whatever_the_step_length(stepsPerSecond: 120)
+    - Action03FloorTests.The_AI_presses_at_its_rate_whatever_the_step_length(stepsPerSecond: 240)
+    - Action03FloorTests.The_AI_presses_at_its_rate_whatever_the_step_length(stepsPerSecond: 30)
+    - Action03FloorTests.The_AI_presses_at_its_rate_whatever_the_step_length(stepsPerSecond: 60)
+    - Action03StruggleTests.A_spent_AI_that_is_not_winning_lets_go_by_itself_and_rests_before_trying_again
+    - Action03StruggleTests.With_the_setting_at_zero_the_AI_never_lets_go
+M12  KILLED  a lighter fall wakes a knocked-out character
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   226, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03FloorTests.A_lighter_fall_never_wakes_a_character_that_is_knocked_out_and_a_heavier_one_extends_it
+M13  KILLED  a new fall never resets the effort
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     2, Passed:   225, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03FloorTests.A_new_fall_loses_the_effort_made_so_far_when_the_setting_says_so
+    - Action03FloorTests.A_waiting_press_does_not_survive_being_knocked_out
+M14  KILLED  the force threshold of a cause is ignored (every punch knocks out)
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     7, Passed:   220, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03BaseBehaviourTests.Settings_that_are_switched_off_change_nothing
+    - Action03FloorTests.A_punch_only_knocks_out_above_the_force_threshold(strength: 1, conscious: True)
+    - Action03FloorTests.A_punch_only_knocks_out_above_the_force_threshold(strength: 1.39999998, conscious: True)
+    - Action03FloorTests.The_resistance_of_the_victim_raises_the_threshold
+    - Action03PackTests.A_punch_knocks_out_only_above_the_force_threshold(puncher: "thug", knockedOut: False)
+    - Action03StruggleTests.The_AI_floors_the_player_holds_it_and_kills_it_if_the_player_does_nothing
+    - Action03StruggleTests.The_player_who_presses_breaks_free_gets_up_and_fights_on
+M15  KILLED  the cause is looked up by method only (melee:blunt is treated as melee)
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     8, Passed:   219, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03FloorTests.A_blunt_blow_that_does_not_kill_knocks_out_for_the_weapon_s_duration
+    - Action03FloorTests.A_punch_only_knocks_out_above_the_force_threshold(strength: 1, conscious: True)
+    - Action03FloorTests.A_punch_only_knocks_out_above_the_force_threshold(strength: 1.39999998, conscious: True)
+    - Action03FloorTests.A_punch_only_knocks_out_above_the_force_threshold(strength: 1.5, conscious: False)
+    - Action03FloorTests.A_punch_only_knocks_out_above_the_force_threshold(strength: 2, conscious: False)
+    - Action03PackTests.A_punch_knocks_out_only_above_the_force_threshold(puncher: "brute", knockedOut: True)
+    - Action03PackTests.The_pack_classifies_the_existing_causes(method: Melee, damageType: "blunt", knockedOut: True)
+    - Action03StruggleTests.The_AI_floors_the_player_holds_it_and_kills_it_if_the_player_does_nothing
+M16  KILLED  a wounded victim struggles
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   226, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03StruggleTests.A_wounded_victim_does_not_struggle
+M17  KILLED  a point-blank shot is contested
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     2, Passed:   225, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03StruggleTests.A_point_blank_shot_is_not_contested(playerAttacks: False)
+    - Action03StruggleTests.A_point_blank_shot_is_not_contested(playerAttacks: True)
+M18  KILLED  a knocked-out victim struggles
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     5, Passed:   222, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03StruggleTests.A_knocked_out_victim_does_not_struggle_and_dies_by_the_usual_count_of_blows(playerAttacks: False)
+    - Action03StruggleTests.A_knocked_out_victim_does_not_struggle_and_dies_by_the_usual_count_of_blows(playerAttacks: True)
+    - Action03StruggleTests.A_victim_that_comes_to_during_the_execution_starts_struggling_with_the_ground_already_lost(playerAttacks: False)
+    - Action03StruggleTests.A_victim_that_comes_to_during_the_execution_starts_struggling_with_the_ground_already_lost(playerAttacks: True)
+    - Action03StruggleTests.The_struggle_key_delivers_the_blows_on_a_knocked_out_victim_like_the_attack_button
+M19  KILLED  the attacker press is applied before the defender one is read (order advantage)
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     2, Passed:   225, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03StruggleTests.A_simultaneous_last_press_gives_no_advantage_to_whoever_is_updated_first(playerAttacks: False)
+    - Action03StruggleTests.A_simultaneous_last_press_gives_no_advantage_to_whoever_is_updated_first(playerAttacks: True)
+M20  KILLED  the player attacker has a hidden bonus
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:    13, Passed:   214, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03StruggleTests.A_simultaneous_last_press_gives_no_advantage_to_whoever_is_updated_first(playerAttacks: True)
+    - Action03StruggleTests.A_tie_ends_when_one_side_stops
+    - Action03StruggleTests.Each_press_moves_the_gauge_its_own_way(playerAttacks: True)
+    - Action03StruggleTests.Equal_efforts_are_a_lasting_tie_that_no_clock_ends(playerAttacks: True)
+    - Action03StruggleTests.No_side_has_a_hidden_bonus
+    - Action03StruggleTests.Presses_of_the_same_step_are_weighed_together(playerAttacks: True)
+    - Action03StruggleTests.Strength_and_resistance_weigh_on_both_sides(playerAttacks: True)
+    - Action03StruggleTests.The_attacker_s_win_is_the_usual_final_blow(playerAttacks: True)
+    - Action03StruggleTests.The_player_and_the_AI_follow_the_same_rules(attackerRate: 10, defenderRate: 3, animation: Bite)
+    - Action03StruggleTests.The_player_and_the_AI_follow_the_same_rules(attackerRate: 4, defenderRate: 9, animation: Smash)
+    - Action03StruggleTests.The_player_and_the_AI_follow_the_same_rules(attackerRate: 6, defenderRate: 6, animation: HeadBash)
+    - Action03StruggleTests.The_player_and_the_AI_follow_the_same_rules(attackerRate: 7, defenderRate: 5, animation: Smash)
+    ... and 1 more
+M21  KILLED  the weapon does not weigh on the attacker presses
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     2, Passed:   225, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03StruggleTests.The_weapon_weighs_on_the_attacker_s_presses(playerAttacks: False)
+    - Action03StruggleTests.The_weapon_weighs_on_the_attacker_s_presses(playerAttacks: True)
+M22  KILLED  the position coefficient of the defender is ignored
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:    13, Passed:   214, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03StruggleTests.A_lateral_attack_is_easier_to_escape_than_a_lateral_hold_and_a_hold_than_a_mount
+    - Action03StruggleTests.A_simultaneous_last_press_gives_no_advantage_to_whoever_is_updated_first(playerAttacks: False)
+    - Action03StruggleTests.A_simultaneous_last_press_gives_no_advantage_to_whoever_is_updated_first(playerAttacks: True)
+    - Action03StruggleTests.Each_press_moves_the_gauge_its_own_way(playerAttacks: False)
+    - Action03StruggleTests.Each_press_moves_the_gauge_its_own_way(playerAttacks: True)
+    - Action03StruggleTests.Presses_of_the_same_step_are_weighed_together(playerAttacks: False)
+    - Action03StruggleTests.Presses_of_the_same_step_are_weighed_together(playerAttacks: True)
+    - Action03StruggleTests.Strength_and_resistance_weigh_on_both_sides(playerAttacks: False)
+    - Action03StruggleTests.Strength_and_resistance_weigh_on_both_sides(playerAttacks: True)
+    - Action03StruggleTests.The_cadence_limit_holds_in_a_struggle(playerAttacks: False)
+    - Action03StruggleTests.The_cadence_limit_holds_in_a_struggle(playerAttacks: True)
+    - Action03StruggleTests.The_player_and_the_AI_follow_the_same_rules(attackerRate: 6, defenderRate: 6, animation: HeadBash)
+    ... and 1 more
+M23  KILLED  the defender resistance of the attacker is ignored
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     2, Passed:   225, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03StruggleTests.Strength_and_resistance_weigh_on_both_sides(playerAttacks: False)
+    - Action03StruggleTests.Strength_and_resistance_weigh_on_both_sides(playerAttacks: True)
+M24  KILLED  fatigue does not weigh on presses
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     3, Passed:   224, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03FloorTests.Getting_up_can_tire_when_the_setting_says_so
+    - Action03StruggleTests.Presses_tire_and_a_tired_press_weighs_less(playerAttacks: False)
+    - Action03StruggleTests.Presses_tire_and_a_tired_press_weighs_less(playerAttacks: True)
+M25  KILLED  endurance never recovers
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   226, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03StruggleTests.Endurance_comes_back_with_rest_and_the_endurance_value_slows_fatigue
+M26  KILLED  a spent AI never lets go
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   226, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03StruggleTests.A_spent_AI_that_is_not_winning_lets_go_by_itself_and_rests_before_trying_again
+M27  KILLED  a spent AI lets go even when it is winning
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   226, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03StruggleTests.A_spent_AI_that_is_winning_does_not_let_go
+M28  KILLED  a clock ends the struggle (the attacker wins after 5 s)
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     4, Passed:   223, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03StruggleTests.A_tie_ends_when_one_side_stops
+    - Action03StruggleTests.Equal_efforts_are_a_lasting_tie_that_no_clock_ends(playerAttacks: False)
+    - Action03StruggleTests.Equal_efforts_are_a_lasting_tie_that_no_clock_ends(playerAttacks: True)
+    - Action03StruggleTests.With_the_setting_at_zero_the_AI_never_lets_go
+M29  KILLED  the freed defender stands up at once
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     7, Passed:   220, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03StruggleTests.A_freed_defender_does_not_wait_the_delay_of_a_fall_again
+    - Action03StruggleTests.A_pushed_attacker_cannot_engage_again_before_the_stagger_and_the_retry_delay
+    - Action03StruggleTests.Breaking_free_is_not_getting_up(playerAttacks: False)
+    - Action03StruggleTests.Breaking_free_is_not_getting_up(playerAttacks: True)
+    - Action03StruggleTests.The_defender_s_win_pushes_the_attacker_away_and_leaves_the_defender_on_the_floor(playerAttacks: False)
+    - Action03StruggleTests.The_defender_s_win_pushes_the_attacker_away_and_leaves_the_defender_on_the_floor(playerAttacks: True)
+    - Action03StruggleTests.The_player_who_presses_breaks_free_gets_up_and_fights_on
+M30  KILLED  the pushed attacker is not staggered
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     2, Passed:   225, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03StruggleTests.The_defender_s_win_pushes_the_attacker_away_and_leaves_the_defender_on_the_floor(playerAttacks: False)
+    - Action03StruggleTests.The_defender_s_win_pushes_the_attacker_away_and_leaves_the_defender_on_the_floor(playerAttacks: True)
+M31  KILLED  the pushed attacker may engage again at once
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   226, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03StruggleTests.A_pushed_attacker_cannot_engage_again_before_the_stagger_and_the_retry_delay
+M32  KILLED  the attacker is not pushed away
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     3, Passed:   224, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03StruggleTests.The_defender_s_win_pushes_the_attacker_away_and_leaves_the_defender_on_the_floor(playerAttacks: False)
+    - Action03StruggleTests.The_defender_s_win_pushes_the_attacker_away_and_leaves_the_defender_on_the_floor(playerAttacks: True)
+    - Action03StruggleTests.The_push_does_not_go_through_a_wall
+M33  KILLED  the struggle starts before the attacker is in position
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     5, Passed:   222, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03StruggleTests.A_wounded_victim_does_not_struggle
+    - Action03StruggleTests.Each_press_of_the_attacker_shows_as_a_blow_that_does_not_hurt(playerAttacks: False)
+    - Action03StruggleTests.Each_press_of_the_attacker_shows_as_a_blow_that_does_not_hurt(playerAttacks: True)
+    - Action03StruggleTests.The_push_does_not_go_through_a_wall
+    - Action03StruggleTests.The_struggle_begins_when_the_attacker_is_in_position_not_before
+M34  KILLED  blows landed while the victim was out do not count as ground gained
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     2, Passed:   225, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03StruggleTests.A_victim_that_comes_to_during_the_execution_starts_struggling_with_the_ground_already_lost(playerAttacks: False)
+    - Action03StruggleTests.A_victim_that_comes_to_during_the_execution_starts_struggling_with_the_ground_already_lost(playerAttacks: True)
+M35  KILLED  contested executions still strike by themselves (base blows on a conscious victim)
+    src/TopDown.Core/World/Combat.cs
+    Failed!  - Failed:    34, Passed:   193, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03BaseBehaviourTests.Settings_that_are_switched_off_change_nothing
+    - Action03StruggleTests.A_conscious_victim_is_not_finished_off_without_a_struggle(playerAttacks: False)
+    - Action03StruggleTests.A_conscious_victim_is_not_finished_off_without_a_struggle(playerAttacks: True)
+    - Action03StruggleTests.A_freed_defender_does_not_wait_the_delay_of_a_fall_again
+    - Action03StruggleTests.A_lateral_attack_is_easier_to_escape_than_a_lateral_hold_and_a_hold_than_a_mount
+    - Action03StruggleTests.A_pushed_attacker_cannot_engage_again_before_the_stagger_and_the_retry_delay
+    - Action03StruggleTests.A_shot_can_be_contested_when_the_setting_says_so
+    - Action03StruggleTests.A_simultaneous_last_press_gives_no_advantage_to_whoever_is_updated_first(playerAttacks: False)
+    - Action03StruggleTests.A_spent_AI_that_is_not_winning_lets_go_by_itself_and_rests_before_trying_again
+    - Action03StruggleTests.A_spent_AI_that_is_winning_does_not_let_go
+    - Action03StruggleTests.A_third_party_that_hits_the_attacker_ends_the_struggle_and_frees_the_victim(playerAttacks: False)
+    - Action03StruggleTests.A_victim_that_comes_to_during_the_execution_starts_struggling_with_the_ground_already_lost(playerAttacks: False)
+    ... and 22 more
+M36  KILLED  the retry delay is not checked when engaging
+    src/TopDown.Core/World/Combat.cs
+    Failed!  - Failed:     3, Passed:   224, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03StruggleTests.A_pushed_attacker_cannot_engage_again_before_the_stagger_and_the_retry_delay
+    - Action03StruggleTests.A_spent_AI_that_is_not_winning_lets_go_by_itself_and_rests_before_trying_again
+    - Action03StruggleTests.After_letting_go_the_player_can_engage_again_after_the_retry_delay
+M37  KILLED  winning the struggle does not deliver the final blow
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     5, Passed:   222, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03StruggleTests.A_spent_AI_that_is_winning_does_not_let_go
+    - Action03StruggleTests.A_tie_ends_when_one_side_stops
+    - Action03StruggleTests.The_AI_floors_the_player_holds_it_and_kills_it_if_the_player_does_nothing
+    - Action03StruggleTests.The_attacker_s_win_is_the_usual_final_blow(playerAttacks: False)
+    - Action03StruggleTests.The_attacker_s_win_is_the_usual_final_blow(playerAttacks: True)
+M38  KILLED  the struggle key also attacks and interacts (input buffers kept)
+    src/TopDown.Core/World/GameWorld.cs
+    Failed!  - Failed:     2, Passed:   225, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03FloorTests.Mashing_on_after_getting_up_does_not_attack_at_once_but_a_later_press_does
+    - Action03FloorTests.The_press_that_completes_the_effort_does_not_also_finish_off_a_neighbour_or_swing
+M39  KILLED  no swallow window after the effort
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   226, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03FloorTests.Mashing_on_after_getting_up_does_not_attack_at_once_but_a_later_press_does
+M40  KILLED  the attack button presses for the defender too
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   226, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03StruggleTests.The_attack_button_also_presses_for_the_attacking_player_and_only_for_it
+M41  KILLED  the attacking player cannot let go
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     2, Passed:   225, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03StruggleTests.After_letting_go_the_player_can_engage_again_after_the_retry_delay
+    - Action03StruggleTests.The_attacking_player_lets_go_with_the_throw_button_and_keeps_its_weapon
+M42  KILLED  moving lets go even before the stick was released
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   226, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03StruggleTests.Letting_go_by_moving_needs_the_keys_released_first
+M43  KILLED  rules exist even when the settings are switched off
+    src/TopDown.Core/World/GameWorld.cs
+    Failed!  - Failed:     1, Passed:   226, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03PackTests.A_ground_file_switched_off_creates_no_rules
+M44  KILLED  getting up by effort uses endurance even when the setting says no
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   226, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03FloorTests.Getting_up_does_not_tire_unless_the_setting_says_so
+M45  KILLED  the preferred position is ignored
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     2, Passed:   225, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03StruggleTests.A_preferred_position_picks_among_the_weapon_s_executions(prefer: "lateral", expected: Stomp)
+    - Action03StruggleTests.A_preferred_position_picks_among_the_weapon_s_executions(prefer: "mounted", expected: HeadBash)
+M46  KILLED  a freed victim (execution interrupted by a third party) gets up by itself
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   226, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03StruggleTests.A_victim_caught_while_getting_up_and_freed_by_a_third_party_gets_up_by_effort_again
+M47  NOT APPLIED (0 matches)  a wounded character stays under the effort rule
+M48  KILLED  the presets of ground.json are not merged over the settings
+    src/TopDown.Content/ContentLoader.cs
+    Failed!  - Failed:     2, Passed:   225, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03PackTests.A_wrong_ground_file_is_an_error(json: "{ \"presets\": { \"x\": { \"getUp\": { \"presses\""···, expected: "preset x")
+    - Action03PackTests.Each_preset_is_the_trial_values_with_its_own_changes
+M49  KILLED  a wrong getUp.presses is not reported
+    src/TopDown.Content/ContentValidator.cs
+    Failed!  - Failed:     2, Passed:   225, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03PackTests.A_wrong_ground_file_is_an_error(json: "{ \"getUp\": { \"presses\": 0 } }", expected: "getUp.presses")
+    - Action03PackTests.A_wrong_ground_file_is_an_error(json: "{ \"presets\": { \"x\": { \"getUp\": { \"presses\""···, expected: "preset x")
+M50  KILLED  the irregularity of the AI is drawn from the world generator (changes the random sequence of the game)
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   226, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03FloorTests.The_irregular_presses_of_the_AI_do_not_shift_the_world_s_random_draws
+M51  KILLED  a struggle goes on after the attacker lost its hold
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:    10, Passed:   217, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03StruggleTests.A_direct_shot_on_the_victim_kills_it_in_the_middle_of_a_struggle(playerAttacks: False)
+    - Action03StruggleTests.A_direct_shot_on_the_victim_kills_it_in_the_middle_of_a_struggle(playerAttacks: True)
+    - Action03StruggleTests.A_third_party_that_hits_the_attacker_ends_the_struggle_and_frees_the_victim(playerAttacks: False)
+    - Action03StruggleTests.A_third_party_that_hits_the_attacker_ends_the_struggle_and_frees_the_victim(playerAttacks: True)
+    - Action03StruggleTests.A_third_party_that_kills_the_attacker_frees_the_victim(playerAttacks: False)
+    - Action03StruggleTests.A_third_party_that_kills_the_attacker_frees_the_victim(playerAttacks: True)
+    - Action03StruggleTests.A_wounded_attacker_frees_the_victim
+    - Action03StruggleTests.An_attacker_floored_in_the_middle_of_a_struggle_loses_its_weapon_and_its_victim(playerAttacks: False)
+    - Action03StruggleTests.An_attacker_floored_in_the_middle_of_a_struggle_loses_its_weapon_and_its_victim(playerAttacks: True)
+    - Action03StruggleTests.Only_one_attacker_holds_a_victim_and_the_others_can_still_hit_it
+M52  KILLED  a victim knocked out again during a struggle keeps struggling
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   226, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03StruggleTests.The_struggle_switched_off_in_play_ends_the_one_in_progress_and_the_usual_blows_resume
+M53  KILLED  an AI that let go comes back at once (no rest before engaging again)
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   226, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03StruggleTests.A_spent_AI_that_is_not_winning_lets_go_by_itself_and_rests_before_trying_again
+M54  KILLED  the effort credited after an escape is ignored
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   226, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03StruggleTests.The_effort_credited_after_an_escape_is_a_setting
+M55  KILLED  the endurance value of a character does not slow its fatigue
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   226, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03StruggleTests.Endurance_comes_back_with_rest_and_the_endurance_value_slows_fatigue
+M56  KILLED  the starting gauge of the position is ignored
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     7, Passed:   220, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03StruggleTests.Equal_efforts_are_a_lasting_tie_that_no_clock_ends(playerAttacks: False)
+    - Action03StruggleTests.Equal_efforts_are_a_lasting_tie_that_no_clock_ends(playerAttacks: True)
+    - Action03StruggleTests.Presses_tire_and_a_tired_press_weighs_less(playerAttacks: False)
+    - Action03StruggleTests.Presses_tire_and_a_tired_press_weighs_less(playerAttacks: True)
+    - Action03StruggleTests.The_position_comes_from_the_execution_and_sets_the_start(animation: Bite, position: "lateralHold", start: 0.550000012)
+    - Action03StruggleTests.The_position_comes_from_the_execution_and_sets_the_start(animation: HeadBash, position: "mounted", start: 0.600000024)
+    - Action03StruggleTests.The_position_comes_from_the_execution_and_sets_the_start(animation: Stab, position: "mounted", start: 0.600000024)
+M57  KILLED  the attack button does not press for the attacking player
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   226, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03StruggleTests.The_attack_button_also_presses_for_the_attacking_player_and_only_for_it
+M58  KILLED  every attack counts as lateral (astride is not told apart)
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     6, Passed:   221, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03StruggleTests.A_lateral_attack_is_easier_to_escape_than_a_lateral_hold_and_a_hold_than_a_mount
+    - Action03StruggleTests.A_preferred_position_picks_among_the_weapon_s_executions(prefer: "lateral", expected: Stomp)
+    - Action03StruggleTests.A_preferred_position_picks_among_the_weapon_s_executions(prefer: "mounted", expected: HeadBash)
+    - Action03StruggleTests.The_position_comes_from_the_execution_and_sets_the_start(animation: HeadBash, position: "mounted", start: 0.600000024)
+    - Action03StruggleTests.The_position_comes_from_the_execution_and_sets_the_start(animation: Stab, position: "mounted", start: 0.600000024)
+    - Action03StruggleTests.The_same_defender_escapes_a_lateral_attack_and_not_a_mount
+M59  KILLED  a knocked-out victim wakes as soon as it is attacked
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     5, Passed:   222, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03StruggleTests.A_knocked_out_victim_does_not_struggle_and_dies_by_the_usual_count_of_blows(playerAttacks: False)
+    - Action03StruggleTests.A_knocked_out_victim_does_not_struggle_and_dies_by_the_usual_count_of_blows(playerAttacks: True)
+    - Action03StruggleTests.A_victim_that_comes_to_during_the_execution_starts_struggling_with_the_ground_already_lost(playerAttacks: False)
+    - Action03StruggleTests.A_victim_that_comes_to_during_the_execution_starts_struggling_with_the_ground_already_lost(playerAttacks: True)
+    - Action03StruggleTests.The_struggle_key_delivers_the_blows_on_a_knocked_out_victim_like_the_attack_button
+M60  KILLED  the strength of who hits does not count for the knock-out threshold
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     3, Passed:   224, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03FloorTests.A_punch_only_knocks_out_above_the_force_threshold(strength: 1.5, conscious: False)
+    - Action03FloorTests.A_punch_only_knocks_out_above_the_force_threshold(strength: 2, conscious: False)
+    - Action03PackTests.A_punch_knocks_out_only_above_the_force_threshold(puncher: "brute", knockedOut: True)
+M61  KILLED  a contested press does not show as a blow
+    src/TopDown.Core/World/Combat.cs
+    Failed!  - Failed:     2, Passed:   225, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03StruggleTests.Each_press_of_the_attacker_shows_as_a_blow_that_does_not_hurt(playerAttacks: False)
+    - Action03StruggleTests.Each_press_of_the_attacker_shows_as_a_blow_that_does_not_hurt(playerAttacks: True)
+M62  KILLED  rest restores endurance at the same rate for everybody
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   226, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03StruggleTests.Endurance_comes_back_with_rest_and_the_endurance_value_slows_fatigue
+M63  KILLED  rules switched off in play leave characters down by effort
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   226, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03FloorTests.Rules_switched_off_in_play_give_the_automatic_get_up_back
+M64  KILLED  the freed victim waits the fall delay again before its presses count
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   226, Skipped:     0, Total:   227, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03StruggleTests.A_freed_defender_does_not_wait_the_delay_of_a_fall_again
+tree after the run: clean

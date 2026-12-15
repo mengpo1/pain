@@ -1,0 +1,108 @@
+# e3_1 latence et durées (ms après l'événement de la simulation, pas de 1/120 s)
+
+## coup bas (kneel)  (événements : contre-attaque kneel)
+séquence : défenseur (joueur) Strike
+séquence : attaquant 1 Kneel
+défenseur (joueur) : dessiné dès 0 ms (latence 0 pas), fin à 150 ms
+attaquant 1 : dessiné dès 0 ms (latence 0 pas), fin à 150 ms
+  +   0 ms Flash  attaquant 1
+  +   0 ms Shake  attaquant 1 2.5 u
+  + 167 ms Sound sound.a03e3.knees_1 attaquant 1
+  + 167 ms Shake  attaquant 1 1.5 u
+
+## coup bas sans repère E2  (événements : contre-attaque kneel)
+séquence : défenseur (joueur) Strike
+séquence : attaquant 1 Kneel
+défenseur (joueur) : dessiné dès 0 ms (latence 0 pas), fin à 150 ms
+attaquant 1 : dessiné dès 0 ms (latence 0 pas), fin à 150 ms
+  +   0 ms Sound sound.a03e3.hit_heavy_2 attaquant 1
+  +   0 ms Flash  attaquant 1
+  +   0 ms Shake  attaquant 1 2.5 u
+  +  67 ms Sound sound.a03e3.oof_1 attaquant 1
+  + 167 ms Sound sound.a03e3.knees_1 attaquant 1
+  + 167 ms Shake  attaquant 1 1.5 u
+
+## projection  (événements : contre-attaque projection)
+séquence : défenseur (joueur) Strike
+séquence : attaquant 1 Fly
+défenseur (joueur) : dessiné dès 0 ms (latence 0 pas), fin à 192 ms
+attaquant 1 : dessiné dès 0 ms (latence 0 pas), fin à 367 ms
+  +   0 ms Sound sound.a03e3.whoosh_1 attaquant 1
+  +   0 ms Sound sound.a03e3.hit_heavy_2 attaquant 1
+  +   0 ms Flash  attaquant 1
+  +   0 ms Shake  attaquant 1 4 u
+  +  67 ms Sound sound.a03e3.oof_2 attaquant 1
+  + 242 ms Sound sound.a03e3.fall_2 attaquant 1
+  + 242 ms Dust   attaquant 1
+  + 242 ms Shake  attaquant 1 2.4 u
+
+## jambe (leg)  (événements : contre-attaque leg)
+séquence : défenseur (joueur) Strike
+séquence : attaquant 1 Collapse
+défenseur (joueur) : dessiné dès 0 ms (latence 0 pas), fin à 175 ms
+attaquant 1 : dessiné dès 0 ms (latence 0 pas), fin à 242 ms
+  +   0 ms Sound sound.a03e3.leg_1 attaquant 1
+  +   0 ms Flash  attaquant 1
+  +   0 ms Shake  attaquant 1 3 u
+  +  67 ms Sound sound.a03e2.pain_1 attaquant 1
+  + 125 ms Sound sound.a03e3.fall_1 attaquant 1
+  + 125 ms Dust   attaquant 1
+  + 125 ms Shake  attaquant 1 1.8 u
+
+## retournement, joueur dessous  (événements : contre-attaque reversal, retournement #1)
+séquence : défenseur (joueur) Roll
+séquence : attaquant 1 Roll
+défenseur (joueur) : dessiné dès 0 ms (latence 0 pas), fin à 150 ms
+attaquant 1 : dessiné dès 0 ms (latence 0 pas), fin à 150 ms
+  +   0 ms Sound sound.a03e3.roll_1 attaquant 1
+  +  67 ms Sound sound.a03e3.oof_2 attaquant 1
+  + 150 ms Sound sound.a03e3.fall_2 attaquant 1
+  + 150 ms Flash  attaquant 1
+  + 150 ms Shake  attaquant 1 3 u
+  + 150 ms Dust   attaquant 1
+
+## retournement, IA dessous  (événements : contre-attaque reversal, retournement #1)
+séquence : défenseur (IA) Roll
+séquence : attaquant 1 Roll
+défenseur (IA) : dessiné dès 0 ms (latence 0 pas), fin à 150 ms
+attaquant 1 : dessiné dès 0 ms (latence 0 pas), fin à 150 ms
+  +   0 ms Sound sound.a03e3.roll_1 attaquant 1
+  +  67 ms Sound sound.a03e3.oof_2 attaquant 1
+  + 150 ms Sound sound.a03e3.fall_2 attaquant 1
+  + 150 ms Flash  attaquant 1
+  + 150 ms Shake  attaquant 1 3 u (sans joueur : ignorée)
+  + 150 ms Dust   attaquant 1
+
+## duo latéraux  (événements : contre-attaque kneel, contre-attaque second)
+séquence : défenseur (joueur) Strike
+séquence : attaquant 1 Kneel
+séquence : attaquant 2 Recoil
+défenseur (joueur) : dessiné dès 0 ms (latence 0 pas), fin à 150 ms
+attaquant 1 : dessiné dès 0 ms (latence 0 pas), fin à 150 ms
+attaquant 2 : dessiné dès 0 ms (latence 0 pas), fin à 125 ms
+  +   0 ms Flash  attaquant 1
+  +   0 ms Shake  attaquant 1 2.5 u
+  +  75 ms Sound sound.a03e3.hit_light_2 attaquant 2
+  +  75 ms Flash  attaquant 2
+  +  75 ms Shake  attaquant 2 1.5 u
+  + 167 ms Sound sound.a03e3.knees_2 attaquant 1
+  + 167 ms Shake  attaquant 1 1.5 u
+
+## duo maintien et frappeur  (événements : contre-attaque projection, contre-attaque second)
+séquence : défenseur (joueur) Strike
+séquence : attaquant 2 Fly
+séquence : attaquant 1 Recoil
+défenseur (joueur) : dessiné dès 0 ms (latence 0 pas), fin à 192 ms
+attaquant 2 : dessiné dès 0 ms (latence 0 pas), fin à 367 ms
+attaquant 1 : dessiné dès 0 ms (latence 0 pas), fin à 125 ms
+  +   0 ms Sound sound.a03e3.whoosh_1 attaquant 2
+  +   0 ms Sound sound.a03e3.hit_heavy_3 attaquant 2
+  +   0 ms Flash  attaquant 2
+  +   0 ms Shake  attaquant 2 4 u
+  +  67 ms Sound sound.a03e3.oof_3 attaquant 2
+  +  75 ms Sound sound.a03e3.hit_light_3 attaquant 1
+  +  75 ms Flash  attaquant 1
+  +  75 ms Shake  attaquant 1 1.5 u
+  + 242 ms Sound sound.a03e3.fall_2 attaquant 2
+  + 242 ms Dust   attaquant 2
+  + 242 ms Shake  attaquant 2 2.4 u

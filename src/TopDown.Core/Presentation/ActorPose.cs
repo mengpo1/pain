@@ -30,6 +30,15 @@ public static class ActorPose
 
     public static Pose Of(Actor actor, GameWorld world)
     {
+        Pose pose = Base(actor, world);
+        // ACTION-03/E1 floor rules: the keys the pack maps to a pair role, a struggle or a counter-attack come first;
+        // without an animation under them, the usual keys (and the built-in placeholders) apply.
+        if (world.Ground?.PoseKeys(actor) is { Count: > 0 } keys) return pose with { Keys = [.. keys, .. pose.Keys] };
+        return pose;
+    }
+
+    private static Pose Base(Actor actor, GameWorld world)
+    {
         string pose = world.Combat.CurrentWeapon(actor).PoseName;
         switch (actor.State)
         {

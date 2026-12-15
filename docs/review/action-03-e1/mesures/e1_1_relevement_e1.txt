@@ -1,0 +1,26 @@
+ACTION-03/E1 - getting up, E0 (preset e0) against E1. Seconds from the fall (or from the win) until the player is up
+and acting, pressing at a steady rate. Knock-out durations are the same in both (door 2.6 s).
+
+thrown object (conscious)
+     2/s   e0:  2.62 s   e1:  1.62 s
+     3/s   e0:  1.78 s   e1:  1.12 s
+     4/s   e0:  1.37 s   e1:  0.87 s
+     5/s   e0:  1.32 s   e1:  0.92 s
+     6/s   e0:  1.12 s   e1:  0.78 s
+     8/s   e0:  0.87 s   e1:  0.62 s
+    10/s   e0:  0.82 s   e1:  0.62 s
+wooden door (2.6 s out)
+     2/s   e0:  5.12 s   e1:  4.12 s
+     3/s   e0:  4.45 s   e1:  3.78 s
+     4/s   e0:  4.12 s   e1:  3.62 s
+     5/s   e0:  3.92 s   e1:  3.52 s
+     6/s   e0:  3.78 s   e1:  3.45 s
+     8/s   e0:  3.49 s   e1:  3.24 s
+    10/s   e0:  3.42 s   e1:  3.22 s
+
+After a won struggle (lateral, one unarmed thug, the player pressing at the rate): seconds from the win until
+the player acts; and until the attacker acts again (E0: push and stagger; E1: counter-attack).
+     4/s   e0: player  1.36 s, attacker  0.61 s [0 not back in 8 s, 0 leg wounds] (40/40 won)   e1: player  0.36 s, attacker  3.00 s [1 not back in 8 s, 1 leg wounds] (40/40 won)
+     6/s   e0: player  0.94 s, attacker  0.61 s [0 not back in 8 s, 0 leg wounds] (40/40 won)   e1: player  0.27 s, attacker  3.00 s [5 not back in 8 s, 5 leg wounds] (40/40 won)
+     8/s   e0: player  0.73 s, attacker  0.61 s [0 not back in 8 s, 0 leg wounds] (40/40 won)   e1: player  0.23 s, attacker  3.00 s [5 not back in 8 s, 5 leg wounds] (40/40 won)
+    10/s   e0: player  0.61 s, attacker  0.61 s [0 not back in 8 s, 0 leg wounds] (40/40 won)   e1: player  0.21 s, attacker  3.00 s [5 not back in 8 s, 5 leg wounds] (40/40 won)

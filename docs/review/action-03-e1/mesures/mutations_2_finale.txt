@@ -1,0 +1,222 @@
+M01  KILLED  after a won struggle, the full get-up effort is asked again
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     4, Passed:   343, Skipped:     0, Total:   347, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E1CounterTests.The_defender_is_back_in_control_before_any_attacker_can_act_and_without_invulnerability(join:
+    - Action03E1GetUpTests.After_a_won_struggle_one_press_gets_the_defender_up(playerDefends:
+M02  KILLED  each member of a pair presses as hard as one attacker alone (no (1+bonus)/2)
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     2, Passed:   345, Skipped:     0, Total:   347, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E1PairTests.A_holder_s_press_lands_no_blow_a_striker_s_does
+    - Action03E1PairTests.Two_attackers_pressing_like_one_push_a_quarter_harder_not_twice_as_hard
+M03  KILLED  the collective bonus is lost (each press of a pair weighs half)
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   346, Skipped:     0, Total:   347, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E1PairTests.Two_attackers_pressing_like_one_push_a_quarter_harder_not_twice_as_hard
+M04  KILLED  the defender against a pair uses the position's coefficient
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   346, Skipped:     0, Total:   347, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03E1PairTests.Against_a_pair_the_defender_uses_the_pair_s_coefficient_not_the_position_s
+M05  KILLED  the resistance against a pair is the leader's only
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   346, Skipped:     0, Total:   347, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03E1PairTests.Against_a_pair_of_unequal_attackers_the_defender_meets_the_mean_resistance
+M06  KILLED  the second's presses do not move the gauge
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     3, Passed:   344, Skipped:     0, Total:   347, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E1PairTests.Presses_of_all_three_in_one_step_are_weighed_together(playerDefends:
+    - Action03E1PairTests.Two_attackers_pressing_like_one_push_a_quarter_harder_not_twice_as_hard
+M07  KILLED  a holder's press shows as a parried blow
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   346, Skipped:     0, Total:   347, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E1PairTests.A_holder_s_press_lands_no_blow_a_striker_s_does
+M08  KILLED  a second that joins gives no ground
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   346, Skipped:     0, Total:   347, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E1PairTests.A_second_that_joins_a_struggle_in_progress_moves_the_gauge_by_the_gap_of_the_starts_capped
+M09  KILLED  the join cap is ignored
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   346, Skipped:     0, Total:   347, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E1PairTests.A_second_that_joins_a_struggle_in_progress_moves_the_gauge_by_the_gap_of_the_starts_capped
+M10  KILLED  a pair formed before the struggle starts from the position's start
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     2, Passed:   345, Skipped:     0, Total:   347, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03E1GetUpTests.Against_a_pair_the_net_advantage_is_six_presses
+    - Action03E1PairTests.A_victim_that_comes_to_under_a_pair_starts_struggling_from_the_pair_s_start_and_the_blows_landed
+M11  KILLED  the struggle does not follow the second that took over
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     2, Passed:   345, Skipped:     0, Total:   347, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E1PairTests.When_the_leader_is_killed_the_second_takes_the_victim_over_and_the_struggle_goes_on(playerDefends:
+M12  KILLED  the leader leaving frees the victim even with a second on it
+    src/TopDown.Core/World/Actor.cs
+    Failed!  - Failed:     2, Passed:   345, Skipped:     0, Total:   347, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E1PairTests.When_the_leader_is_killed_the_second_takes_the_victim_over_and_the_struggle_goes_on(playerDefends:
+M13  KILLED  a third attacker may join (no cap of two)
+    src/TopDown.Core/Ground/GroundSystem.cs, src/TopDown.Core/World/Actor.cs
+    Failed!  - Failed:     3, Passed:   344, Skipped:     0, Total:   347, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E1PairTests.A_second_attacker_joins_and_a_third_cannot(playerDefends:
+    - Action03E1PairTests.The_real_AI_joins_by_itself_and_waits_when_it_cannot
+M14  KILLED  pairs on any victim anatomy
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   346, Skipped:     0, Total:   347, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E1PairTests.A_victim_that_is_not_of_the_pair_s_anatomies_is_never_held_by_two
+M15  KILLED  an armed gunman joins instead of shooting
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   346, Skipped:     0, Total:   347, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E1PairTests.Only_the_leader_s_side_joins_and_never_a_loaded_gun_or_an_animal
+M16  KILLED  joining from any distance
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   346, Skipped:     0, Total:   347, Duration: 1 s - TopDown.Tests.dll (net10.0)
+    - Action03E1PairTests.The_second_joins_only_in_reach_and_in_clear_view
+M17  KILLED  joining through walls
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   346, Skipped:     0, Total:   347, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E1PairTests.The_second_joins_only_in_reach_and_in_clear_view
+M18  KILLED  places against a wall count as free
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     2, Passed:   345, Skipped:     0, Total:   347, Duration: 3 s - TopDown.Tests.dll (net10.0)
+    - Action03E1PairTests.Against_a_wall_the_pair_falls_back_on_a_configuration_that_fits
+    - Action03E1PairTests.In_a_corridor_where_no_place_is_free_the_second_does_not_join
+M19  KILLED  the configuration key (V) is ignored
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   346, Skipped:     0, Total:   347, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E1PairTests.The_configuration_key_overrides_the_scene_s_choice
+M20  KILLED  the scene's configuration is ignored
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   346, Skipped:     0, Total:   347, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E1PackTests.Each_pair_scene_shows_its_configuration(id:
+M21  KILLED  the scene's struggle position is ignored
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   346, Skipped:     0, Total:   347, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E1PackTests.Each_pair_scene_shows_its_configuration(id:
+M22  KILLED  a member pushed away from its place stays in the pair
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   346, Skipped:     0, Total:   347, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E1PairTests.A_member_moved_away_from_its_place_leaves_the_pair
+M23  KILLED  no settling at the end of the step
+    src/TopDown.Core/World/GameWorld.cs
+    Failed!  - Failed:     1, Passed:   346, Skipped:     0, Total:   347, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E1PackTests.In_the_AI_scene_a_pair_of_AI_attacks_the_rival
+M24  KILLED  a pair never breaks
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     9, Passed:   338, Skipped:     0, Total:   347, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E1PackTests.In_the_AI_scene_a_pair_of_AI_attacks_the_rival
+    - Action03E1PairTests.A_direct_shot_on_the_victim_kills_it_in_a_pair_struggle_once
+    - Action03E1PairTests.A_member_moved_away_from_its_place_leaves_the_pair
+    - Action03E1PairTests.The_pair_s_win_is_one_final_blow_by_the_leader_and_one_death(playerDefends:
+    - Action03E1PairTests.When_both_are_taken_out_the_victim_is_free_on_the_floor_and_gets_up_in_three_presses
+    - Action03E1PairTests.When_the_leader_is_killed_the_second_takes_the_victim_over_and_the_struggle_goes_on(playerDefends:
+    - Action03E1PairTests.When_the_second_is_floored_the_leader_goes_on_alone_and_the_gauge_does_not_jump
+M25  KILLED  the leader always takes the counter, even when the second holds
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   346, Skipped:     0, Total:   347, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E1CounterTests.In_a_hold_and_strike_the_holder_takes_the_counter
+M26  KILLED  the other member of a pair is not shoved off
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     3, Passed:   344, Skipped:     0, Total:   347, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E1CounterTests.Against_a_pair_one_is_countered_and_the_other_shoved_off_balance_for_a_second_and_a_half
+    - Action03E1CounterTests.In_a_hold_and_strike_the_holder_takes_the_counter
+    - Action03E1CounterTests.The_defender_is_back_in_control_before_any_attacker_can_act_and_without_invulnerability(join:
+M27  KILLED  any anatomy kneels
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   346, Skipped:     0, Total:   347, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E1CounterTests.An_attacker_that_does_not_kneel_is_thrown_instead
+M28  KILLED  immune characters are thrown off
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   346, Skipped:     0, Total:   347, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E1CounterTests.An_attacker_that_cannot_be_knocked_down_is_not_thrown_but_put_on_its_knees
+M29  KILLED  thrown off into a wall
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   346, Skipped:     0, Total:   347, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E1CounterTests.With_no_room_behind_it_the_attacker_is_not_thrown
+M30  KILLED  the leg is hurt every time
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   346, Skipped:     0, Total:   347, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E1CounterTests.The_leg_is_hurt_only_by_its_chance_and_only_in_the_positions_listed
+M31  KILLED  the leg is hurt in any position
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   346, Skipped:     0, Total:   347, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E1CounterTests.The_leg_is_hurt_only_by_its_chance_and_only_in_the_positions_listed
+M32  KILLED  kneeling lasts as long as the second's shove
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     2, Passed:   345, Skipped:     0, Total:   347, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E1CounterTests.Against_a_lateral_attacker_the_counter_puts_it_on_its_knees_for_three_seconds(playerDefends:
+M33  KILLED  the second's shove lasts as long as kneeling
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   346, Skipped:     0, Total:   347, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E1CounterTests.Against_a_pair_one_is_countered_and_the_other_shoved_off_balance_for_a_second_and_a_half
+M34  KILLED  the countered attacker may execute again at once
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   346, Skipped:     0, Total:   347, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03StruggleTests.A_pushed_attacker_cannot_engage_again_before_the_stagger_and_the_retry_delay
+M35  KILLED  the projection knocks out for the thrown object's time
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   346, Skipped:     0, Total:   347, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E1CounterTests.Against_a_mounted_attacker_the_counter_throws_it_off_knocked_out_two_seconds
+M36  KILLED  counters apply even when switched off
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   346, Skipped:     0, Total:   347, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E1CounterTests.With_the_counters_off_the_E0_push_remains
+M37  KILLED  a spent AI second never lets go
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   346, Skipped:     0, Total:   347, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E1PairTests.A_spent_AI_second_lets_go_and_the_leader_goes_on
+M38  KILLED  one of a pair letting go frees the victim
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   346, Skipped:     0, Total:   347, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E1PairTests.A_spent_AI_second_lets_go_and_the_leader_goes_on
+M39  KILLED  the second strikes and finishes on its own
+    src/TopDown.Core/World/Combat.cs
+    Failed!  - Failed:     2, Passed:   345, Skipped:     0, Total:   347, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E1PairTests.A_knocked_out_victim_is_finished_off_without_a_struggle_by_the_leader_s_usual_blows
+    - Action03E1PairTests.A_victim_that_comes_to_under_a_pair_starts_struggling_from_the_pair_s_start_and_the_blows_landed
+M40  KILLED  the second is dropped from the execution at once
+    src/TopDown.Core/World/Combat.cs
+    Failed!  - Failed:    24, Passed:   323, Skipped:     0, Total:   347, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E1CounterTests.Against_a_pair_one_is_countered_and_the_other_shoved_off_balance_for_a_second_and_a_half
+    - Action03E1CounterTests.In_a_hold_and_strike_the_holder_takes_the_counter
+    - Action03E1CounterTests.The_defender_is_back_in_control_before_any_attacker_can_act_and_without_invulnerability(join:
+    - Action03E1GetUpTests.Against_a_pair_the_net_advantage_is_six_presses
+    - Action03E1PackTests.Each_pair_scene_shows_its_configuration(id:
+    - Action03E1PackTests.In_the_AI_scene_a_pair_of_AI_attacks_the_rival
+    - Action03E1PairTests.A_holder_s_press_lands_no_blow_a_striker_s_does
+    - Action03E1PairTests.A_spent_AI_second_lets_go_and_the_leader_goes_on
+    ... and 9 more
+M41  KILLED  pair members take the usual execution place
+    src/TopDown.Core/World/Combat.cs
+    Failed!  - Failed:     1, Passed:   346, Skipped:     0, Total:   347, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E1PairTests.Each_configuration_has_its_roles_and_places_and_nobody_sticks_to_the_other(configuration:
+M42  KILLED  the execute key never joins
+    src/TopDown.Core/World/Combat.cs
+    Failed!  - Failed:    36, Passed:   311, Skipped:     0, Total:   347, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E1CounterTests.Against_a_pair_one_is_countered_and_the_other_shoved_off_balance_for_a_second_and_a_half
+    - Action03E1CounterTests.In_a_hold_and_strike_the_holder_takes_the_counter
+    - Action03E1CounterTests.The_defender_is_back_in_control_before_any_attacker_can_act_and_without_invulnerability(join:
+    - Action03E1GetUpTests.Against_a_pair_the_net_advantage_is_six_presses
+    - Action03E1PairTests.A_direct_shot_on_the_victim_kills_it_in_a_pair_struggle_once
+    - Action03E1PairTests.A_holder_s_press_lands_no_blow_a_striker_s_does
+    - Action03E1PairTests.A_knocked_out_victim_is_finished_off_without_a_struggle_by_the_leader_s_usual_blows
+    - Action03E1PairTests.A_member_moved_away_from_its_place_leaves_the_pair
+    ... and 20 more
+M43  KILLED  the AI never joins
+    src/TopDown.Core/Ai/EnemyBrain.cs
+    Failed!  - Failed:     5, Passed:   342, Skipped:     0, Total:   347, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E1PackTests.Each_pair_scene_shows_its_configuration(id:
+    - Action03E1PackTests.In_the_AI_scene_a_pair_of_AI_attacks_the_rival
+    - Action03E1PairTests.The_real_AI_joins_by_itself_and_waits_when_it_cannot
+M44  KILLED  the AI only ever watches the player
+    src/TopDown.Core/Ai/EnemyBrain.cs
+    Failed!  - Failed:     1, Passed:   346, Skipped:     0, Total:   347, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E1PackTests.In_the_AI_scene_a_pair_of_AI_attacks_the_rival
+M45  KILLED  mapped animations are ignored
+    src/TopDown.Core/Presentation/ActorPose.cs
+    Failed!  - Failed:     2, Passed:   345, Skipped:     0, Total:   347, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E1PoseTests.A_character_on_its_knees_shows_the_pain_keys_first_while_it_lasts
+    - Action03E1PoseTests.The_mapped_keys_of_a_role_come_first_then_the_usual_ones
+M46  KILLED  a wrong collective bonus is accepted
+    src/TopDown.Content/ContentValidator.cs
+    Failed!  - Failed:     1, Passed:   346, Skipped:     0, Total:   347, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E1PackTests.A_wrong_E1_value_is_reported(groundJson:
+M47  KILLED  a negative pressesAfterEscape is accepted
+    src/TopDown.Content/ContentValidator.cs
+    Failed!  - Failed:     1, Passed:   346, Skipped:     0, Total:   347, Duration: 2 s - TopDown.Tests.dll (net10.0)
+    - Action03E1PackTests.A_wrong_E1_value_is_reported(groundJson:

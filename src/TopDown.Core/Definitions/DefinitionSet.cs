@@ -31,6 +31,10 @@ public sealed class DefinitionSet
     /// of that code runs then.
     /// </summary>
     public Fairness.FairnessSettings? Fairness { get; init; }
+    /// Experimental floor rules (ACTION-03): knocked out or conscious by cause, getting up by effort,
+    /// struggles. Null unless a loaded pack brings a <c>ground.json</c>: none of that code runs then.
+    /// </summary>
+    public Ground.GroundSettings? Ground { get; set; }
 
     public WeaponDefinition Weapon(string id) => Find(Weapons, id, "weapon");
     public ActorDefinition Actor(string id) => Find(Actors, id, "actor");

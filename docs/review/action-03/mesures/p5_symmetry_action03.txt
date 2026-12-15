@@ -1,0 +1,17 @@
+ACTION-03 - symmetry and update order (preset positions-egales, AI without irregularity nor reaction, no fatigue).
+Both sides press at the same rate, the player by key, the other one through the AI scheduler.
+
+   3/s each, player attacks: outcome undecided after 20 s, attacker presses 61, defender presses 61
+   3/s each, player defends: outcome undecided after 20 s, attacker presses 61, defender presses 61
+   5/s each, player attacks: outcome undecided after 20 s, attacker presses 101, defender presses 101
+   5/s each, player defends: outcome undecided after 20 s, attacker presses 101, defender presses 101
+   8/s each, player attacks: outcome undecided after 20 s, attacker presses 161, defender presses 161
+   8/s each, player defends: outcome undecided after 20 s, attacker presses 161, defender presses 161
+  10/s each, player attacks: outcome undecided after 20 s, attacker presses 201, defender presses 201
+  10/s each, player defends: outcome undecided after 20 s, attacker presses 201, defender presses 201
+
+Two AIs with the trial values, each position, 40 seeds (the attacker is the first or the second actor of the level):
+  lateral      attacker updated first : free   0%  finished   0%  let go 100%  undecided   0%  mean  9.67 s
+  lateral      attacker updated second: free   0%  finished   0%  let go 100%  undecided   0%  mean  9.67 s
+  mounted      attacker updated first : free   0%  finished 100%  let go   0%  undecided   0%  mean 12.71 s
+  mounted      attacker updated second: free   0%  finished 100%  let go   0%  undecided   0%  mean 12.80 s

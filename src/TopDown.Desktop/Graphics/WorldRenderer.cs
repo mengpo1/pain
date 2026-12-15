@@ -5,6 +5,7 @@ using TopDown.Core.Ai;
 using TopDown.Core.Presentation;
 using TopDown.Core.Definitions;
 using TopDown.Core.Geometry;
+using TopDown.Core.Ground;
 using TopDown.Core.World;
 using NVector2 = System.Numerics.Vector2;
 
@@ -46,6 +47,15 @@ public sealed class WorldRenderer
     }
 
     public ThemeColors Colors => _colors;
+
+    /// <summary>
+    /// ACTION-03/E3: how the charter of impacts moves a character's drawing (offset, twist, scale) at a time of the world's
+    /// clock. Drawing only: the character stays where the game puts it, for the game and for the aim. Null: none.
+    /// </summary>
+    public Func<Actor, float, TopDown.Core.Presentation.Impacts.ActorFx>? ImpactFx { get; set; }
+
+    private TopDown.Core.Presentation.Impacts.ActorFx FxOf(Actor actor, GameWorld world) =>
+        ImpactFx?.Invoke(actor, world.Time) ?? TopDown.Core.Presentation.Impacts.ActorFx.None;
 
     public void Draw(SpriteBatch batch, GameWorld world, Camera2D camera, EffectsLayer effects, GoreLayer gore, float alpha, float time,
         Func<Actor, bool> isVisible, Func<Actor, float> flash)
@@ -511,10 +521,14 @@ public sealed class WorldRenderer
     private void DrawFallen(SpriteBatch batch, GameWorld world, Actor actor, float alpha, GoreLayer gore)
     {
         Vector2 position = ToXna(NVector2.Lerp(actor.PreviousPosition, actor.Position, alpha));
+        TopDown.Core.Presentation.Impacts.ActorFx fx = FxOf(actor, world);
+        position += ToXna(fx.Offset);
         bool animated = AnimationFor(actor, ActorPose.Of(actor, world).Keys) is not null;
         float wobble = actor.State switch
         {
             ActorState.GettingUp when !animated => MathF.Sin(actor.StateTimer * 30f) * 0.1f,
+            // ACTION-03 floor rules: a conscious character stirs, a knocked-out one lies still.
+            ActorState.KnockedDown when actor.Ground is { ByEffort: true, Conscious: true } => MathF.Sin(world.Time * 9f + actor.Id) * 0.06f,
             ActorState.BeingExecuted when !animated => MathF.Sin(actor.StateElapsed * 45f) * 0.04f,
             _ => 0f,
         };
@@ -532,9 +546,9 @@ public sealed class WorldRenderer
             tug = 1.2f + 2.8f * Fade(SinceLastBlow(executioner), 0.18f) + MathF.Sin(actor.StateElapsed * 40f) * 0.4f;
         }
 
-        float rotation = actor.Facing + wobble;
+        float rotation = actor.Facing + wobble + fx.Turn;
         // An animated fall shows the impact itself; otherwise the body is slammed down for a few frames.
-        float scale = animated ? 1f : FallScale(actor);
+        float scale = (animated ? 1f : FallScale(actor)) * fx.Scale;
         ActorSprites sprites = actor.Definition.Sprites;
         BodyDamage? damage = gore.Damage(actor);
         bool inPieces = sprites.Torso is not null && sprites.Parts.Count > 0 && (damage?.Torn.Count > 0 || pulled >= 0);
@@ -729,13 +743,25 @@ public sealed class WorldRenderer
     /// <summary>Held weapon then body. Also used for the drop shadow (with a flat colour).</summary>
     private void DrawActorBody(SpriteBatch batch, GameWorld world, Actor actor, float alpha, float time, Vector2 offset, Color? flatColor)
     {
-        Vector2 position = ToXna(NVector2.Lerp(actor.PreviousPosition, actor.Position, alpha)) + offset;
-        float facing = actor.PreviousFacing + Geo.AngleDifference(actor.PreviousFacing, actor.Facing) * alpha;
+        TopDown.Core.Presentation.Impacts.ActorFx fx = FxOf(actor, world);
+        Vector2 position = ToXna(NVector2.Lerp(actor.PreviousPosition, actor.Position, alpha)) + offset + ToXna(fx.Offset);
+        float facing = actor.PreviousFacing + Geo.AngleDifference(actor.PreviousFacing, actor.Facing) * alpha + fx.Turn;
         Vector2 forward = new(MathF.Cos(facing), MathF.Sin(facing));
         Vector2 right = new(-forward.Y, forward.X);
         if (actor.State == ActorState.Executing)
         {
             DrawExecutioner(batch, world, actor, time, position, facing, flatColor);
+            return;
+        }
+
+        // ACTION-03/E1 placeholder: an attacker put on its knees by a counter-attack, unless a mapped animation shows it.
+        if (actor.State == ActorState.Stunned && actor.Ground is { Counter: CounterSettings.KneelName } kneel && kneel.UnderCounter(world.Time)
+            && !HasMappedAnimation(world, actor))
+        {
+            // ACTION-03/E2: the last moments (counters.kneel.recoverSeconds) show it getting back up.
+            float recover = world.Ground?.Settings.Counters.Kneel.RecoverSeconds ?? 0f;
+            float rising = recover > 0f ? Math.Clamp((world.Time - kneel.CounterAt - (kneel.CounterSeconds - recover)) / recover, 0f, 1f) : 0f;
+            DrawKneeling(batch, actor, world.Time - kneel.CounterAt, position, facing, flatColor, time, rising, hands: recover > 0f);
             return;
         }
 
@@ -795,6 +821,14 @@ public sealed class WorldRenderer
         ExecutionLook look = LookOf(actor, time);
         Pose pose = ActorPose.Of(actor, world);
 
+        // ACTION-03/E1 placeholder: a member of a pair that holds the body (astride or kneeling beside it) strains on
+        // each of its presses, unless a mapped animation shows it.
+        if (world.Ground?.DuoOf(actor) is { } duo && duo.Victim != actor && duo.RoleOf(actor) == DuoRole.Holder && !HasMappedAnimation(world, actor))
+        {
+            DrawHolder(batch, actor, world.Time, position, facing, flatColor, time);
+            return;
+        }
+
         // An execution drawn by the character's own animation (astride or standing) carries all the motion.
         if (AnimationFor(actor, pose.Keys.Take(1).ToList()) is { } own)
         {
@@ -832,6 +866,57 @@ public sealed class WorldRenderer
 
         SpriteFrame body = _assets.Sprite(look.Sprite, time);
         batch.Draw(body.Texture, bodyPosition, body.Source, flatColor ?? ActorTint(actor), facing, body.Origin, look.Scale, SpriteEffects.None, 0f);
+    }
+
+    /// <summary>The first pose key the floor rules map for this character has an animation in its set (ACTION-03/E1).</summary>
+    private bool HasMappedAnimation(GameWorld world, Actor actor) =>
+        world.Ground?.PoseKeys(actor) is { Count: > 0 } keys && AnimationFor(actor, [keys[0]]) is not null;
+
+    /// <summary>
+    /// Placeholder of a holder (ACTION-03/E1): the kneeling body, leaning into the victim on each press and shaking
+    /// with the effort. Replaced by an animation under the "duo.holder" keys of ground.json.
+    /// </summary>
+    private void DrawHolder(SpriteBatch batch, Actor actor, float worldTime, Vector2 position, float facing, Color? flatColor, float time)
+    {
+        ActorSprites sprites = actor.Definition.Sprites;
+        float since = actor.Ground is { } state ? worldTime - state.LastPressTime : float.MaxValue;
+        float push = Fade(since, 0.16f);
+        Vector2 forward = new(MathF.Cos(facing), MathF.Sin(facing));
+        Vector2 shake = new Vector2(MathF.Sin(time * 53f), MathF.Cos(time * 47f)) * (0.35f + 0.6f * push);
+        SpriteFrame body = _assets.Sprite(sprites.Mount ?? sprites.Body, time);
+        batch.Draw(body.Texture, position + forward * (2.5f * push - 0.5f) + shake, body.Source, flatColor ?? ActorTint(actor),
+            facing + MathF.Sin(time * 9f) * 0.04f, body.Origin, 1f + 0.04f * push, SpriteEffects.None, 0f);
+    }
+
+    /// <summary>
+    /// Placeholder of the pain pose (ACTION-03/E1): on its knees, bent forward, rocking, then straightening up as the
+    /// time runs out. Stylised, nothing graphic. Replaced by an animation under the "counter.kneel" keys of ground.json.
+    /// ACTION-03/E2 (<paramref name="hands"/>): both hands held at the crotch while it lasts, and a recovery phase
+    /// (<paramref name="rising"/> from 0 to 1) where it straightens up, stops rocking and lowers its hands.
+    /// </summary>
+    private void DrawKneeling(SpriteBatch batch, Actor actor, float since, Vector2 position, float facing, Color? flatColor, float time,
+        float rising = 0f, bool hands = false)
+    {
+        ActorSprites sprites = actor.Definition.Sprites;
+        float drop = Smooth(since / 0.18f) * (1f - Smooth(rising));
+        Vector2 forward = new(MathF.Cos(facing), MathF.Sin(facing));
+        Vector2 right = new(-forward.Y, forward.X);
+        float rock = MathF.Sin(time * 6f) * 0.07f * (1f - rising);
+        SpriteFrame body = _assets.Sprite(sprites.Mount ?? sprites.Body, time);
+        Color tint = flatColor ?? ActorTint(actor);
+        batch.Draw(body.Texture, position + forward * (2f * drop), body.Source, tint, facing + rock,
+            body.Origin, 1f - 0.1f * drop, SpriteEffects.None, 0f);
+        if (!hands) return;
+        // Two fists pressed together low in front of the body (the crotch, seen from above), spreading back to the sides as it rises.
+        float spread = 1.6f + 3.4f * Smooth(rising);
+        float reach = (3.5f - 1.5f * Smooth(rising)) + 2f * drop;
+        Color fist = flatColor ?? Color.Lerp(tint, Color.Black, 0.35f);
+        Vector2 squeeze = forward * (MathF.Sin(time * 11f) * 0.35f * (1f - rising));
+        foreach (int side in new[] { -1, 1 })
+        {
+            Vector2 at = position + forward * reach + right * (side * spread) + squeeze;
+            batch.Draw(_assets.Pixel, at, null, fist, facing, new Vector2(0.5f), new Vector2(2.6f, 2.2f), SpriteEffects.None, 0f);
+        }
     }
 
     /// <summary>Sprite and offsets of an executioner's body, from the timing of its blows.</summary>

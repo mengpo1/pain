@@ -1,0 +1,34 @@
+ACTION-03 E0 - base rules (shipped ACTION content, no floor rules): seconds on the floor, then getting up, per cause.
+The victim does nothing: every get-up is automatic.
+
+player  punch (unarmed, 2.2 s)   knocked down 2.200 s, getting up 0.108 s, standing after 2.308 s
+player  thrown bat (2.5 s)       knocked down 2.500 s, getting up 0.108 s, standing after 2.608 s
+player  thrown pistol (2 s)      knocked down 2.008 s, getting up 0.108 s, standing after 2.117 s
+player  wooden door (2.6 s)      knocked down 2.600 s, getting up 0.108 s, standing after 2.708 s
+player  metal door (3 s)         knocked down 3.000 s, getting up 0.108 s, standing after 3.108 s
+thug    punch (unarmed, 2.2 s)   knocked down 2.200 s, getting up 0.108 s, standing after 2.308 s
+thug    thrown bat (2.5 s)       knocked down 2.500 s, getting up 0.108 s, standing after 2.608 s
+thug    thrown pistol (2 s)      knocked down 2.008 s, getting up 0.108 s, standing after 2.117 s
+thug    wooden door (2.6 s)      knocked down 2.600 s, getting up 0.108 s, standing after 2.708 s
+thug    metal door (3 s)         knocked down 3.000 s, getting up 0.108 s, standing after 3.108 s
+guard   punch (unarmed, 2.2 s)   knocked down 2.200 s, getting up 0.108 s, standing after 2.308 s
+guard   thrown bat (2.5 s)       knocked down 2.500 s, getting up 0.108 s, standing after 2.608 s
+guard   thrown pistol (2 s)      knocked down 2.008 s, getting up 0.108 s, standing after 2.117 s
+guard   wooden door (2.6 s)      knocked down 2.600 s, getting up 0.108 s, standing after 2.708 s
+guard   metal door (3 s)         knocked down 3.000 s, getting up 0.108 s, standing after 3.108 s
+brute   punch (unarmed, 2.2 s)   never knocked down (immune): dazed, acting again after 0.350 s
+brute   thrown bat (2.5 s)       never knocked down (immune): dazed, acting again after 0.350 s
+brute   thrown pistol (2 s)      never knocked down (immune): dazed, acting again after 0.350 s
+brute   wooden door (2.6 s)      never knocked down (immune): dazed, acting again after 0.350 s
+brute   metal door (3 s)         never knocked down (immune): dazed, acting again after 0.350 s
+dog     punch (unarmed, 2.2 s)   knocked down 2.200 s, getting up 0.408 s, standing after 2.608 s
+dog     thrown bat (2.5 s)       knocked down 2.500 s, getting up 0.408 s, standing after 2.908 s
+dog     thrown pistol (2 s)      knocked down 2.008 s, getting up 0.408 s, standing after 2.417 s
+dog     wooden door (2.6 s)      knocked down 2.600 s, getting up 0.408 s, standing after 3.008 s
+dog     metal door (3 s)         knocked down 3.000 s, getting up 0.408 s, standing after 3.408 s
+
+Timer overwritten by a second fall (thug, first fall: wooden door 2.6 s; second fall at t = 1 s):
+  second fall thrown pistol 2 s                    knocked down until t = 3.008 s (alone: 2.600 s), standing at t = 3.117 s
+  second fall punch 2.2 s                          knocked down until t = 3.200 s (alone: 2.600 s), standing at t = 3.308 s
+  second fall metal door 3 s                       knocked down until t = 4.000 s (alone: 2.600 s), standing at t = 4.108 s
+  second fall short 0.5 s (minimum 1.2 s applies)  knocked down until t = 2.208 s (alone: 2.600 s), standing at t = 2.317 s

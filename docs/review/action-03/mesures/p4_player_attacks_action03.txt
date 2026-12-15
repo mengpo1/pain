@@ -1,0 +1,69 @@
+ACTION-03 - the player finishing off a conscious AI (prototype pack, 40 seeds per line, 30 s limit).
+The AI defends at its own rate (thug: 3/s +-15 %, reaction 0.3 s); the player presses at the given rate, evenly spaced.
+finished = final blow by the player; free = the AI pushed the player back; undecided = still struggling at 30 s.
+
+lateral - bare hands (stomp)
+  player  0/s  free 100%  finished   0%  let go   0%  undecided   0%  seconds mean  1.31 min  1.21 max  1.41  player endurance at the end 100%
+  player  2/s  free 100%  finished   0%  let go   0%  undecided   0%  seconds mean  4.18 min  3.49 max  4.48  player endurance at the end  75%
+  player  3/s  free  10%  finished   0%  let go   0%  undecided  90%  seconds mean 29.90 min 28.82 max 30.01  player endurance at the end   0%
+  player  4/s  free   0%  finished 100%  let go   0%  undecided   0%  seconds mean 14.25 min  5.51 max 15.76  player endurance at the end   2%
+  player  5/s  free   0%  finished 100%  let go   0%  undecided   0%  seconds mean  2.13 min  2.01 max  2.41  player endurance at the end  65%
+  player  6/s  free   0%  finished 100%  let go   0%  undecided   0%  seconds mean  1.15 min  1.01 max  1.17  player endurance at the end  76%
+  player  7/s  free   0%  finished 100%  let go   0%  undecided   0%  seconds mean  0.87 min  0.87 max  0.87  player endurance at the end  79%
+  player  8/s  free   0%  finished 100%  let go   0%  undecided   0%  seconds mean  0.70 min  0.63 max  0.76  player endurance at the end  81%
+  player 10/s  free   0%  finished 100%  let go   0%  undecided   0%  seconds mean  0.51 min  0.51 max  0.51  player endurance at the end  82%
+  player 12/s  free   0%  finished 100%  let go   0%  undecided   0%  seconds mean  0.51 min  0.51 max  0.51  player endurance at the end  82%
+  player 15/s  free   0%  finished 100%  let go   0%  undecided   0%  seconds mean  0.51 min  0.51 max  0.51  player endurance at the end  82%
+
+mounted - bare hands (head bash)
+  player  0/s  free 100%  finished   0%  let go   0%  undecided   0%  seconds mean  2.67 min  2.52 max  2.79  player endurance at the end 100%
+  player  2/s  free   0%  finished   0%  let go   0%  undecided 100%  seconds mean 30.01 min 30.01 max 30.01  player endurance at the end   0%
+  player  3/s  free   0%  finished 100%  let go   0%  undecided   0%  seconds mean  9.63 min  8.67 max 11.67  player endurance at the end  13%
+  player  4/s  free   0%  finished 100%  let go   0%  undecided   0%  seconds mean  2.16 min  1.76 max  2.51  player endurance at the end  71%
+  player  5/s  free   0%  finished 100%  let go   0%  undecided   0%  seconds mean  1.19 min  1.01 max  1.41  player endurance at the end  79%
+  player  6/s  free   0%  finished 100%  let go   0%  undecided   0%  seconds mean  0.84 min  0.84 max  0.84  player endurance at the end  82%
+  player  7/s  free   0%  finished 100%  let go   0%  undecided   0%  seconds mean  0.72 min  0.72 max  0.72  player endurance at the end  82%
+  player  8/s  free   0%  finished 100%  let go   0%  undecided   0%  seconds mean  0.63 min  0.63 max  0.63  player endurance at the end  82%
+  player 10/s  free   0%  finished 100%  let go   0%  undecided   0%  seconds mean  0.51 min  0.51 max  0.51  player endurance at the end  82%
+  player 12/s  free   0%  finished 100%  let go   0%  undecided   0%  seconds mean  0.51 min  0.51 max  0.51  player endurance at the end  82%
+  player 15/s  free   0%  finished 100%  let go   0%  undecided   0%  seconds mean  0.51 min  0.51 max  0.51  player endurance at the end  82%
+
+lateral - test baton
+  player  0/s  free 100%  finished   0%  let go   0%  undecided   0%  seconds mean  1.31 min  1.21 max  1.41  player endurance at the end 100%
+  player  2/s  free   0%  finished 100%  let go   0%  undecided   0%  seconds mean  2.31 min  2.01 max  2.51  player endurance at the end  83%
+  player  3/s  free   0%  finished 100%  let go   0%  undecided   0%  seconds mean  0.98 min  0.67 max  1.01  player endurance at the end  88%
+  player  4/s  free   0%  finished 100%  let go   0%  undecided   0%  seconds mean  0.51 min  0.51 max  0.51  player endurance at the end  91%
+  player  5/s  free   0%  finished 100%  let go   0%  undecided   0%  seconds mean  0.41 min  0.41 max  0.41  player endurance at the end  91%
+  player  6/s  free   0%  finished 100%  let go   0%  undecided   0%  seconds mean  0.34 min  0.34 max  0.34  player endurance at the end  91%
+  player  7/s  free   0%  finished 100%  let go   0%  undecided   0%  seconds mean  0.30 min  0.30 max  0.30  player endurance at the end  91%
+  player  8/s  free   0%  finished 100%  let go   0%  undecided   0%  seconds mean  0.26 min  0.26 max  0.26  player endurance at the end  91%
+  player 10/s  free   0%  finished 100%  let go   0%  undecided   0%  seconds mean  0.21 min  0.21 max  0.21  player endurance at the end  91%
+  player 12/s  free   0%  finished 100%  let go   0%  undecided   0%  seconds mean  0.21 min  0.21 max  0.21  player endurance at the end  91%
+  player 15/s  free   0%  finished 100%  let go   0%  undecided   0%  seconds mean  0.21 min  0.21 max  0.21  player endurance at the end  91%
+
+lateral - pipe
+  player  0/s  free 100%  finished   0%  let go   0%  undecided   0%  seconds mean  1.31 min  1.21 max  1.41  player endurance at the end 100%
+  player  2/s  free   0%  finished 100%  let go   0%  undecided   0%  seconds mean  2.31 min  2.01 max  2.51  player endurance at the end  83%
+  player  3/s  free   0%  finished 100%  let go   0%  undecided   0%  seconds mean  0.98 min  0.67 max  1.01  player endurance at the end  88%
+  player  4/s  free   0%  finished 100%  let go   0%  undecided   0%  seconds mean  0.51 min  0.51 max  0.51  player endurance at the end  91%
+  player  5/s  free   0%  finished 100%  let go   0%  undecided   0%  seconds mean  0.41 min  0.41 max  0.41  player endurance at the end  91%
+  player  6/s  free   0%  finished 100%  let go   0%  undecided   0%  seconds mean  0.34 min  0.34 max  0.34  player endurance at the end  91%
+  player  7/s  free   0%  finished 100%  let go   0%  undecided   0%  seconds mean  0.30 min  0.30 max  0.30  player endurance at the end  91%
+  player  8/s  free   0%  finished 100%  let go   0%  undecided   0%  seconds mean  0.26 min  0.26 max  0.26  player endurance at the end  91%
+  player 10/s  free   0%  finished 100%  let go   0%  undecided   0%  seconds mean  0.21 min  0.21 max  0.21  player endurance at the end  91%
+  player 12/s  free   0%  finished 100%  let go   0%  undecided   0%  seconds mean  0.21 min  0.21 max  0.21  player endurance at the end  91%
+  player 15/s  free   0%  finished 100%  let go   0%  undecided   0%  seconds mean  0.21 min  0.21 max  0.21  player endurance at the end  91%
+
+mounted - knife
+  player  0/s  free 100%  finished   0%  let go   0%  undecided   0%  seconds mean  2.67 min  2.52 max  2.79  player endurance at the end 100%
+  player  2/s  free   0%  finished 100%  let go   0%  undecided   0%  seconds mean  0.51 min  0.51 max  0.51  player endurance at the end  94%
+  player  3/s  free   0%  finished 100%  let go   0%  undecided   0%  seconds mean  0.34 min  0.34 max  0.34  player endurance at the end  94%
+  player  4/s  free   0%  finished 100%  let go   0%  undecided   0%  seconds mean  0.26 min  0.26 max  0.26  player endurance at the end  94%
+  player  5/s  free   0%  finished 100%  let go   0%  undecided   0%  seconds mean  0.21 min  0.21 max  0.21  player endurance at the end  94%
+  player  6/s  free   0%  finished 100%  let go   0%  undecided   0%  seconds mean  0.18 min  0.18 max  0.18  player endurance at the end  94%
+  player  7/s  free   0%  finished 100%  let go   0%  undecided   0%  seconds mean  0.16 min  0.16 max  0.16  player endurance at the end  94%
+  player  8/s  free   0%  finished 100%  let go   0%  undecided   0%  seconds mean  0.13 min  0.13 max  0.13  player endurance at the end  94%
+  player 10/s  free   0%  finished 100%  let go   0%  undecided   0%  seconds mean  0.11 min  0.11 max  0.11  player endurance at the end  94%
+  player 12/s  free   0%  finished 100%  let go   0%  undecided   0%  seconds mean  0.11 min  0.11 max  0.11  player endurance at the end  94%
+  player 15/s  free   0%  finished 100%  let go   0%  undecided   0%  seconds mean  0.11 min  0.11 max  0.11  player endurance at the end  94%
+

@@ -1,0 +1,15 @@
+{
+  // ACTION-03/E2 feedback sounds of the low blow. Original placeholders synthesised by tools/make_sounds.py (CC0, see
+  // assets/LICENSE.md): replacing a file under the same id changes the sound without touching any code, and
+  // ground.json's "feedback" maps the logical cue to these ids.
+  "sounds": {
+    "sound.a03e2.lowblow_1": "assets/audio/a03e2_lowblow_1.wav",
+    "sound.a03e2.lowblow_2": "assets/audio/a03e2_lowblow_2.wav",
+    "sound.a03e2.lowblow_3": "assets/audio/a03e2_lowblow_3.wav",
+    "sound.a03e2.pain_1": "assets/audio/a03e2_pain_1.wav",
+    "sound.a03e2.pain_2": "assets/audio/a03e2_pain_2.wav",
+    "sound.a03e2.pain_3": "assets/audio/a03e2_pain_3.wav",
+    "sound.a03e2.recover_1": "assets/audio/a03e2_recover_1.wav",
+    "sound.a03e2.recover_2": "assets/audio/a03e2_recover_2.wav"
+  }
+}

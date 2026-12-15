@@ -135,6 +135,16 @@ public sealed class Actor
     public bool ExecutionFinished { get; private set; }
     private float _recoveryLeft;
 
+    /// <summary>
+    /// ACTION-03/E1: the other attacker of a two-person execution (both ways), if any. The one the victim names
+    /// as its <see cref="Executioner"/> leads; the other one assists. Only the floor rules of a pack set it.
+    /// </summary>
+    public Actor? ExecutionPartner { get; private set; }
+
+    /// <summary>Assists the execution of <see cref="ExecutionPartner"/> (does not hold the reservation).</summary>
+    public bool IsAssistingExecution => State == ActorState.Executing && ExecutionTarget is { } target && target.Executioner != this
+        && ExecutionPartner is { } partner && target.Executioner == partner;
+
     // --- Execution, victim side ---
     /// <summary>Who is executing this character (the reservation), if anyone.</summary>
     public Actor? Executioner { get; private set; }
@@ -166,6 +176,12 @@ public sealed class Actor
     public float LeapPhaseElapsed => StateElapsed - _leapPhaseStart;
 
     public EnemyBrain? Brain { get; internal set; }
+
+    /// <summary>
+    /// Floor state under the experimental ACTION-03 rules (<see cref="Ground.GroundSystem"/>); null as
+    /// long as those rules never applied to this character.
+    /// </summary>
+    public Ground.GroundState? Ground { get; internal set; }
 
     /// <summary>Distance travelled, used to animate legs.</summary>
     public float DistanceWalked { get; internal set; }
@@ -322,6 +338,35 @@ public sealed class Actor
         return true;
     }
 
+    /// <summary>
+    /// ACTION-03/E1: joins the execution <paramref name="leader"/> is carrying out, as its second (the victim stays
+    /// reserved by the leader). Returns false if either is not in a state to do it.
+    /// </summary>
+    internal bool JoinExecution(Actor leader, WeaponDefinition weapon, ExecutionAnimation animation, int strikes, int side)
+    {
+        if (!IsFreeToAct || leader == this || leader.State != ActorState.Executing || leader.ExecutionFinished) return false;
+        if (leader.ExecutionPartner is not null || ExecutionPartner is not null) return false;
+        if (leader.ExecutionTarget is not { } victim || victim.Executioner != leader || victim == this) return false;
+        CurrentAttack = null;
+        AttackResolved = true;
+        SetState(ActorState.Executing);
+        ExecutionTarget = victim;
+        ExecutionWeapon = weapon;
+        ExecutionAnimation = animation;
+        ExecutionStrikesNeeded = Math.Max(1, strikes);
+        ExecutionSide = side < 0 ? -1 : 1;
+        ExecutionElapsed = 0f;
+        ExecutionStrikesDone = 0;
+        NextStrikeAt = 0f;
+        LastStrikeAt = 0f;
+        StrikeRequested = false;
+        ExecutionFinished = false;
+        MoveIntent = Vector2.Zero;
+        ExecutionPartner = leader;
+        leader.ExecutionPartner = this;
+        return true;
+    }
+
     /// <summary>The final blow landed: stay committed for a short recovery, then act again.</summary>
     internal void FinishExecution(float recovery)
     {
@@ -372,7 +417,18 @@ public sealed class Actor
 
     private void ReleaseTarget()
     {
-        if (ExecutionTarget is { } target && target.Executioner == this) target.ReleaseFromExecution();
+        Actor? partner = ExecutionPartner;
+        ExecutionPartner = null;
+        if (partner is not null && partner.ExecutionPartner == this) partner.ExecutionPartner = null;
+        if (ExecutionTarget is { } target && target.Executioner == this)
+        {
+            // ACTION-03/E1: the second of a pair still on the body takes the victim over; nobody else frees it.
+            if (partner is { State: ActorState.Executing, ExecutionFinished: false } && partner.ExecutionTarget == target && target.State == ActorState.BeingExecuted)
+                target.Executioner = partner;
+            else
+                target.ReleaseFromExecution();
+        }
+
         ExecutionTarget = null;
     }
 
@@ -409,6 +465,13 @@ public sealed class Actor
                 StateTimer -= dt;
                 if (StateTimer <= 0f)
                 {
+                    if (Ground is { ByEffort: true })
+                    {
+                        // ACTION-03 rules: nobody gets up by itself, see Rise.
+                        StateTimer = 0f;
+                        break;
+                    }
+
                     SetState(ActorState.GettingUp);
                     StateTimer = Definition.GetUpDuration;
                 }
@@ -426,6 +489,26 @@ public sealed class Actor
                 }
                 break;
         }
+    }
+
+    /// <summary>Leaves the floor now: the effort to get up is complete (ACTION-03 rules).</summary>
+    internal void Rise()
+    {
+        if (State != ActorState.KnockedDown) return;
+        SetState(ActorState.GettingUp);
+        StateTimer = Definition.GetUpDuration;
+    }
+
+    /// <summary>
+    /// ACTION-03/E2: a defender that rolls its attacker over comes up astride it in the same movement: from the
+    /// floor straight to acting, without the usual getting-up time. Only from <see cref="ActorState.KnockedDown"/>.
+    /// </summary>
+    internal bool RollOver()
+    {
+        if (State != ActorState.KnockedDown || !IsAlive) return false;
+        SetState(ActorState.Active);
+        StateTimer = 0f;
+        return true;
     }
 
     /// <summary>Shortest time on the floor after an interrupted execution.</summary>

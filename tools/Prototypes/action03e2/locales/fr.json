@@ -1,0 +1,24 @@
+{
+  "level": {
+    "a03e2_duo": { "name": "ACTION-03/E2 : à deux, latéraux ou maintien et frappeur (K pour tomber, V)" },
+    "a03e2_coup_bas": { "name": "ACTION-03/E2 : coup bas, son et pose à genoux (K, puis presser vite)" },
+    "a03e2_retournement": { "name": "ACTION-03/E2 : retournement à califourchon, joueur (K, puis presser vite)" },
+    "a03e2_retournement_ia": { "name": "ACTION-03/E2 : retournement à califourchon, IA contre IA (J)" },
+    "a03e2_coin": { "name": "ACTION-03/E2 : retournement dans un coin (repli si pas de place)" },
+    "a03e2_armes": { "name": "ACTION-03/E2 : couteau à califourchon, batte sur le côté" },
+    "a03e2_tiers": { "name": "ACTION-03/E2 : un tiers à proximité (pas de retournement)" }
+  },
+  "actor": { "a03e2_rival": { "name": "Rival rapide (essai)" } },
+  "ground": {
+    "banner": { "reversal": "retournement" },
+    "reversal": {
+      "off": "non",
+      "contextual": "contextuel",
+      "explicit": "sur demande",
+      "ask": "retourner",
+      "yes": "OUI",
+      "no": "non"
+    },
+    "counter": { "reversal": "retourné" }
+  }
+}
