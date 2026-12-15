@@ -1,0 +1,107 @@
+{
+  // ACTION-02 prototype. Every value is a trial value: edit, then F9 in the game to reload.
+  // Keys while playing: 1 2 3 4 = variants A B C D, 5 = next preset, 6 = next pixel zoom, 0 = label, F8 = framing layer.
+  // D (E1, mengpo1/pain#30) is the default: combat as in A, the view widens only for the armed threats in sight.
+  "variant": "D",
+
+  // Variant D: the view at rest is that of A; it widens to show every living hostile holding a firearm with
+  // rounds left that the player sees directly (walls, closed doors and opaque props hide, glass does not),
+  // within the distance it could shoot from, and narrows again without them.
+  "threats": {
+    // Widest visible height, in units (the view at rest is about 360 to 400 high).
+    "maxViewHeight": 800,
+    // Room kept around a threat's centre, in units: its body and the lag of the camera behind the player.
+    "margin": 32,
+    "widenTime": 0.25,
+    "narrowTime": 0.5,
+    // A threat lost from sight holds the view it had then for this long; it never widens it.
+    "holdTime": 0.8,
+    // The view narrows only once the threats ask for this much less (units of half height).
+    "hysteresis": 24,
+    // "engagement" (its weapon's range within its eyesight: where it could shoot from), "weapon" or "unlimited".
+    "reach": "engagement",
+    // A body half hidden by a corner counts as seen.
+    "bodySides": true,
+    // The lean toward the cursor stays within what keeps the threats in view (Shift stays free).
+    "keepThreatsInView": true
+  },
+
+  "framing": {
+    // Visible world heights, in units: the nominal one, an intermediate one and the widest (zoom 0.65).
+    "levels": [400, 500, 615],
+    // Outside the zones written below: "room" (by the size of the room), "sight" (by how far the walls let
+    // one see from each tile) or "none" (the first level everywhere).
+    "genericRule": "room",
+    "doorsBoundRooms": true,
+    "roomFactor": 1,
+    "genericRange": 440,
+    "genericRays": 48,
+    "genericMargin": 24,
+    "anticipation": 64,
+    "transitionTime": 0.35,
+    "returnTime": 0.7,
+    "holdTime": 1.5,
+    "referenceAspect": 1.3333,
+    "pixelZoom": "sharp"
+  },
+
+  "engagement": {
+    "envelope": true,
+    "margin": 48,
+    "prepareTime": 0.6,
+    "steadyTime": 0.12,
+    "closeRange": 0,
+    "closePrepareTime": 0.6,
+    "aimGrace": 0.25,
+    // Seconds an enemy may answer from outside the envelope: after being hit, and after its target fired a firearm.
+    "returnFireTime": 0,
+    "answerShotsTime": 0
+  },
+
+  "cues": {
+    "aimSound": "sound.aim_ready",
+    "aimSoundVolume": 0.9,
+    "steadySound": "sound.aim_steady",
+    "steadySoundVolume": 0.8,
+    "aimLineLength": 56,
+    "glint": true,
+    "color": "#ffe9a8"
+  },
+
+  // Explicit zones, in tiles, per level: they replace the generic rule where a room deserves another height.
+  "zones": {
+    // The bar is 12 x 9 tiles: it holds in the nominal view, but from its west door the gunman at the far
+    // end stands outside a 4:3 screen.
+    "demo": [
+      { "id": "bar", "x": 27, "y": 1, "width": 12, "height": 9, "viewHeight": 500 }
+    ],
+    // The two middle rooms have windows on the hall: what stands behind the glass can shoot through it.
+    "warehouse": [
+      { "id": "rooms_with_windows", "x": 21, "y": 20, "width": 17, "height": 11, "viewHeight": 500 }
+    ],
+    // The meeting rooms are separated by glass only.
+    "offices": [
+      { "id": "meeting_rooms", "x": 10, "y": 14, "width": 24, "height": 7, "viewHeight": 500 }
+    ]
+  },
+
+  // Named sets of changes, tried on top of the settings above (key 5, or --preset <name>). Those of D start with "d-".
+  "presets": {
+    "court-400-80": { "engagement": { "prepareTime": 0.4, "steadyTime": 0.08 } },
+    "long-800-160": { "engagement": { "prepareTime": 0.8, "steadyTime": 0.16 } },
+    "proche-rapide": { "engagement": { "closeRange": 140, "closePrepareTime": 0.32 } },
+    "riposte-3s": { "engagement": { "returnFireTime": 3 } },
+    "riposte-au-tir": { "engagement": { "answerShotsTime": 2 } },
+    "sans-enveloppe": { "engagement": { "envelope": false } },
+    "sans-preparation": { "engagement": { "prepareTime": 0, "steadyTime": 0 } },
+    "regle-vue": { "framing": { "genericRule": "sight" } },
+    "sans-regle": { "framing": { "genericRule": "none" } },
+    "deux-paliers": { "framing": { "levels": [400, 615] } },
+    "zoom-entier": { "framing": { "pixelZoom": "integer" } },
+    "d-max-650": { "threats": { "maxViewHeight": 650 } },
+    "d-max-950": { "threats": { "maxViewHeight": 950 } },
+    "d-portee-arme": { "threats": { "reach": "weapon" } },
+    "d-sans-maintien": { "threats": { "holdTime": 0 } },
+    "d-centre-libre": { "threats": { "keepThreatsInView": false } }
+  }
+}

@@ -17,6 +17,12 @@ internal static class ContentValidator
 
         ValidateGame(content, d);
         ValidateAnimations(content.Assets, d);
+        if (content.Fairness is { } fairness)
+        {
+            ValidateFairness(content, fairness.Settings, ContentLoader.FairnessFile, d);
+            foreach ((string name, var preset) in fairness.Presets)
+                ValidateFairness(content, preset, $"{ContentLoader.FairnessFile} (preset {name})", d);
+        }
 
         foreach (WeaponDefinition weapon in defs.Weapons.Values)
         {
@@ -111,6 +117,38 @@ internal static class ContentValidator
         }
 
         ValidateLocales(content, d);
+    }
+
+    private static void ValidateFairness(ContentDatabase content, TopDown.Core.Fairness.FairnessSettings fairness, string source, DiagnosticList d)
+    {
+        if (fairness.Framing.Levels.Count == 0 || fairness.Framing.Levels.Any(level => level <= 0f))
+            d.Error(source, "'framing.levels' needs at least one height, all > 0.");
+        if (fairness.Framing.ReferenceAspect <= 0f) d.Error(source, "'framing.referenceAspect' must be > 0.");
+        var threats = fairness.Threats;
+        if (threats.MaxViewHeight <= 0f) d.Error(source, "'threats.maxViewHeight' must be > 0.");
+        if (threats.Margin < 0f || threats.Hysteresis < 0f || threats.HoldTime < 0f || threats.WidenTime < 0f || threats.NarrowTime < 0f)
+            d.Error(source, "'threats' margin, hysteresis and times must be >= 0.");
+        if (fairness.Engagement.SteadyTime > fairness.Engagement.PrepareTime)
+            d.Warning(source, "'engagement.steadyTime' is longer than 'prepareTime': the aim never follows the target.");
+        foreach ((string level, var zones) in fairness.Zones)
+        {
+            if (!content.Levels.TryGetValue(level, out LevelDefinition? definition))
+            {
+                d.Warning(source, $"'zones' names unknown level '{level}'.");
+                continue;
+            }
+
+            int width = definition.Map.Count == 0 ? 0 : definition.Map.Max(row => row.Length);
+            foreach (var zone in zones)
+            {
+                if (zone.ViewHeight <= 0f || zone.Width <= 0f || zone.Height <= 0f)
+                    d.Error(source, $"Zone '{zone.Id}' of '{level}' needs a size and a 'viewHeight' > 0.");
+                if (zone.X < 0f || zone.Y < 0f || zone.X + zone.Width > width || zone.Y + zone.Height > definition.Map.Count)
+                    d.Warning(source, $"Zone '{zone.Id}' of '{level}' reaches outside the map.");
+            }
+        }
+
+        Sound(content.Assets, d, source, fairness.Cues.AimSound, fairness.Cues.SteadySound);
     }
 
     private static void ValidateGame(ContentDatabase content, DiagnosticList d)

@@ -76,6 +76,15 @@ public sealed record NoiseMade(Vector2 Position, float Radius) : GameEvent;
 
 public sealed record EnemyAlerted(Actor Enemy) : GameEvent;
 
+/// <summary>
+/// An enemy starts to aim at its target (engagement rules of <see cref="Fairness.FairnessRuntime"/>): its
+/// first shot comes after <paramref name="Duration"/> seconds of unbroken aim.
+/// </summary>
+public sealed record AimStarted(Actor Enemy, Actor Target, float Duration) : GameEvent;
+
+/// <summary>The aim of an enemy stops following its target: the shot is about to leave.</summary>
+public sealed record AimSteadied(Actor Enemy, Actor Target) : GameEvent;
+
 public sealed record ExecutionStarted(Actor Executioner, Actor Victim, ExecutionAnimation Animation) : GameEvent;
 
 /// <summary>One blow (or the shot) of an execution. <paramref name="Final"/> is the killing blow.</summary>

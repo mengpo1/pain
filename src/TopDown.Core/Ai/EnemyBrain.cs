@@ -78,6 +78,15 @@ public sealed class EnemyBrain
     private int _detourSide = 1;
     private float _blockedShotTime;
 
+    // Aim preparation (engagement rules of the fairness experiment; all stay at rest without them).
+    private float _aimTime;
+    private float _aimBroken;
+    private bool _aimLocked;
+    private float _lockedAngle;
+    private bool _engaged;
+    private bool _aimUpdated;
+    private float _returnFire;
+
     internal EnemyBrain(Actor self, GameWorld world, AiBehavior behavior, List<Vector2> patrol)
     {
         _self = self;
@@ -101,6 +110,15 @@ public sealed class EnemyBrain
     public float TimeSinceTargetSeen { get; private set; } = float.PositiveInfinity;
     public IReadOnlyList<Vector2> Path => _path;
     public int PathIndex => _pathIndex;
+
+    /// <summary>True while the enemy prepares its first shot (engagement rules only).</summary>
+    public bool IsAiming => _aimTime > 0f && !_engaged;
+
+    /// <summary>True once the aim no longer follows the target, until the shot.</summary>
+    public bool IsAimSteady => _aimLocked;
+
+    /// <summary>How far the preparation has come, from 0 to 1.</summary>
+    public float AimProgress { get; private set; }
 
     public float VisionRange => _ai.VisionRange * _world.Modifier.EnemyVision;
     public float VisionAngle => Geo.DegToRad(_ai.VisionAngleDegrees);
@@ -151,10 +169,20 @@ public sealed class EnemyBrain
         Target = attacker;
         LastKnownTargetPosition = attacker.Position;
         TimeSinceTargetSeen = 0f;
+        if (_world.Fairness is { EngagementActive: true } fairness) _returnFire = fairness.Settings.Engagement.ReturnFireTime;
         if (State != AiState.Chase) BecomeAlerted(attacker, shareAlert: true);
     }
 
     internal void Update(float dt)
+    {
+        _aimUpdated = false;
+        Think(dt);
+        if (_aimUpdated || (_aimTime <= 0f && !_engaged && !_aimLocked)) return;
+        // Not aiming this step (target lost, on the floor, another state…): the aim lapses after its grace.
+        BreakAim(dt, _world.Fairness?.Settings.Engagement.AimGrace ?? 0f);
+    }
+
+    private void Think(float dt)
     {
         if (!_self.IsAlive)
         {
@@ -473,6 +501,12 @@ public sealed class EnemyBrain
             bool clear = LineOfFireClear(Target);
             _blockedShotTime = clear ? 0f : _blockedShotTime + dt;
             float preferred = weapon.Range * _ai.PreferredRangeFactor;
+            if (_world.Fairness is { EngagementActive: true } fairness)
+            {
+                EngageFairly(fairness, dt, weapon, distance, targetAngle, clear, preferred);
+                return;
+            }
+
             if (distance > preferred || _blockedShotTime > BlockedShotPatience)
                 MoveTo(Target.Position, _self.Definition.RunSpeed, dt, faceMovement: false);
             else Stop();
@@ -497,6 +531,74 @@ public sealed class EnemyBrain
         TurnTowards(targetAngle, dt, 1f);
         bool facing = MathF.Abs(Geo.AngleDifference(_self.Facing, targetAngle)) < MeleeFacingTolerance;
         if (_reactionTimer <= _ai.ReactionTime * 0.5f && facing && distance <= reach) _world.Combat.TryAttack(_self);
+    }
+
+    /// <summary>
+    /// Shooting under the engagement rules. Outside the view guaranteed around the target the enemy comes
+    /// closer instead of shooting. Inside, its first shot needs an unbroken aim of the preparation time,
+    /// announced by <see cref="AimStarted"/>, the last moments of which no longer follow the target; the shots
+    /// after it come at the pace of the weapon, as without these rules, until the aim is broken for longer
+    /// than its grace. Bullets themselves are untouched.
+    /// </summary>
+    private void EngageFairly(Fairness.FairnessRuntime fairness, float dt, WeaponDefinition weapon, float distance, float targetAngle, bool clear, float preferred)
+    {
+        Actor target = Target!;
+        Fairness.EngagementSettings rules = fairness.Settings.Engagement;
+        _aimUpdated = true;
+        _returnFire = MathF.Max(0f, _returnFire - dt);
+        bool answering = rules.AnswerShotsTime > 0f && target.Weapon is { Definition.IsFirearm: true }
+            && _world.Time - target.LastAttackTime <= rules.AnswerShotsTime;
+        bool inside = _returnFire > 0f || answering || fairness.MayEngage(_self.Position, target.Position);
+        if (distance > preferred || _blockedShotTime > BlockedShotPatience || !inside)
+            MoveTo(target.Position, _self.Definition.RunSpeed, dt, faceMovement: false);
+        else Stop();
+
+        if (_aimLocked) _self.Facing = _lockedAngle;
+        else TurnTowards(targetAngle, dt, 1f);
+        bool aimed = _aimLocked || MathF.Abs(Geo.AngleDifference(_self.Facing, targetAngle)) < FirearmFacingTolerance;
+        if (!(aimed && inside && clear && distance <= weapon.Range))
+        {
+            BreakAim(dt, rules.AimGrace);
+            return;
+        }
+
+        _aimBroken = 0f;
+        if (_engaged)
+        {
+            if (_reactionTimer <= 0f) AttackWithAimError(targetAngle);
+            return;
+        }
+
+        float prepare = fairness.PrepareTime(distance);
+        if (_aimTime <= 0f) _world.AddEvent(new AimStarted(_self, target, prepare));
+        _aimTime += dt;
+        AimProgress = prepare > 0f ? Math.Clamp(_aimTime / prepare, 0f, 1f) : 1f;
+        if (!_aimLocked && rules.SteadyTime > 0f && _aimTime >= prepare - rules.SteadyTime)
+        {
+            _aimLocked = true;
+            _lockedAngle = targetAngle;
+            _self.Facing = targetAngle;
+            _world.AddEvent(new AimSteadied(_self, target));
+        }
+
+        if (_aimTime < prepare || _reactionTimer > 0f) return;
+        if (!AttackWithAimError(_aimLocked ? _lockedAngle : targetAngle)) return;
+        _engaged = true;
+        _aimLocked = false;
+        _aimTime = 0f;
+        AimProgress = 0f;
+    }
+
+    /// <summary>The aim does not hold this step: past the grace, the next shot is prepared from nothing.</summary>
+    private void BreakAim(float dt, float grace)
+    {
+        _aimBroken += dt;
+        if (_aimBroken <= grace) return;
+        _aimTime = 0f;
+        _aimBroken = 0f;
+        _aimLocked = false;
+        _engaged = false;
+        AimProgress = 0f;
     }
 
     /// <summary>
@@ -563,7 +665,7 @@ public sealed class EnemyBrain
         _self.MoveIntent = Geo.ClampLength(_self.MoveIntent + push * SpreadStrength, 1f);
     }
 
-    private void AttackWithAimError(float targetAngle)
+    private bool AttackWithAimError(float targetAngle)
     {
         float error = Geo.DegToRad(_ai.AimErrorDegrees);
         float aimed = targetAngle + ((float)_world.Random.NextDouble() * 2f - 1f) * error;
@@ -571,6 +673,7 @@ public sealed class EnemyBrain
         _self.Facing = aimed;
         bool fired = _world.Combat.TryAttack(_self);
         if (!fired) _self.Facing = previous;
+        return fired;
     }
 
     /// <summary>Glass does not stop the shot (it breaks); walls, doors and allies do.</summary>

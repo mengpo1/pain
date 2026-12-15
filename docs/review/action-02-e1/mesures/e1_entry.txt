@@ -1,0 +1,181 @@
+# A guard facing the idle player steps into sight at once (an opaque screen vanishes). Times in s from that moment.
+# shown-seen: until its whole body is on screen; shot-seen: until its first shot (A and D: same simulation); notice = shot - shown (NaN: never shown before the shot).
+
+## Detail, 16:9 1920x1080, exact zoom, cursor toward the threat
+weapon	direction	distance	variant	seen	shown-seen	shot-seen	offAtShot	notice	maxScale	died
+pistol	up	200	A	0.000	NaN	0.317	OFF	NaN	1.00	yes
+pistol	up	200	D	0.000	0.033	0.317	on	0.283	1.29	yes
+pistol	up	260	A	0.000	NaN	0.317	OFF	NaN	1.00	yes
+pistol	up	260	D	0.000	0.067	0.317	on	0.250	1.62	yes
+pistol	up	320	A	0.000	NaN	0.317	OFF	NaN	1.00	yes
+pistol	up	320	D	0.000	0.075	0.317	on	0.242	1.95	yes
+pistol	up	380	A	0.000	NaN	0.317	OFF	NaN	1.00	yes
+pistol	up	380	D	0.000	0.083	0.317	on	0.233	2.11	yes
+pistol	up	430	A	0.000	NaN	0.317	OFF	NaN	1.00	yes
+pistol	up	430	D	0.000	0.100	0.317	on	0.217	2.22	yes
+pistol	right	200	A	0.000	0.000	0.317	on	0.317	1.00	yes
+pistol	right	200	D	0.000	0.000	0.317	on	0.317	1.00	yes
+pistol	right	260	A	0.000	0.000	0.317	on	0.317	1.00	yes
+pistol	right	260	D	0.000	0.000	0.317	on	0.317	1.00	yes
+pistol	right	320	A	0.000	0.000	0.317	on	0.317	1.00	yes
+pistol	right	320	D	0.000	0.000	0.317	on	0.317	1.10	yes
+pistol	right	380	A	0.000	0.325	0.317	OFF	-0.008	1.00	yes
+pistol	right	380	D	0.000	0.050	0.317	on	0.267	1.28	yes
+pistol	right	430	A	0.000	NaN	0.317	OFF	NaN	1.00	yes
+pistol	right	430	D	0.000	0.067	0.317	on	0.250	1.43	yes
+pistol	diagonal	200	A	0.000	0.000	0.317	on	0.317	1.00	yes
+pistol	diagonal	200	D	0.000	0.000	0.317	on	0.317	1.04	yes
+pistol	diagonal	260	A	0.000	NaN	0.317	OFF	NaN	1.00	yes
+pistol	diagonal	260	D	0.000	0.033	0.317	on	0.283	1.27	yes
+pistol	diagonal	320	A	0.000	NaN	0.317	OFF	NaN	1.00	yes
+pistol	diagonal	320	D	0.000	0.058	0.317	on	0.258	1.51	yes
+pistol	diagonal	380	A	0.000	NaN	0.317	OFF	NaN	1.00	yes
+pistol	diagonal	380	D	0.000	0.067	0.317	on	0.250	1.68	yes
+pistol	diagonal	430	A	0.000	NaN	0.317	OFF	NaN	1.00	yes
+pistol	diagonal	430	D	0.000	0.075	0.317	on	0.242	1.85	yes
+rifle	up	200	A	0.000	NaN	0.317	OFF	NaN	1.00	yes
+rifle	up	200	D	0.000	0.033	0.317	on	0.283	1.29	yes
+rifle	up	260	A	0.000	NaN	0.317	OFF	NaN	1.00	yes
+rifle	up	260	D	0.000	0.067	0.317	on	0.250	1.62	yes
+rifle	up	320	A	0.000	NaN	0.317	OFF	NaN	1.00	yes
+rifle	up	320	D	0.000	0.083	0.317	on	0.233	1.96	yes
+rifle	up	380	A	0.000	NaN	0.317	OFF	NaN	1.00	yes
+rifle	up	380	D	0.000	0.092	0.317	on	0.225	2.22	yes
+rifle	up	430	A	0.000	NaN	0.317	OFF	NaN	1.00	yes
+rifle	up	430	D	0.000	0.100	0.317	on	0.217	2.22	yes
+rifle	right	200	A	0.000	0.000	0.317	on	0.317	1.00	yes
+rifle	right	200	D	0.000	0.000	0.317	on	0.317	1.00	yes
+rifle	right	260	A	0.000	0.000	0.317	on	0.317	1.00	yes
+rifle	right	260	D	0.000	0.000	0.317	on	0.317	1.00	yes
+rifle	right	320	A	0.000	0.000	0.317	on	0.317	1.00	yes
+rifle	right	320	D	0.000	0.000	0.317	on	0.317	1.10	yes
+rifle	right	380	A	0.000	NaN	0.317	OFF	NaN	1.00	yes
+rifle	right	380	D	0.000	0.058	0.317	on	0.258	1.29	yes
+rifle	right	430	A	0.000	NaN	0.317	OFF	NaN	1.00	yes
+rifle	right	430	D	0.000	0.067	0.317	on	0.250	1.43	yes
+rifle	diagonal	200	A	0.000	0.000	0.317	on	0.317	1.00	yes
+rifle	diagonal	200	D	0.000	0.000	0.317	on	0.317	1.04	yes
+rifle	diagonal	260	A	0.000	NaN	0.317	OFF	NaN	1.00	yes
+rifle	diagonal	260	D	0.000	0.033	0.317	on	0.283	1.27	yes
+rifle	diagonal	320	A	0.000	NaN	0.317	OFF	NaN	1.00	yes
+rifle	diagonal	320	D	0.000	0.058	0.317	on	0.258	1.51	yes
+rifle	diagonal	380	A	0.000	NaN	0.317	OFF	NaN	1.00	yes
+rifle	diagonal	380	D	0.000	0.067	0.317	on	0.250	1.74	yes
+rifle	diagonal	430	A	0.000	NaN	0.317	OFF	NaN	1.00	yes
+rifle	diagonal	430	D	0.000	0.075	0.317	on	0.242	1.85	yes
+
+## Summary per screen, zoom and cursor: pistol and rifle, 3 directions, 5 distances (30 entries)
+screen	zoom	cursor	variant	firstShotsOff	notice median	notice min	shown-seen median	shown-seen max	maxScale
+4:3 1024x768	exact	Toward	A	26/30	before	before	never	never	1.00
+4:3 1024x768	exact	Toward	D	0/30	0.258	0.217	0.058	0.100	2.08
+4:3 1024x768	exact	Toward	D650	0/30	0.258	0.200	0.058	0.117	1.69
+4:3 1024x768	exact	Away	A	30/30	before	before	never	never	1.00
+4:3 1024x768	exact	Away	D	0/30	0.208	0.192	0.108	0.125	2.08
+4:3 1024x768	exact	Away	D650	0/30	0.208	0.167	0.117	0.150	1.69
+4:3 1024x768	exact	AwayFar	A	30/30	before	before	never	never	1.00
+4:3 1024x768	exact	AwayFar	D	30/30	before	before	never	never	2.08
+4:3 1024x768	whole	Toward	A	26/30	before	before	never	never	1.00
+4:3 1024x768	whole	Toward	D	0/30	0.317	0.242	0.000	0.075	2.08
+4:3 1024x768	whole	Toward	D650	0/30	0.317	0.242	0.000	0.075	1.69
+4:3 1024x768	whole	Away	A	30/30	before	before	never	never	1.00
+4:3 1024x768	whole	Away	D	0/30	0.317	0.133	0.000	0.183	2.08
+4:3 1024x768	whole	Away	D650	0/30	0.317	0.133	0.000	0.183	1.69
+4:3 1024x768	whole	AwayFar	A	30/30	before	before	never	never	1.00
+4:3 1024x768	whole	AwayFar	D	26/30	before	before	never	never	2.08
+16:10 1440x900	exact	Toward	A	17/30	before	before	never	never	1.00
+16:10 1440x900	exact	Toward	D	0/30	0.292	0.225	0.025	0.092	1.78
+16:10 1440x900	exact	Toward	D650	0/30	0.292	0.200	0.025	0.117	1.44
+16:10 1440x900	exact	Away	A	26/30	before	before	never	never	1.00
+16:10 1440x900	exact	Away	D	0/30	0.217	0.175	0.108	0.142	1.78
+16:10 1440x900	exact	Away	D650	0/30	0.217	0.158	0.108	0.158	1.44
+16:10 1440x900	exact	AwayFar	A	30/30	before	before	never	never	1.00
+16:10 1440x900	exact	AwayFar	D	30/30	before	before	never	never	1.78
+16:10 1440x900	whole	Toward	A	17/30	before	before	never	never	1.00
+16:10 1440x900	whole	Toward	D	0/30	0.317	0.317	0.000	0.000	1.78
+16:10 1440x900	whole	Toward	D650	0/30	0.317	0.317	0.000	0.000	1.44
+16:10 1440x900	whole	Away	A	26/30	before	before	never	never	1.00
+16:10 1440x900	whole	Away	D	0/30	0.317	0.175	0.000	0.142	1.78
+16:10 1440x900	whole	Away	D650	0/30	0.317	0.175	0.000	0.142	1.44
+16:10 1440x900	whole	AwayFar	A	30/30	before	before	never	never	1.00
+16:10 1440x900	whole	AwayFar	D	19/30	before	before	never	never	1.78
+mac 1512x982	exact	Toward	A	12/30	0.317	before	0.000	never	1.00
+mac 1512x982	exact	Toward	D	0/30	0.317	0.225	0.000	0.092	1.63
+mac 1512x982	exact	Toward	D650	0/30	0.317	0.200	0.000	0.117	1.32
+mac 1512x982	exact	Away	A	24/30	before	before	never	never	1.00
+mac 1512x982	exact	Away	D	0/30	0.217	0.183	0.100	0.133	1.63
+mac 1512x982	exact	Away	D650	0/30	0.217	0.150	0.100	0.167	1.32
+mac 1512x982	exact	AwayFar	A	30/30	before	before	never	never	1.00
+mac 1512x982	exact	AwayFar	D	30/30	before	before	never	never	1.63
+mac 1512x982	whole	Toward	A	12/30	0.317	before	0.000	never	1.00
+mac 1512x982	whole	Toward	D	0/30	0.317	0.317	0.000	0.000	1.63
+mac 1512x982	whole	Toward	D650	0/30	0.317	0.317	0.000	0.000	1.32
+mac 1512x982	whole	Away	A	24/30	before	before	never	never	1.00
+mac 1512x982	whole	Away	D	0/30	0.317	0.183	0.000	0.133	1.63
+mac 1512x982	whole	Away	D650	0/30	0.317	0.183	0.000	0.133	1.32
+mac 1512x982	whole	AwayFar	A	30/30	before	before	never	never	1.00
+mac 1512x982	whole	AwayFar	D	20/30	before	before	never	never	1.63
+16:9 1920x1080	exact	Toward	A	22/30	before	before	never	never	1.00
+16:9 1920x1080	exact	Toward	D	0/30	0.258	0.217	0.058	0.100	2.22
+16:9 1920x1080	exact	Toward	D650	0/30	0.258	0.200	0.058	0.117	1.81
+16:9 1920x1080	exact	Away	A	28/30	before	before	never	never	1.00
+16:9 1920x1080	exact	Away	D	0/30	0.208	0.192	0.108	0.125	2.22
+16:9 1920x1080	exact	Away	D650	0/30	0.208	0.167	0.108	0.150	1.81
+16:9 1920x1080	exact	AwayFar	A	30/30	before	before	never	never	1.00
+16:9 1920x1080	exact	AwayFar	D	30/30	before	before	never	never	2.22
+16:9 1920x1080	whole	Toward	A	22/30	before	before	never	never	1.00
+16:9 1920x1080	whole	Toward	D	0/30	0.317	0.217	0.000	0.100	2.22
+16:9 1920x1080	whole	Toward	D650	0/30	0.317	0.208	0.000	0.108	1.81
+16:9 1920x1080	whole	Away	A	28/30	before	before	never	never	1.00
+16:9 1920x1080	whole	Away	D	0/30	0.233	0.167	0.083	0.150	2.22
+16:9 1920x1080	whole	Away	D650	0/30	0.233	0.167	0.108	0.150	1.81
+16:9 1920x1080	whole	AwayFar	A	30/30	before	before	never	never	1.00
+16:9 1920x1080	whole	AwayFar	D	22/30	before	before	never	never	2.22
+21:9 2560x1080	exact	Toward	A	18/30	before	before	never	never	1.00
+21:9 2560x1080	exact	Toward	D	0/30	0.283	0.217	0.033	0.100	2.22
+21:9 2560x1080	exact	Toward	D650	0/30	0.283	0.200	0.033	0.117	1.81
+21:9 2560x1080	exact	Away	A	23/30	before	before	never	never	1.00
+21:9 2560x1080	exact	Away	D	0/30	0.217	0.192	0.100	0.125	2.22
+21:9 2560x1080	exact	Away	D650	0/30	0.217	0.167	0.108	0.150	1.81
+21:9 2560x1080	exact	AwayFar	A	30/30	before	before	never	never	1.00
+21:9 2560x1080	exact	AwayFar	D	30/30	before	before	never	never	2.22
+21:9 2560x1080	whole	Toward	A	18/30	before	before	never	never	1.00
+21:9 2560x1080	whole	Toward	D	0/30	0.317	0.217	0.000	0.100	2.22
+21:9 2560x1080	whole	Toward	D650	0/30	0.317	0.208	0.000	0.108	1.81
+21:9 2560x1080	whole	Away	A	23/30	before	before	never	never	1.00
+21:9 2560x1080	whole	Away	D	0/30	0.233	0.167	0.083	0.150	2.22
+21:9 2560x1080	whole	Away	D650	0/30	0.233	0.167	0.092	0.150	1.81
+21:9 2560x1080	whole	AwayFar	A	30/30	before	before	never	never	1.00
+21:9 2560x1080	whole	AwayFar	D	20/30	before	before	never	never	2.22
+
+## Guard turned away (it does not shoot): the view still shows it. 16:9 exact, cursor toward.
+direction	distance	variant	shown-seen	maxScale
+up	200	A	-	1.00
+up	200	D	0.033	1.29
+up	260	A	-	1.00
+up	260	D	0.067	1.62
+up	320	A	-	1.00
+up	320	D	0.083	1.96
+up	380	A	-	1.00
+up	380	D	0.092	2.22
+up	430	A	-	1.00
+up	430	D	0.108	2.22
+right	200	A	0.000	1.00
+right	200	D	0.000	1.00
+right	260	A	0.000	1.00
+right	260	D	0.000	1.00
+right	320	A	0.000	1.00
+right	320	D	0.000	1.10
+right	380	A	-	1.00
+right	380	D	0.058	1.29
+right	430	A	-	1.00
+right	430	D	0.067	1.44
+diagonal	200	A	0.000	1.00
+diagonal	200	D	0.000	1.04
+diagonal	260	A	-	1.00
+diagonal	260	D	0.033	1.27
+diagonal	320	A	-	1.00
+diagonal	320	D	0.058	1.51
+diagonal	380	A	-	1.00
+diagonal	380	D	0.067	1.68
+diagonal	430	A	-	1.00
+diagonal	430	D	0.075	1.85

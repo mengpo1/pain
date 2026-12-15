@@ -1,0 +1,212 @@
+{
+ "id": "a02_sight",
+ "nameKey": "level.a02_sight.name",
+ "introKey": "level.a02_sight.intro",
+ "tileSize": 32,
+ "legend": {
+  "#": "wall_plaster",
+  ".": "floor_concrete",
+  ",": "floor_tile",
+  ";": "floor_carpet",
+  "=": "glass"
+ },
+ "map": [
+  "########################################",
+  "#..................#####################",
+  "#..................#####################",
+  "#..................#####################",
+  "#...###............#####################",
+  "#...###............=,,,,################",
+  "#...###............=,,,,################",
+  "#..................=,,,,################",
+  "#..................#####################",
+  "#..................D,,,,################",
+  "#..................#,,,,################",
+  "#..................#####################",
+  "#..................,,,,,################",
+  "#..................,,,,,################",
+  "#..................#####################",
+  "#..................,,,,,################",
+  "#..................,,,,,################",
+  "#..................#####################",
+  "#..................#,,,,################",
+  "#..................#,,,,################",
+  "#..................#####################",
+  "#..................#####################",
+  "#..................#####################",
+  "#..................#####################",
+  "#..................#####################",
+  "########################################"
+ ],
+ "player": {
+  "definition": "player",
+  "position": [
+   9,
+   12
+  ],
+  "facingDegrees": 0,
+  "weaponId": "none"
+ },
+ "actors": [
+  {
+   "id": "glass_back",
+   "definition": "guard",
+   "position": [
+    20,
+    6
+   ],
+   "facingDegrees": 0,
+   "behavior": "guard",
+   "weaponId": "pistol"
+  },
+  {
+   "id": "door_pistol",
+   "definition": "guard",
+   "position": [
+    20,
+    9
+   ],
+   "facingDegrees": 180,
+   "behavior": "guard",
+   "weaponId": "pistol"
+  },
+  {
+   "id": "crate_pistol",
+   "definition": "guard",
+   "position": [
+    20,
+    12
+   ],
+   "facingDegrees": 180,
+   "behavior": "guard",
+   "weaponId": "pistol"
+  },
+  {
+   "id": "table_back",
+   "definition": "guard",
+   "position": [
+    20,
+    15
+   ],
+   "facingDegrees": 0,
+   "behavior": "guard",
+   "weaponId": "pistol"
+  },
+  {
+   "id": "wall_pistol",
+   "definition": "guard",
+   "position": [
+    20,
+    18
+   ],
+   "facingDegrees": 180,
+   "behavior": "guard",
+   "weaponId": "pistol"
+  },
+  {
+   "id": "pillar_patrol",
+   "definition": "guard",
+   "position": [
+    3,
+    3
+   ],
+   "facingDegrees": 0,
+   "behavior": "patrol",
+   "weaponId": "smg",
+   "patrol": [
+    [
+     3,
+     3
+    ],
+    [
+     10,
+     3
+    ]
+   ]
+  },
+  {
+   "id": "far_bat",
+   "definition": "guard",
+   "position": [
+    9,
+    23
+   ],
+   "facingDegrees": 90,
+   "behavior": "guard",
+   "weaponId": "bat"
+  }
+ ],
+ "weapons": [
+  {
+   "definition": "pistol",
+   "position": [
+    8,
+    12
+   ],
+   "rotationDegrees": 0
+  }
+ ],
+ "objectives": [
+  {
+   "type": "reachZone",
+   "zone": "exit",
+   "textKey": "objective.reachExit"
+  }
+ ],
+ "zones": {
+  "exit": {
+   "x": 1,
+   "y": 22,
+   "width": 2,
+   "height": 2
+  }
+ },
+ "music": "music.action",
+ "props": [
+  {
+   "sprite": "prop.crate",
+   "position": [
+    19,
+    12
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocksProjectiles": true,
+   "blocksVision": true
+  },
+  {
+   "sprite": "prop.crate",
+   "position": [
+    19,
+    13
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "blocksProjectiles": true,
+   "blocksVision": true
+  },
+  {
+   "sprite": "prop.table",
+   "position": [
+    19,
+    15.5
+   ],
+   "size": [
+    1,
+    2
+   ],
+   "blocksProjectiles": false,
+   "blocksVision": false
+  }
+ ],
+ "doorSymbols": {
+  "D": {
+   "tile": "floor_concrete",
+   "door": "door_wood"
+  }
+ }
+}

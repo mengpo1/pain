@@ -41,6 +41,12 @@ public sealed class ContentDatabase
     public GameSettings Game { get; }
     public DiagnosticList Diagnostics { get; }
 
+    /// <summary>
+    /// Experimental framing and engagement settings (ACTION-02) with their presets; null unless a loaded pack
+    /// has a <c>fairness.json</c>.
+    /// </summary>
+    public TopDown.Core.Fairness.FairnessCatalog? Fairness { get; init; }
+
     /// <summary>Levels that failed validation and must not be started.</summary>
     public HashSet<string> InvalidLevels { get; } = new();
 
