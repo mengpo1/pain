@@ -316,10 +316,12 @@ open docs/review/integration-01-e0/README.md
 Reproduire les égalités et la souris sur le SHA E4, sans rien modifier dans le dépôt (un *worktree* jetable) :
 
 ```sh
+REPORT="$(pwd)"   # le clone, à la tête de cette PR (bloc précédent)
+git fetch origin claude/action-03-e4          # tête E4 8460f8b, absente d'un clone frais
 git worktree add /tmp/pain-e4 8460f8b && cd /tmp/pain-e4
 cp tests/TopDown.Tests/Probes/Action03E4Probes.cs tests/TopDown.Tests/Probes/IntegTieProbes.cs
-# appliquer à IntegTieProbes.cs les changements décrits en tête de docs/review/integration-01-e0/mesures/sondes/IntegTieProbes_ajout.cs.txt
-cp <dépôt>/docs/review/integration-01-e0/mesures/sondes/IntegMouseProbes.cs.txt tests/TopDown.Tests/Probes/IntegMouseProbes.cs
+# appliquer à IntegTieProbes.cs les changements décrits en tête de "$REPORT/docs/review/integration-01-e0/mesures/sondes/IntegTieProbes_ajout.cs.txt"
+cp "$REPORT/docs/review/integration-01-e0/mesures/sondes/IntegMouseProbes.cs.txt" tests/TopDown.Tests/Probes/IntegMouseProbes.cs
 INTEG_MOUSE_OUT=/tmp/souris.txt dotnet test tests/TopDown.Tests -c Release --filter "FullyQualifiedName~IntegMouseProbes"
 INTEG_TIE_OUT=/tmp/ties PAIN_PROBE_TAG=e4 dotnet test tests/TopDown.Tests -c Release --filter "FullyQualifiedName~IntegTieProbes.Integ_ties"
 cd - && git worktree remove --force /tmp/pain-e4
@@ -328,6 +330,7 @@ cd - && git worktree remove --force /tmp/pain-e4
 Essai humain des égalités, au SHA E4, comme pour #44. Préréglage `e4-125` ; dans la scène, laisser un voyou vous mettre au sol puis appuyer sur `Espace` à environ 2 par seconde, sans chercher à gagner. Noter qui finit par l'emporter et au bout de combien de temps, sur 3 essais :
 
 ```sh
+git fetch origin claude/action-03-e4
 git switch --detach 8460f8b
 dotnet run --project src/TopDown.Desktop -c Release -- --profile action --mods tools/Prototypes --mod action03 --mod action03e1 --mod action03e2 --mod action03e3 --mod action03e4 --level a03e1_lateral
 ```
@@ -337,7 +340,7 @@ Avec la même commande, écouter le son pendant une lutte à deux sur `a03e2_duo
 Pour le lot d'intégration seulement, sur la branche qu'il publiera : charger les deux packs avec la commande ci-dessous, dans une scène où un tireur reste visible assez loin pour élargir la vue (le lot devra en fournir une, voir T7 ; aucune scène existante ne le garantit). Le bandeau ACTION-02 doit alors indiquer `sharp` et un zoom inférieur à 2 (touche `6` pour changer de mode).
 
 ```sh
-dotnet run --project src/TopDown.Desktop -c Release -- --profile action --mods tools/Prototypes --mod action02 --mod action03 --mod action03e1 --mod action03e2 --mod action03e3 --mod action03e4 --level <scène combinée>
+dotnet run --project src/TopDown.Desktop -c Release -- --profile action --mods tools/Prototypes --mod action02 --mod action03 --mod action03e1 --mod action03e2 --mod action03e3 --mod action03e4 --level "$SCENE"   # SCENE : scène combinée fournie par le lot d'intégration
 ```
 
 Puis se faire mettre au sol avec `K`, le tireur en vue. Il faut vérifier trois choses : aucune image noire (S1), un à-coup visible à chaque coup (S2), deux bandeaux lisibles (S3).
@@ -349,3 +352,35 @@ Puis se faire mettre au sol avec `K`, le tireur en vue. Il faut vérifier trois 
 - La combinaison variante C + sol n'est pas jouée (S7).
 - L'irrégularité d'un joueur humain est supposée (D4), pas mesurée.
 - Aucun assemblage n'est publié : les vérifications combinées sur macOS attendent le lot d'intégration.
+
+## 14. Réception et arbitrages (15/12/2026)
+
+Réception documentaire de l'orchestrateur (commentaire du 15/12 sur #46) : avis favorable, avec les réserves ci-dessous. Les 1 410 / 1 504 tests sont des résultats d'assemblages locaux ; la CI de cette PR (diff documentaire) exécute la suite de `main` (714 tests sur les trois plateformes).
+
+Arbitrages validés par le porteur, consignés tels quels :
+
+| # | Décision |
+|---|---|
+| I1 | Intégration commune depuis `main` : caméra puis sol, par commits de fusion qui conservent l'ascendance, puis corrections d'intégration explicites ; une seule PR brouillon vers `main`. Pas de fusion PR par PR, pas de rebase, de force-push ni de squash. LEVEL-04 indépendant, éventuellement intégré à `main` avant, sur réception et autorisation distinctes. |
+| I2 | Intégrer après la réception fonctionnelle d'E4. |
+| I3 | Corriger S1 (écran noir) et S2 (à-coup perdu, bande vide), avec tests et les réserves R1 ci-dessous. |
+| I4 | Union des scènes dans un petit pack combiné, sans écraser celles des packs existants. |
+| I5 | Décaler les bandeaux de diagnostic (S3). |
+| I6 | Conserver le comportement de D pendant la lutte. |
+| I7 | Documenter le comportement du tireur au sol et sa dépendance à `dropWeaponOnKnockdown` ; ne pas changer D. |
+| I8 | Garder les packs sol empilés ; consolidation éventuelle dans un lot distinct. |
+| I9 | Conserver provisoirement les égalités ; attendre l'essai humain d'E4. |
+| I10 | Option A : garder les trois portes audio ; réévaluer seulement si l'écoute est défavorable. |
+| I11 | Garder clic gauche / `Espace` pour lutter, clic droit pour lâcher (ou demander le retournement en mode explicite) ; pas de remappage. Le clic gauche après le relevé reste à confirmer en essai réel. |
+| I12 | E4 : A1 et A3 soumis à l'essai macOS ; A2 provisoire ; A4 conservé ; A5 validé. |
+
+Cette stratégie ne vaut pas réception anticipée d'E4. L'assemblage de production attend la réception E4 et un mandat d'intégration ; les SHA de référence restent `e66f686` et `8460f8b`, ou les têtes arbitrées ensuite. Aucune règle ne change, aucune PR source ni `main` n'est fusionnée.
+
+Réserves de réception, exigences du futur mandat :
+
+- **R1** T7 doit exercer réellement le rendu en zoom non entier avec tremblement et cible hors écran, vérifier une image non noire avec son contenu et son HUD, et comporter un témoin négatif ; une assertion textuelle seule ne suffit pas. T6 doit couvrir les deux axes, le sens de l'à-coup, les modes non entiers, plusieurs résolutions et rapports d'aspect, et l'absence d'effet sur la visée.
+- **R2** Les traces T1 à T3 sont partielles : à compléter par des scénarios ciblés, notamment `offices` avant / après LEVEL-04 (changement attendu). Distinguer non-régression et changements voulus ; une empreinte de simulation n'est pas une identité de rendu.
+- **R3** E4 : F0 et F2 établissent une sensibilité à la régularité des appuis et à la récupération dans les sondes, pas une prédiction de l'issue avec un humain (le § 8.1 doit se lire ainsi). Le maximum de 8 sons porte sur les sources du prototype sol, pas sur tous les sons du moteur.
+- **R4** § 12 : récupération explicite des têtes avant `switch` ou *worktree* sur un clone frais, chemins en variables shell citées. Appliqué dans cette version du § 12.
+- **R5** Les défauts propres à l'assemblage sont quatre et non trois : S4 (scènes caméra absentes du menu) s'ajoute à S1–S3 ; traité selon I4.
+
