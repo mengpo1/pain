@@ -1,0 +1,38 @@
+Rendu réel sous Xvfb, scène i01_combinee, 1280x720, --profile action + pile caméra/sol/integration01, ligne 'Screenshot state' du journal du jeu.
+
+T7 (240 images, --passive --mash 2)
+    tremor -1.31,-0.69 (drawn off screen: yes); level i01_combinee; zoom x1.527 sharp; threat scale 1.310; struggle yes; stress 0.52 danger 0.00; paused no
+témoin S1 annulé (même commande)
+    tremor -1.31,-0.69 (drawn off screen: yes); level i01_combinee; zoom x1.527 sharp; threat scale 1.310; struggle yes; stress 0.52 danger 0.00; paused no
+pause (--pause-at 3, image 200)
+    tremor 0.00,0.00 (drawn off screen: no); level i01_combinee; zoom x1.527 sharp; threat scale 1.310; struggle yes; stress 0.52 danger 0.00; paused yes
+Y : --ground-fx sound (image 240)
+    tremor 0.00,0.00 (drawn off screen: no); level i01_combinee; zoom x1.527 sharp; threat scale 1.310; struggle yes; stress 0.52 danger 0.00; paused no
+Y : --ground-fx off (image 240)
+    tremor 0.00,0.00 (drawn off screen: no); level i01_combinee; zoom x1.527 sharp; threat scale 1.310; struggle yes; stress 0.52 danger 0.00; paused no
+
+Rouge au fil de la lutte (--passive --mash 2), images 180 à 1800 :
+    image  180 (3,0 s) : stress 0.52 danger 0.00 ; zoom x1.527 sharp ; lutte oui ; hors écran oui
+    image  240 (4,0 s) : stress 0.52 danger 0.00 ; idem
+    image  300 (5,0 s) : stress 0.52 danger 0.00 ; idem
+    image  420 (7,0 s) : stress 0.52 danger 0.00 ; idem
+    image  600 (10 s)  : stress 0.55 danger 0.06 ; idem
+    image  900 (15 s)  : stress 0.61 danger 0.13 ; idem
+    image 1200 (20 s)  : stress 0.62 danger 0.16 ; idem
+    image 1800 (30 s)  : stress 0.71 danger 0.29 ; idem (capture rouge_30s_lutte.png)
+
+Contrôle tools/ci/check_render.py sur l'image T7 (avec --self-test) :
+/tmp/i01/keep/t7.png: 1280x720, mean 47.1, lit 0.44, wood 0.38, banner text px 2734, gauge px 7913
+OK: real frame, D widened, drawn off screen during a struggle, content and HUD present.
+witness black frame (what S1 reverted gives): rejected ['picture: black or nearly (mean 0.0, lit 0.00, wood 0.00, banner text px 0, gauge px 0)', 'picture: the floor of the scene is missing (mean 0.0, lit 0.00, wood 0.00, banner text px 0, gauge px 0)', 'picture: no status banner at the top (mean 0.0, lit 0.00, wood 0.00, banner text px 0, gauge px 0)', 'picture: no struggle gauge (mean 0.0, lit 0.00, wood 0.00, banner text px 0, gauge px 0)']
+witness frame without HUD: rejected ['picture: no status banner at the top (mean 80.0, lit 0.77, wood 0.75, banner text px 0, gauge px 0)', 'picture: no struggle gauge (mean 80.0, lit 0.77, wood 0.75, banner text px 0, gauge px 0)']
+witness log without tremor: rejected ['log: the frame was not drawn off screen (no tremor)']
+witness log at a whole zoom: rejected ['log: zoom x2.0 is a whole number, not the widened view of D']
+OK: every broken frame is rejected.
+
+Même contrôle sur l'image du témoin S1 annulé :
+/tmp/i01/keep/t7_mutS1.png: 1280x720, mean 0.0, lit 0.00, wood 0.00, banner text px 0, gauge px 0
+FAIL picture: black or nearly (mean 0.0, lit 0.00, wood 0.00, banner text px 0, gauge px 0)
+FAIL picture: the floor of the scene is missing (mean 0.0, lit 0.00, wood 0.00, banner text px 0, gauge px 0)
+FAIL picture: no status banner at the top (mean 0.0, lit 0.00, wood 0.00, banner text px 0, gauge px 0)
+FAIL picture: no struggle gauge (mean 0.0, lit 0.00, wood 0.00, banner text px 0, gauge px 0)

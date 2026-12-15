@@ -1,0 +1,133 @@
+// Sonde jetable INTEGRATION-01/E1 (jamais versionnée) : cas résiduels R1 de #32, mesurés sur la branche d'intégration.
+using System.Numerics;
+using System.Text;
+using TopDown.Content;
+using TopDown.Core.Definitions;
+using TopDown.Core.Fairness;
+using TopDown.Core.World;
+using static TopDown.Tests.Action02Support;
+
+namespace TopDown.Tests;
+
+public class R1ResidualProbe
+{
+    static FairnessSettings Preset(ContentDatabase c, string? name)
+    {
+        var catalog = c.Fairness!;
+        FairnessSettings s = name is null ? catalog.Settings : catalog.Presets.Single(p => p.Name == name).Settings;
+        return Variant(s, FairnessVariant.D);
+    }
+
+    static GameWorld Make(ContentDatabase c, FairnessSettings s, params Vector2[] guards)
+    {
+        LevelDefinition level = Hall(c, 40);
+        level.Player.Position = new Vector2(19.5f, 19.5f);
+        level.Player.WeaponId = LevelBuilder.NoWeapon;
+        for (int i = 0; i < guards.Length; i++)
+        {
+            float away = TopDown.Core.Geometry.Geo.RadToDeg(MathF.Atan2(guards[i].Y, guards[i].X));
+            level.Actors.Add(Guard($"g{i}", new Vector2(19.5f, 19.5f) + guards[i] / 32f, away, "pistol"));
+        }
+        GameWorld w = GameWorld.Create(level, With(c.Definitions, s), 1);
+        w.Fairness!.Threats.RestHalfSize = new Vector2(320f, 180f);
+        return w;
+    }
+
+    static void Hide(GameWorld w, string id)
+    {
+        Actor g = w.Actors.Single(a => a.LevelId == id);
+        float y = g.Position.Y < w.Player.Position.Y ? g.Position.Y + 30f : g.Position.Y - 40f;
+        w.AddProp(new Prop(new LevelProp { BlocksVision = true }, new TopDown.Core.Geometry.RectF(g.Position.X - 40f, y, 80f, 10f)));
+    }
+
+    static void Tick(GameWorld w) { w.Step(Dt, new PlayerCommands { AimTarget = w.Player.Position + new Vector2(0f, 60f) }); w.ClearEvents(); }
+
+    [Fact]
+    public void Run()
+    {
+        string? output = Environment.GetEnvironmentVariable("R1_OUT");
+        if (output is null) return;
+        var sb = new StringBuilder();
+        foreach (string label in new[] { "camera seule (action02)", "combinée (action02 + sol + integration01)" })
+        {
+            ContentDatabase c = label.StartsWith("camera") ? LoadPrototype()
+                : Action03E3Support.Load("action02", "action03", "action03e1", "action03e2", "action03e3", "action03e4", "integration01");
+            sb.AppendLine($"== {label}");
+            // (a) menace maintenue (cachée), le joueur s'approche de 150 puis s'éloigne de 250, à 200 u/s, pendant le maintien.
+            foreach (float speed in new[] { 200f, 400f })
+            {
+                FairnessSettings s = Preset(c, null);
+                GameWorld w = Make(c, s, new Vector2(0f, -300f));
+                for (int i = 0; i < 72; i++) Tick(w);
+                float wide = w.Fairness!.Threats.Scale;
+                Hide(w, "g0");
+                float t0 = w.Time, min = 9f, maxAfterMin = 0f, held = 0f, endHold = float.NaN;
+                var line = new StringBuilder();
+                float approach = 150f / speed, retreat = 250f / speed;
+                int k = 0;
+                while (w.Time - t0 < s.Threats.HoldTime + 0.3f)
+                {
+                    float t = w.Time - t0;
+                    float v = t < approach ? -speed : t < approach + retreat ? speed : 0f;
+                    w.Player.Position += new Vector2(0f, v * Dt);
+                    Tick(w);
+                    var th = w.Fairness.Threats;
+                    if (th.Threats.Count > 0) held = th.Threats[0].Scale;
+                    else if (float.IsNaN(endHold)) endHold = w.Time - t0;
+                    if (th.Threats.Count > 0)
+                    {
+                        min = MathF.Min(min, th.Scale);
+                        maxAfterMin = MathF.Max(maxAfterMin, th.Scale - min);
+                    }
+                    if (k++ % 12 == 0) line.Append(FormattableString.Invariant($" t={t:F2}:dy={w.Player.Position.Y - 19.5f * 32f - 16f:F0},dem={th.Demand:F3},goal={th.Goal:F3},s={th.Scale:F3}"));
+                }
+                sb.AppendLine(FormattableString.Invariant($"(a) {speed} u/s : large avant={wide:F3} ; maintien {s.Threats.HoldTime} s ; min pendant le maintien={min:F3} ; plus forte remontée pendant le maintien, menace cachée : +{maxAfterMin:F3} ; maintien levé à {endHold:F2} s ; échelle finale={w.Fairness.Threats.Scale:F3}"));
+                sb.AppendLine("    " + line);
+            }
+
+            // (b) d-sans-maintien : deux tireurs, g0 à 300 au-dessus (le plus exigeant), g1 dessous dans la bande ; g0 caché pendant l'élargissement.
+            foreach (string? preset in new[] { "d-sans-maintien", null })
+            foreach (float below in new[] { 290f, 200f })
+            foreach (float lostAt in new[] { 0.05f, 0.10f, 0.15f, 0.20f })
+            {
+                FairnessSettings s = Preset(c, preset);
+                GameWorld w = Make(c, s, new Vector2(0f, -300f), new Vector2(0f, below));
+                float need = w.Fairness!.Threats.ScaleFor(new Vector2(0f, below));
+                int steps = (int)MathF.Round(lostAt / Dt);
+                for (int i = 0; i < steps; i++) Tick(w);
+                float seen = w.Fairness.Threats.Scale, goal = w.Fairness.Threats.Goal;
+                Hide(w, "g0");
+                float max = 0f;
+                for (int i = 0; i < (int)(1.5f / Dt); i++) { Tick(w); max = MathF.Max(max, w.Fairness.Threats.Scale); }
+                float allowed = MathF.Max(seen, need);
+                sb.AppendLine(FormattableString.Invariant($"(b) {preset ?? "d (maintien 0,8)"} g1 à {below} (demande {need:F3}) caché à {lostAt:F2} s : échelle alors {seen:F3} vers but {goal:F3} ; max ensuite {max:F3} ; autorisé max(vu, g1)={allowed:F3} ; dépassement {MathF.Max(0f, max - allowed):F3} ; final {w.Fairness.Threats.Scale:F3} but {w.Fairness.Threats.Goal:F3}"));
+            }
+        }
+        // Suite d'échelles de toutes les scènes caméra (30 s, commandes scriptées) : D par défaut et d-sans-maintien.
+        {
+            ContentDatabase c = LoadPrototype();
+            foreach (string? preset in new[] { null, "d-sans-maintien" })
+            {
+                var all = new StringBuilder();
+                foreach (string id in c.Levels.Keys.Order(StringComparer.Ordinal))
+                {
+                    if (c.InvalidLevels.Contains(id)) continue;
+                    GameWorld w = GameWorld.Create(c.Levels[id], With(c.Definitions, Preset(c, preset)), 7);
+                    w.Fairness!.Threats.RestHalfSize = new Vector2(320f, 180f);
+                    w.Player.Health = 100000f;
+                    for (int i = 0; i < 60 * 30; i++)
+                    {
+                        float t = i / 60f;
+                        w.Step(1f / 60f, new PlayerCommands { Move = new Vector2(MathF.Cos(t * 0.7f), MathF.Sin(t * 0.5f)), AimTarget = w.Player.Position + new Vector2(MathF.Cos(t), MathF.Sin(t)) * 100f });
+                        w.ClearEvents();
+                        all.Append(FormattableString.Invariant($"{w.Fairness.Threats.Scale:F5};"));
+                        if (w.Outcome != WorldOutcome.Playing) break;
+                    }
+                    all.Append('|');
+                }
+                sb.AppendLine($"échelles {preset ?? "D défaut"} : {Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(all.ToString())))[..16]} ({all.Length} car.)");
+            }
+        }
+        File.WriteAllText(output, sb.ToString());
+    }
+}

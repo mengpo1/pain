@@ -1,0 +1,123 @@
+Premier passage (22 mutations, suite entière à chaque fois), au commit fad7219 :
+
+M01  KILLED  [render] S1 reverted: the zoomed scene goes back to the screen, not to the bound target
+    src/TopDown.Desktop/Graphics/PostProcessor.cs
+    /tmp/mutI/frame.png: 1280x720, mean 0.0, lit 0.00, wood 0.00, banner text px 0, gauge px 0
+    - FAIL picture: black or nearly (mean 0.0, lit 0.00, wood 0.00, banner text px 0, gauge px 0)
+    - FAIL picture: the floor of the scene is missing (mean 0.0, lit 0.00, wood 0.00, banner text px 0, gauge px 0)
+    - FAIL picture: no status banner at the top (mean 0.0, lit 0.00, wood 0.00, banner text px 0, gauge px 0)
+    - FAIL picture: no struggle gauge (mean 0.0, lit 0.00, wood 0.00, banner text px 0, gauge px 0)
+M02  KILLED  [tests] S2 reverted: SceneOrigin without the jolt
+    src/TopDown.Desktop/Graphics/Camera2D.cs
+    Failed!  - Failed:    60, Passed:  1511, Skipped:     0, Total:  1571, Duration: 31 s - TopDown.Tests.dll (net10.0)
+    - Integration01CameraTests.The_jolt_moves_the_picture_and_never_the_aim(mode:
+M03  KILLED  [tests] S2 with the wrong sign
+    src/TopDown.Desktop/Graphics/Camera2D.cs
+    Failed!  - Failed:    60, Passed:  1511, Skipped:     0, Total:  1571, Duration: 33 s - TopDown.Tests.dll (net10.0)
+    - Integration01CameraTests.The_jolt_moves_the_picture_and_never_the_aim(mode:
+M04  SURVIVED  [tests] S2: the shake left out instead of the jolt
+    src/TopDown.Desktop/Graphics/Camera2D.cs
+    Passed!  - Failed:     0, Passed:  1571, Skipped:     0, Total:  1571, Duration: 35 s - TopDown.Tests.dll (net10.0)
+M05  KILLED  [tests] union: a camera scene dropped
+    tools/Prototypes/integration01/game.json
+    Failed!  - Failed:     1, Passed:  1570, Skipped:     0, Total:  1571, Duration: 38 s - TopDown.Tests.dll (net10.0)
+    - Integration01PackTests.The_combined_menu_is_the_union_of_both_lists_in_a_stable_order
+M06  KILLED  [tests] union: a duplicate
+    tools/Prototypes/integration01/game.json
+    Failed!  - Failed:     1, Passed:  1570, Skipped:     0, Total:  1571, Duration: 35 s - TopDown.Tests.dll (net10.0)
+    - Integration01PackTests.The_combined_menu_is_the_union_of_both_lists_in_a_stable_order
+M07  KILLED  [tests] union: floor scenes first
+    tools/Prototypes/integration01/game.json
+    Failed!  - Failed:     1, Passed:  1570, Skipped:     0, Total:  1571, Duration: 34 s - TopDown.Tests.dll (net10.0)
+    - Integration01PackTests.The_combined_menu_is_the_union_of_both_lists_in_a_stable_order
+M08  KILLED  [tests] union: two floor scenes swapped
+    tools/Prototypes/integration01/game.json
+    Failed!  - Failed:     1, Passed:  1570, Skipped:     0, Total:  1571, Duration: 45 s - TopDown.Tests.dll (net10.0)
+    - Integration01PackTests.The_combined_menu_is_the_union_of_both_lists_in_a_stable_order
+M09  KILLED  [tests] combined scene: the gunman unarmed
+    tools/Prototypes/integration01/levels/i01_combinee.json
+    Failed!  - Failed:     3, Passed:  1568, Skipped:     0, Total:  1571, Duration: 36 s - TopDown.Tests.dll (net10.0)
+    - Integration01PackTests.A_gunman_on_the_floor_stops_widening_the_view_only_if_he_drops_his_gun(drop:
+    - Integration01PackTests.D_keeps_the_view_wide_while_the_player_struggles_on_the_floor
+M10  KILLED  [tests] the default floor rules stay e4-125
+    tools/Prototypes/action03e4/ground.json
+    Failed!  - Failed:     6, Passed:  1565, Skipped:     0, Total:  1571, Duration: 39 s - TopDown.Tests.dll (net10.0)
+    - Action03E4Tests.Only_the_two_steps_change_and_they_stay_symmetric
+    - Integration01ChoiceTests.An_unknown_preset_falls_back_to_the_default_and_is_forgotten
+    - Integration01ChoiceTests.The_N_key_goes_through_every_preset_and_back_to_the_default
+    - Integration01ChoiceTests.Without_a_choice_the_floor_rules_are_e4_15
+    - Integration01PackTests.Every_scene_of_the_combined_menu_loads_and_plays
+    - IntegrationTraceTests.Without_a_preset_the_floor_packs_play_e4_15
+M11  KILLED  [tests] the default floor rules asymmetric
+    tools/Prototypes/action03e4/ground.json
+    Failed!  - Failed:     5, Passed:  1566, Skipped:     0, Total:  1571, Duration: 34 s - TopDown.Tests.dll (net10.0)
+    - Action03E4Tests.Only_the_two_steps_change_and_they_stay_symmetric
+    - Action03E4Tests.The_earlier_presets_keep_everything_but_take_the_default_steps
+    - Integration01CasesTests.Pinned_the_red_rises_then_freed_the_player_calms_down_while_D_keeps_the_gunman_in_view
+    - Integration01ChoiceTests.Without_a_choice_the_floor_rules_are_e4_15
+    - IntegrationTraceTests.Without_a_preset_the_floor_packs_play_e4_15
+M12  KILLED  [tests] an explicit preset is overwritten by the default
+    src/TopDown.Desktop/Ui/GroundHud.cs
+    Failed!  - Failed:     2, Passed:  1569, Skipped:     0, Total:  1571, Duration: 41 s - TopDown.Tests.dll (net10.0)
+    - Integration01ChoiceTests.An_explicit_preset_is_kept_across_restarts(preset:
+M13  KILLED  [tests] an unknown preset is kept
+    src/TopDown.Desktop/Ui/GroundHud.cs
+    Failed!  - Failed:     1, Passed:  1570, Skipped:     0, Total:  1571, Duration: 44 s - TopDown.Tests.dll (net10.0)
+    - Integration01ChoiceTests.An_unknown_preset_falls_back_to_the_default_and_is_forgotten
+M14  KILLED  [tests] G off is ignored
+    src/TopDown.Desktop/Ui/GroundHud.cs
+    Failed!  - Failed:     3, Passed:  1568, Skipped:     0, Total:  1571, Duration: 46 s - TopDown.Tests.dll (net10.0)
+    - Integration01ChoiceTests.An_explicit_preset_is_kept_across_restarts(preset:
+M15  KILLED  [tests] N never comes back to the default
+    src/TopDown.Desktop/Ui/GroundHud.cs
+    Failed!  - Failed:     1, Passed:  1570, Skipped:     0, Total:  1571, Duration: 36 s - TopDown.Tests.dll (net10.0)
+    - Integration01ChoiceTests.The_N_key_goes_through_every_preset_and_back_to_the_default
+M16  KILLED  [tests] S3 reverted: the D banner at its old place
+    src/TopDown.Desktop/Ui/DiagnosticBanners.cs
+    Failed!  - Failed:     4, Passed:  1567, Skipped:     0, Total:  1571, Duration: 45 s - TopDown.Tests.dll (net10.0)
+    - Integration01ChoiceTests.The_two_banners_do_not_overlap(scale:
+M17  KILLED  [tests] S3: the gap too small
+    src/TopDown.Desktop/Ui/DiagnosticBanners.cs
+    Failed!  - Failed:     4, Passed:  1567, Skipped:     0, Total:  1571, Duration: 32 s - TopDown.Tests.dll (net10.0)
+    - Integration01ChoiceTests.The_two_banners_do_not_overlap(scale:
+M18  SURVIVED  [tests] update order: D looks before the floor pairs settle
+    src/TopDown.Core/World/GameWorld.cs
+    Passed!  - Failed:     0, Passed:  1571, Skipped:     0, Total:  1571, Duration: 39 s - TopDown.Tests.dll (net10.0)
+M19  SURVIVED  [tests] update order: D looks before the step moves anyone
+    src/TopDown.Core/World/GameWorld.cs
+    Passed!  - Failed:     0, Passed:  1571, Skipped:     0, Total:  1571, Duration: 38 s - TopDown.Tests.dll (net10.0)
+M20  COMPILE  R1 (b) reverted: a threat lost without a hold carries the view on
+    1 Error(s)
+
+Time Elapsed 00:00:02.40
+
+M21  SURVIVED  [tests] R1 (b) too wide: a threat let go in sight (dead) also stops the view
+    src/TopDown.Core/Fairness/ThreatFraming.cs
+    Passed!  - Failed:     0, Passed:  1571, Skipped:     0, Total:  1571, Duration: 32 s - TopDown.Tests.dll (net10.0)
+M22  KILLED  [tests] the shipped rules keep the gun on the floor
+    src/TopDown.Core/Definitions/GameRules.cs
+    Failed!  - Failed:     4, Passed:  1567, Skipped:     0, Total:  1571, Duration: 32 s - TopDown.Tests.dll (net10.0)
+    - Action03FloorTests.The_weapon_lost_in_the_fall_stays_on_the_floor_after_getting_up
+    - Action03StruggleTests.An_attacker_floored_in_the_middle_of_a_struggle_loses_its_weapon_and_its_victim(playerAttacks:
+    - WeaponTests.Knocked_down_enemies_drop_their_weapon
+
+Second passage, au commit 543593f : survivantes du premier passage après ajout de tests ; M20 réécrite (la première forme ne compilait pas : champ jamais lu, avertissement traité en erreur).
+
+M04  KILLED  [tests] S2: the shake left out instead of the jolt
+    src/TopDown.Desktop/Graphics/Camera2D.cs
+    Failed!  - Failed:    60, Passed:  1637, Skipped:     0, Total:  1697, Duration: 45 s - TopDown.Tests.dll (net10.0)
+    - Integration01CameraTests.The_punch_of_the_camera_still_moves_the_picture_with_the_world(mode:
+M18  SURVIVED  [tests] update order: D looks before the floor pairs settle
+    src/TopDown.Core/World/GameWorld.cs
+    Passed!  - Failed:     0, Passed:  1697, Skipped:     0, Total:  1697, Duration: 29 s - TopDown.Tests.dll (net10.0)
+M19  KILLED  [tests] update order: D looks before the step moves anyone
+    src/TopDown.Core/World/GameWorld.cs
+    Failed!  - Failed:     1, Passed:  1696, Skipped:     0, Total:  1697, Duration: 29 s - TopDown.Tests.dll (net10.0)
+    - Integration01PackTests.D_looks_at_the_end_of_the_step_where_everybody_now_stands
+M20  KILLED  [tests] R1 (b) reverted: a threat lost without a hold carries the view on
+    src/TopDown.Core/Fairness/ThreatFraming.cs
+    Failed!  - Failed:     3, Passed:  1694, Skipped:     0, Total:  1697, Duration: 34 s - TopDown.Tests.dll (net10.0)
+    - Integration01ThreatResidualTests.Without_a_hold_a_threat_gone_during_the_widening_does_not_carry_the_view_on(preset:
+M21  SURVIVED  [tests] R1 (b) too wide: a threat let go in sight (dead) also stops the view
+    src/TopDown.Core/Fairness/ThreatFraming.cs
+    Passed!  - Failed:     0, Passed:  1697, Skipped:     0, Total:  1697, Duration: 30 s - TopDown.Tests.dll (net10.0)
