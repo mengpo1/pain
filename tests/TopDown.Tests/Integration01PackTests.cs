@@ -124,6 +124,30 @@ public class Integration01PackTests
         Assert.True(MathF.Abs(min - before) < 1e-3f, $"and stays as wide as before ({before:F4} then {min:F4})");
     }
 
+    [Fact]
+    public void D_looks_at_the_end_of_the_step_where_everybody_now_stands()
+    {
+        // Update order: D (Fairness.AfterStep) looks after the step has moved everybody and the floor pairs have
+        // settled. The player walks toward the gunman, then the attacker pins it: every step, the threat D frames is
+        // where the gunman is now, seen from where the player is now.
+        GameWorld world = Scene(Combined.Value);
+        int framed = 0;
+        for (int i = 0; i < 60 * 8; i++)
+        {
+            var commands = new PlayerCommands { Move = i < 60 ? new Vector2(1f, 0.2f) : Vector2.Zero, StrugglePressed = i % 30 == 0 };
+            world.Step(Dt, commands);
+            world.ClearEvents();
+            foreach (var threat in world.Fairness!.Threats.Threats.Where(t => t.Visible))
+            {
+                Assert.Equal(threat.Actor.Position, threat.Position);
+                Assert.Equal(world.Fairness.Threats.ScaleFor(threat.Actor.Position - world.Player.Position), threat.Scale, 4);
+                framed++;
+            }
+        }
+
+        Assert.True(framed > 300, $"{framed} steps framed");
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

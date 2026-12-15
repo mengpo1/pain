@@ -159,9 +159,10 @@ public class IntegrationTraceTests
             .Where(pair => !pair.Key.StartsWith('_'))
             .ToDictionary(pair => pair.Key, pair => pair.Value.GetString()!);
 
-    private static void AssertSame(string prefix)
+    private static void AssertSame(string prefix, Dictionary<string, string>? expectedChanges = null)
     {
         Dictionary<string, string> references = References().Where(p => p.Key.StartsWith(prefix, StringComparison.Ordinal)).ToDictionary();
+        foreach ((string key, string value) in expectedChanges ?? []) references[key] = value;
         Assert.NotEmpty(references);
         var differences = references
             .Where(p => !Current.Value.TryGetValue(p.Key, out string? now) || now != p.Value)
@@ -172,7 +173,18 @@ public class IntegrationTraceTests
 
     /// <summary>T1: the shipped profiles, without any prototype, play exactly as on main (and the targeted offices walks).</summary>
     [Fact]
-    public void The_shipped_profiles_play_as_on_main() { AssertSame("profile_"); AssertSame("scenario/"); }
+    public void The_shipped_profiles_play_as_on_main() { AssertSame("profile_"); AssertSame("scenario/", WithLevel04()); }
+
+    /// <summary>
+    /// LEVEL-04 (#25, not integrated here) moves the tables of offices: once merged in, its own tests are in this assembly
+    /// and the targeted walks must give the changes it expects (entry <c>_level04</c> of the snapshot), and only those.
+    /// </summary>
+    private static Dictionary<string, string>? WithLevel04()
+    {
+        if (typeof(IntegrationTraceTests).Assembly.GetType("TopDown.Tests.OfficesDoorTableTests") is null) return null;
+        JsonElement expected = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(File.ReadAllText(SnapshotPath))!["_level04"];
+        return expected.EnumerateObject().ToDictionary(p => p.Name, p => p.Value.GetString()!);
+    }
 
     /// <summary>T2: the camera pack alone (D by default) plays exactly as on its head e66f686.</summary>
     [Fact]

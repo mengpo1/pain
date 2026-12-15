@@ -85,6 +85,30 @@ public class Integration01CameraTests
         }
     }
 
+    /// <summary>
+    /// The camera's own punch (shots, hits: in <see cref="Camera2D.ShakeOffset"/>, unlike the jolt) still moves the
+    /// picture with the aim in the zoom at any scale: the picture stays where the transform puts the world.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Cases))]
+    public void The_punch_of_the_camera_still_moves_the_picture_with_the_world(PixelZoomMode mode, float scale, int width, int height)
+    {
+        var world = new XVector2(530f, 380f);
+        foreach (XVector2 direction in Directions)
+        {
+            var camera = new Camera2D();
+            camera.SetViewportScaled(width, height, Settings, 1f, pixelArt: true, scale, mode);
+            var at = new XVector2(500.3f, 400.7f);
+            camera.SnapTo(at);
+            camera.Punch(direction, 10f);
+            camera.Update(0.0001f, at, at, false, Settings, 1f);
+            Assert.True(camera.ShakeOffset.Length() > 5f, $"punch {camera.ShakeOffset}");
+            float tolerance = camera.ContinuousPixels || camera.PixelScale == 0 ? 0.01f : camera.SceneScale + 0.51f;
+            Assert.True(XVector2.Distance(Drawn(camera, world), camera.WorldToScreen(world)) <= tolerance,
+                $"{mode} x{scale} {width}x{height} {direction}: drawn {Drawn(camera, world)}, aim {camera.WorldToScreen(world)}");
+        }
+    }
+
     /// <summary>The cases do exercise the zoom at any scale (the path of S2), not only whole factors.</summary>
     [Fact]
     public void The_cases_include_the_continuous_zoom()
