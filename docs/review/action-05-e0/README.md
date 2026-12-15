@@ -475,3 +475,28 @@ open docs/review/action-05-e0/README.md
 dotnet test tests/TopDown.Tests -c Release                    # mêmes résultats que main
 dotnet run --project src/TopDown.Desktop -c Release -- --profile action   # jeu livré, inchangé
 ```
+
+---
+
+## 16. Décisions du porteur (15/12/2026)
+
+Consignées d'après le [commentaire de la PR #40](https://github.com/mengpo1/pain/pull/40#issuecomment-7727946257). Les valeurs numériques restent à mesurer. **Aucun développement avant un mandat distinct, après intégration.** Pas de fusion.
+
+| Arbitrage | Décision |
+|---|---|
+| A1 Architecture | `styles.json` optionnel par pack |
+| A2 Socle | socle neutre, identique au gameplay actuel, avant la boxe |
+| A3 Qui a un style | joueur et IA ; le joueur choisit au menu (persistance à cadrer dans le lot) ; ennemis par données |
+| A4 Enchaînements | 3 coups au départ ; dégressivité de l'étourdissement et plafond anti-boucle à tester ; valeurs à arbitrer |
+| A5 Létalité | techniques humaines à mains nues non létales debout ; mort par l'achèvement existant ; **les exceptions existantes sont préservées** (brute, armes naturelles létales) |
+| A6 Armes à feu | expérimenter le désarmement au contact, ni généralisé ni garanti ; étudier avant de choisir |
+| A7 Saisie | G1 : amenée au sol directe vers les positions existantes ; clinch debout reporté |
+| A8 Styles armés | reportés |
+| A9 Interface | hybride ; commandes actuelles conservées (clic droit : ramasser/lancer hors lutte, lâcher/demander le retournement en lutte ; clic gauche/Espace : lutte) |
+| A10 Contre-attaques | préférences selon le style, sans réécrire les règles du sol |
+| A11 Garde, esquive, parade | garde tenue sans fenêtre ; esquive sans invulnérabilité ; parade à fenêtre temporisée reportée |
+| A12 Difficulté | sur les coefficients, pas sur le répertoire |
+| A13 Retour d'impact | charte des impacts E3 : accent visuel et local, sans nouveau gel global |
+| A14 Base du lot MMA | attendre l'intégration ACTION du combat au sol |
+
+Ordre retenu : socle, boxe, MMA, kung-fu, avec les lots intermédiaires de garde/esquive et d'IA prévus au § 12.
