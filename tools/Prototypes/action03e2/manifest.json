@@ -1,0 +1,13 @@
+{
+  "id": "action03e2",
+  "name": "ACTION-03/E2 prototype: readable pairs, low-blow sound feedback, reversal astride",
+  "version": "0.1.0",
+  "formatVersion": 1,
+  "description": "Third experimental iteration (docs/review/action-03-e2), loaded over the E0 and E1 prototype packs: no double hold, distinct sounds and a readable pose for the low blow, and an opt-in reversal of an attacker astride. Not a game mod: load it with --mods tools/Prototypes --mod action03 --mod action03e1 --mod action03e2.",
+  "author": "TopDown contributors",
+  "dependencies": [
+    "base",
+    "action03",
+    "action03e1"
+  ]
+}

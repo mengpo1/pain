@@ -1,0 +1,4 @@
+# e3_3 coût de la présentation (duo latéraux, 10 appuis/s chacun, 19 × 4 s mesurées, après une passe de chauffe)
+# temps machine : varie d'une machine et d'une exécution à l'autre ; budget d'une image à 60 i/s : 16 667 µs
+par pas de simulation (Observe + Update + Drain) : moyenne 0.9 µs, médiane 0.1 µs, 99e centile 9.6 µs, pire 70.2 µs (9120 mesures)
+par image dessinée (Of pour chaque personnage) : moyenne 0.4 µs, médiane 0.2 µs, 99e centile 1.6 µs, pire 65.2 µs (9120 mesures)

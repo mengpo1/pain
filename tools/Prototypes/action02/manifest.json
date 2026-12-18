@@ -1,0 +1,11 @@
+{
+  "id": "action02",
+  "name": "ACTION-02 prototype: framing and fair engagement",
+  "version": "0.1.0",
+  "formatVersion": 1,
+  "description": "Experimental prototype (docs/review/action-02): framing by zones, engagement envelope and aim preparation for the action profile, with its test scenes. Not a game mod: load it with --mods tools/Prototypes --mod action02.",
+  "author": "TopDown contributors",
+  "dependencies": [
+    "base"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "level": {
+    "a03e3_interruptions": { "name": "ACTION-03/E3 : interruptions (K pour tomber, un tireur rival au fond)" }
+  },
+  "ground": {
+    "banner": { "fx": "impacts" },
+    "fx": { "all": "tout", "visual": "image", "sound": "son", "off": "non" }
+  }
+}

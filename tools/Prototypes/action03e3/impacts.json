@@ -1,0 +1,115 @@
+{
+  // ACTION-03/E3: charter of impacts (docs/review/action-03-e3/charte_impacts.md). PRESENTATION ONLY: the game never
+  // reads this file; the same inputs give the same game, step for step, with or without it (tests Action03E3*).
+  // Every number is a trial value. Times in seconds after the event that decides the blow (nothing is drawn before),
+  // sizes in world units (a character is about 20 across), turns in radians unless said otherwise.
+  // Sounds: logical ids of assets.json, replaceable file by file; several variants per layer, never the same twice in a row.
+  "enabled": true,
+
+  // Six classes of impact. An event below names one; a class's empty sound layer borrows its "fallback" class's.
+  "classes": {
+    // A light blow: a push, the second attacker of a pair shoved off.
+    "light": {
+      "anticipation": 0, "accent": 0.02, "motion": 0.10,
+      "lunge": 2.5, "recoil": 1.5, "turn": 0.10, "shake": 1.5, "flash": 1,
+      "sounds": { "impact": ["sound.a03e3.hit_light_1", "sound.a03e3.hit_light_2", "sound.a03e3.hit_light_3"] },
+      "volume": 0.8
+    },
+    // A heavy blow; also the collapse of a leg (fall: when the body gives way).
+    "heavy": {
+      "anticipation": 0, "accent": 0.035, "motion": 0.14,
+      "lunge": 3.5, "recoil": 3, "turn": 0.30, "fall": 0.12, "squash": 0.10, "settle": 0.12, "shake": 3, "flash": 1, "dust": 1,
+      "sounds": {
+        "impact": ["sound.a03e3.hit_heavy_1", "sound.a03e3.hit_heavy_2", "sound.a03e3.hit_heavy_3"],
+        "reaction": ["sound.a03e3.oof_1", "sound.a03e3.oof_2", "sound.a03e3.oof_3"],
+        "fall": ["sound.a03e3.fall_1", "sound.a03e3.fall_2", "sound.a03e3.fall_3"]
+      },
+      "fallback": "light"
+    },
+    // Thrown off: explosive start, one whole turn in the air, heavy landing at 0.24 s (dust, jolt, squash).
+    "projection": {
+      "anticipation": 0, "accent": 0.04, "motion": 0.15,
+      "lunge": 4.5, "recoil": 3, "turn": 0, "lift": 0.14, "spin": 1, "fall": 0.24, "squash": 0.12, "settle": 0.12,
+      "shake": 4, "flash": 1, "dust": 3,
+      "sounds": { "motion": ["sound.a03e3.whoosh_1", "sound.a03e3.whoosh_2"] },
+      "fallback": "heavy"
+    },
+    // A counter-attack from the floor (the low blow): dry strike, recoil, knees on the floor at 0.16 s.
+    "counter": {
+      "anticipation": 0, "accent": 0.03, "motion": 0.12,
+      "lunge": 3.5, "recoil": 2.5, "turn": 0.25, "fall": 0.16, "settle": 0.10, "shake": 2.5, "flash": 1,
+      "sounds": { "fall": ["sound.a03e3.knees_1", "sound.a03e3.knees_2"] },
+      "fallback": "heavy"
+    },
+    // The roll of a reversal: both drawn from the other's place to their own in 0.15 s, the rolled one turning over
+    // (spin: half turns), slammed on its back at the end.
+    "reversal": {
+      "anticipation": 0, "accent": 0.03, "motion": 0.15,
+      "lunge": 0, "recoil": 0, "turn": 0, "spin": 1, "fall": 0.15, "settle": 0.10, "shake": 3, "flash": 1, "dust": 2,
+      "sounds": {
+        "motion": ["sound.a03e3.roll_1", "sound.a03e3.roll_2"],
+        "impact": ["sound.a03e3.fall_1", "sound.a03e3.fall_2", "sound.a03e3.fall_3"]
+      },
+      "fallback": "heavy"
+    },
+    // The finishing blow of an execution: an accent only (its sound and gore are the weapon's, unchanged).
+    "finisher": {
+      "anticipation": 0, "accent": 0.04, "motion": 0.14,
+      "lunge": 2, "recoil": 0, "turn": 0, "shake": 2.5, "flash": 0
+    }
+  },
+
+  // Events of the floor rules and how their target reacts: recoil, kneel, fly, collapse, roll or none.
+  "events": {
+    // The E2 cue (ground.json "feedback") keeps the impact and the pained voice of the low blow; the charter adds the
+    // strike, the recoil and the knees.
+    "counter.kneel": { "class": "counter", "reaction": "kneel" },
+    "counter.projection": { "class": "projection", "reaction": "fly" },
+    "counter.leg": {
+      "class": "heavy", "reaction": "collapse",
+      "sounds": {
+        "impact": ["sound.a03e3.leg_1", "sound.a03e3.leg_2"],
+        "reaction": ["sound.a03e2.pain_1", "sound.a03e2.pain_2", "sound.a03e2.pain_3"]
+      }
+    },
+    "counter.second": { "class": "light", "reaction": "recoil" },
+    "counter.push": { "class": "light", "reaction": "recoil" },
+    "counter.reversal": { "class": "reversal", "reaction": "roll" },
+    "execution.final": { "class": "finisher", "reaction": "none" }
+  },
+
+  // The struggle: each counted press shows a try or a push back, stronger with the rate (full at 8/s).
+  "rhythm": {
+    "jab": 2.2, "hold": 1.2, "oppose": 1.6, "twist": 0.12, "rise": 0.05, "settle": 0.10,
+    "rateFull": 8, "floor": 0.35, "tremble": 0.35,
+    "scuffle": ["sound.a03e3.scuffle_1", "sound.a03e3.scuffle_2", "sound.a03e3.scuffle_3", "sound.a03e3.scuffle_4"],
+    "scuffleInterval": 0.16,
+    "attack": ["sound.a03e3.grunt_1", "sound.a03e3.grunt_2", "sound.a03e3.grunt_3", "sound.a03e3.grunt_4"],
+    "defend": ["sound.a03e3.strain_1", "sound.a03e3.strain_2", "sound.a03e3.strain_3", "sound.a03e3.strain_4"],
+    "effortInterval": 0.6,
+    "breath": ["sound.a03e3.breath_1", "sound.a03e3.breath_2", "sound.a03e3.breath_3"],
+    "breathInterval": 1.4,
+    "volume": 0.55
+  },
+
+  // At most 6 sounds in any 0.25 s (3 per character); efforts and breaths leave 2 places to the impacts. Dropped, never queued.
+  "audio": { "window": 0.25, "maxPerWindow": 6, "maxPerActor": 3, "reserve": 2, "voiceDelay": 0.06 },
+
+  // The player's stress on the floor (porteur's request, 2026-12-14): pinned, it rises with the gauge going the
+  // attacker's way, against a pair and at low health; it shows as a heartbeat that quickens (0.95 s → 0.4 s), red
+  // edges pulsing with it and a tremor of the WHOLE image (up to 6 px, the aim does not move); every blow the
+  // player takes or gives kicks the image (up to 8 px, gone in about 0.3 s). Y turns it off with the other accents.
+  "stress": {
+    "enabled": true,
+    "rise": 2.5, "fall": 0.8,
+    "pinned": 0.35, "gauge": 0.55, "pair": 0.15, "down": 0.15, "hurt": 0.3, "executed": 1,
+    "threshold": 0.2, "slowBeat": 0.95, "fastBeat": 0.4,
+    "heartbeat": ["sound.a03e3.heart_1", "sound.a03e3.heart_2", "sound.a03e3.heart_3"],
+    "volume": 0.7,
+    "vignette": 0.5, "vignetteColor": "#8a0000",
+    "tremor": 6, "kick": 8, "kickDecay": 14
+  },
+
+  // A pair thrown off at once: the second impact 0.07 s after the first.
+  "duoStagger": 0.07
+}

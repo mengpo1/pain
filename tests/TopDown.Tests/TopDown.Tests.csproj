@@ -12,6 +12,8 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\TopDown.Core\TopDown.Core.csproj" />
     <ProjectReference Include="..\..\src\TopDown.Content\TopDown.Content.csproj" />
+    <!-- INTEGRATION-01/E1 (#48): camera and layout calculations of the window (T6, T8), plain arithmetic, no window opened. -->
+    <ProjectReference Include="..\..\src\TopDown.Desktop\TopDown.Desktop.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

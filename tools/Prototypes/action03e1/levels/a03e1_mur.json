@@ -1,0 +1,74 @@
+{
+ "id": "a03e1_mur",
+ "nameKey": "level.a03e1_mur.name",
+ "tileSize": 32,
+ "legend": {
+  "#": "wall_brick",
+  ".": "floor_wood",
+  ",": "floor_tile",
+  ":": "floor_concrete"
+ },
+ "map": [
+  "##################",
+  "#................#",
+  "#................#",
+  "#................#",
+  "#................#",
+  "#................#",
+  "#................#",
+  "#................#",
+  "#................#",
+  "#................#",
+  "##################"
+ ],
+ "player": {
+  "definition": "player",
+  "position": [
+   1.6,
+   1.6
+  ],
+  "facingDegrees": 180,
+  "weaponId": "none"
+ },
+ "actors": [
+  {
+   "id": "premier",
+   "definition": "thug",
+   "position": [
+    8,
+    3
+   ],
+   "facingDegrees": 180,
+   "behavior": "guard",
+   "weaponId": "none"
+  },
+  {
+   "id": "second",
+   "definition": "thug",
+   "position": [
+    8,
+    6
+   ],
+   "facingDegrees": 180,
+   "behavior": "guard",
+   "weaponId": "none"
+  }
+ ],
+ "weapons": [],
+ "objectives": [
+  {
+   "type": "reachZone",
+   "zone": "exit",
+   "textKey": "objective.reachExit"
+  }
+ ],
+ "zones": {
+  "exit": {
+   "x": 16,
+   "y": 9,
+   "width": 1,
+   "height": 1
+  }
+ },
+ "music": "music.action"
+}

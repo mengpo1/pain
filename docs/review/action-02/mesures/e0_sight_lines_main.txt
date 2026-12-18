@@ -1,0 +1,18 @@
+# For each armed guard at its post: tiles where it has range and line of sight on the player, and those where it is then outside the view at rest.
+# view at rest: 640 x 360 (16:9, factor 2 or 3) and 512 x 384 (4:3 1024x768); body 10 units inside the frame
+level	guard	weapon	at	visionRange	weaponRange	tilesInSight	offScreen16:9	offScreen4:3	farthest
+first_night	office_guard	pistol	(17, 3)	430	900	52	0	0	215
+first_night	storage_guard	shotgun	(22, 20)	430	420	94	13	27	389
+warehouse	hall_smg	smg	(14, 3)	430	750	103	42	50	421
+warehouse	hall_rifle	rifle	(45, 1)	430	1100	116	62	71	427
+warehouse	room_b	pistol	(25, 28)	430	900	97	33	33	421
+warehouse	room_c_1	shotgun	(34, 22)	430	420	122	51	51	416
+offices	open_1	pistol	(16, 5)	430	900	214	67	85	435
+offices	open_3	smg	(41, 2)	430	750	150	82	94	435
+offices	meeting_1	revolver	(15, 17)	430	1000	120	26	36	435
+offices	security_1	shotgun	(38, 18)	430	420	121	41	41	345
+offices	security_2	smg	(40, 24)	430	750	121	41	41	358
+demo	living	pistol	(3, 6)	430	900	109	14	30	385
+demo	bar_gun	shotgun	(35, 3)	430	420	94	12	21	302
+demo	office_smg	smg	(24, 15)	430	750	140	53	72	435
+# total: 1653 guard-tile sight lines, 537 off screen in 16:9 (32.5 %), 652 in 4:3 (39.4 %)

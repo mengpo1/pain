@@ -9,6 +9,215 @@ namespace TopDown.Content;
 /// </summary>
 internal static class ContentValidator
 {
+    /// <summary>Experimental floor rules (ACTION-03): values that would stall or break a struggle, unknown names.</summary>
+    private static void ValidateGround(TopDown.Core.Ground.GroundSettings ground, DefinitionSet defs, DiagnosticList d, string source, IEnumerable<string> levels)
+    {
+        if (ground.Presses.MaxPerSecond < 0f) d.Error(source, "'presses.maxPerSecond' must be 0 (no limit) or more.");
+        if (ground.Presses.SwallowAfter < 0f) d.Error(source, "'presses.swallowAfter' must be 0 or more.");
+        if (ground.GetUp.Presses <= 0f) d.Error(source, "'getUp.presses' must be > 0.");
+        if (ground.GetUp.Delay < 0f) d.Error(source, "'getUp.delay' must be 0 or more.");
+        if (ground.Struggle.AttackerStep <= 0f || ground.Struggle.DefenderStep <= 0f)
+            d.Error(source, "'struggle.attackerStep' and 'struggle.defenderStep' must be > 0.");
+        if (ground.Fatigue.Floor is < 0f or > 1f) d.Error(source, "'fatigue.floor' must be between 0 and 1.");
+        if (ground.Fatigue.PerPress < 0f || ground.Fatigue.Recovery < 0f || ground.Fatigue.RestDelay < 0f)
+            d.Error(source, "'fatigue' values must be 0 or more.");
+        if (ground.Ai.Jitter is < 0f or > 0.9f) d.Error(source, "'ai.jitter' must be between 0 and 0.9.");
+        if (ground.Ai.LetGoBelowEndurance is < 0f or > 1f) d.Error(source, "'ai.letGoBelowEndurance' must be between 0 and 1.");
+
+        string[] methods = Enum.GetNames<TopDown.Core.World.HitMethod>().Select(n => n.ToLowerInvariant()).ToArray();
+        foreach ((string key, var cause) in ground.Causes)
+        {
+            string method = key.Split(':')[0];
+            if (key is not (TopDown.Core.Ground.GroundSettings.DefaultKey or TopDown.Core.Ground.GroundSettings.ReleaseCause) && !methods.Contains(method))
+                d.Error(source, $"'causes.{key}': unknown cause. Use a method ({string.Join(", ", methods)}), 'method:damageType', 'release' or 'default'.");
+            if (cause.Seconds is < 0f || cause.Scale < 0f) d.Error(source, $"'causes.{key}': 'seconds' and 'scale' must be 0 or more.");
+            if (cause.Effort <= 0f) d.Error(source, $"'causes.{key}.effort' must be > 0.");
+            if (cause.MinForceRatio < 0f) d.Error(source, $"'causes.{key}.minForceRatio' must be 0 or more.");
+        }
+
+        foreach ((string name, var position) in ground.Positions)
+        {
+            if (position.Start is <= 0f or >= 1f) d.Error(source, $"'positions.{name}.start' must be between 0 and 1, both excluded.");
+            if (position.Attacker <= 0f || position.Defender <= 0f) d.Error(source, $"'positions.{name}': 'attacker' and 'defender' must be > 0.");
+            if (position.PushSpeed < 0f || position.Stagger < 0f) d.Error(source, $"'positions.{name}': 'pushSpeed' and 'stagger' must be 0 or more.");
+        }
+
+        foreach ((string animation, string position) in ground.AnimationPositions)
+        {
+            if (!Enum.TryParse(animation, ignoreCase: true, out ExecutionAnimation _))
+                d.Error(source, $"'animationPositions.{animation}': unknown execution animation.");
+            if (!ground.Positions.ContainsKey(position))
+                d.Error(source, $"'animationPositions.{animation}': no position '{position}' in 'positions'.");
+        }
+
+        if (ground.Struggle.Prefer.Length > 0 && !ground.Positions.ContainsKey(ground.Struggle.Prefer))
+            d.Error(source, $"'struggle.prefer': no position '{ground.Struggle.Prefer}' in 'positions'.");
+        foreach ((string weapon, float force) in ground.WeaponForce)
+        {
+            if (force <= 0f) d.Error(source, $"'weaponForce.{weapon}' must be > 0.");
+            if (weapon != TopDown.Core.Ground.GroundSettings.DefaultKey && !defs.Weapons.ContainsKey(weapon))
+                d.Warning(source, $"'weaponForce.{weapon}': no such weapon.");
+        }
+
+        if (ground.GetUp.PressesAfterEscape < 0f) d.Error(source, "'getUp.pressesAfterEscape' must be 0 (as any fall) or more.");
+        var counters = ground.Counters;
+        foreach ((string position, List<string> order) in counters.ByPosition)
+        {
+            if (position != TopDown.Core.Ground.GroundSettings.DefaultKey && !ground.Positions.ContainsKey(position))
+                d.Error(source, $"'counters.byPosition.{position}': no position '{position}' in 'positions'.");
+            foreach (string kind in order.Where(k => !TopDown.Core.Ground.CounterSettings.Known.Contains(k)))
+                d.Error(source, $"'counters.byPosition.{position}': unknown counter '{kind}'. Known: {string.Join(", ", TopDown.Core.Ground.CounterSettings.Known)}.");
+        }
+
+        if (counters.Kneel.Seconds < 0f || counters.Projection.Seconds < 0f || counters.Second.Seconds < 0f)
+            d.Error(source, "'counters': seconds must be 0 or more.");
+        if (counters.Kneel.PushSpeed < 0f || counters.Projection.Speed < 0f || counters.Projection.Room < 0f || counters.Second.PushSpeed < 0f)
+            d.Error(source, "'counters': speeds and room must be 0 or more.");
+        if (counters.Leg.Chance is < 0f or > 1f) d.Error(source, "'counters.leg.chance' must be between 0 and 1.");
+        foreach (string position in counters.Leg.Positions.Where(p => counters.Enabled && !ground.Positions.ContainsKey(p)))
+            d.Error(source, $"'counters.leg.positions': no position '{position}' in 'positions'.");
+
+        var duo = ground.Duo;
+        if (duo.CollectiveBonus is < -0.5f or > 1f) d.Error(source, "'duo.collectiveBonus' must be between -0.5 and 1.");
+        if (duo.Start is <= 0f or >= 1f) d.Error(source, "'duo.start' must be between 0 and 1, both excluded.");
+        if (duo.JoinCap is < 0f or >= 1f) d.Error(source, "'duo.joinCap' must be between 0 (included) and 1 (excluded).");
+        if (duo.Defender <= 0f) d.Error(source, "'duo.defender' must be > 0.");
+        if (duo.JoinRange < 0f || duo.Leash <= 0f) d.Error(source, "'duo.joinRange' must be 0 or more and 'duo.leash' > 0.");
+        foreach ((string position, List<string> order) in duo.Configurations)
+        {
+            if (position != TopDown.Core.Ground.GroundSettings.DefaultKey && !ground.Positions.ContainsKey(position))
+                d.Error(source, $"'duo.configurations.{position}': no position '{position}' in 'positions'.");
+            foreach (string name in order.Where(n => !TopDown.Core.Ground.DuoSettings.Known.Contains(n)))
+                d.Error(source, $"'duo.configurations.{position}': unknown configuration '{name}'. Known: {string.Join(", ", TopDown.Core.Ground.DuoSettings.Known)}.");
+        }
+
+        if (duo.Prefer.Length > 0 && !TopDown.Core.Ground.DuoSettings.Known.Contains(duo.Prefer))
+            d.Error(source, $"'duo.prefer': unknown configuration '{duo.Prefer}'.");
+        foreach ((string level, string position) in ground.Struggle.PreferByLevel)
+        {
+            if (!ground.Positions.ContainsKey(position)) d.Error(source, $"'struggle.preferByLevel.{level}': no position '{position}' in 'positions'.");
+            if (!levels.Contains(level)) d.Warning(source, $"'struggle.preferByLevel.{level}': no such level.");
+        }
+
+        foreach ((string level, string configuration) in duo.PreferByLevel)
+        {
+            if (!TopDown.Core.Ground.DuoSettings.Known.Contains(configuration)) d.Error(source, $"'duo.preferByLevel.{level}': unknown configuration '{configuration}'.");
+            if (!levels.Contains(level)) d.Warning(source, $"'duo.preferByLevel.{level}': no such level.");
+        }
+        // ACTION-03/E2: allowed configurations, reversal, feedback cues, recovery phase.
+        foreach (string name in duo.Allowed.Where(n => !TopDown.Core.Ground.DuoSettings.Known.Contains(n)))
+            d.Error(source, $"'duo.allowed': unknown configuration '{name}'. Known: {string.Join(", ", TopDown.Core.Ground.DuoSettings.Known)}.");
+        if (duo.Enabled && duo.Allowed.Count == 0) d.Warning(source, "'duo.allowed' is empty: no pair can form (use 'duo.enabled': false).");
+        if (counters.Kneel.RecoverSeconds < 0f || counters.Kneel.RecoverSeconds > counters.Kneel.Seconds)
+            d.Error(source, "'counters.kneel.recoverSeconds' must be between 0 and 'counters.kneel.seconds'.");
+        var reversal = counters.Reversal;
+        string modes = string.Join(", ", TopDown.Core.Ground.ReversalSettings.Modes);
+        if (!TopDown.Core.Ground.ReversalSettings.Modes.Contains(reversal.Mode)) d.Error(source, $"'counters.reversal.mode': unknown mode '{reversal.Mode}'. Known: {modes}.");
+        foreach ((string level, string mode) in reversal.ModeByLevel)
+        {
+            if (!TopDown.Core.Ground.ReversalSettings.Modes.Contains(mode)) d.Error(source, $"'counters.reversal.modeByLevel.{level}': unknown mode '{mode}'. Known: {modes}.");
+            if (!levels.Contains(level)) d.Warning(source, $"'counters.reversal.modeByLevel.{level}': no such level.");
+        }
+
+        bool reversals = reversal.Mode != TopDown.Core.Ground.ReversalSettings.Off || reversal.ModeByLevel.Count > 0;
+        foreach (string position in reversal.Positions.Where(p => reversals && !ground.Positions.ContainsKey(p)))
+            d.Error(source, $"'counters.reversal.positions': no position '{position}' in 'positions'.");
+        if (reversal.Start is < 0f or >= 1f) d.Error(source, "'counters.reversal.start' must be 0 (the position's start) or between 0 and 1, 1 excluded.");
+        if (reversal.AiChance is < 0f or > 1f) d.Error(source, "'counters.reversal.aiChance' must be between 0 and 1.");
+        if (reversal.MaxChain < 0 || reversal.ChainWindow < 0f || reversal.ThirdPartyRange < 0f || reversal.LetGoGuard < 0f || reversal.Room < 0f)
+            d.Error(source, "'counters.reversal': 'maxChain', 'chainWindow', 'thirdPartyRange', 'letGoGuard' and 'room' must be 0 or more.");
+        foreach ((string cue, var feedback) in ground.Feedback)
+        {
+            if (!KnownFeedbackCues.Contains(cue)) d.Error(source, $"'feedback.{cue}': unknown cue. Known: {string.Join(", ", KnownFeedbackCues)}.");
+            if (feedback.MinInterval < 0f || feedback.Volume is < 0f or > 1f) d.Error(source, $"'feedback.{cue}': 'minInterval' must be 0 or more and 'volume' between 0 and 1.");
+            if (feedback.Impact.Concat(feedback.Voice).Concat(feedback.Recover).Any(string.IsNullOrWhiteSpace)) d.Error(source, $"'feedback.{cue}': empty sound id.");
+        }
+
+        foreach ((string role, List<string> keys) in ground.Animations)
+        {
+            if (!KnownPoseRoles.Contains(role)) d.Error(source, $"'animations.{role}': unknown role. Known: {string.Join(", ", KnownPoseRoles)}.");
+            if (keys.Count == 0 || keys.Any(string.IsNullOrWhiteSpace)) d.Error(source, $"'animations.{role}': give at least one pose key, none empty.");
+        }
+
+        foreach ((string actor, var values) in ground.Actors)
+        {
+            if (actor != TopDown.Core.Ground.GroundSettings.DefaultKey && !defs.Actors.ContainsKey(actor))
+                d.Warning(source, $"'actors.{actor}': no such character.");
+            if (values.Strength is <= 0f || values.Resistance is <= 0f || values.Endurance is <= 0f)
+                d.Error(source, $"'actors.{actor}': 'strength', 'resistance' and 'endurance' must be > 0.");
+            if (values.PressRate is < 0f || values.Reaction is < 0f) d.Error(source, $"'actors.{actor}': 'pressRate' and 'reaction' must be 0 or more.");
+        }
+    }
+
+    /// <summary>Roles the ACTION-03/E1 floor rules give pose keys to (see GroundSystem.PoseKeys).</summary>
+    private static readonly string[] KnownPoseRoles =
+        ["duo.holder", "duo.striker", "struggle.attacker", "struggle.defender", "counter.kneel", "counter.projection", "counter.leg", "counter.second", "counter.push",
+         TopDown.Core.Ground.GroundSystem.RecoverKey, "counter.reversal"];
+
+    /// <summary>Feedback cues the ACTION-03/E2 presentation plays (see PlayScreen): one per counter-attack.</summary>
+    internal static readonly string[] KnownFeedbackCues =
+        ["counter.kneel", "counter.projection", "counter.leg", "counter.second", "counter.push", "counter.reversal"];
+
+    /// <summary>ACTION-03/E2: every sound a feedback cue names exists in the assets.</summary>
+    private static void ValidateFeedback(TopDown.Core.Ground.GroundSettings ground, AssetCatalog assets, DiagnosticList d, string source)
+    {
+        foreach ((string cue, var feedback) in ground.Feedback)
+            Sound(assets, d, $"{source} (feedback.{cue})", [.. feedback.Impact, .. feedback.Voice, .. feedback.Recover]);
+    }
+
+    /// <summary>
+    /// ACTION-03/E3: the charter of impacts. Its values are presentation timings and sizes: the trial ranges of the
+    /// mandate are not enforced (they are values to try), only what would break the drawing or the sound.
+    /// </summary>
+    private static void ValidateImpacts(TopDown.Core.Presentation.Impacts.ImpactCharter charter, AssetCatalog assets, DiagnosticList d, string source)
+    {
+        foreach ((string name, var c) in charter.Classes)
+        {
+            string where = $"{source} (classes.{name})";
+            if (c.Anticipation < 0f || c.Accent < 0f || c.Motion <= 0f || c.Fall < 0f || c.Settle <= 0f)
+                d.Error(where, "'anticipation', 'accent' and 'fall' must be >= 0, 'motion' and 'settle' > 0.");
+            if (c.Lunge < 0f || c.Recoil < 0f || c.Lift < 0f || c.Spin < 0f || c.Shake < 0f || c.Dust < 0 || c.Volume < 0f)
+                d.Error(where, "'lunge', 'recoil', 'lift', 'spin', 'shake', 'dust' and 'volume' must be >= 0.");
+            if (c.Squash is < 0f or >= 1f) d.Error(where, "'squash' must be from 0 to less than 1.");
+            if (c.Flash is < 0f or > 1f) d.Error(where, "'flash' must be from 0 to 1.");
+            if (c.Fallback is { } fallback && !charter.Classes.ContainsKey(fallback)) d.Error(where, $"'fallback': unknown class '{fallback}'.");
+            foreach (List<string> layer in c.Sounds.Layers()) Sound(assets, d, where, [.. layer]);
+        }
+
+        foreach ((string key, var mapped) in charter.Events)
+        {
+            string where = $"{source} (events.{key})";
+            if (!TopDown.Core.Presentation.Impacts.ImpactCharter.KnownEvents.Contains(key))
+                d.Warning(where, $"Unknown event '{key}' (never played). Known: {string.Join(", ", TopDown.Core.Presentation.Impacts.ImpactCharter.KnownEvents)}.");
+            if (!charter.Classes.ContainsKey(mapped.Class)) d.Error(where, $"'class': unknown class '{mapped.Class}'.");
+            if (!TopDown.Core.Presentation.Impacts.ImpactEvent.Reactions.Contains(mapped.Reaction))
+                d.Error(where, $"'reaction': unknown reaction '{mapped.Reaction}'. Known: {string.Join(", ", TopDown.Core.Presentation.Impacts.ImpactEvent.Reactions)}.");
+            if (mapped.Sounds is { } own) foreach (List<string> layer in own.Layers()) Sound(assets, d, where, [.. layer]);
+        }
+
+        var rhythm = charter.Rhythm;
+        if (rhythm.Jab < 0f || rhythm.Hold < 0f || rhythm.Oppose < 0f || rhythm.Twist < 0f || rhythm.Tremble < 0f || rhythm.Rise < 0f || rhythm.Settle <= 0f
+            || rhythm.RateFull <= 0f || rhythm.Floor is < 0f or > 1f || rhythm.ScuffleInterval < 0f || rhythm.EffortInterval < 0f || rhythm.BreathInterval < 0f || rhythm.Volume < 0f)
+            d.Error($"{source} (rhythm)", "Rhythm sizes, intervals and volume must be >= 0, 'settle' and 'rateFull' > 0, 'floor' from 0 to 1.");
+        Sound(assets, d, $"{source} (rhythm)", [.. rhythm.Scuffle, .. rhythm.Attack, .. rhythm.Defend, .. rhythm.Breath]);
+
+        var audio = charter.Audio;
+        if (audio.Window <= 0f || audio.MaxPerWindow < 1 || audio.MaxPerActor < 1 || audio.Reserve < 0 || audio.Reserve >= audio.MaxPerWindow || audio.VoiceDelay < 0f)
+            d.Error($"{source} (audio)", "'window' > 0, 'maxPerWindow' and 'maxPerActor' >= 1, 'reserve' from 0 to less than 'maxPerWindow', 'voiceDelay' >= 0.");
+        if (charter.DuoStagger < 0f) d.Error(source, "'duoStagger' must be >= 0.");
+
+        var stress = charter.Stress;
+        if (stress.Rise <= 0f || stress.Fall <= 0f || stress.SlowBeat <= 0f || stress.FastBeat <= 0f || stress.FastBeat > stress.SlowBeat
+            || stress.Threshold is < 0f or >= 1f || stress.Vignette is < 0f or > 1f || stress.Tremor < 0f || stress.Kick < 0f || stress.KickDecay <= 0f || stress.Volume < 0f)
+            d.Error($"{source} (stress)", "'rise', 'fall', 'slowBeat', 'fastBeat' and 'kickDecay' > 0 with 'fastBeat' <= 'slowBeat', 'threshold' from 0 to less than 1, 'vignette' from 0 to 1, 'tremor', 'kick' and 'volume' >= 0.");
+        // ACTION-03/E4: the red never hides the scene. A veil above 0.6 or edges taking more than 70 % of the middle are refused.
+        if (stress.DangerFrom is < 0f or >= 1f || stress.DangerPair is < 0f or > 1f || stress.DangerExecuted is < 0f or > 1f
+            || stress.DangerRise <= 0f || stress.DangerFall <= 0f || stress.Deepen is < 0f or > 1f || stress.Spread is < 0f or > 0.7f
+            || stress.Veil is < 0f or > 0.6f || stress.VeilFrom is < 0f or >= 1f)
+            d.Error($"{source} (stress)", "'dangerFrom' and 'veilFrom' from 0 to less than 1, 'dangerPair', 'dangerExecuted' and 'deepen' from 0 to 1, 'dangerRise' and 'dangerFall' > 0, 'spread' from 0 to 0.7, 'veil' from 0 to 0.6.");
+        Sound(assets, d, $"{source} (stress)", [.. stress.Heartbeat]);
+    }
+
     public static void Validate(ContentDatabase content)
     {
         DiagnosticList d = content.Diagnostics;
@@ -17,6 +226,20 @@ internal static class ContentValidator
 
         ValidateGame(content, d);
         ValidateAnimations(content.Assets, d);
+        if (content.Fairness is { } fairness)
+        {
+            ValidateFairness(content, fairness.Settings, ContentLoader.FairnessFile, d);
+            foreach ((string name, var preset) in fairness.Presets)
+                ValidateFairness(content, preset, $"{ContentLoader.FairnessFile} (preset {name})", d);
+        }
+        if (content.Ground is { } ground)
+        {
+            ValidateGround(ground.Settings, defs, d, ContentLoader.GroundFile, content.Levels.Keys);
+            ValidateFeedback(ground.Settings, assets, d, ContentLoader.GroundFile);
+            foreach ((string name, var preset) in ground.Presets) ValidateGround(preset, defs, d, $"{ContentLoader.GroundFile} (preset {name})", content.Levels.Keys);
+        }
+
+        if (content.Impacts is { } impacts) ValidateImpacts(impacts, assets, d, ContentLoader.ImpactsFile);
 
         foreach (WeaponDefinition weapon in defs.Weapons.Values)
         {
@@ -111,6 +334,38 @@ internal static class ContentValidator
         }
 
         ValidateLocales(content, d);
+    }
+
+    private static void ValidateFairness(ContentDatabase content, TopDown.Core.Fairness.FairnessSettings fairness, string source, DiagnosticList d)
+    {
+        if (fairness.Framing.Levels.Count == 0 || fairness.Framing.Levels.Any(level => level <= 0f))
+            d.Error(source, "'framing.levels' needs at least one height, all > 0.");
+        if (fairness.Framing.ReferenceAspect <= 0f) d.Error(source, "'framing.referenceAspect' must be > 0.");
+        var threats = fairness.Threats;
+        if (threats.MaxViewHeight <= 0f) d.Error(source, "'threats.maxViewHeight' must be > 0.");
+        if (threats.Margin < 0f || threats.Hysteresis < 0f || threats.HoldTime < 0f || threats.WidenTime < 0f || threats.NarrowTime < 0f)
+            d.Error(source, "'threats' margin, hysteresis and times must be >= 0.");
+        if (fairness.Engagement.SteadyTime > fairness.Engagement.PrepareTime)
+            d.Warning(source, "'engagement.steadyTime' is longer than 'prepareTime': the aim never follows the target.");
+        foreach ((string level, var zones) in fairness.Zones)
+        {
+            if (!content.Levels.TryGetValue(level, out LevelDefinition? definition))
+            {
+                d.Warning(source, $"'zones' names unknown level '{level}'.");
+                continue;
+            }
+
+            int width = definition.Map.Count == 0 ? 0 : definition.Map.Max(row => row.Length);
+            foreach (var zone in zones)
+            {
+                if (zone.ViewHeight <= 0f || zone.Width <= 0f || zone.Height <= 0f)
+                    d.Error(source, $"Zone '{zone.Id}' of '{level}' needs a size and a 'viewHeight' > 0.");
+                if (zone.X < 0f || zone.Y < 0f || zone.X + zone.Width > width || zone.Y + zone.Height > definition.Map.Count)
+                    d.Warning(source, $"Zone '{zone.Id}' of '{level}' reaches outside the map.");
+            }
+        }
+
+        Sound(content.Assets, d, source, fairness.Cues.AimSound, fairness.Cues.SteadySound);
     }
 
     private static void ValidateGame(ContentDatabase content, DiagnosticList d)

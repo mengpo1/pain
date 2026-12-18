@@ -11,13 +11,43 @@ namespace TopDown.Desktop.Screens;
 internal sealed class Autopilot
 {
     private readonly List<NVector2> _path = new();
+    private readonly float _mashRate;
+    private readonly bool _passive;
     private float _repathTime;
+    private float _nextPress;
     private int _pathIndex;
+
+    /// <param name="mashRate">Presses per second on the floor and in a struggle (ACTION-03 floor rules).</param>
+    /// <param name="passive">Stands still and only presses on the floor: the victim's side of a scene.</param>
+    public Autopilot(float mashRate = 7f, bool passive = false)
+    {
+        _mashRate = mashRate;
+        _passive = passive;
+    }
 
     public void Drive(GameWorld world, ref PlayerCommands commands, float time)
     {
         Actor player = world.Player;
         if (!player.IsAlive) return;
+        if (world.Ground is not null && player.State is ActorState.KnockedDown or ActorState.BeingExecuted or ActorState.Executing)
+        {
+            // ACTION-03 floor rules: get up, push back or force the blow by distinct presses at a human rate.
+            commands.Move = NVector2.Zero;
+            if (_mashRate > 0f && time >= _nextPress)
+            {
+                commands.StrugglePressed = true;
+                _nextPress = time + 1f / _mashRate;
+            }
+
+            return;
+        }
+
+        if (_passive)
+        {
+            commands.AimTarget = player.Position + new NVector2(64f, 0f);
+            return;
+        }
+
         if (player.State == ActorState.Executing)
         {
             // Deliver the blows of the execution.

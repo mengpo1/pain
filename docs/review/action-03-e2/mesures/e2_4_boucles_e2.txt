@@ -1,0 +1,20 @@
+ACTION-03/E2 - see-saw: the rival (an AI of another side) on the floor, a thug astride, both AI of the pack
+(reaction, irregularity +/-15 %), at the given rates; 40 seeds, 120 s at most. Reversals per duel, and how it ends.
+maxChain 2 = the pack (a 3rd reversal within 10 s gives the projection); 0 = no limit (preset retournement-sans-limite).
+
+  rival 2/s vs thug 2/s, maxChain 2: reversals mean  0.0 max  0; decided  1/40 (mean   99.8 s), by projection  0
+  rival 2/s vs thug 2/s, maxChain 0: reversals mean  0.0 max  0; decided  1/40 (mean   99.8 s), by projection  0
+  rival 3/s vs thug 3/s, maxChain 2: reversals mean  0.0 max  0; decided  0/40 (mean   -   s), by projection  0
+  rival 3/s vs thug 3/s, maxChain 0: reversals mean  0.0 max  0; decided  0/40 (mean   -   s), by projection  0
+  rival 4/s vs thug 4/s, maxChain 2: reversals mean  0.0 max  0; decided  0/40 (mean   -   s), by projection  0
+  rival 4/s vs thug 4/s, maxChain 0: reversals mean  0.0 max  0; decided  0/40 (mean   -   s), by projection  0
+  rival 2.5/s vs thug 2/s, maxChain 2: reversals mean  1.1 max  2; decided 22/40 (mean  108.9 s), by projection  0
+  rival 2.5/s vs thug 2/s, maxChain 0: reversals mean  1.1 max  2; decided 22/40 (mean  108.9 s), by projection  0
+  rival 3/s vs thug 2/s, maxChain 2: reversals mean  1.0 max  1; decided 40/40 (mean   14.8 s), by projection  0
+  rival 3/s vs thug 2/s, maxChain 0: reversals mean  1.0 max  1; decided 40/40 (mean   14.8 s), by projection  0
+  rival 4/s vs thug 2/s, maxChain 2: reversals mean  1.0 max  1; decided 40/40 (mean    6.7 s), by projection  0
+  rival 4/s vs thug 2/s, maxChain 0: reversals mean  1.0 max  1; decided 40/40 (mean    6.7 s), by projection  0
+
+Worst case, scripted: each one presses 8/s only while it is the defender (the player and a thug), 60 s:
+  maxChain 2: 2 reversals, ended by projection at 2.50 s
+  maxChain 0: 72 reversals, still going at 60 s

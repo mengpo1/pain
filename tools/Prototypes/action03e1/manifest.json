@@ -1,0 +1,12 @@
+{
+  "id": "action03e1",
+  "name": "ACTION-03/E1 prototype: accessible struggle, two-person executions, counter-attacks",
+  "version": "0.1.0",
+  "formatVersion": 1,
+  "description": "Second experimental iteration (docs/review/action-03-e1), loaded over the E0 prototype pack: getting up in 3 presses (1 after a won struggle), lighter struggle, a second attacker may join an execution, the defender who wins counter-attacks. Not a game mod: load it with --mods tools/Prototypes --mod action03 --mod action03e1.",
+  "author": "TopDown contributors",
+  "dependencies": [
+    "base",
+    "action03"
+  ]
+}

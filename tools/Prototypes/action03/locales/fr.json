@@ -1,0 +1,24 @@
+{
+  "level": {
+    "a03_banc": { "name": "ACTION-03 : banc d'essai (lancer, poing, matraque, coups de pied, califourchon)" },
+    "a03_porte": { "name": "ACTION-03 : portes (assommé, réveil)" },
+    "a03_duel": { "name": "ACTION-03 : mains nues (le joueur attaque : piétinement ou califourchon)" },
+    "a03_agresseur": { "name": "ACTION-03 : un agresseur à mains nues (le joueur se défend)" },
+    "a03_groupe": { "name": "ACTION-03 : groupe (tiers, tir direct pendant une lutte)" },
+    "a03_chien": { "name": "ACTION-03 : chien (morsure, maintien latéral supposé)" }
+  },
+  "weapon": { "a03_baton": { "name": "Matraque d'essai (non mortelle)" } },
+  "ground": {
+    "banner": {
+      "on": "SOL : prototype", "off": "SOL : règles de base", "preset": "préréglage", "default": "défaut",
+      "position": "position", "any": "libre"
+    },
+    "position": { "lateral": "latéral", "lateralHold": "maintien latéral", "mounted": "à califourchon" },
+    "knockedOut": "ASSOMMÉ",
+    "getUp": "SE RELEVER",
+    "struggle": { "attack": "ACHEVER", "defend": "REPOUSSER", "letGo": "lâcher prise" },
+    "gauge": { "free": "LIBRE", "finish": "ACHEVÉ" },
+    "lost": "perdues",
+    "endurance": "endurance"
+  }
+}

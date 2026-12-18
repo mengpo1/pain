@@ -1,0 +1,35 @@
+using System.Numerics;
+using System.Text;
+using TopDown.Core.Definitions;
+using TopDown.Core.Fairness;
+using TopDown.Core.World;
+using static TopDown.Tests.Action02Support;
+namespace TopDown.Tests;
+public class DeadProbe
+{
+    [Fact]
+    public void Run()
+    {
+        string? output = Environment.GetEnvironmentVariable("DEAD_OUT");
+        if (output is null) return;
+        var c = LoadPrototype(); var sb = new StringBuilder();
+        foreach (string? preset in new[] { null, "d-sans-maintien" })
+        foreach (float lostAt in new[] { 0.05f, 0.10f, 0.20f })
+        {
+            var s = Variant(preset is null ? c.Fairness!.Settings : c.Fairness!.Presets.Single(p => p.Name == preset).Settings, FairnessVariant.D);
+            LevelDefinition level = Hall(c, 40);
+            level.Player.Position = new Vector2(19.5f, 19.5f); level.Player.WeaponId = LevelBuilder.NoWeapon;
+            level.Actors.Add(Guard("g0", new Vector2(19.5f, 19.5f) + new Vector2(0, -300f) / 32f, -90f, "pistol"));
+            level.Actors.Add(Guard("g1", new Vector2(19.5f, 19.5f) + new Vector2(0, 290f) / 32f, 90f, "pistol"));
+            GameWorld w = GameWorld.Create(level, With(c.Definitions, s), 1);
+            w.Fairness!.Threats.RestHalfSize = new Vector2(320f, 180f);
+            float need = w.Fairness.Threats.ScaleFor(new Vector2(0, 290f));
+            for (int i = 0; i < (int)MathF.Round(lostAt / Dt); i++) Step(w, default);
+            float seen = w.Fairness.Threats.Scale;
+            w.Combat.ApplyHit(w.Actors.Single(a => a.LevelId == "g0"), new Hit(1000f, "bullet", false, 0f, Vector2.UnitY, 0f, null, HitMethod.Firearm));
+            float max = 0; for (int i = 0; i < 240; i++) { Step(w, default); max = MathF.Max(max, w.Fairness.Threats.Scale); }
+            sb.AppendLine(FormattableString.Invariant($"{preset ?? "D défaut"} g0 tué en vue à {lostAt:F2} s : échelle alors {seen:F3}, g1 demande {need:F3} ; max ensuite {max:F3} ; final {w.Fairness.Threats.Scale:F3}"));
+        }
+        File.WriteAllText(output, sb.ToString());
+    }
+}

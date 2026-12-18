@@ -1,0 +1,23 @@
+ACTION-03 - the same struggle at several simulation step rates (the game steps at 120/s; a slow machine never changes that,
+this only shows that nothing in the rules counts steps). Mounted, unarmed thug attacking, player defending.
+
+  player  4/s at  30 steps/s: free   0%  finished   0%  let go 100%  undecided   0%  seconds mean  9.73 min  9.57 max  9.93  player endurance at the end   0%  counted presses of the player, mean  39.3
+  player  4/s at  60 steps/s: free   0%  finished   0%  let go 100%  undecided   0%  seconds mean  9.71 min  9.53 max  9.90  player endurance at the end   0%  counted presses of the player, mean  39.3
+  player  4/s at 120 steps/s: free   0%  finished   0%  let go 100%  undecided   0%  seconds mean  9.69 min  9.52 max  9.89  player endurance at the end   0%  counted presses of the player, mean  39.3
+  player  4/s at 240 steps/s: free   0%  finished   0%  let go 100%  undecided   0%  seconds mean  9.69 min  9.51 max  9.89  player endurance at the end   0%  counted presses of the player, mean  39.3
+
+  player  6/s at  30 steps/s: free 100%  finished   0%  let go   0%  undecided   0%  seconds mean  3.61 min  3.03 max  4.70  player endurance at the end  33%  counted presses of the player, mean  22.5
+  player  6/s at  60 steps/s: free 100%  finished   0%  let go   0%  undecided   0%  seconds mean  3.52 min  3.02 max  4.68  player endurance at the end  34%  counted presses of the player, mean  22.1
+  player  6/s at 120 steps/s: free 100%  finished   0%  let go   0%  undecided   0%  seconds mean  3.47 min  3.01 max  4.68  player endurance at the end  35%  counted presses of the player, mean  21.8
+  player  6/s at 240 steps/s: free 100%  finished   0%  let go   0%  undecided   0%  seconds mean  3.45 min  3.00 max  4.67  player endurance at the end  35%  counted presses of the player, mean  21.7
+
+  player  8/s at  30 steps/s: free 100%  finished   0%  let go   0%  undecided   0%  seconds mean  1.77 min  1.67 max  1.80  player endurance at the end  56%  counted presses of the player, mean  14.8
+  player  8/s at  60 steps/s: free 100%  finished   0%  let go   0%  undecided   0%  seconds mean  1.71 min  1.40 max  1.77  player endurance at the end  56%  counted presses of the player, mean  14.6
+  player  8/s at 120 steps/s: free 100%  finished   0%  let go   0%  undecided   0%  seconds mean  1.67 min  1.38 max  1.76  player endurance at the end  57%  counted presses of the player, mean  14.3
+  player  8/s at 240 steps/s: free 100%  finished   0%  let go   0%  undecided   0%  seconds mean  1.66 min  1.38 max  1.75  player endurance at the end  57%  counted presses of the player, mean  14.3
+
+  player 20/s at  30 steps/s: free 100%  finished   0%  let go   0%  undecided   0%  seconds mean  1.13 min  1.03 max  1.13  player endurance at the end  64%  counted presses of the player, mean  12.0
+  player 20/s at  60 steps/s: free 100%  finished   0%  let go   0%  undecided   0%  seconds mean  1.11 min  1.02 max  1.12  player endurance at the end  64%  counted presses of the player, mean  11.9
+  player 20/s at 120 steps/s: free 100%  finished   0%  let go   0%  undecided   0%  seconds mean  1.10 min  1.01 max  1.11  player endurance at the end  64%  counted presses of the player, mean  11.9
+  player 20/s at 240 steps/s: free 100%  finished   0%  let go   0%  undecided   0%  seconds mean  1.08 min  1.00 max  1.10  player endurance at the end  65%  counted presses of the player, mean  11.8
+

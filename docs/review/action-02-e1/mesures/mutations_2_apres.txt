@@ -1,0 +1,31 @@
+# Deuxième passe (après renforcement des tests et correction de l'élan). Script : docs/review/action-02-e1/mesures/mutations.py
+M01 un fusil vide compte	TUÉE par 1 test(s): An_empty_gun_is_no_threat_and_a_gun_in_hand_makes_one
+M02 toute arme compte (mêlée)	TUÉE par 2 test(s): A_far_enemy_without_a_firearm_changes_nothing
+M03 alliés comptés	TUÉE par 1 test(s): An_armed_character_on_the_player_s_side_does_not_count
+M04 morts comptés	TUÉE par 2 test(s): The_dead_do_not_count, The_view_widens_in_a_quarter_second_and_narrows_in_half_a_second
+M05 vision = ligne de tir (la vitre cache)	TUÉE par 1 test(s): Glass_and_a_table_show_a_threat_a_closed_door_crates_and_a_wall_hide_it
+M06 vision = mouvement (la table cache)	TUÉE par 1 test(s): Glass_and_a_table_show_a_threat_a_closed_door_crates_and_a_wall_hide_it
+M07 sans ligne de vue	TUÉE par 6 test(s): A_hidden_threat_holds_the_view_where_it_was_last_seen_wherever_it_goes, A_hidden_threat_never_widens_the_view, A_threat_glimpsed_for_one_step_does_not_widen_the_view_once_hidden, A_threat_lost_from_sight_holds_the_view_for_a_moment_then_lets_it_go
+M08 bords du corps ignorés	TUÉE par 1 test(s): A_body_half_hidden_by_a_corner_counts_and_the_setting_can_ask_for_its_centre
+M09 pas de maintien	TUÉE par 3 test(s): A_hidden_threat_holds_the_view_where_it_was_last_seen_wherever_it_goes, A_threat_lost_from_sight_holds_the_view_for_a_moment_then_lets_it_go, A_threat_seen_again_within_the_hold_keeps_the_view_without_a_bump
+M10 maintien sans fin	TUÉE par 1 test(s): A_threat_lost_from_sight_holds_the_view_for_a_moment_then_lets_it_go
+M11 caché peut élargir	TUÉE par 1 test(s): A_threat_glimpsed_for_one_step_does_not_widen_the_view_once_hidden
+M12 caché suit la position réelle	TUÉE par 1 test(s): A_hidden_threat_holds_the_view_where_it_was_last_seen_wherever_it_goes
+M13 mort en vue maintenue	TUÉE par 1 test(s): The_view_widens_in_a_quarter_second_and_narrows_in_half_a_second
+M14 sans hystérésis	TUÉE par 2 test(s): A_gunman_pacing_at_the_edge_of_the_view_does_not_make_it_pump, Seven_threats_in_the_large_hall_are_all_in_view_within_the_widest
+M15 pas de retour au repos sans menace lointaine	TUÉE par 1 test(s): The_view_shrinks_as_a_threat_comes_closer
+M16 durées inversées	TUÉE par 6 test(s): A_hidden_threat_holds_the_view_where_it_was_last_seen_wherever_it_goes, A_threat_lost_from_sight_holds_the_view_for_a_moment_then_lets_it_go, A_threat_seen_again_within_the_hold_keeps_the_view_without_a_bump, Seven_threats_in_the_large_hall_are_all_in_view_within_the_widest
+M17 transition instantanée	TUÉE par 1 test(s): The_view_widens_in_a_quarter_second_and_narrows_in_half_a_second
+M18 sans plafond	TUÉE par 1 test(s): The_view_never_goes_past_its_widest
+M19 portée de l'arme toujours	TUÉE par 3 test(s): A_gunman_out_of_its_reach_does_not_count_unless_the_setting_says_so, Seven_threats_in_the_large_hall_are_all_in_view_within_the_widest
+M20 sans marge	TUÉE par 12 test(s): A_far_gunman_in_sight_widens_the_view_even_with_its_back_turned, A_gunman_pacing_at_the_edge_of_the_view_does_not_make_it_pump, Every_screen_ratio_shows_the_threats_with_the_least_widening, Seven_threats_in_the_large_hall_are_all_in_view_within_the_widest
+M21 axes confondus	TUÉE par 14 test(s): A_far_gunman_in_sight_widens_the_view_even_with_its_back_turned, A_gunman_pacing_at_the_edge_of_the_view_does_not_make_it_pump, A_threat_glimpsed_for_one_step_does_not_widen_the_view_once_hidden, An_empty_gun_is_no_threat_and_a_gun_in_hand_makes_one
+M22 D actif en A	TUÉE par 1 test(s): Variant_D_runs_nothing_in_the_other_variants
+M23 le cadrage tire un nombre aléatoire	TUÉE par 14 test(s): Variants_A_B_and_D_leave_a_duel_as_it_is, Variants_A_B_and_D_play_like_the_game_without_the_settings
+M24 le cadrage pousse l'ennemi	TUÉE par 11 test(s): The_lean_bounds_keep_one_threat_in_view_and_split_the_difference_when_they_do_not_fit, Variants_A_B_and_D_leave_a_duel_as_it_is, Variants_A_B_and_D_play_like_the_game_without_the_settings
+M25 centre: pas de partage quand ça ne tient pas	TUÉE par 1 test(s): The_lean_bounds_keep_one_threat_in_view_and_split_the_difference_when_they_do_not_fit
+M26 centre sans marge	TUÉE par 1 test(s): The_lean_bounds_keep_one_threat_in_view_and_split_the_difference_when_they_do_not_fit
+M27 l'ennemi doit voir le joueur (orientation)	TUÉE par 19 test(s): A_far_gunman_in_sight_widens_the_view_even_with_its_back_turned, A_gunman_already_in_the_view_at_rest_changes_nothing, A_gunman_out_of_its_reach_does_not_count_unless_the_setting_says_so, A_gunman_pacing_at_the_edge_of_the_view_does_not_make_it_pump
+M29 l'élan continue au-delà du but	TUÉE par 1 test(s): A_threat_glimpsed_for_one_step_does_not_widen_the_view_once_hidden
+M30 dépassement du but permis	TUÉE par 1 test(s): The_view_never_passes_a_goal_that_moved_under_it
+M28 cadrage mis à jour avant le pas	TUÉE par 26 test(s): A_far_gunman_in_sight_widens_the_view_even_with_its_back_turned, A_gunman_already_in_the_view_at_rest_changes_nothing, A_gunman_out_of_its_reach_does_not_count_unless_the_setting_says_so, A_gunman_pacing_at_the_edge_of_the_view_does_not_make_it_pump

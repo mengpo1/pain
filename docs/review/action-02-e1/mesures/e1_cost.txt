@@ -1,0 +1,6 @@
+# Best of 5, 20 s of each level with the fixed walk, microseconds per step (a step at 120 Hz has 8333).
+level	step A (us)	step D (us)
+a02_hall_crowd	0.8	1.1
+warehouse	8.7	12.8
+offices	5.1	7.2
+demo	5.3	6.3

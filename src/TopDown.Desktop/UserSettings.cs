@@ -24,6 +24,11 @@ public sealed class UserSettings
     /// what they had; players sensitive to flashing lights turn it off, independently of the shake.
     /// </summary>
     public bool Flashes { get; set; } = true;
+    /// <summary>
+    /// ACTION-03/E4: how much of the red that grows with the danger of a floor struggle is shown (0 to 1; prototype packs
+    /// only). The E3 heartbeat, edges and tremor keep their own controls (Y, screen shake).
+    /// </summary>
+    public float StressRed { get; set; } = 1f;
     /// <summary>Multiplies the content's camera zoom.</summary>
     public float Zoom { get; set; } = 1f;
     /// <summary>Action name → bindings ("W", "Mouse:Left"…). Missing actions keep their defaults.</summary>

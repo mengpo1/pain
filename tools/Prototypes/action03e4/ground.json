@@ -1,0 +1,18 @@
+{
+  // ACTION-03/E4 (mengpo1/pain#43): shorter struggles, the same for the attacker and the defender. Only the two steps
+  // change; starts, positions, strength, weapons, fatigue, pairs, counters, the 10/s cap and the AI rates are E3's.
+  // Trial values. The default is the variant the owner chose at the macOS acceptance of E4 (15/12/2026, #44): e4-15. It
+  // was e4-125 on the E4 head (8460f8b); INTEGRATION-01/E1 (#48) makes the choice on the integration branch only.
+  "struggle": { "attackerStep": 0.15, "defenderStep": 0.15 },
+
+  // The three variants side by side (N in game, or --ground-preset). A preset is a whole overlay of these rules: the
+  // presets of the earlier packs (e1, sans-retournement, e3-jambe…) take the default steps above.
+  "presets": {
+    // E3 unchanged: 0.10 each (the comparator).
+    "e3": { "struggle": { "attackerStep": 0.1, "defenderStep": 0.1 } },
+    // +25 % per press each: the net effort to the end is 20 % lower.
+    "e4-125": { "struggle": { "attackerStep": 0.125, "defenderStep": 0.125 } },
+    // +50 % per press each: the net effort to the end is a third lower.
+    "e4-15": { "struggle": { "attackerStep": 0.15, "defenderStep": 0.15 } }
+  }
+}

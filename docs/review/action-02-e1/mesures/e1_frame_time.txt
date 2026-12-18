@@ -1,0 +1,6 @@
+# Temps d'image moyen (mise à jour + dessin), rendu logiciel OpenGL (llvmpipe, Xvfb), 1512x982, a02_opposed, joueur immobile, images 30 à 300. Indicatif : à refaire sur le Mac du porteur.
+A	(zoom entier de A)	Frame time: 15.878 ms
+D	sharp (défaut)	Frame time: 28.753 ms
+D	integer	Frame time: 29.647 ms
+D	nearest	Frame time: 18.792 ms
+D	bilinear	Frame time: 20.578 ms

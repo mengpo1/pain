@@ -1,0 +1,5 @@
+ACTION-03/E1 - fatigue E0 against E1: the player defends at the AI's rate (a lasting tie), lateral, unarmed thug, stopped after 120 s.
+  e0 both at 3/s: free   0%  finished   0%  let go 100%  undecided   0%  length  9.69 s (min  9.43, max  9.89)
+  e1 both at 2/s: free   0%  finished  60%  let go   0%  undecided  40%  length 83.17 s (min 43.50, max 120.00)
+
+Step cost, group scene (4 enemies, pairs, struggles): 1.3 µs per step (budget 8333 µs).

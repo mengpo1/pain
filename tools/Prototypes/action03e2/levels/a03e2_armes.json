@@ -1,0 +1,74 @@
+{
+ "id": "a03e2_armes",
+ "nameKey": "level.a03e2_armes.name",
+ "tileSize": 32,
+ "legend": {
+  "#": "wall_brick",
+  ".": "floor_wood",
+  ",": "floor_tile",
+  ":": "floor_concrete"
+ },
+ "map": [
+  "####################",
+  "#..................#",
+  "#..................#",
+  "#..................#",
+  "#..................#",
+  "#..................#",
+  "#..................#",
+  "#..................#",
+  "#..................#",
+  "#..................#",
+  "####################"
+ ],
+ "player": {
+  "definition": "player",
+  "position": [
+   5,
+   5
+  ],
+  "facingDegrees": 0,
+  "weaponId": "none"
+ },
+ "actors": [
+  {
+   "id": "couteau",
+   "definition": "thug",
+   "position": [
+    13,
+    4
+   ],
+   "facingDegrees": 180,
+   "behavior": "guard",
+   "weaponId": "knife"
+  },
+  {
+   "id": "batte",
+   "definition": "thug",
+   "position": [
+    16,
+    7
+   ],
+   "facingDegrees": 180,
+   "behavior": "guard",
+   "weaponId": "bat"
+  }
+ ],
+ "weapons": [],
+ "objectives": [
+  {
+   "type": "reachZone",
+   "zone": "exit",
+   "textKey": "objective.reachExit"
+  }
+ ],
+ "zones": {
+  "exit": {
+   "x": 18,
+   "y": 9,
+   "width": 1,
+   "height": 1
+  }
+ },
+ "music": "music.action"
+}

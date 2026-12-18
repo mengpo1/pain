@@ -1,0 +1,6 @@
+ACTION-03 - cost of a simulation step (microseconds; median of 7 runs of 20000 steps; bench scene: the player and 6 characters).
+Indicative: depends on the machine. The budget of a step at 120/s is 8333 microseconds.
+
+  base rules, everybody standing                                    0.65 microseconds per step (min 0.63, max 1.81)
+  floor rules, everybody standing                                   0.84 microseconds per step (min 0.79, max 0.99)
+  floor rules, the 7 characters on the floor pressing for ever      0.85 microseconds per step (min 0.82, max 0.89)

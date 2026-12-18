@@ -1,0 +1,86 @@
+{
+ "id": "a03e3_interruptions",
+ "nameKey": "level.a03e3_interruptions.name",
+ "tileSize": 32,
+ "legend": {
+  "#": "wall_brick",
+  ".": "floor_wood",
+  ",": "floor_tile",
+  ":": "floor_concrete"
+ },
+ "map": [
+  "########################",
+  "#......................#",
+  "#......................#",
+  "#......................#",
+  "#......................#",
+  "#......................#",
+  "#......................#",
+  "#......................#",
+  "#......................#",
+  "#......................#",
+  "#......................#",
+  "########################"
+ ],
+ "player": {
+  "definition": "player",
+  "position": [
+   6,
+   6
+  ],
+  "facingDegrees": 0,
+  "weaponId": "none"
+ },
+ "actors": [
+  {
+   "id": "premier",
+   "definition": "thug",
+   "position": [
+    12,
+    5
+   ],
+   "facingDegrees": 180,
+   "behavior": "guard",
+   "weaponId": "none"
+  },
+  {
+   "id": "second",
+   "definition": "thug",
+   "position": [
+    12,
+    7
+   ],
+   "facingDegrees": 180,
+   "behavior": "guard",
+   "weaponId": "none"
+  },
+  {
+   "id": "tireur",
+   "definition": "a03e2_rival",
+   "position": [
+    21,
+    6
+   ],
+   "facingDegrees": 180,
+   "behavior": "guard",
+   "weaponId": "pistol"
+  }
+ ],
+ "weapons": [],
+ "objectives": [
+  {
+   "type": "reachZone",
+   "zone": "exit",
+   "textKey": "objective.reachExit"
+  }
+ ],
+ "zones": {
+  "exit": {
+   "x": 22,
+   "y": 10,
+   "width": 1,
+   "height": 1
+  }
+ },
+ "music": "music.action"
+}

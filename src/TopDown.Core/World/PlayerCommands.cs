@@ -23,4 +23,10 @@ public struct PlayerCommands
     public bool Run;
     public bool ReloadPressed;
     public bool HealPressed;
+
+    /// <summary>
+    /// One press of effort: to get up, to push an attacker back or to force a finishing blow. Only
+    /// read when the experimental ACTION-03 floor rules are loaded.
+    /// </summary>
+    public bool StrugglePressed;
 }

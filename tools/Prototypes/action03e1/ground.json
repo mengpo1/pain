@@ -1,0 +1,141 @@
+{
+  // ACTION-03/E1 (mengpo1/pain#31, docs/review/action-03-e1), merged over the E0 file of the action03 pack.
+  // Every number here is a TRIAL VALUE for the owner's test on macOS, not a balance decision. Preset "e0" gives the
+  // E0 values back for comparison; loading the action03 pack alone does too.
+
+  "getUp": {
+    // Distinct presses to get up: free on the floor, and after coming to (E0: 5).
+    "presses": 3,
+    // After winning a struggle: one press, the last one, gets the defender up (E0: same as any fall).
+    "pressesAfterEscape": 1
+  },
+
+  // Net advantage of the attacker at the start, at equal strength and cadence: start / step = presses the defender
+  // must make on top of the attacker's. Lateral 0.3 / 0.1 = 3, held from the side 4, astride 5, two attackers 6 (duo).
+  // Same coefficients on both sides: what differs between positions is only the head start (E0: 0.5/0.55/0.6 with
+  // unequal coefficients).
+  "positions": {
+    "lateral":     { "start": 0.3, "attacker": 1, "defender": 1 },
+    "lateralHold": { "start": 0.4, "attacker": 1, "defender": 1 },
+    "mounted":     { "start": 0.5, "attacker": 1, "defender": 1 }
+  },
+
+  // The scene of each pair shows its configuration with the first attacker's position that goes with it.
+  "struggle": { "preferByLevel": { "a03e1_lateral": "lateral", "a03e1_maintien": "mounted", "a03e1_double": "lateral" } },
+
+  // Weapons and the brute weigh less than in E0 (knife 3, bat 2.5, brute 1.5 strength / 2 resistance), where they could
+  // not be pushed back at all: here every one of them can be, at a fast enough cadence (measured in the report).
+  "weaponForce": {
+    "default": 1.2, "unarmed": 1, "a03_baton": 1.15, "pipe": 1.15, "bat": 1.25, "knife": 1.35, "machete": 1.35,
+    "bite": 1.1, "claws": 1.3, "brute_fists": 1.3
+  },
+  "actors": {
+    // Standard AI cadence: 2 presses per second (E0: 3).
+    "default": { "pressRate": 2 },
+    "brute": { "strength": 1.25, "resistance": 1.25 },
+    "dog": { "strength": 0.8, "resistance": 0.8, "pressRate": 3 }
+  },
+
+  // Lighter fatigue (E0: 0.03 per press, floor 0.4, recovery 0.2).
+  "fatigue": { "perPress": 0.015, "floor": 0.6, "recovery": 0.25 },
+
+  // The defender who wins counter-attacks the attacker in contact with it, by that attacker's position; the first
+  // counter it can undergo is used (a dog does not kneel, a brute is not thrown, a wall leaves no room to throw).
+  "counters": {
+    "enabled": true,
+    "byPosition": {
+      "lateral": ["kneel", "projection", "push"],
+      "lateralHold": ["projection", "kneel", "push"],
+      "mounted": ["projection", "kneel", "push"],
+      "default": ["projection", "kneel", "push"]
+    },
+    // Low blow: on its knees in pain (stylised pose), out of the fight 3 s, then up by itself.
+    "kneel": { "seconds": 3, "anatomies": ["human"], "pushSpeed": 120 },
+    // Thrown off: knocked out 2 s where it lands, then up by effort like any fall.
+    "projection": { "seconds": 2, "speed": 320, "room": 24 },
+    // Rarer: a leg hurt for good (falls and crawls: the existing wounded state, never gets up). Preset
+    // "sans-blessure-durable" sets it to 0.
+    "leg": { "chance": 0.1, "positions": ["lateral"] },
+    // The other one of a pair: shoved off balance 1.5 s.
+    "second": { "seconds": 1.5, "pushSpeed": 200 }
+  },
+
+  // A second attacker may join an execution in progress (two at most; a third stays free to act).
+  "duo": {
+    "enabled": true,
+    // Two attackers pressing like one push 25 % harder than one alone: each press weighs (1 + 0.25) / 2.
+    "collectiveBonus": 0.25,
+    // Net advantage 6 presses against a pair (0.6 / 0.1).
+    "start": 0.6,
+    // A second that joins a struggle in progress moves the gauge by (0.6 - start of the first's position), never past 0.85.
+    "joinCap": 0.85,
+    "defender": 1,
+    "joinRange": 40,
+    "leash": 30,
+    "anatomies": ["human"],
+    "configurations": {
+      "lateral": ["lateralPair", "holdAndStrike", "doubleHold"],
+      "mounted": ["holdAndStrike", "doubleHold"],
+      "default": ["holdAndStrike", "lateralPair", "doubleHold"]
+    },
+    "prefer": "",
+    // One test scene per configuration (the others take the order above).
+    "preferByLevel": { "a03e1_lateral": "lateralPair", "a03e1_maintien": "holdAndStrike", "a03e1_double": "doubleHold" }
+  },
+
+  // Pose keys of each role: an animation added under the first key (in a pack's assets, "actor.thug.struggle.hold"…)
+  // replaces the built-in placeholder; without it the next keys, then the placeholder, are used.
+  "animations": {
+    "duo.holder": ["struggle.hold"],
+    "duo.striker": ["struggle.strike"],
+    "struggle.defender": ["struggle.defend"],
+    "counter.kneel": ["pain.kneel"],
+    "counter.projection": ["thrown.down"],
+    "counter.second": ["stagger"]
+  },
+
+  "presets": {
+    // E0's own presets are left to the action03 pack: they were variations of E0 values.
+    "trois-pressions": null, "huit-pressions": null, "poing-assomme": null, "ia-lente": null,
+    "ia-rapide": null, "sans-fatigue": null, "fatigue-forte": null, "plafond-6": null, "sans-plafond": null,
+    "pressions-perdues": null, "positions-egales": null, "lacher-en-bougeant": null, "sans-lutte": null,
+
+    // E0 as a comparator: its values, no pair, no counter-attack.
+    "e0": {
+      "getUp": { "presses": 5, "pressesAfterEscape": 0 },
+      "positions": {
+        "lateral":     { "start": 0.5,  "attacker": 1.2, "defender": 1.3 },
+        "lateralHold": { "start": 0.55, "attacker": 1.0, "defender": 1.0 },
+        "mounted":     { "start": 0.6,  "attacker": 1.0, "defender": 0.85 }
+      },
+      "weaponForce": {
+        "default": 1.5, "unarmed": 1, "a03_baton": 2, "pipe": 2, "bat": 2.5, "knife": 3, "machete": 3,
+        "bite": 1.5, "claws": 2, "brute_fists": 2.5
+      },
+      "actors": {
+        "default": { "pressRate": 3 },
+        "brute": { "strength": 1.5, "resistance": 2 },
+        "dog": { "strength": 0.8, "resistance": 0.7, "pressRate": 4 }
+      },
+      "fatigue": { "perPress": 0.03, "floor": 0.4, "recovery": 0.2 },
+      "counters": { "enabled": false },
+      "duo": { "enabled": false }
+    },
+    // E1 without any lasting injury: the leg counter never happens.
+    "sans-blessure-durable": { "counters": { "leg": { "chance": 0 } } },
+    // E1 with the push of E0 instead of counter-attacks.
+    "sans-contre-attaque": { "counters": { "enabled": false } },
+    // E1 without pairs: one attacker per victim, as in E0.
+    "sans-duo": { "duo": { "enabled": false } },
+    // Pair weighs exactly as one attacker (no collective bonus), or twice as much (presses simply added).
+    "duo-sans-bonus": { "duo": { "collectiveBonus": 0 } },
+    "duo-double": { "duo": { "collectiveBonus": 1 } },
+    // Slower or faster AI.
+    "ia-1": { "actors": { "default": { "pressRate": 1 } } },
+    "ia-3": { "actors": { "default": { "pressRate": 3 } } },
+    // Wake up fast after a door or the test baton, to see a pair's execution turn into a struggle.
+    "reveil-rapide": { "causes": { "door": { "seconds": 0.8 }, "melee:blunt": { "seconds": 0.8 } } },
+    // E1 with E0's fatigue, to compare fatigue alone.
+    "fatigue-e0": { "fatigue": { "perPress": 0.03, "floor": 0.4, "recovery": 0.2 } }
+  }
+}

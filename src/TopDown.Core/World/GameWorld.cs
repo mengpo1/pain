@@ -3,6 +3,7 @@ using TopDown.Core.Ai;
 using TopDown.Core.Definitions;
 using TopDown.Core.Gameplay;
 using TopDown.Core.Geometry;
+using TopDown.Core.Ground;
 
 namespace TopDown.Core.World;
 
@@ -50,6 +51,7 @@ public sealed class GameWorld
         Objectives = new ObjectiveTracker(level.Objectives);
         Score = new ScoreTracker(definitions.Rules.Score);
         Triggers = new TriggerSystem(level.Triggers);
+        Ground = definitions.Ground is { Enabled: true } ground ? new GroundSystem(this, ground, seed) : null;
         Player = null!;
     }
 
@@ -68,6 +70,11 @@ public sealed class GameWorld
     public ObjectiveTracker Objectives { get; }
     public ScoreTracker Score { get; }
     public TriggerSystem Triggers { get; }
+
+    /// <summary>Experimental framing and engagement state (ACTION-02); null unless the definitions bring its settings.</summary>
+    public Fairness.FairnessRuntime? Fairness { get; internal set; }
+    /// <summary>Experimental ACTION-03 floor rules; null unless the definitions bring them, enabled.</summary>
+    public GroundSystem? Ground { get; }
 
     /// <summary>What the player carries (spare ammunition, medkits, mission items).</summary>
     public Inventory Inventory { get; } = new();
@@ -109,9 +116,11 @@ public sealed class GameWorld
 
         Combat.UpdateReloads(dt);
         ApplyPlayerCommands(commands, dt);
+        Fairness?.Update(dt);
         DeliverNoises();
         foreach (Actor actor in _actors) actor.Brain?.Update(dt);
 
+        Ground?.Update(dt);
         Combat.UpdateMeleeAttacks();
         Combat.UpdateExecutions(dt);
         Combat.UpdateWounds();
@@ -127,6 +136,8 @@ public sealed class GameWorld
         Combat.UpdateWorldWeapons(dt);
         FlushPending();
         _projectiles.RemoveAll(p => !p.Alive);
+        // ACTION-03/E1: pairs and struggles follow what the step did to their members (a hit, a death, a release).
+        Ground?.Settle();
 
         CollectItems();
         Triggers.Update(this);
@@ -138,6 +149,8 @@ public sealed class GameWorld
             Outcome = WorldOutcome.Victory;
             AddEvent(new LevelCompleted());
         }
+
+        Fairness?.AfterStep(dt);
     }
 
     private void ApplyPlayerCommands(in PlayerCommands commands, float dt)
@@ -152,6 +165,14 @@ public sealed class GameWorld
         {
             player.MoveIntent = Vector2.Zero;
             return;
+        }
+
+        if (Ground is { } ground && ground.TakePlayerInput(player, commands, out bool letGo))
+        {
+            // The press was an effort on the floor or in a struggle: it does not also attack or interact.
+            _attackBuffer = 0f;
+            _interactBuffer = 0f;
+            if (letGo) _pickupBuffer = 0f;
         }
 
         Vector2 move = Geo.ClampLength(commands.Move, 1f);
@@ -340,6 +361,7 @@ public sealed class GameWorld
 
     internal void AddDoor(Door door) => _doors.Add(door);
     internal void AddProp(Prop prop) => _props.Add(prop);
+    internal void RemoveProp(Prop prop) => _props.Remove(prop);
     internal void AddItem(ItemPickup item) => _items.Add(item);
     internal void AddInteractable(Interactable interactable) => _interactables.Add(interactable);
     internal void AddZone(string name, RectF zone) => _zones[name] = zone;

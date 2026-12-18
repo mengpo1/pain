@@ -3,6 +3,7 @@ using Microsoft.Xna.Framework.Graphics;
 using TopDown.Content;
 using TopDown.Core.Ai;
 using TopDown.Core.Definitions;
+using TopDown.Core.Fairness;
 using TopDown.Core.Geometry;
 using TopDown.Core.World;
 using TopDown.Desktop.Audio;
@@ -33,6 +34,7 @@ public sealed class PlayScreen : Screen
     private readonly WorldRenderer _renderer;
     private readonly PostProcessor _post;
     private readonly Hud _hud;
+    private readonly GroundHud _groundHud;
     private readonly Autopilot? _autopilot;
     private readonly Dictionary<Actor, bool> _visibility = new();
     private readonly List<WorldLight> _lights = new();
@@ -49,11 +51,22 @@ public sealed class PlayScreen : Screen
     private float _time;
     private float _outcomeTime;
     private bool _paused;
+    private bool _pauseSent;
+    private float _autoResume;
     private int _pauseIndex;
     private int _attempt;
     private Actor? _lockTarget;
     private Vector2 _aimWorld;
     private int _lastLegFrame = -1;
+
+    /// <summary>ACTION-03/E3: the charter of impacts at work (a pack brings impacts.json and the floor rules are on).</summary>
+    private TopDown.Core.Presentation.Impacts.ImpactDirector? _director;
+
+    /// <summary>ACTION-03/E3: some accents of the charter are on (it then replaces the E1/E2 placeholders it covers).</summary>
+    /// <summary>ACTION-03/E3: the player's stress on the floor (heartbeat, red edges, tremor of the whole image), if the charter asks.</summary>
+    private TopDown.Core.Presentation.Impacts.StressMeter? _stress;
+
+    private bool FxOn => _director is { } director && (director.Visual || director.Sound);
 
     public PlayScreen(GameHost host, IReadOnlyList<LevelDefinition> playlist, int levelIndex, ModifierDefinition modifier, bool autopilot)
         : base(host)
@@ -65,7 +78,8 @@ public sealed class PlayScreen : Screen
         _renderer = new WorldRenderer(Session.Assets, theme, Session.Content.Game.Feel);
         _post = new PostProcessor(host.GraphicsDevice, Session.Assets, theme.Post);
         _hud = new Hud(Session.Ui, host.Input.Bindings, Session.Content.Game.Hud.Survival);
-        _autopilot = autopilot ? new Autopilot() : null;
+        _groundHud = new GroundHud(Session.Ui, _hud);
+        _autopilot = autopilot ? new Autopilot(host.MashRate, host.PassiveAutopilot) : null;
         _isVisible = IsVisible;
         _flashAmount = FlashAmount;
         Restart();
@@ -84,6 +98,29 @@ public sealed class PlayScreen : Screen
     {
         _attempt++;
         _world = GameWorld.Create(Level, Session.Content.Definitions, seed: _attempt * 7919, _modifier);
+        if (_world.Ground is { } ground)
+        {
+            ground.PreferOverride = Host.Ground.Prefer;
+            ground.PreferDuoOverride = Host.Ground.PreferDuo;
+            ground.ReversalOverride = Host.Ground.Reversal;
+        }
+
+        _rivalSent = false;
+        _pauseSent = false;
+        _autoResume = 0f;
+        _cues.Reset();
+        // ACTION-03/E3: a new director for each attempt (same choices of variants again), drawing only.
+        _director = Session.Content.Impacts is { Enabled: true } charter && _world.Ground is not null
+            ? new TopDown.Core.Presentation.Impacts.ImpactDirector(charter)
+            : null;
+        _stress = Session.Content.Impacts is { Enabled: true, Stress.Enabled: true } stressed && _world.Ground is not null
+            ? new TopDown.Core.Presentation.Impacts.StressMeter(stressed.Stress)
+            : null;
+        Host.Tremor = Microsoft.Xna.Framework.Vector2.Zero;
+        ApplyFxMode();
+        _renderer.ImpactFx = _director is { } director ? director.Of : null;
+        _groundHud.Impacts = _director is not null;
+        _groundHud.Clear();
         _effects.Clear();
         _gore.Clear();
         _nextIdleSound.Clear();
@@ -97,6 +134,7 @@ public sealed class PlayScreen : Screen
         _paused = false;
         _lockTarget = null;
         _pending = default;
+        ApplyFairnessChoices();
         Vector2 player = WorldRenderer.ToXna(_world.Player.Position);
         _aimWorld = player + new Vector2(MathF.Cos(_world.Player.Facing), MathF.Sin(_world.Player.Facing)) * 50f;
         UpdateViewport();
@@ -117,10 +155,24 @@ public sealed class PlayScreen : Screen
             Audio.Play(Sounds.UiSelect, channel: AudioChannel.Interface);
         }
 
+        // ACTION-03/E4 captures: a pause by itself at the time given on the command line, one second long.
+        if (!_pauseSent && Host.PauseAt is { } pauseAt && _world.Time >= pauseAt && _world.Outcome == WorldOutcome.Playing)
+        {
+            _pauseSent = true;
+            _paused = true;
+            _autoResume = 1f;
+        }
+
         if (_paused)
         {
-            UpdatePauseMenu();
-            return;
+            // ACTION-03/E4 (review of #42): the picture stays still while paused (no tremor offset frozen on it).
+            Host.Tremor = Microsoft.Xna.Framework.Vector2.Zero;
+            if (_autoResume > 0f && (_autoResume -= dt) <= 0f) _paused = false;
+            else
+            {
+                UpdatePauseMenu();
+                return;
+            }
         }
 
         // In a survival game the key also reloads: it only restarts after death (or from the pause menu).
@@ -137,6 +189,8 @@ public sealed class PlayScreen : Screen
             return;
         }
 
+        HandleFairnessKeys();
+        if (HandleGroundKeys()) return;
         GatherCommands();
         float frame = MathF.Min(dt, MaxFrameTime);
         // Hitstop: the simulation freezes for a few milliseconds on strong impacts. Inputs keep
@@ -147,17 +201,27 @@ public sealed class PlayScreen : Screen
         {
             _world.Step(Step, _pending);
             _pending.AttackPressed = _pending.PickupOrThrowPressed = _pending.InteractPressed = false;
-            _pending.ReloadPressed = _pending.HealPressed = false;
+            _pending.ReloadPressed = _pending.HealPressed = _pending.StrugglePressed = false;
             HandleEvents();
             _accumulator -= Step;
+        }
+
+        // ACTION-03/E1 captures: the J test key, pressed by itself at the time given on the command line.
+        if (!_rivalSent && Host.GroundRivalAt is { } rivalAt && _world.Time >= rivalAt && _world.Ground is not null && _world.Outcome == WorldOutcome.Playing)
+        {
+            _rivalSent = true;
+            SetPairOnRival();
         }
 
         if (_world.Outcome != WorldOutcome.Playing) _outcomeTime += frame;
         float alpha = _accumulator / Step;
         NVector2 playerPosition = NVector2.Lerp(_world.Player.PreviousPosition, _world.Player.Position, alpha);
         bool lookFar = Input.Held(GameAction.LookFar) && !_world.Player.IsRunning;
-        _camera.Update(frame, WorldRenderer.ToXna(playerPosition), _aimWorld, lookFar, Session.Content.Game.Camera, Host.Settings.ScreenShake);
+        _camera.Update(frame, WorldRenderer.ToXna(playerPosition), _aimWorld, lookFar, Session.Content.Game.Camera, Host.Settings.ScreenShake, ThreatLeanBounds());
         Audio.ListenerPosition = _camera.Position;
+        Host.Tremor = _stress is { } shaking && _director?.Visual == true && !_paused
+            ? WorldRenderer.ToXna(shaking.Tremor(_world.Time)) * Session.Ui.Scale * Host.Settings.ScreenShake
+            : Microsoft.Xna.Framework.Vector2.Zero;
         _effects.Update(frame);
         _backdropFlash = MathF.Max(0f, _backdropFlash - frame);
         foreach (Actor actor in _world.Actors)
@@ -168,6 +232,7 @@ public sealed class PlayScreen : Screen
         }
 
         _hud.Update(frame, _world);
+        _groundHud.Update(_world);
         Host.Debug.Update(dt);
         Host.Debug.HandleInput(Input);
         PlayFootsteps();
@@ -189,6 +254,7 @@ public sealed class PlayScreen : Screen
         _pending.Run = Input.Held(GameAction.Run);
         _pending.ReloadPressed |= Input.Pressed(GameAction.Reload);
         _pending.HealPressed |= Input.Pressed(GameAction.Heal);
+        _pending.StrugglePressed |= Input.Pressed(GameAction.Struggle);
         _autopilot?.Drive(_world, ref _pending, _time);
         if (_autopilot is not null) _aimWorld = WorldRenderer.ToXna(_pending.AimTarget);
     }
@@ -234,12 +300,127 @@ public sealed class PlayScreen : Screen
         }
     }
 
+    /// <summary>
+    /// ACTION-03 prototype pack only: G switches between its floor rules and the base rules, N goes to the next
+    /// preset of ground.json (both restart the level), B changes the preferred execution position (kicks or mount).
+    /// </summary>
+    private bool HandleGroundKeys()
+    {
+        if (Session.Content.Ground is not { } catalog) return false;
+        GroundChoice choice = Host.Ground;
+        // Test falls of the player, through the real hit code: K as a thrown object would (conscious under the
+        // prototype's rules), L as a door would (knocked out). With the base rules both get up by themselves.
+        bool thrown = Input.KeyPressed(Microsoft.Xna.Framework.Input.Keys.K), door = Input.KeyPressed(Microsoft.Xna.Framework.Input.Keys.L);
+        if ((thrown || door) && _world.Player.CanAct && _world.Outcome == WorldOutcome.Playing)
+        {
+            NVector2 back = -Geo.FromAngle(_world.Player.Facing);
+            _world.Combat.ApplyHit(_world.Player, thrown
+                ? new Hit(0f, "thrown", true, 2f, back, 120f, null, HitMethod.Thrown)
+                : new Hit(0f, "door", true, 2.6f, back, 120f, null, HitMethod.Door));
+        }
+
+        // ACTION-03/E1: V changes the configuration a pair prefers; J has the two enemies nearest to a character of
+        // another side floor it and finish it off (an AI attacked by a pair, in the scene that has one).
+        if (Input.KeyPressed(Microsoft.Xna.Framework.Input.Keys.V) && _world.Ground is { Settings.Duo.Enabled: true } pairs)
+        {
+            // ACTION-03/E2: only the configurations the settings allow (no double hold in E2).
+            string[] order = TopDown.Core.Ground.DuoSettings.Known.Where(pairs.Settings.Duo.IsAllowed).ToArray();
+            int index = choice.PreferDuo is null ? -1 : Array.IndexOf(order, choice.PreferDuo);
+            choice.PreferDuo = index + 1 < order.Length ? order[index + 1] : null;
+            pairs.PreferDuoOverride = choice.PreferDuo;
+            return false;
+        }
+
+        // ACTION-03/E2: T goes through the reversal modes (settings' → off → contextual → explicit → settings').
+        if (Input.KeyPressed(Microsoft.Xna.Framework.Input.Keys.T) && _world.Ground is { Settings.Counters.Enabled: true } reversals)
+        {
+            string[] modes = TopDown.Core.Ground.ReversalSettings.Modes;
+            int index = choice.Reversal is null ? -1 : Array.IndexOf(modes, choice.Reversal);
+            choice.Reversal = index + 1 < modes.Length ? modes[index + 1] : null;
+            reversals.ReversalOverride = choice.Reversal;
+            return false;
+        }
+
+        // ACTION-03/E3: Y goes through the accents of the charter of impacts (all → visual → sound → off), no restart.
+        if (Input.KeyPressed(Microsoft.Xna.Framework.Input.Keys.Y) && _director is not null)
+        {
+            int index = Array.IndexOf(GroundChoice.FxModes, choice.Fx ?? GroundChoice.FxModes[0]);
+            choice.Fx = GroundChoice.FxModes[(index + 1) % GroundChoice.FxModes.Length];
+            ApplyFxMode();
+            return false;
+        }
+
+        if (Input.KeyPressed(Microsoft.Xna.Framework.Input.Keys.J) && _world.Ground is not null && _world.Outcome == WorldOutcome.Playing)
+            SetPairOnRival();
+
+        if (Input.KeyPressed(Microsoft.Xna.Framework.Input.Keys.B) && _world.Ground is { } ground)
+        {
+            choice.Prefer = choice.Prefer switch
+            {
+                null => TopDown.Core.Ground.GroundSettings.Lateral,
+                TopDown.Core.Ground.GroundSettings.Lateral => TopDown.Core.Ground.GroundSettings.Mounted,
+                _ => null,
+            };
+            ground.PreferOverride = choice.Prefer;
+            return false;
+        }
+
+        bool rules = Input.KeyPressed(Microsoft.Xna.Framework.Input.Keys.G);
+        bool preset = Input.KeyPressed(Microsoft.Xna.Framework.Input.Keys.N) && choice.Enabled && catalog.Presets.Count > 0;
+        if (!rules && !preset) return false;
+        if (rules)
+        {
+            choice.Enabled = !choice.Enabled;
+        }
+        else
+        {
+            choice.NextPreset(catalog);
+        }
+
+        Host.ApplyGroundChoice();
+        Restart();
+        return true;
+    }
+
+    /// <summary>
+    /// ACTION-03/E1 test key: the character nearest to the player that is not of the enemies' side falls (conscious, as
+    /// from a thrown object) and the two nearest enemies are sent after it. They finish it off by the same rules as the
+    /// player's attackers, and it defends itself by the same rules as the player.
+    /// </summary>
+    private bool _rivalSent;
+
+    private void SetPairOnRival()
+    {
+        Actor? rival = _world.Actors.Where(a => !a.IsPlayer && a.IsAlive && a.Faction != "enemy" && a.CanAct)
+            .OrderBy(a => NVector2.Distance(a.Position, _world.Player.Position)).FirstOrDefault();
+        if (rival is null) return;
+        foreach (Actor enemy in _world.Actors.Where(a => a.IsAlive && a.Faction == "enemy" && a.Brain is not null && a.IsHostileTo(rival))
+                     .OrderBy(a => NVector2.Distance(a.Position, rival.Position)).Take(2))
+            enemy.Brain!.AlertTo(rival);
+        _world.Combat.ApplyHit(rival, new Hit(0f, "thrown", true, 2f, -Geo.FromAngle(rival.Facing), 60f, null, HitMethod.Thrown));
+    }
+
     private void HandleEvents()
     {
         foreach (GameEvent gameEvent in _world.Events)
         {
             Host.Debug.Record(gameEvent);
+            _director?.Observe(_world, gameEvent);
             HandleEvent(gameEvent);
+        }
+
+        if (_director is { } director)
+        {
+            director.Update(_world);
+            PlayFx(director);
+        }
+
+        if (_stress is { } stress)
+        {
+            stress.Update(_world, Step);
+            var heart = stress.Settings.Heartbeat;
+            if (stress.Beat && _director?.Sound == true && heart.Count > 0)
+                Audio.Play(heart[(stress.Beats - 1) % heart.Count], _world.Player.Position, volume: stress.Settings.Volume * (0.6f + 0.4f * stress.Level));
         }
 
         _world.ClearEvents();
@@ -271,12 +452,12 @@ public sealed class PlayScreen : Screen
                 Flash(hit.Target);
                 if (hit.Damage > 0f)
                     _effects.BloodSpray(WorldRenderer.ToXna(hit.Target.Position), WorldRenderer.ToXna(hit.Direction), 10, Blood(hit.Target));
-                if (hit.Method == HitMethod.Melee || hit.Method == HitMethod.Thrown) Impact(Feel.Hit, hit.Source, hit.Target, hit.Direction);
+                if ((hit.Method == HitMethod.Melee || hit.Method == HitMethod.Thrown) && !LocalAccent(hit.Target)) Impact(Feel.Hit, hit.Source, hit.Target, hit.Direction);
                 break;
             case ActorWounded wounded:
                 Audio.Play(wounded.Target.Definition.Sounds.Hurt ?? wounded.Target.Definition.Sounds.Death, wounded.Target.Position);
                 _gore.Wounded(wounded, _effects, Blood(wounded.Target), _time);
-                Impact(Feel.Kill, wounded.Source, wounded.Target, wounded.Direction);
+                if (!LocalAccent(wounded.Target)) Impact(Feel.Kill, wounded.Source, wounded.Target, wounded.Direction);
                 if (wounded.Target == _lockTarget) _lockTarget = null;
                 break;
             case LootReceived loot:
@@ -301,7 +482,7 @@ public sealed class PlayScreen : Screen
                 break;
             case ActorKnockedDown down:
                 _effects.Smoke(WorldRenderer.ToXna(down.Target.Position), colors.Fx * 0.25f, 2);
-                Impact(Feel.Knockdown, down.Source, down.Target, down.Source is { } source ? FromTo(source, down.Target) : NVector2.Zero);
+                if (!LocalAccent(down.Target)) Impact(Feel.Knockdown, down.Source, down.Target, down.Source is { } source ? FromTo(source, down.Target) : NVector2.Zero);
                 break;
             case PointsScored points:
                 _hud.ShowPoints(points.Position, points.Points);
@@ -325,6 +506,60 @@ public sealed class PlayScreen : Screen
                 else if (gore == GoreSound.Tear) Audio.Play(Sounds.Tear, strike.Victim.Position);
                 Impact(strike.Final ? Feel.ExecutionFinish : Feel.ExecutionStrike, strike.Executioner, strike.Victim,
                     ExecutionPose.HeadOf(strike.Victim) - strike.Executioner.Position);
+                break;
+            // --- ACTION-03 floor rules: plain feedback with existing sounds, to be replaced by real assets ---
+            // ACTION-03/E3: the rhythm of the charter replaces these placeholders of each press.
+            case StruggleExchange when FxOn:
+                break;
+            case StruggleExchange exchange:
+                if (exchange.AttackerPressed)
+                {
+                    Audio.Play(exchange.Attacker.ExecutionWeapon?.Sounds.Hit ?? Sounds.Impact, exchange.Defender.Position, volume: 0.45f);
+                    Flash(exchange.Defender);
+                }
+
+                if (exchange.DefenderPressed)
+                {
+                    Audio.Play(Sounds.Bounce, exchange.Defender.Position, volume: 0.5f);
+                    Flash(exchange.Attacker);
+                }
+
+                if (exchange.Attacker.IsPlayer || exchange.Defender.IsPlayer) _camera.Shake(0.12f);
+                break;
+            case StruggleEnded { Outcome: TopDown.Core.Ground.StruggleOutcome.DefenderBrokeFree } ended:
+                _effects.Smoke(WorldRenderer.ToXna(ended.Attacker.Position), colors.Fx * 0.3f, 3);
+                if (FxOn) break;
+                Audio.Play(Sounds.Throw, ended.Attacker.Position);
+                _camera.Shake(0.45f);
+                break;
+            // ACTION-03/E1: a pair forms, a counter-attack lands (existing sounds and effects, placeholders too).
+            case DuoFormed formed:
+                Audio.Play(Sounds.Footstep, formed.Assistant.Position, volume: 0.8f);
+                Flash(formed.Assistant);
+                break;
+            case CounterAttack counter:
+                // ACTION-03/E2: a cue of ground.json's "feedback" replaces the E1 sound (audio only, never a noise the AI hears).
+                if (!PlayCue($"counter.{counter.Kind}", counter.Target.Position, recover: false) && _director?.Covers($"counter.{counter.Kind}") != true)
+                    Audio.Play(counter.Kind == TopDown.Core.Ground.CounterSettings.SecondName ? Sounds.Bounce : Sounds.Impact, counter.Target.Position);
+                _effects.Smoke(WorldRenderer.ToXna(counter.Target.Position), colors.Fx * 0.3f, counter.Kind == TopDown.Core.Ground.CounterSettings.SecondName ? 1 : 3);
+                if (counter.Defender.IsPlayer && !FxOn) _camera.Shake(0.35f);
+                break;
+            case CounterRecovered recovered:
+                PlayCue($"counter.{recovered.Kind}", recovered.Actor.Position, recover: true);
+                break;
+            case Reversed reversed:
+                _effects.Smoke(WorldRenderer.ToXna(reversed.NewDefender.Position), colors.Fx * 0.3f, 2);
+                Flash(reversed.NewAttacker);
+                if ((reversed.NewAttacker.IsPlayer || reversed.NewDefender.IsPlayer) && !FxOn) _camera.Shake(0.4f);
+                break;
+            case GetUpPress { Counted: true } press:
+                Audio.Play(Sounds.Footstep, press.Actor.Position, volume: 0.6f);
+                break;
+            case ActorCameTo awake:
+                Flash(awake.Actor);
+                break;
+            case ActorRose rose:
+                _effects.Smoke(WorldRenderer.ToXna(rose.Actor.Position), colors.Fx * 0.2f, 1);
                 break;
             case PlayerDied:
                 _hud.Clear();
@@ -356,6 +591,12 @@ public sealed class PlayScreen : Screen
             case EnemyAlerted alerted:
                 Audio.Play(alerted.Enemy.Definition.Sounds.Alert, alerted.Enemy.Position, volume: 0.6f);
                 break;
+            case AimStarted aim when _world.Fairness is { } fairness:
+                Audio.Play(fairness.Settings.Cues.AimSound, aim.Enemy.Position, volume: fairness.Settings.Cues.AimSoundVolume);
+                break;
+            case AimSteadied steadied when _world.Fairness is { } fairness:
+                Audio.Play(fairness.Settings.Cues.SteadySound, steadied.Enemy.Position, volume: fairness.Settings.Cues.SteadySoundVolume);
+                break;
             case ItemCollected collected:
                 // Boxes of ammunition and medkits are announced by their loot.
                 if (collected.Item.Definition.Loot.Count > 0) break;
@@ -382,6 +623,48 @@ public sealed class PlayScreen : Screen
     }
 
     private FeelSettings Feel => Session.Content.Game.Feel;
+
+    /// <summary>
+    /// ACTION-03/E3: a counter-attack or a reversal of this very step hit this character: the charter shows its accent on
+    /// the bodies themselves, so the whole game is not frozen for it (no hitstop: the simulation, the inputs and the
+    /// AI go on).
+    /// </summary>
+    private bool LocalAccent(Actor target) =>
+        FxOn && _director!.Visual && target.Ground is { } state && state.CounterAt == _world.Time && state.Counter is not null;
+
+    /// <summary>ACTION-03/E3: what the charter asks for now: sounds, jolts of the drawn view (player involved), dust, flashes.</summary>
+    private void PlayFx(TopDown.Core.Presentation.Impacts.ImpactDirector director)
+    {
+        foreach (TopDown.Core.Presentation.Impacts.FxCue cue in director.Drain())
+        {
+            switch (cue.Kind)
+            {
+                case TopDown.Core.Presentation.Impacts.FxKind.Sound:
+                    Audio.Play(cue.Sound, cue.Position, volume: cue.Amount, pitchVariation: 0.04f);
+                    break;
+                case TopDown.Core.Presentation.Impacts.FxKind.Shake when cue.Player:
+                    _camera.Jolt(WorldRenderer.ToXna(cue.Direction), cue.Amount);
+                    // The whole image kicks too (stress on), harder for heavier blows (a shake of 4 is a full kick).
+                    _stress?.Kick(cue.Direction, cue.Amount / 4f, _world.Time);
+                    break;
+                case TopDown.Core.Presentation.Impacts.FxKind.Dust:
+                    _effects.Smoke(WorldRenderer.ToXna(cue.Position), _renderer.Colors.Fx * 0.3f, Math.Max(1, (int)cue.Amount));
+                    break;
+                case TopDown.Core.Presentation.Impacts.FxKind.Flash:
+                    Flash(cue.Actor);
+                    break;
+            }
+        }
+    }
+
+    /// <summary>ACTION-03/E3: the accents chosen with Y or --ground-fx (all, visual, sound, off).</summary>
+    private void ApplyFxMode()
+    {
+        if (_director is null) return;
+        string mode = Host.Ground.Fx ?? GroundChoice.FxModes[0];
+        _director.Visual = mode is "all" or "visual";
+        _director.Sound = mode is "all" or "sound";
+    }
 
     /// <summary>
     /// A creature lying in wait gives itself away now and then (breathing, clicking), only when the
@@ -422,6 +705,22 @@ public sealed class PlayScreen : Screen
     private const float BackdropStrobeRate = 30f;
 
     private void Flash(Actor actor) => _flashUntil[actor] = _time + Feel.HitFlash;
+
+    /// <summary>ACTION-03/E2: sound variants of the floor feedback cues, without immediate repetition.</summary>
+    private readonly TopDown.Core.Presentation.CuePicker _cues = new();
+
+    /// <summary>
+    /// ACTION-03/E2: plays a feedback cue of ground.json at the event (impact and voice) or at its end (recovery), once.
+    /// False when the settings have no such cue (the caller keeps the E1 sound). Audio only: no noise of the simulation.
+    /// </summary>
+    private bool PlayCue(string cue, NVector2 position, bool recover)
+    {
+        if (_world.Ground is not { } ground || !ground.Settings.Feedback.TryGetValue(cue, out TopDown.Core.Ground.FeedbackCueSettings? settings)) return false;
+        // A cue without any sound (preset "e1", "coup-bas-son-e1") leaves the E1 sound.
+        if ((recover ? settings.Recover.Count : settings.Impact.Count + settings.Voice.Count) == 0) return false;
+        foreach (string id in _cues.Pick(cue, settings, recover, _world.Time)) Audio.Play(id, position, volume: settings.Volume, pitchVariation: 0.04f);
+        return true;
+    }
 
     private float FlashAmount(Actor actor) =>
         Feel.HitFlash > 0f && _flashUntil.TryGetValue(actor, out float until) ? Math.Clamp((until - _time) / Feel.HitFlash, 0f, 1f) : 0f;
@@ -469,7 +768,137 @@ public sealed class PlayScreen : Screen
     private void UpdateViewport()
     {
         Rectangle bounds = Host.GraphicsDevice.Viewport.Bounds;
+        if (_world.Fairness is { ThreatFramingActive: true } threatened)
+        {
+            // Variant D: the view at rest is the one of A, as drawn on this screen; the threats widen it.
+            CameraSettings camera = Session.Content.Game.Camera;
+            float rest = Camera2D.RestZoom(bounds.Height, camera, Host.Settings.Zoom, _post.Settings.PixelArt);
+            ThreatFraming threats = threatened.Threats;
+            threats.RestHalfSize = new NVector2(bounds.Width, bounds.Height) * 0.5f / MathF.Max(0.0001f, rest);
+            float scale = MathHelper.Lerp(threats.PreviousScale, threats.Scale, Math.Clamp(_accumulator / Step, 0f, 1f));
+            _camera.SetViewportScaled(bounds.Width, bounds.Height, camera, Host.Settings.Zoom, _post.Settings.PixelArt, scale,
+                Host.Fairness.PixelZoom ?? threatened.Settings.Framing.PixelZoom);
+            return;
+        }
+
+        if (_world.Fairness is { FramingActive: true } fairness)
+        {
+            // The framing is simulation state: the camera only draws it, between two steps.
+            FramingDirector director = fairness.Director;
+            float viewHeight = MathHelper.Lerp(director.PreviousViewHeight, director.ViewHeight, Math.Clamp(_accumulator / Step, 0f, 1f));
+            _camera.SetViewport(bounds.Width, bounds.Height, Session.Content.Game.Camera, Host.Settings.Zoom, _post.Settings.PixelArt,
+                viewHeight, Host.Fairness.PixelZoom ?? fairness.Settings.Framing.PixelZoom);
+            return;
+        }
+
         _camera.SetViewport(bounds.Width, bounds.Height, Session.Content.Game.Camera, Host.Settings.Zoom, _post.Settings.PixelArt);
+    }
+
+    // ------------------------------------------------------------------ framing experiment (ACTION-02)
+
+    /// <summary>Variant D: how far the camera may lean toward the cursor and still show every threat.</summary>
+    private (Vector2 Min, Vector2 Max)? ThreatLeanBounds()
+    {
+        if (_world.Fairness is not { ThreatFramingActive: true } fairness || !fairness.Settings.Threats.KeepThreatsInView) return null;
+        NVector2 half = new NVector2(_camera.ViewportSize.X, _camera.ViewportSize.Y) * 0.5f / MathF.Max(0.0001f, _camera.Zoom);
+        if (fairness.Threats.CentreBounds(half) is not { } bounds) return null;
+        return (WorldRenderer.ToXna(bounds.Min), WorldRenderer.ToXna(bounds.Max));
+    }
+
+    /// <summary>Gives the new world the preset and the variant chosen so far.</summary>
+    private void ApplyFairnessChoices()
+    {
+        if (_world.Fairness is not { } fairness || Session.Content.Fairness is not { } catalog) return;
+        FairnessChoices choices = Host.Fairness;
+        if (choices.Preset >= catalog.Presets.Count) choices.Preset = -1;
+        FairnessSettings settings = choices.Preset >= 0 ? catalog.Presets[choices.Preset].Settings : catalog.Settings;
+        if (!ReferenceEquals(settings, fairness.Settings)) fairness.Apply(settings);
+        fairness.Variant = choices.Variant ?? settings.Variant;
+    }
+
+    /// <summary>1, 2, 3, 4: variant A, B, C, D. 5: next preset. 6: next pixel zoom. 0: label on or off.</summary>
+    private void HandleFairnessKeys()
+    {
+        if (_world.Fairness is not { } fairness || Session.Content.Fairness is not { } catalog) return;
+        FairnessChoices choices = Host.Fairness;
+        if (Input.KeyPressed(Microsoft.Xna.Framework.Input.Keys.D1)) choices.Variant = FairnessVariant.A;
+        if (Input.KeyPressed(Microsoft.Xna.Framework.Input.Keys.D2)) choices.Variant = FairnessVariant.B;
+        if (Input.KeyPressed(Microsoft.Xna.Framework.Input.Keys.D3)) choices.Variant = FairnessVariant.C;
+        if (Input.KeyPressed(Microsoft.Xna.Framework.Input.Keys.D4)) choices.Variant = FairnessVariant.D;
+        if (Input.KeyPressed(Microsoft.Xna.Framework.Input.Keys.D0)) choices.ShowLabel = !choices.ShowLabel;
+        if (Input.KeyPressed(Microsoft.Xna.Framework.Input.Keys.D6))
+        {
+            PixelZoomMode[] modes = Enum.GetValues<PixelZoomMode>();
+            PixelZoomMode current = choices.PixelZoom ?? fairness.Settings.Framing.PixelZoom;
+            choices.PixelZoom = modes[(Array.IndexOf(modes, current) + 1) % modes.Length];
+        }
+
+        if (Input.KeyPressed(Microsoft.Xna.Framework.Input.Keys.D5) && catalog.Presets.Count > 0)
+        {
+            choices.Preset = choices.Preset + 1 >= catalog.Presets.Count ? -1 : choices.Preset + 1;
+            // A preset may come with its own variant: it applies unless one was chosen by hand.
+        }
+
+        FairnessVariant before = fairness.Variant;
+        ApplyFairnessChoices();
+        if (fairness.Variant != before) Log.Info($"Fairness variant {fairness.Variant} at {_world.Time:0.00} s.");
+    }
+
+    /// <summary>What is being compared, in one line at the top of the screen.</summary>
+    /// <inheritdoc/>
+    public override string? CaptureNote => FormattableString.Invariant(
+        $"level {Level.Id}; zoom x{_camera.Zoom:0.000} {_camera.PixelZoom.ToString().ToLowerInvariant()}; threat scale {_world.Fairness?.Threats.Scale ?? 1f:0.000}; struggle {(_world.Ground?.StruggleOf(_world.Player) is not null ? "yes" : "no")}; stress {_stress?.Level ?? 0f:0.00} danger {_stress?.Danger ?? 0f:0.00}; paused {(_paused ? "yes" : "no")}");
+
+    private void DrawFairnessLabel(SpriteBatch batch, Rectangle screen)
+    {
+        if (_world.Fairness is not { } fairness || Session.Content.Fairness is not { } catalog) return;
+        if (!Host.Fairness.ShowLabel || !fairness.Settings.ShowLabel) return;
+        string preset = Host.Fairness.Preset >= 0 ? catalog.Presets[Host.Fairness.Preset].Name : "base";
+        float viewHeight = fairness.FramingActive ? fairness.Director.ViewHeight
+            : fairness.ThreatFramingActive ? fairness.Threats.HalfSize.Y * 2f : Session.Content.Game.Camera.ViewHeight;
+        string text = FormattableString.Invariant(
+            $"ACTION-02  {fairness.Variant}  [{preset}]  {_camera.PixelZoom.ToString().ToLowerInvariant()} x{_camera.Zoom:0.00}  {viewHeight:0}");
+        // INTEGRATION-01/E1, S3: under the floor rules' banner when a floor pack draws one (same condition as Draw).
+        float top = DiagnosticBanners.FairnessTop(Session.Ui.Scale, groundBanner: Session.Content.Ground is not null);
+        Session.Ui.Text(batch, text, new Vector2(screen.Width * 0.5f, top), DiagnosticBanners.TextSize, Color.White * 0.8f, Align.Center, shadow: 1f);
+    }
+
+    /// <summary>
+    /// The aim preparation of the enemies, drawn in the world: a short line from the weapon that grows with the
+    /// preparation and a glint on it, both brighter once the aim has steadied.
+    /// </summary>
+    private void DrawAimCues(SpriteBatch batch, float alpha)
+    {
+        if (_world.Fairness is not { EngagementActive: true } fairness) return;
+        AimCueSettings cues = fairness.Settings.Cues;
+        if (cues.AimLineLength <= 0f && !cues.Glint) return;
+        Color color = ColorParser.Parse(cues.Color, Color.White);
+        bool begun = false;
+        foreach (Actor actor in _world.Actors)
+        {
+            if (actor.Brain is not { IsAiming: true } brain || !actor.IsAlive || !IsVisible(actor)) continue;
+            if (!begun)
+            {
+                batch.Begin(SpriteSortMode.Deferred, BlendState.Additive, SamplerState.PointClamp, null, RasterizerState.CullNone, null, _camera.SceneTransform);
+                begun = true;
+            }
+
+            Vector2 position = WorldRenderer.ToXna(NVector2.Lerp(actor.PreviousPosition, actor.Position, alpha));
+            var direction = new Vector2(MathF.Cos(actor.Facing), MathF.Sin(actor.Facing));
+            Vector2 muzzle = position + direction * (actor.Weapon?.Definition.MuzzleDistance ?? actor.Radius);
+            float progress = brain.AimProgress;
+            float strength = brain.IsAimSteady ? 1f : 0.3f + 0.5f * progress;
+            if (cues.AimLineLength > 0f)
+                Primitives.Line(batch, Session.Assets.Pixel, muzzle, muzzle + direction * cues.AimLineLength * (0.35f + 0.65f * progress), color * strength, brain.IsAimSteady ? 2f : 1f);
+            if (cues.Glint)
+            {
+                float size = brain.IsAimSteady ? 5f : 2f + 2f * progress;
+                Primitives.FillRect(batch, Session.Assets.Pixel, muzzle - new Vector2(size, 0.5f), new Vector2(size * 2f, 1f), color * strength);
+                Primitives.FillRect(batch, Session.Assets.Pixel, muzzle - new Vector2(0.5f, size), new Vector2(1f, size * 2f), color * strength);
+            }
+        }
+
+        if (begun) batch.End();
     }
 
     public override void Draw(SpriteBatch batch, float dt)
@@ -478,7 +907,9 @@ public sealed class PlayScreen : Screen
         UpdateVisibility();
         _post.BeginScene(Backdrop(), _camera);
         _renderer.Draw(batch, _world, _camera, _effects, _gore, alpha, _time, _isVisible, _flashAmount);
+        DrawAimCues(batch, alpha);
         _post.EndScene(batch, _camera, CollectLights(), _paused ? 0f : dt);
+        DrawStress(batch);
 
         Host.Debug.DrawWorld(batch, Session.Assets.Pixel, _world, _camera, _aimWorld);
 
@@ -487,9 +918,15 @@ public sealed class PlayScreen : Screen
         string levelName = T.Get(Level.NameKey);
         _hud.DrawMarkers(batch, _world, _camera, screen, _isVisible, _time);
         _hud.Draw(batch, _world, screen, _time, levelName);
+        if (Session.Content.Ground is not null)
+        {
+            _groundHud.Draw(batch, _world, _camera, screen, _isVisible);
+            _groundHud.DrawBanner(batch, screen, Host.Ground, _world);
+        }
         if (_world.Outcome == WorldOutcome.Defeat) _hud.DrawDeath(batch, screen, _outcomeTime);
         if (_world.Outcome == WorldOutcome.Victory) _hud.DrawVictory(batch, screen, _world, _time, _levelIndex + 1 < _playlist.Count);
         if (_paused) DrawPause(batch, screen);
+        DrawFairnessLabel(batch, screen);
         Host.Debug.DrawPanel(batch, Session.Ui, _world, _camera);
         if (!_paused) DrawCrosshair(batch);
         batch.End();
@@ -546,5 +983,42 @@ public sealed class PlayScreen : Screen
         }
     }
 
-    public override void Dispose() => _post.Dispose();
+    /// <summary>ACTION-03/E3: red edges that pulse with the heartbeat while the player is under pressure on the floor.</summary>
+    private void DrawStress(SpriteBatch batch)
+    {
+        if (_stress is not { } stress || _director?.Visual != true) return;
+        float red = Host.StressRed;
+        float alpha = stress.Vignette(_world.Time, red), veil = stress.Veil(red);
+        if (alpha <= 0.002f && veil <= 0.002f) return;
+        Rectangle screen = Host.GraphicsDevice.Viewport.Bounds;
+        batch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.LinearClamp);
+        // ACTION-03/E4: under the edges, a dark red veil over the whole picture at high danger (none in E3).
+        if (veil > 0.002f)
+            batch.Draw(Session.Assets.Pixel, screen, ColorParser.Parse(stress.Settings.VeilColor, new Color(42, 0, 0)) * veil);
+        if (alpha > 0.002f)
+        {
+            Color color = ColorParser.Parse(stress.Settings.VignetteColor, new Color(138, 0, 0)) * alpha;
+            // ACTION-03/E4: the edges creep toward the middle: the vignette is drawn in a smaller rectangle and the bands
+            // around it are filled with its outer colour (its border is fully opaque, so there is no seam). Spread 0 = E3.
+            float spread = stress.Spread(red);
+            int dx = (int)MathF.Round(screen.Width * spread / 2f), dy = (int)MathF.Round(screen.Height * spread / 2f);
+            Rectangle inner = new(screen.X + dx, screen.Y + dy, screen.Width - 2 * dx, screen.Height - 2 * dy);
+            batch.Draw(Session.Assets.Vignette, inner, color);
+            if (dx > 0 || dy > 0)
+            {
+                batch.Draw(Session.Assets.Pixel, new Rectangle(screen.X, screen.Y, screen.Width, dy), color);
+                batch.Draw(Session.Assets.Pixel, new Rectangle(screen.X, inner.Bottom, screen.Width, screen.Bottom - inner.Bottom), color);
+                batch.Draw(Session.Assets.Pixel, new Rectangle(screen.X, inner.Y, dx, inner.Height), color);
+                batch.Draw(Session.Assets.Pixel, new Rectangle(inner.Right, inner.Y, screen.Right - inner.Right, inner.Height), color);
+            }
+        }
+
+        batch.End();
+    }
+
+    public override void Dispose()
+    {
+        Host.Tremor = Microsoft.Xna.Framework.Vector2.Zero;
+        _post.Dispose();
+    }
 }

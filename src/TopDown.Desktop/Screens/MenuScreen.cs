@@ -118,8 +118,15 @@ public sealed class MenuScreen : Screen
         Volume("settings.shake", () => Settings.ScreenShake, v => Settings.ScreenShake = v),
         new(() => $"{T.Get("settings.flashes")} : {OnOff(Settings.Flashes)}", ToggleFlashes, _ => ToggleFlashes()) { Hint = () => T.Get("settings.flashesHint") },
         new(() => $"{T.Get("settings.zoom")} : {Percent(Settings.Zoom)}", () => AdjustZoom(1), AdjustZoom),
+        // ACTION-03/E4: only where a pack draws that red (the shipped game has no such line).
+        .. StressRedItems(),
         Back(),
     ];
+
+    private IEnumerable<MenuItem> StressRedItems() =>
+        Session.Content.Impacts is { Enabled: true, Stress: { Enabled: true } stress } && (stress.Deepen > 0f || stress.Spread > 0f || stress.Veil > 0f)
+            ? [Volume("settings.stressRed", () => Settings.StressRed, v => Settings.StressRed = v)]
+            : [];
 
     private MenuItem Volume(string key, Func<float> get, Action<float> set) =>
         new(() => $"{T.Get(key)} : {Percent(get())}", () => set(get() >= 0.999f ? 0f : MathF.Min(1f, get() + 0.1f)),

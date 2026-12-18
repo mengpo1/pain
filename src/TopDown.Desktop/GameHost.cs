@@ -22,11 +22,68 @@ public sealed class LaunchOptions
     public string? Language { get; set; }
     public string? Screenshot { get; set; }
     public int? Frames { get; set; }
+
+    /// <summary>With <see cref="Screenshot"/>: also save every frame from this one on (name_0123.png), 60 per game second, for videos.</summary>
+    public int? RecordFrom { get; set; }
     public bool Autopilot { get; set; }
     public string? Modifier { get; set; }
     public bool Mute { get; set; }
     public int? Width { get; set; }
     public int? Height { get; set; }
+
+    /// <summary>ACTION-03 prototype: floor rules on or off, preset and preferred position (pack with a ground.json).</summary>
+    public bool? Ground { get; set; }
+    public string? GroundPreset { get; set; }
+    public string? GroundPrefer { get; set; }
+
+    /// <summary>ACTION-03/E1: configuration a pair prefers (lateralPair, holdAndStrike, doubleHold).</summary>
+    public string? GroundDuo { get; set; }
+
+    /// <summary>ACTION-03/E2: reversal mode (off, contextual, explicit) instead of the settings'.</summary>
+    public string? GroundReversal { get; set; }
+
+    /// <summary>ACTION-03/E3: accents of the charter of impacts ("all", "visual", "sound", "off"), null for all.</summary>
+    public string? GroundFx { get; set; }
+
+    /// <summary>ACTION-03/E1: seconds into each attempt at which the J test key is pressed by itself (captures).</summary>
+    public float? GroundRival { get; set; }
+
+    /// <summary>ACTION-03/E4: seconds into each attempt at which the game pauses by itself for one second (captures).</summary>
+    public float? PauseAt { get; set; }
+
+    /// <summary>ACTION-03/E4: the "stress red" setting for this run (0 to 1), in place of the saved one.</summary>
+    public float? StressRed { get; set; }
+
+    /// <summary>Autopilot: presses per second on the floor and in a struggle.</summary>
+    public float? Mash { get; set; }
+
+    /// <summary>Autopilot that stands still and only presses on the floor.</summary>
+    public bool Passive { get; set; }
+    /// <summary>Debug layers on at start (same names as the keys F1 to F8 toggle).</summary>
+    public List<string> DebugLayers { get; } = new();
+
+    /// <summary>Framing experiment (ACTION-02): variant, preset and pixel zoom to start with.</summary>
+    public string? Variant { get; set; }
+    public string? Preset { get; set; }
+    public string? PixelZoom { get; set; }
+}
+
+/// <summary>
+/// What is being compared in the framing experiment (ACTION-02). Kept by the host so that a choice made
+/// while playing survives restarts and level changes; unused without a <c>fairness.json</c>.
+/// </summary>
+public sealed class FairnessChoices
+{
+    /// <summary>Variant chosen by the player; null: the one of the settings.</summary>
+    public TopDown.Core.Fairness.FairnessVariant? Variant { get; set; }
+
+    /// <summary>Pixel zoom chosen by the player; null: the one of the settings.</summary>
+    public TopDown.Core.Fairness.PixelZoomMode? PixelZoom { get; set; }
+
+    /// <summary>Index of the preset in use; -1: the settings as written.</summary>
+    public int Preset { get; set; } = -1;
+
+    public bool ShowLabel { get; set; } = true;
 }
 
 /// <summary>The MonoGame application: window, main loop, current screen and content session.</summary>
@@ -39,6 +96,10 @@ public sealed class GameHost : Game
     private Screen? _nextScreen;
     private int _frame;
     private bool _audioAvailable;
+
+    /// <summary>With --frames, the mean frame time is logged from this frame on (the first ones load things).</summary>
+    private const int TimedFromFrame = 30;
+    private readonly System.Diagnostics.Stopwatch _timer = new();
 
     public GameHost(LaunchOptions options)
     {
@@ -66,6 +127,44 @@ public sealed class GameHost : Game
     public UserSettings Settings { get; }
     public InputState Input { get; }
     public DebugOverlay Debug { get; } = new();
+    public FairnessChoices Fairness { get; } = new();
+
+    /// <summary>ACTION-03 prototype: the floor rules the next world gets (only with a pack that has a ground.json).</summary>
+    public GroundChoice Ground { get; } = new();
+
+    /// <summary>Autopilot: presses per second on the floor and in a struggle.</summary>
+    public float MashRate => _options.Mash ?? 7f;
+
+    /// <summary>Autopilot that stands still and only presses on the floor.</summary>
+    public bool PassiveAutopilot => _options.Passive;
+
+    /// <summary>ACTION-03/E1: seconds into each attempt at which the J test key acts by itself, if set.</summary>
+    public float? GroundRivalAt => _options.GroundRival;
+
+    /// <summary>ACTION-03/E4: seconds into each attempt at which the game pauses by itself for one second, if set.</summary>
+    public float? PauseAt => _options.PauseAt;
+
+    /// <summary>ACTION-03/E4: how much of the stress red is drawn (the command line's, else the player's setting).</summary>
+    public float StressRed => Math.Clamp(_options.StressRed ?? Settings.StressRed, 0f, 1f);
+
+    /// <summary>
+    /// Gives the definitions the floor rules chosen in <see cref="Ground"/>: the pack's settings or one of its
+    /// presets, or none at all (the base rules). Does nothing without a ground.json.
+    /// </summary>
+    public void ApplyGroundChoice()
+    {
+        ContentDatabase content = Session.Content;
+        if (content.Ground is not { } catalog)
+        {
+            if (!Ground.Enabled || Ground.Preset is not null || Ground.Prefer is not null)
+                Log.Warning("Floor rule options are ignored: no loaded pack has a ground.json (see docs/review/action-03).");
+            return;
+        }
+
+        if (Ground.Preset is { } name && catalog.Preset(name) is null)
+            Log.Warning($"Unknown floor rules preset '{name}'. Known: {string.Join(", ", catalog.Presets.Select(p => p.Name))}.");
+        content.Definitions.Ground = Ground.Resolve(catalog);
+    }
     public GameSession Session { get; private set; } = null!;
     public IReadOnlyList<ProfileDefinition> Profiles { get; private set; } = [];
 
@@ -79,9 +178,43 @@ public sealed class GameHost : Game
             profile = new ProfileDefinition { Id = profile.Id, NameKey = profile.NameKey, Mods = [.. profile.Mods, .. _options.ExtraMods] };
 
         Session = GameSession.Load(GraphicsDevice, Paths, Settings, profile, _audioAvailable);
+        ApplyFairnessOptions();
+        if (_options.Ground is { } groundRules) Ground.Enabled = groundRules;
+        Ground.Preset = _options.GroundPreset;
+        Ground.Prefer = _options.GroundPrefer;
+        Ground.PreferDuo = _options.GroundDuo;
+        Ground.Reversal = _options.GroundReversal;
+        Ground.Fx = _options.GroundFx;
+        ApplyGroundChoice();
         UpdateTitle();
         OnResize();
         SetScreen(CreateFirstScreen());
+    }
+
+    private void ApplyFairnessOptions()
+    {
+        Debug.Enable(_options.DebugLayers, Log.Warning);
+        if (_options.Variant is { } variant)
+        {
+            if (Enum.TryParse(variant, true, out TopDown.Core.Fairness.FairnessVariant parsed)) Fairness.Variant = parsed;
+            else Log.Warning($"Unknown variant '{variant}' (A, B, C or D).");
+        }
+
+        if (_options.PixelZoom is { } zoom)
+        {
+            if (Enum.TryParse(zoom, true, out TopDown.Core.Fairness.PixelZoomMode parsed)) Fairness.PixelZoom = parsed;
+            else Log.Warning($"Unknown pixel zoom '{zoom}' (integer, nearest, sharp, bilinear or screen).");
+        }
+
+        if (_options.Preset is { } preset)
+        {
+            int index = Session.Content.Fairness?.Presets.ToList().FindIndex(p => string.Equals(p.Name, preset, StringComparison.OrdinalIgnoreCase)) ?? -1;
+            if (index >= 0) Fairness.Preset = index;
+            else Log.Warning($"Unknown preset '{preset}'.");
+        }
+
+        if ((_options.Variant ?? _options.PixelZoom ?? _options.Preset) is not null && Session.Content.Fairness is null)
+            Log.Warning("--variant, --preset and --pixel-zoom need a pack with a fairness.json (e.g. --mods tools/Prototypes --mod action02).");
     }
 
     private Screen CreateFirstScreen()
@@ -158,6 +291,7 @@ public sealed class GameHost : Game
         _nextScreen = null;
         Session.Dispose();
         Session = GameSession.Load(GraphicsDevice, Paths, Settings, profile ?? Session.Profile, _audioAvailable);
+        ApplyGroundChoice();
         UpdateTitle();
         OnResize();
         SetScreen(new MenuScreen(this));
@@ -221,21 +355,61 @@ public sealed class GameHost : Game
     protected override void Draw(GameTime gameTime)
     {
         float dt = _options.Screenshot is not null ? 1f / 60f : (float)gameTime.ElapsedGameTime.TotalSeconds;
-        GraphicsDevice.SetRenderTarget(null);
+        // ACTION-03/E3: the screen asked the whole image to tremble: drawn off screen, then put down shifted.
+        Vector2 tremor = Tremor;
+        bool shifted = tremor != Vector2.Zero;
+        _drawnTremor = tremor;
+        if (shifted) EnsureFrame();
+        GraphicsDevice.SetRenderTarget(shifted ? _frameTarget : null);
         GraphicsDevice.Clear(Color.Black);
         _screen?.Draw(_batch, dt);
+        if (shifted)
+        {
+            GraphicsDevice.SetRenderTarget(null);
+            GraphicsDevice.Clear(Color.Black);
+            _batch.Begin(SpriteSortMode.Deferred, BlendState.Opaque, SamplerState.PointClamp);
+            _batch.Draw(_frameTarget!, new Vector2(MathF.Round(tremor.X), MathF.Round(tremor.Y)), Color.White);
+            _batch.End();
+        }
+
         base.Draw(gameTime);
 
         _frame++;
+        if (_frame == TimedFromFrame) _timer.Restart();
+        if (_options.RecordFrom is { } from && _frame >= from && _options.Screenshot is { } pattern
+            && !(_options.Frames is { } last && _frame >= last))
+            SaveScreenshot(Path.Combine(Path.GetDirectoryName(pattern) ?? ".", $"{Path.GetFileNameWithoutExtension(pattern)}_{_frame:0000}.png"), quiet: true);
         if (_options.Frames is { } frames && _frame >= frames)
         {
             if (_options.Screenshot is { } path) SaveScreenshot(path);
+            if (_frame > TimedFromFrame)
+                Log.Info(FormattableString.Invariant($"Frame time: {_timer.Elapsed.TotalMilliseconds / (_frame - TimedFromFrame):0.000} ms on average over {_frame - TimedFromFrame} frames (update and draw)."));
             Log.Info($"Stopping after {_frame} frames as requested.");
             Exit();
         }
     }
 
-    private void SaveScreenshot(string path)
+    /// <summary>
+    /// ACTION-03/E3: how far to move the whole drawn image this frame (screen pixels), set by the screen (the stress of
+    /// the floor fights). Zero: drawn straight to the window, as before. The aim and the mouse are not moved.
+    /// </summary>
+    public Vector2 Tremor { get; set; }
+
+    private RenderTarget2D? _frameTarget;
+
+    /// <summary>The tremor of the last frame drawn (INTEGRATION-01/E1, T7: written to the log with the screenshot).</summary>
+    private Vector2 _drawnTremor;
+
+    private void EnsureFrame()
+    {
+        int width = Math.Max(1, GraphicsDevice.PresentationParameters.BackBufferWidth);
+        int height = Math.Max(1, GraphicsDevice.PresentationParameters.BackBufferHeight);
+        if (_frameTarget is not null && _frameTarget.Width == width && _frameTarget.Height == height) return;
+        _frameTarget?.Dispose();
+        _frameTarget = new RenderTarget2D(GraphicsDevice, width, height, false, SurfaceFormat.Color, DepthFormat.None);
+    }
+
+    private void SaveScreenshot(string path, bool quiet = false)
     {
         int width = GraphicsDevice.PresentationParameters.BackBufferWidth;
         int height = GraphicsDevice.PresentationParameters.BackBufferHeight;
@@ -245,7 +419,10 @@ public sealed class GameHost : Game
         texture.SetData(data);
         using FileStream stream = File.Create(path);
         texture.SaveAsPng(stream, width, height);
+        if (quiet) return;
         Log.Info($"Screenshot saved to {path}.");
+        Log.Info(FormattableString.Invariant(
+            $"Screenshot state: tremor {_drawnTremor.X:0.00},{_drawnTremor.Y:0.00} (drawn off screen: {(_drawnTremor != Vector2.Zero ? "yes" : "no")}); {_screen?.CaptureNote ?? "-"}"));
     }
 
     protected override void UnloadContent()
@@ -253,6 +430,7 @@ public sealed class GameHost : Game
         _screen?.Dispose();
         Session?.Dispose();
         _batch?.Dispose();
+        _frameTarget?.Dispose();
         Log.Close();
         base.UnloadContent();
     }

@@ -1,0 +1,200 @@
+# A guard faces the idle player in an empty hall (40 x 40 tiles). Distance centre to centre, along one axis.
+# view at rest 640 x 360 (16:9 1280x720 and 1920x1080, factor 2 and 3), 512 x 384 (4:3 1024x768)
+weapon	axis	distance	sees	firstShot	firstHit	death	shotsFired	shooterOnScreen16:9	shooterOnScreen4:3
+pistol	vertical	120	0.008	0.325	0.358	0.358	1	yes	yes
+pistol	vertical	160	0.008	0.325	0.375	0.375	1	yes	yes
+pistol	vertical	180	0.008	0.325	0.383	0.383	1	NO	yes
+pistol	vertical	200	0.008	0.325	0.392	0.392	1	NO	NO
+pistol	vertical	240	0.008	0.325	0.417	0.417	1	NO	NO
+pistol	vertical	280	0.008	0.325	0.433	0.433	1	NO	NO
+pistol	vertical	320	0.008	0.325	0.442	0.442	1	NO	NO
+pistol	vertical	360	0.008	0.325	0.442	0.442	1	NO	NO
+pistol	vertical	400	0.008	0.325	0.458	0.458	1	NO	NO
+pistol	vertical	430	0.008	0.325	0.700	0.700	2	NO	NO
+pistol	vertical	440	0.008	0.325	0.708	0.708	2	NO	NO
+pistol	vertical	460	NaN	NaN	NaN	NaN	0	NO	NO
+pistol	horizontal	120	0.008	0.325	0.358	0.358	1	yes	yes
+pistol	horizontal	160	0.008	0.325	0.375	0.375	1	yes	yes
+pistol	horizontal	180	0.008	0.325	0.383	0.383	1	yes	yes
+pistol	horizontal	200	0.008	0.325	0.392	0.392	1	yes	yes
+pistol	horizontal	240	0.008	0.325	0.417	0.417	1	yes	yes
+pistol	horizontal	280	0.008	0.325	0.433	0.433	1	yes	NO
+pistol	horizontal	320	0.008	0.325	0.442	0.442	1	NO	NO
+pistol	horizontal	360	0.008	0.325	0.442	0.442	1	NO	NO
+pistol	horizontal	400	0.008	0.325	0.458	0.458	1	NO	NO
+pistol	horizontal	430	0.008	0.325	0.700	0.700	2	NO	NO
+pistol	horizontal	440	0.008	0.325	0.708	0.708	2	NO	NO
+pistol	horizontal	460	NaN	NaN	NaN	NaN	0	NO	NO
+pistol	diagonal	120	0.008	0.325	0.358	0.358	1	yes	yes
+pistol	diagonal	160	0.008	0.325	0.375	0.375	1	yes	yes
+pistol	diagonal	180	0.008	0.325	0.383	0.383	1	yes	yes
+pistol	diagonal	200	0.008	0.325	0.392	0.392	1	yes	yes
+pistol	diagonal	240	0.008	0.325	0.417	0.417	1	yes	yes
+pistol	diagonal	280	0.008	0.325	0.433	0.433	1	NO	NO
+pistol	diagonal	320	0.008	0.325	0.442	0.442	1	NO	NO
+pistol	diagonal	360	0.008	0.325	0.442	0.442	1	NO	NO
+pistol	diagonal	400	0.008	0.325	0.458	0.458	1	NO	NO
+pistol	diagonal	430	0.008	0.325	0.700	0.700	2	NO	NO
+pistol	diagonal	440	0.008	0.325	0.708	0.708	2	NO	NO
+pistol	diagonal	460	NaN	NaN	NaN	NaN	0	NO	NO
+smg	vertical	120	0.008	0.325	0.367	0.367	1	yes	yes
+smg	vertical	160	0.008	0.325	0.567	0.567	3	yes	yes
+smg	vertical	180	0.008	0.325	0.575	0.575	3	NO	yes
+smg	vertical	200	0.008	0.325	0.583	0.583	3	NO	NO
+smg	vertical	240	0.008	0.325	0.692	0.692	5	NO	NO
+smg	vertical	280	0.008	0.325	0.700	0.700	5	NO	NO
+smg	vertical	320	0.008	0.325	0.700	0.700	5	NO	NO
+smg	vertical	360	0.008	0.325	0.700	0.700	5	NO	NO
+smg	vertical	400	0.008	0.325	0.717	0.717	5	NO	NO
+smg	vertical	430	0.008	0.325	0.733	0.733	5	NO	NO
+smg	vertical	440	0.008	0.325	0.733	0.733	5	NO	NO
+smg	vertical	460	NaN	NaN	NaN	NaN	0	NO	NO
+smg	horizontal	120	0.008	0.325	0.367	0.367	1	yes	yes
+smg	horizontal	160	0.008	0.325	0.567	0.567	3	yes	yes
+smg	horizontal	180	0.008	0.325	0.575	0.575	3	yes	yes
+smg	horizontal	200	0.008	0.325	0.583	0.583	3	yes	yes
+smg	horizontal	240	0.008	0.325	0.692	0.692	5	yes	yes
+smg	horizontal	280	0.008	0.325	0.700	0.700	5	yes	NO
+smg	horizontal	320	0.008	0.325	0.700	0.700	5	NO	NO
+smg	horizontal	360	0.008	0.325	0.700	0.700	5	NO	NO
+smg	horizontal	400	0.008	0.325	0.717	0.717	5	NO	NO
+smg	horizontal	430	0.008	0.325	0.733	0.733	5	NO	NO
+smg	horizontal	440	0.008	0.325	0.733	0.733	5	NO	NO
+smg	horizontal	460	NaN	NaN	NaN	NaN	0	NO	NO
+smg	diagonal	120	0.008	0.325	0.367	0.367	1	yes	yes
+smg	diagonal	160	0.008	0.325	0.567	0.567	3	yes	yes
+smg	diagonal	180	0.008	0.325	0.575	0.575	3	yes	yes
+smg	diagonal	200	0.008	0.325	0.583	0.583	3	yes	yes
+smg	diagonal	240	0.008	0.325	0.692	0.692	5	yes	yes
+smg	diagonal	280	0.008	0.325	0.700	0.700	5	NO	NO
+smg	diagonal	320	0.008	0.325	0.700	0.700	5	NO	NO
+smg	diagonal	360	0.008	0.325	0.700	0.700	5	NO	NO
+smg	diagonal	400	0.008	0.325	0.717	0.717	5	NO	NO
+smg	diagonal	430	0.008	0.325	0.733	0.733	5	NO	NO
+smg	diagonal	440	0.008	0.325	0.733	0.733	5	NO	NO
+smg	diagonal	460	NaN	NaN	NaN	NaN	0	NO	NO
+shotgun	vertical	120	0.008	0.325	0.367	0.367	1	yes	yes
+shotgun	vertical	160	0.008	0.325	0.375	0.375	1	yes	yes
+shotgun	vertical	180	0.008	0.325	0.375	0.375	1	NO	yes
+shotgun	vertical	200	0.008	0.325	0.375	0.375	1	NO	NO
+shotgun	vertical	240	0.008	0.325	0.400	0.400	1	NO	NO
+shotgun	vertical	280	0.008	0.325	0.417	0.417	1	NO	NO
+shotgun	vertical	320	0.008	0.325	0.442	0.442	1	NO	NO
+shotgun	vertical	360	0.008	0.325	0.458	0.458	1	NO	NO
+shotgun	vertical	400	0.008	0.325	0.475	0.475	1	NO	NO
+shotgun	vertical	430	0.008	0.325	0.492	0.492	1	NO	NO
+shotgun	vertical	440	0.008	0.325	0.500	0.500	1	NO	NO
+shotgun	vertical	460	NaN	NaN	NaN	NaN	0	NO	NO
+shotgun	horizontal	120	0.008	0.325	0.367	0.367	1	yes	yes
+shotgun	horizontal	160	0.008	0.325	0.375	0.375	1	yes	yes
+shotgun	horizontal	180	0.008	0.325	0.375	0.375	1	yes	yes
+shotgun	horizontal	200	0.008	0.325	0.375	0.375	1	yes	yes
+shotgun	horizontal	240	0.008	0.325	0.400	0.400	1	yes	yes
+shotgun	horizontal	280	0.008	0.325	0.417	0.417	1	yes	NO
+shotgun	horizontal	320	0.008	0.325	0.442	0.442	1	NO	NO
+shotgun	horizontal	360	0.008	0.325	0.458	0.458	1	NO	NO
+shotgun	horizontal	400	0.008	0.325	0.475	0.475	1	NO	NO
+shotgun	horizontal	430	0.008	0.325	0.492	0.492	1	NO	NO
+shotgun	horizontal	440	0.008	0.325	0.500	0.500	1	NO	NO
+shotgun	horizontal	460	NaN	NaN	NaN	NaN	0	NO	NO
+shotgun	diagonal	120	0.008	0.325	0.367	0.367	1	yes	yes
+shotgun	diagonal	160	0.008	0.325	0.375	0.375	1	yes	yes
+shotgun	diagonal	180	0.008	0.325	0.375	0.375	1	yes	yes
+shotgun	diagonal	200	0.008	0.325	0.375	0.375	1	yes	yes
+shotgun	diagonal	240	0.008	0.325	0.400	0.400	1	yes	yes
+shotgun	diagonal	280	0.008	0.325	0.417	0.417	1	NO	NO
+shotgun	diagonal	320	0.008	0.325	0.442	0.442	1	NO	NO
+shotgun	diagonal	360	0.008	0.325	0.458	0.458	1	NO	NO
+shotgun	diagonal	400	0.008	0.325	0.475	0.475	1	NO	NO
+shotgun	diagonal	430	0.008	0.325	0.492	0.492	1	NO	NO
+shotgun	diagonal	440	0.008	0.325	0.500	0.500	1	NO	NO
+shotgun	diagonal	460	NaN	NaN	NaN	NaN	0	NO	NO
+rifle	vertical	120	0.008	0.325	0.358	0.358	1	yes	yes
+rifle	vertical	160	0.008	0.325	0.367	0.367	1	yes	yes
+rifle	vertical	180	0.008	0.325	0.375	0.375	1	NO	yes
+rifle	vertical	200	0.008	0.325	0.383	0.383	1	NO	NO
+rifle	vertical	240	0.008	0.325	0.400	0.400	2	NO	NO
+rifle	vertical	280	0.008	0.325	0.417	0.417	2	NO	NO
+rifle	vertical	320	0.008	0.325	0.500	0.500	3	NO	NO
+rifle	vertical	360	0.008	0.325	0.517	0.517	3	NO	NO
+rifle	vertical	400	0.008	0.325	0.525	0.525	4	NO	NO
+rifle	vertical	430	0.008	0.325	0.525	0.525	4	NO	NO
+rifle	vertical	440	0.008	0.325	0.525	0.525	4	NO	NO
+rifle	vertical	460	NaN	NaN	NaN	NaN	0	NO	NO
+rifle	horizontal	120	0.008	0.325	0.358	0.358	1	yes	yes
+rifle	horizontal	160	0.008	0.325	0.367	0.367	1	yes	yes
+rifle	horizontal	180	0.008	0.325	0.375	0.375	1	yes	yes
+rifle	horizontal	200	0.008	0.325	0.383	0.383	1	yes	yes
+rifle	horizontal	240	0.008	0.325	0.400	0.400	2	yes	yes
+rifle	horizontal	280	0.008	0.325	0.417	0.417	2	yes	NO
+rifle	horizontal	320	0.008	0.325	0.500	0.500	3	NO	NO
+rifle	horizontal	360	0.008	0.325	0.517	0.517	3	NO	NO
+rifle	horizontal	400	0.008	0.325	0.525	0.525	4	NO	NO
+rifle	horizontal	430	0.008	0.325	0.525	0.525	4	NO	NO
+rifle	horizontal	440	0.008	0.325	0.525	0.525	4	NO	NO
+rifle	horizontal	460	NaN	NaN	NaN	NaN	0	NO	NO
+rifle	diagonal	120	0.008	0.325	0.358	0.358	1	yes	yes
+rifle	diagonal	160	0.008	0.325	0.367	0.367	1	yes	yes
+rifle	diagonal	180	0.008	0.325	0.375	0.375	1	yes	yes
+rifle	diagonal	200	0.008	0.325	0.383	0.383	1	yes	yes
+rifle	diagonal	240	0.008	0.325	0.400	0.400	2	yes	yes
+rifle	diagonal	280	0.008	0.325	0.417	0.417	2	NO	NO
+rifle	diagonal	320	0.008	0.325	0.500	0.500	3	NO	NO
+rifle	diagonal	360	0.008	0.325	0.517	0.517	3	NO	NO
+rifle	diagonal	400	0.008	0.325	0.525	0.525	4	NO	NO
+rifle	diagonal	430	0.008	0.325	0.525	0.525	4	NO	NO
+rifle	diagonal	440	0.008	0.325	0.525	0.525	4	NO	NO
+rifle	diagonal	460	NaN	NaN	NaN	NaN	0	NO	NO
+revolver	vertical	120	0.008	0.325	0.325	0.325	1	yes	yes
+revolver	vertical	160	0.008	0.325	0.325	0.325	1	yes	yes
+revolver	vertical	180	0.008	0.325	0.325	0.325	1	NO	yes
+revolver	vertical	200	0.008	0.325	0.325	0.325	1	NO	NO
+revolver	vertical	240	0.008	0.325	0.325	0.325	1	NO	NO
+revolver	vertical	280	0.008	0.325	0.325	0.325	1	NO	NO
+revolver	vertical	320	0.008	0.325	0.325	0.325	1	NO	NO
+revolver	vertical	360	0.008	0.325	0.325	0.325	1	NO	NO
+revolver	vertical	400	0.008	0.325	0.325	0.325	1	NO	NO
+revolver	vertical	430	0.008	0.325	0.325	0.325	1	NO	NO
+revolver	vertical	440	0.008	0.325	0.325	0.325	1	NO	NO
+revolver	vertical	460	NaN	NaN	NaN	NaN	0	NO	NO
+revolver	horizontal	120	0.008	0.325	0.325	0.325	1	yes	yes
+revolver	horizontal	160	0.008	0.325	0.325	0.325	1	yes	yes
+revolver	horizontal	180	0.008	0.325	0.325	0.325	1	yes	yes
+revolver	horizontal	200	0.008	0.325	0.325	0.325	1	yes	yes
+revolver	horizontal	240	0.008	0.325	0.325	0.325	1	yes	yes
+revolver	horizontal	280	0.008	0.325	0.325	0.325	1	yes	NO
+revolver	horizontal	320	0.008	0.325	0.325	0.325	1	NO	NO
+revolver	horizontal	360	0.008	0.325	0.325	0.325	1	NO	NO
+revolver	horizontal	400	0.008	0.325	0.325	0.325	1	NO	NO
+revolver	horizontal	430	0.008	0.325	0.325	0.325	1	NO	NO
+revolver	horizontal	440	0.008	0.325	0.325	0.325	1	NO	NO
+revolver	horizontal	460	NaN	NaN	NaN	NaN	0	NO	NO
+revolver	diagonal	120	0.008	0.325	0.325	0.325	1	yes	yes
+revolver	diagonal	160	0.008	0.325	0.325	0.325	1	yes	yes
+revolver	diagonal	180	0.008	0.325	0.325	0.325	1	yes	yes
+revolver	diagonal	200	0.008	0.325	0.325	0.325	1	yes	yes
+revolver	diagonal	240	0.008	0.325	0.325	0.325	1	yes	yes
+revolver	diagonal	280	0.008	0.325	0.325	0.325	1	NO	NO
+revolver	diagonal	320	0.008	0.325	0.325	0.325	1	NO	NO
+revolver	diagonal	360	0.008	0.325	0.325	0.325	1	NO	NO
+revolver	diagonal	400	0.008	0.325	0.325	0.325	1	NO	NO
+revolver	diagonal	430	0.008	0.325	0.325	0.325	1	NO	NO
+revolver	diagonal	440	0.008	0.325	0.325	0.325	1	NO	NO
+revolver	diagonal	460	NaN	NaN	NaN	NaN	0	NO	NO
+
+# pistol guard above the idle player, 200 seeds per distance: death within 3 s, time of death (median, fastest)
+distance	deaths/200	medianDeath	fastestDeath	medianFirstShot
+200	200	0.392	0.392	0.325
+280	200	0.433	0.433	0.325
+360	200	0.442	0.442	0.325
+430	200	0.700	0.475	0.325
+
+# guard with its back to the player (facing away), player idle at the given distance below it: 6 s
+distance	sees	firstShot
+30	0.008	0.408
+40	0.008	0.408
+46	0.008	0.408
+47	NaN	NaN
+60	NaN	NaN
+120	NaN	NaN
+300	NaN	NaN

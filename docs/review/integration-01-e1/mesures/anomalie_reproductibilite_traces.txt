@@ -1,0 +1,22 @@
+Anomalie de reproductibilité des empreintes de traces (T1 à T3), consignée à la clôture du 18/12/2026.
+Source : journaux CI du run au SHA de81b01 (jobs Build and tests ubuntu-latest, windows-latest, macos-latest), étape « Trace references of the source heads on this machine ».
+Les trois journaux sont identiques ligne à ligne (fins de ligne mises à part).
+« versioned » : tests/TopDown.Tests/Snapshots/integration_traces.json, écrit dans le conteneur de travail à partir des têtes sources.
+« this machine » : la même empreinte, recalculée sur le runner GitHub à partir des mêmes têtes sources (tools/ci/trace_references.py).
+
+References of this machine: 220; versioned: 220; different here: 15; missing: 0
+  pack_floor_e3/a03e2_duo: versioned E615466F45344D85 30.00s Playing, this machine 0FA8A1CA3D2E43B5 19.05s Victory
+  pack_floor_e3/a03e2_duo/sturdy: versioned 74FB9CC793DE42FF 30.00s Playing, this machine 752AD904666E713F 19.05s Victory
+  pack_floor_e4-125/a03e1_double: versioned 7914EF121C983CB6 19.53s Victory, this machine 00F93239C70C7E29 30.00s Playing
+  pack_floor_e4-125/a03e1_double/sturdy: versioned 5EC04E7D46E65EEB 19.53s Victory, this machine 54CA8E08454C2C61 30.00s Playing
+  pack_floor_e4-125/a03e1_ia: versioned 8ABC8F8DD6B4AF6F 30.00s Playing, this machine 2802C68F5080221B 30.00s Playing
+  pack_floor_e4-125/a03e1_ia/sturdy: versioned 0EF596C292E4A8B2 30.00s Playing, this machine 619D6AE82BA2E899 30.00s Playing
+  pack_floor_e4-125/a03e1_lateral: versioned 7914EF121C983CB6 19.53s Victory, this machine 00F93239C70C7E29 30.00s Playing
+  pack_floor_e4-125/a03e1_lateral/sturdy: versioned 5EC04E7D46E65EEB 19.53s Victory, this machine 54CA8E08454C2C61 30.00s Playing
+  pack_floor_e4-125/a03e1_maintien: versioned 155652937F7485C0 30.00s Playing, this machine 16FE1ABD6A81B53A 29.00s Victory
+  pack_floor_e4-125/a03e1_maintien/sturdy: versioned D8E9A57167F52817 30.00s Playing, this machine E1A718FF3AF14349 29.00s Victory
+  pack_floor_e4-125/arena/sturdy: versioned 1D08266CD4702A6D 30.00s Playing, this machine 38E90BBF7BB3CC12 30.00s Playing
+  pack_floor_e4-15/a03e1_ia: versioned BDC16346B8A7C5AE 30.00s Playing, this machine 6172A2EC5FFCE4B1 30.00s Playing
+  pack_floor_e4-15/a03e1_ia/sturdy: versioned BA76041F1B17AA2C 30.00s Playing, this machine E5D06F62238DEDFA 30.00s Playing
+  pack_floor_e4-15/a03e1_mur: versioned D6CCF443FF5A1F5E 19.43s Victory, this machine 44D7A83B17CE1935 19.43s Victory
+  pack_floor_e4-15/a03e1_mur/sturdy: versioned 5BDE435E002999F6 19.43s Victory, this machine B1F0E52CC086539B 19.43s Victory

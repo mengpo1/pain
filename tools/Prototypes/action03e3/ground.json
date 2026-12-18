@@ -1,0 +1,7 @@
+{
+  // ACTION-03/E3 changes no rule: no setting here. One preset only, for the leg scene: the rare leg injury on every
+  // counter from the side, to see its sequence (--ground-preset e3-jambe on a03e2_coup_bas). Not a default.
+  "presets": {
+    "e3-jambe": { "counters": { "leg": { "chance": 1 } } }
+  }
+}

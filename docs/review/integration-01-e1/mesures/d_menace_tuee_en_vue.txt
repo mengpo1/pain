@@ -1,0 +1,6 @@
+D défaut g0 tué en vue à 0.05 s : échelle alors 1.175, g1 demande 1.789 ; max ensuite 1.844 ; final 1.844
+D défaut g0 tué en vue à 0.10 s : échelle alors 1.449, g1 demande 1.789 ; max ensuite 1.844 ; final 1.844
+D défaut g0 tué en vue à 0.20 s : échelle alors 1.765, g1 demande 1.789 ; max ensuite 1.844 ; final 1.844
+d-sans-maintien g0 tué en vue à 0.05 s : échelle alors 1.175, g1 demande 1.789 ; max ensuite 1.844 ; final 1.844
+d-sans-maintien g0 tué en vue à 0.10 s : échelle alors 1.449, g1 demande 1.789 ; max ensuite 1.844 ; final 1.844
+d-sans-maintien g0 tué en vue à 0.20 s : échelle alors 1.765, g1 demande 1.789 ; max ensuite 1.844 ; final 1.844

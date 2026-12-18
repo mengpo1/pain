@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using TopDown.Content;
+using TopDown.Core.Fairness;
 
 namespace TopDown.Desktop.Graphics;
 
@@ -32,11 +33,15 @@ public sealed class PostProcessor : IDisposable
     private readonly Random _random = new(13);
     private RenderTarget2D? _scene;
     private RenderTarget2D? _lights;
+    private RenderTarget2D? _enlarged;
     private Rectangle _sceneDestination;
     private int _sceneScale = 1;
     private float _time;
     private float _glitchTimer;
     private float _flicker;
+
+    /// <summary>The target bound when the scene began (the host's frame when the whole image trembles), restored at the end.</summary>
+    private RenderTarget2D? _output;
 
     public PostProcessor(GraphicsDevice device, AssetCache assets, PostEffects settings)
     {
@@ -56,9 +61,11 @@ public sealed class PostProcessor : IDisposable
         int height = Math.Max(1, _device.PresentationParameters.BackBufferHeight);
         Point scene = camera.SceneSize;
         _sceneDestination = camera.SceneDestination;
-        _sceneScale = Math.Max(1, camera.PixelScale);
+        _sceneScale = Math.Max(1, camera.ContinuousPixels ? (int)MathF.Round(camera.SceneScale) : camera.PixelScale);
         Ensure(ref _scene, Math.Max(1, scene.X), Math.Max(1, scene.Y));
         Ensure(ref _lights, width, height);
+        RenderTargetBinding[] bound = _device.GetRenderTargets();
+        _output = bound.Length > 0 ? bound[0].RenderTarget as RenderTarget2D : null;
         _device.SetRenderTarget(_scene);
         _device.Clear(clear);
     }
@@ -70,12 +77,19 @@ public sealed class PostProcessor : IDisposable
         bool lit = _settings.Darkness > 0f;
         if (lit) RenderLightMap(batch, camera, lights);
 
-        _device.SetRenderTarget(null);
-        Rectangle screen = _device.Viewport.Bounds;
+        if (camera.ContinuousPixels)
+        {
+            DrawSceneAtAnyZoom(batch, camera);
+        }
+        else
+        {
+            _device.SetRenderTarget(_output);
+            batch.Begin(SpriteSortMode.Deferred, BlendState.Opaque, SamplerState.PointClamp);
+            batch.Draw(_scene!, _sceneDestination, Color.White);
+            batch.End();
+        }
 
-        batch.Begin(SpriteSortMode.Deferred, BlendState.Opaque, SamplerState.PointClamp);
-        batch.Draw(_scene!, _sceneDestination, Color.White);
-        batch.End();
+        Rectangle screen = _device.Viewport.Bounds;
 
         batch.Begin(SpriteSortMode.Deferred, Multiply, SamplerState.LinearClamp);
         if (lit) batch.Draw(_lights!, screen, Color.White);
@@ -102,6 +116,42 @@ public sealed class PostProcessor : IDisposable
 
         if (_settings.RollingBar > 0f) DrawRollingBar(batch, screen);
         if (_settings.Vignette > 0f) batch.Draw(_assets.Vignette, screen, Color.Black * _settings.Vignette);
+        batch.End();
+    }
+
+    /// <summary>
+    /// Pixel art at a zoom that is not a whole number (framing experiment). Nearest neighbour keeps hard
+    /// pixels of uneven width; bilinear blurs them; "sharp" first enlarges by the next whole factor with hard
+    /// pixels, then reduces smoothly, which keeps even pixels with soft edges at the price of a larger image.
+    /// </summary>
+    private void DrawSceneAtAnyZoom(SpriteBatch batch, Camera2D camera)
+    {
+        float scale = camera.SceneScale;
+        Vector2 origin = camera.SceneOrigin;
+        Texture2D source = _scene!;
+        SamplerState sampler = camera.PixelZoom == PixelZoomMode.Nearest ? SamplerState.PointClamp : SamplerState.LinearClamp;
+        int whole = (int)MathF.Ceiling(scale - 0.001f);
+        if (camera.PixelZoom == PixelZoomMode.Sharp && whole > 1 && MathF.Abs(scale - whole) > 0.001f)
+        {
+            Ensure(ref _enlarged, _scene!.Width * whole, _scene.Height * whole);
+            _device.SetRenderTarget(_enlarged);
+            batch.Begin(SpriteSortMode.Deferred, BlendState.Opaque, SamplerState.PointClamp);
+            batch.Draw(_scene, new Rectangle(0, 0, _enlarged!.Width, _enlarged.Height), Color.White);
+            batch.End();
+            source = _enlarged;
+            scale /= whole;
+        }
+        else if (camera.PixelZoom == PixelZoomMode.Sharp)
+        {
+            // A whole factor needs no smoothing; below 1 there is nothing to enlarge first.
+            sampler = whole > 1 || scale >= 1f ? SamplerState.PointClamp : SamplerState.LinearClamp;
+        }
+
+        // INTEGRATION-01/E1, S1: back to the target bound when the scene began (the host's frame while the whole image
+        // trembles), never to the screen itself: drawn on the screen, the scene was then covered by the empty frame (black).
+        _device.SetRenderTarget(_output);
+        batch.Begin(SpriteSortMode.Deferred, BlendState.Opaque, sampler);
+        batch.Draw(source, origin, null, Color.White, 0f, Vector2.Zero, scale, SpriteEffects.None, 0f);
         batch.End();
     }
 
@@ -172,5 +222,6 @@ public sealed class PostProcessor : IDisposable
     {
         _scene?.Dispose();
         _lights?.Dispose();
+        _enlarged?.Dispose();
     }
 }

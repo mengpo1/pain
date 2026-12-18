@@ -1,0 +1,41 @@
+ACTION-03/E4 - astride, reversal on (contextual): the player wins against a thug at 2/s, rolls it over, then finishes it
+off pressing on at the same rate (the thug defends at 2/s from the astride start). First: the player's defence; then: the new struggle.
+40 seeds per line, the same for the three variants. Struggles stopped after 30 s of simulation (undecided).
+'presses' = presses the rules ACCEPTED (counted), means per struggle: the player's, the AI's (all enemies).
+
+  e3      player    2/s  defence: free   0%  finished   0%  undecided 100%  time 30.01 ± 0.00 s (30.01-30.01)  presses player 61.0 / AI 59.7
+                         no reversal
+  e4-125  player    2/s  defence: free   0%  finished   2%  undecided  97%  time 30.01 ± 0.01 s (29.96-30.01)  presses player 61.0 / AI 59.7
+                         no reversal
+  e4-15   player    2/s  defence: free   0%  finished  35%  undecided  65%  time 29.64 ± 0.72 s (27.22-30.01)  presses player 60.1 / AI 59.2
+                         no reversal
+  e3      player    3/s  defence: free   0%  finished   0%  undecided   0%  rolled over 100%  time  4.51 ± 0.26 s ( 4.01- 5.01)  presses player 14.5 / AI  8.5
+                         after the roll (40/40): finished 100%  free   0%  time  6.99 ± 0.37 s (min  6.47)
+  e4-125  player    3/s  defence: free   0%  finished   0%  undecided   0%  rolled over 100%  time  3.51 ± 0.21 s ( 3.01- 4.01)  presses player 11.5 / AI  6.5
+                         after the roll (40/40): finished 100%  free   0%  time  4.92 ± 0.23 s (min  4.47)
+  e4-15   player    3/s  defence: free   0%  finished   0%  undecided   0%  rolled over 100%  time  2.60 ± 0.18 s ( 2.34- 3.01)  presses player  8.8 / AI  4.8
+                         after the roll (40/40): finished 100%  free   0%  time  3.45 ± 0.64 s (min  2.47)
+  e3      player    4/s  defence: free   0%  finished   0%  undecided   0%  rolled over 100%  time  2.32 ± 0.11 s ( 2.26- 2.51)  presses player 10.3 / AI  4.3
+                         after the roll (40/40): finished 100%  free   0%  time  2.42 ± 0.22 s (min  2.30)
+  e4-125  player    4/s  defence: free   0%  finished   0%  undecided   0%  rolled over 100%  time  1.81 ± 0.10 s ( 1.76- 2.01)  presses player  8.2 / AI  3.2
+                         after the roll (40/40): finished 100%  free   0%  time  1.87 ± 0.11 s (min  1.80)
+  e4-15   player    4/s  defence: free   0%  finished   0%  undecided   0%  rolled over 100%  time  1.33 ± 0.11 s ( 1.26- 1.51)  presses player  6.3 / AI  2.3
+                         after the roll (40/40): finished 100%  free   0%  time  1.39 ± 0.12 s (min  1.30)
+  e3      player    6/s  defence: free   0%  finished   0%  undecided   0%  rolled over 100%  time  1.17 ± 0.00 s ( 1.17- 1.17)  presses player  8.0 / AI  2.0
+                         after the roll (40/40): finished 100%  free   0%  time  1.13 ± 0.00 s (min  1.13)
+  e4-125  player    6/s  defence: free   0%  finished   0%  undecided   0%  rolled over 100%  time  0.97 ± 0.07 s ( 0.84- 1.01)  presses player  6.8 / AI  1.8
+                         after the roll (40/40): finished 100%  free   0%  time  0.86 ± 0.08 s (min  0.80)
+  e4-15   player    6/s  defence: free   0%  finished   0%  undecided   0%  rolled over 100%  time  0.67 ± 0.00 s ( 0.67- 0.67)  presses player  5.0 / AI  1.0
+                         after the roll (40/40): finished 100%  free   0%  time  0.63 ± 0.00 s (min  0.63)
+  e3      player    8/s  defence: free   0%  finished   0%  undecided   0%  rolled over 100%  time  0.79 ± 0.05 s ( 0.76- 0.88)  presses player  7.2 / AI  1.2
+                         after the roll (40/40): finished 100%  free   0%  time  0.67 ± 0.00 s (min  0.67)
+  e4-125  player    8/s  defence: free   0%  finished   0%  undecided   0%  rolled over 100%  time  0.63 ± 0.00 s ( 0.63- 0.63)  presses player  6.0 / AI  1.0
+                         after the roll (40/40): finished 100%  free   0%  time  0.55 ± 0.00 s (min  0.55)
+  e4-15   player    8/s  defence: free   0%  finished   0%  undecided   0%  rolled over 100%  time  0.51 ± 0.00 s ( 0.51- 0.51)  presses player  5.0 / AI  1.0
+                         after the roll (40/40): finished 100%  free   0%  time  0.42 ± 0.00 s (min  0.42)
+  e3      player   10/s  defence: free   0%  finished   0%  undecided   0%  rolled over 100%  time  0.61 ± 0.00 s ( 0.61- 0.61)  presses player  7.0 / AI  1.0
+                         after the roll (40/40): finished 100%  free   0%  time  0.61 ± 0.00 s (min  0.61)
+  e4-125  player   10/s  defence: free   0%  finished   0%  undecided   0%  rolled over 100%  time  0.51 ± 0.00 s ( 0.51- 0.51)  presses player  6.0 / AI  1.0
+                         after the roll (40/40): finished 100%  free   0%  time  0.51 ± 0.00 s (min  0.51)
+  e4-15   player   10/s  defence: free   0%  finished   0%  undecided   0%  rolled over 100%  time  0.41 ± 0.00 s ( 0.41- 0.41)  presses player  5.0 / AI  1.0
+                         after the roll (40/40): finished 100%  free   0%  time  0.41 ± 0.00 s (min  0.41)

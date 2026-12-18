@@ -1,0 +1,86 @@
+{
+ "id": "a03e1_ia",
+ "nameKey": "level.a03e1_ia.name",
+ "tileSize": 32,
+ "legend": {
+  "#": "wall_brick",
+  ".": "floor_wood",
+  ",": "floor_tile",
+  ":": "floor_concrete"
+ },
+ "map": [
+  "######################",
+  "#....................#",
+  "#....................#",
+  "#....................#",
+  "#....................#",
+  "#....................#",
+  "#....................#",
+  "#....................#",
+  "#....................#",
+  "#....................#",
+  "#....................#",
+  "######################"
+ ],
+ "player": {
+  "definition": "player",
+  "position": [
+   15,
+   5.5
+  ],
+  "facingDegrees": 180,
+  "weaponId": "none"
+ },
+ "actors": [
+  {
+   "id": "rival",
+   "definition": "a03e1_rival",
+   "position": [
+    7,
+    5.5
+   ],
+   "facingDegrees": 180,
+   "behavior": "dormant",
+   "weaponId": "none"
+  },
+  {
+   "id": "premier",
+   "definition": "thug",
+   "position": [
+    12,
+    3.5
+   ],
+   "facingDegrees": 180,
+   "behavior": "dormant",
+   "weaponId": "none"
+  },
+  {
+   "id": "second",
+   "definition": "thug",
+   "position": [
+    12,
+    7.5
+   ],
+   "facingDegrees": 180,
+   "behavior": "dormant",
+   "weaponId": "none"
+  }
+ ],
+ "weapons": [],
+ "objectives": [
+  {
+   "type": "reachZone",
+   "zone": "exit",
+   "textKey": "objective.reachExit"
+  }
+ ],
+ "zones": {
+  "exit": {
+   "x": 20,
+   "y": 10,
+   "width": 1,
+   "height": 1
+  }
+ },
+ "music": "music.action"
+}

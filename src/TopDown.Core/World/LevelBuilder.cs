@@ -49,6 +49,7 @@ internal static class LevelBuilder
             world.AddZone(name, new RectF(zone.X * level.TileSize, zone.Y * level.TileSize, zone.Width * level.TileSize, zone.Height * level.TileSize));
 
         world.FinishBuilding();
+        if (definitions.Fairness is { } fairness) world.Fairness = new Fairness.FairnessRuntime(world, fairness);
         return world;
     }
 

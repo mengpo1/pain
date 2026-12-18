@@ -318,6 +318,7 @@ public sealed class CombatSystem
             if (Rules.DropWeaponOnKnockdown) DropWeapon(target, hit.Direction * 60f);
             _world.AddEvent(new ActorKnockedDown(target, hit.Source, hit.Method));
             _world.OnActorKnockedDown(target, hit);
+            _world.Ground?.OnKnockedDown(target, hit);
             return;
         }
 
@@ -724,7 +725,9 @@ public sealed class CombatSystem
     {
         if (!Rules.Execution.Enabled || !actor.IsFreeToAct) return false;
         if (!actor.IsPlayer && !Rules.Execution.EnemiesCanExecute) return false;
-        if (FindExecutionTarget(actor) is not { } victim) return false;
+        if (_world.Ground is { } ground && !ground.MayExecute(actor)) return false;
+        // ACTION-03/E1: with nobody free to finish off, a second attacker may join an execution in progress.
+        if (FindExecutionTarget(actor) is not { } victim) return _world.Ground?.TryJoin(actor) == true;
 
         WeaponDefinition weapon = CurrentWeapon(actor);
         ExecutionDefinition execution = weapon.Execution;
@@ -738,12 +741,41 @@ public sealed class CombatSystem
         return true;
     }
 
+    /// <summary>
+    /// ACTION-03/E2: the astride execution animations this character's current weapon offers against this victim (no
+    /// shot): what a reversal can use. Empty: it cannot take the place astride.
+    /// </summary>
+    internal List<ExecutionAnimation> AstrideAnimations(Actor actor, Actor victim)
+    {
+        ExecutionDefinition execution = CurrentWeapon(actor).Execution;
+        ExecutionVariant? variant = execution.Against.GetValueOrDefault(victim.Definition.Anatomy);
+        List<ExecutionAnimation> listed = variant?.Animations is { Count: > 0 } list ? list : execution.Animations;
+        return listed.Where(a => a != ExecutionAnimation.Shoot && ExecutionPose.IsAstride(a)).ToList();
+    }
+
+    /// <summary>
+    /// ACTION-03/E2: a defender that rolled its attacker over (both on the floor now, the attacker conscious) comes up
+    /// astride it and finishes it off by the usual rules of its weapon: the floor rules make a struggle of it.
+    /// </summary>
+    internal bool BeginReversal(Actor actor, Actor victim, ExecutionAnimation animation, int side)
+    {
+        if (!actor.RollOver()) return false;
+        WeaponDefinition weapon = CurrentWeapon(actor);
+        ExecutionDefinition execution = weapon.Execution;
+        int strikes = execution.Against.GetValueOrDefault(victim.Definition.Anatomy)?.Strikes ?? execution.Strikes;
+        if (!actor.BeginExecution(victim, weapon, execution.WindUp * ExecutionTimeScale(actor), animation, strikes, side)) return false;
+        actor.Velocity = Vector2.Zero;
+        _world.AddEvent(new ExecutionStarted(actor, victim, animation));
+        return true;
+    }
+
     /// <summary>One of the listed animations; by default a shot if the gun can fire, a blow otherwise.</summary>
     private ExecutionAnimation ChooseAnimation(Actor actor, WeaponDefinition weapon, List<ExecutionAnimation> animations)
     {
         bool canShoot = weapon.Execution.Mode == ExecutionMode.Shot && actor.Weapon is { Definition.IsFirearm: true } gun
             && gun.Definition == weapon && (!gun.IsEmpty || (!actor.IsPlayer && Rules.EnemiesHaveInfiniteAmmo));
         var usable = animations.Where(a => a != ExecutionAnimation.Shoot || canShoot).ToList();
+        if (_world.Ground is { } ground) usable = ground.Preferred(usable);
         if (usable.Count == 0) return canShoot ? ExecutionAnimation.Shoot : ExecutionAnimation.Smash;
         return usable.Count == 1 ? usable[0] : usable[_world.Random.Next(usable.Count)];
     }
@@ -823,18 +855,22 @@ public sealed class CombatSystem
             if (actor.State != ActorState.Executing || actor.ExecutionFinished) continue;
             Actor? victim = actor.ExecutionTarget;
             WeaponDefinition? weapon = actor.ExecutionWeapon;
-            if (victim is null || weapon is null || victim.State != ActorState.BeingExecuted || victim.Executioner != actor)
+            if (victim is null || weapon is null || victim.State != ActorState.BeingExecuted || (victim.Executioner != actor && !actor.IsAssistingExecution))
             {
                 actor.EndExecution();
                 continue;
             }
 
             TakePose(actor, victim, dt);
+            // ACTION-03/E1: the second of a pair holds or strikes on the struggle's presses, never on its own.
+            if (victim.Executioner != actor) continue;
             Vector2 toVictim = ExecutionPose.HeadOf(victim) - actor.Position;
 
             ExecutionDefinition execution = weapon.Execution;
             float scale = ExecutionTimeScale(actor);
             if (actor.ExecutionElapsed < actor.NextStrikeAt) continue;
+            // ACTION-03 rules: a conscious victim resists, the struggle's gauge decides (see GroundSystem).
+            if (_world.Ground is { } ground && ground.Contests(actor, victim)) continue;
 
             bool manual = actor.IsPlayer && execution.StrikeOnInput;
             bool idleTooLong = actor.ExecutionElapsed >= MathF.Max(actor.NextStrikeAt, actor.LastStrikeAt + execution.AutoStrikeDelay * scale);
@@ -874,13 +910,52 @@ public sealed class CombatSystem
         ApplyHit(victim, new Hit(1_000_000f, "execution", false, 0f, direction, 40f, actor, HitMethod.Execution, weapon));
     }
 
+    /// <summary>Time an executioner needs to get into position before its first blow.</summary>
+    internal float ExecutionWindUp(Actor actor) =>
+        (actor.ExecutionWeapon?.Execution.WindUp ?? 0f) * ExecutionTimeScale(actor);
+
+    /// <summary>
+    /// ACTION-03/E1: a leg hurt for good by a counter-attack. The character falls, drops its weapon and crawls: the
+    /// existing wounded state, which never gets up. Returns false if it cannot be wounded (no wound in its definition).
+    /// </summary>
+    internal bool WoundBy(Actor target, in Hit hit)
+    {
+        if (target.Definition.Wound is null || target.IsWounded || !target.IsAlive) return false;
+        _world.AddEvent(new ActorHit(target, hit.Source, hit.Direction, hit.Method, hit.DamageType, 0f, hit.Weapon));
+        target.Wound(hit);
+        FallInDirection(target, hit.Direction);
+        target.Velocity = hit.Direction * hit.Knockback;
+        DropWeapon(target, hit.Direction * 60f);
+        _world.AddEvent(new ActorWounded(target, hit.Source, hit.Direction, hit.Method));
+        return true;
+    }
+
+    /// <summary>A blow of a contested execution: the victim parries it, it only shows and sounds (ACTION-03 rules).</summary>
+    internal void ContestedBlow(Actor actor)
+    {
+        if (actor.State != ActorState.Executing || actor.ExecutionFinished) return;
+        actor.ExecutionStrikesDone++;
+        actor.LastStrikeAt = actor.ExecutionElapsed;
+        actor.LastAttackTime = _world.Time;
+    }
+
+    /// <summary>The attacker won the struggle: the final blow, by the usual rules of its weapon (ACTION-03 rules).</summary>
+    internal void FinishContested(Actor actor)
+    {
+        if (actor.State != ActorState.Executing || actor.ExecutionFinished) return;
+        if (actor.ExecutionTarget is not { } victim || actor.ExecutionWeapon is not { } weapon) return;
+        actor.ExecutionStrikesDone = Math.Max(actor.ExecutionStrikesDone, actor.ExecutionStrikesNeeded - 1);
+        Vector2 toVictim = ExecutionPose.HeadOf(victim) - actor.Position;
+        Strike(actor, victim, weapon, Geo.NormalizeOrZero(toVictim), ExecutionTimeScale(actor));
+    }
+
     /// <summary>
     /// The executioner gets into position (astride the body or beside the head, see
     /// <see cref="ExecutionPose"/>) and turns the right way. Walls stop it like any movement.
     /// </summary>
     private void TakePose(Actor actor, Actor victim, float dt)
     {
-        var (position, facing) = ExecutionPose.For(actor, victim, actor.ExecutionAnimation, actor.ExecutionSide);
+        var (position, facing) = _world.Ground?.PlaceOf(actor, victim) ?? ExecutionPose.For(actor, victim, actor.ExecutionAnimation, actor.ExecutionSide);
         actor.Facing = Geo.RotateTowards(actor.Facing, facing, PoseTurnSpeed * dt);
         Vector2 offset = position - actor.Position;
         float distance = offset.Length();
