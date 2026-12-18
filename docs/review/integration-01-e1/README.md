@@ -2,6 +2,8 @@
 
 Lot d'intégration. Base `main` @ `bdfffd0`. Chaîne caméra fusionnée à `e66f686` (#28, #32), puis chaîne sol à `8460f8b` (#29, #33, #38, #42, #44), avec leur historique. Les corrections viennent ensuite, chacune dans son commit. Une seule PR brouillon vers `main`, **aucune fusion**. Les branches sources ne sont pas modifiées. LEVEL-04 (#25, `57ec3e0`) n'est pas intégré : sa compatibilité est vérifiée (§ 9).
 
+> **État au 18/12/2026 : lot réceptionné et clos.** Réception manuelle macOS du porteur validée sur les 11 critères au SHA `de81b014e19714b8b6f47d1401143eded1c37ab0`. Arbitrages A-I1, A-I2 et A-I3 clos, e4-15 confirmé comme réglage par défaut définitif. Depuis ce SHA, seule la documentation a changé ; aucune fusion n'est autorisée sans mandat explicite de l'orchestrateur (§ 14 et § 15).
+
 Le cadre vient de l'étude #45 (PR #46, rapport `docs/review/integration-01-e0/`, § 3 à 7, § 10 et § 14) et des arbitrages I1 à I12 du porteur. S'y ajoute la réception E4 du 15/12 : **e4-15** devient le réglage définitif.
 
 ## 0. En bref
@@ -202,7 +204,9 @@ Toutes les mesures de rendu réel sont dans `mesures/rendu_reel_etats.txt`.
 
 Non intégré. Une fusion d'essai jetable de `57ec3e0` sur cette branche (au commit `543593f`) passe **sans conflit**, et la suite entière y est verte : **1 791 tests**, soit 1 697 + les 94 de LEVEL-04. Le seul effet attendu sur les traces est le scénario `offices_under_table_13` (entrée `_level04` de l'instantané). Le test T1 l'accepte quand LEVEL-04 est présent : il le reconnaît à ses propres tests dans l'assemblage. Ailleurs, l'empreinte de `main` reste exigée.
 
-## 10. Arbitrages ouverts
+## 10. Arbitrages (clos le 18/12/2026, § 14)
+
+Rédaction d'origine, conservée pour la traçabilité. Les décisions sont au § 14.
 
 - **A-I1 (porteur)** — R1 (a) : pendant le maintien d'une menace cachée, la vue suit la distance du joueur jusqu'à sa largeur au moment de la perte. Deux options :
   - **garder** (recommandé) : rien ne change ;
@@ -227,6 +231,8 @@ Aucune autre valeur ni règle n'a changé. Les égalités restent telles quelles
 
 ## 12. Commandes d'essai macOS
 
+Le bloc ci-dessous est écrit pour `sh`/`bash`. Dans zsh, le terminal par défaut de macOS, `$PACKS` n'est pas découpé en options : utiliser la variante zsh qui suit.
+
 ```sh
 REPO=~/pain            # clone local du dépôt
 git -C "$REPO" fetch origin claude/integration-01-e1
@@ -250,6 +256,20 @@ dotnet "$GAME" --profile action $PACKS --level a02_hall_one
 dotnet "$GAME" --profile action $PACKS --level a02_opposed --preset d-sans-maintien
 ```
 
+Variante zsh (celle qui a servi à la réception du 18/12) :
+
+```zsh
+cd ~/pain && git fetch origin claude/integration-01-e1 && git switch --detach FETCH_HEAD
+dotnet build src/TopDown.Desktop -c Release
+jeu() { dotnet src/TopDown.Desktop/bin/Release/net10.0/TopDown.dll --profile action --mods tools/Prototypes --mod action02 --mod action03 --mod action03e1 --mod action03e2 --mod action03e3 --mod action03e4 --mod integration01 "$@"; }
+jeu --level i01_combinee
+jeu --level i01_combinee --ground-preset e4-125
+jeu --level a02_hall_one
+jeu --level a03e3_interruptions
+jeu --level a03e2_tiers
+jeu
+```
+
 À vérifier :
 
 - le bandeau ACTION-02 sous le bandeau SOL, qui indique `sharp` et un zoom inférieur à 2 dans la scène combinée ;
@@ -267,4 +287,97 @@ dotnet "$GAME" --profile action $PACKS --level a02_opposed --preset d-sans-maint
 - Les traces sont des empreintes de simulation sur 30 s scriptées : elles ne garantissent pas l'identité du rendu, ni des parties plus longues. Elles ne sont pas portables d'une machine à l'autre sur 15 scènes sol, pour une cause non identifiée (§ 4). La comparaison se fait donc à machine égale.
 - Les sons ne sont pas écoutés. Le budget sonore n'a pas changé (option A).
 - Pause et Y sont mesurés sur des images réelles à des instants fixes, sans test automatique en CI.
-- R1 (a) et A-I3 ne sont pas tranchés (§ 10).
+- R1 (a) et A-I3 sont tranchés : les comportements sont conservés (§ 14). Les anomalies encore ouvertes sont listées au § 15.
+
+## 14. Réception et clôture (18/12/2026)
+
+**Contre-revue de l'orchestrateur** (15/12, commentaire 7744006516 sur #49), au SHA `de81b01`. Avis favorable avec réserves, prêt pour la réception macOS, aucune fusion à ce stade. L'orchestrateur a vérifié :
+
+- l'ascendance ;
+- les 5 jobs du run 49582885605 ;
+- T7 réel sous Linux et macOS ;
+- par sondage, les corrections S1 à S4, e4-15 et R1 (b).
+
+**Réception manuelle du porteur** (18/12, commentaire 7854702448 sur #49), au SHA `de81b014e19714b8b6f47d1401143eded1c37ab0` : **11/11 critères validés, aucune remarque.**
+
+| Critère | Résultat |
+|---|---|
+| Caméra dynamique D | Validé |
+| Tremblement pendant le dézoom | Validé |
+| Rouge progressif | Validé |
+| Absence d'écran noir | Validé |
+| À-coups et impacts | Validé |
+| Durée des luttes e4-15 | Validé |
+| Lisibilité et visée | Validé |
+| Commandes à la souris | Validé |
+| Pause et reprise | Validé |
+| Sons et battements de cœur | Validé |
+| Menu des scènes | Validé |
+
+**Arbitrages clos** (mandat de clôture du porteur, 18/12) :
+
+| Arbitrage | Décision | Effet sur le moteur |
+|---|---|---|
+| A-I1 — R1 (a), maintien d'une menace cachée | **Conserver** : la vue peut se ré-élargir dans la limite de sa largeur au moment de la perte de vue ; pas de cliquet | aucun |
+| A-I2 — essai macOS de la scène combinée | **Validé** (11/11) | aucun |
+| A-I3 — menace tuée ou désarmée en vue pendant l'élargissement | **Conserver** le comportement préexistant (+0,056, soit 3,1 % de la demande 1,789) ; pas d'extension de la correction R1 (b) | aucun |
+| e4-15 | **Réglage par défaut définitif** du pack sol ; e3 et e4-125 restent des comparateurs | aucun (déjà en place) |
+
+Ces arbitrages ne sont pas des demandes de modification du moteur. Aucune autre modification du gameplay n'est demandée.
+
+## 15. État de clôture
+
+**Code exécutable identique à celui réceptionné.** Depuis `de81b01`, seuls des fichiers sous `docs/review/integration-01-e1/` ont changé. Le SHA final et la vérification (`git diff --stat de81b01 HEAD`) sont donnés dans le rapport de clôture sur #49. Rien ne change dans `src/`, `tests/`, `tools/`, `.github/`, `Content/` ou `Mods/`.
+
+**Garde-fous conservés.** Rien n'est abaissé :
+
+- T1 à T3 contre les références versionnées, et à machine égale en CI ;
+- T4 à T8, cas nommés ;
+- le contrôle d'image réel et ses témoins négatifs ;
+- l'instantané thermique.
+
+**Mutations survivantes, tracées** (§ 8, `mesures/mutations.txt`) :
+
+- **M18** (D regarde avant que les paires du sol se règlent) : équivalente **pour les données que lit D**. `GroundSystem.Settle` ne touche ni aux positions, ni aux armes, ni à la vie, ni à l'hostilité, ni à la vue. Ce n'est pas une preuve d'équivalence pour tout le moteur. À réexaminer si `Settle` se met un jour à modifier l'une de ces données.
+- **M21** (correction R1 (b) étendue aux menaces lâchées en vue) : correspond exactement à l'arbitrage A-I3, conservé. Elle reste survivante par décision ; aucun test ne fige ce comportement.
+
+**Anomalie ouverte : reproductibilité des empreintes de traces entre environnements.**
+
+- 15 des 220 empreintes diffèrent entre le conteneur de travail et les runners GitHub. Elles concernent toutes des scènes sol de 30 s, sous les préréglages e3, e4-125 et e4-15.
+- Les trois runners (Linux x64, Windows x64, macOS ARM64) donnent les mêmes valeurs, et les têtes sources y donnent exactement les mêmes empreintes que l'intégration. La liste complète, avec les deux valeurs, est dans `mesures/anomalie_reproductibilite_traces.txt`.
+- La cause n'est pas identifiée. Les pistes écartées sont au § 4. On ne peut conclure ni à un déterminisme portable, ni à une cause matérielle.
+- Mesures prises :
+  - les références versionnées sont conservées, jamais réécrites ;
+  - la CI recalcule les références des trois têtes sur sa propre machine et journalise les écarts ;
+  - la garde reste différentielle, intégration contre têtes, à environnement égal.
+- Les empreintes sont partielles (30 s scriptées, simulation seule) : elles ne démontrent pas une identité complète.
+
+**Procédure locale de vérification des traces.** Si `IntegrationTraceTests` échoue sur une machine, voici comment distinguer une régression d'un écart d'environnement, sans toucher au fichier versionné :
+
+```sh
+# depuis la racine du dépôt, sur la branche à vérifier (git, dotnet et python3 requis, accès à origin)
+python3 tools/ci/trace_references.py "${TMPDIR:-/tmp}/pain_traces_machine.json"
+#   -> construit les trois têtes sources (bdfffd0, e66f686, 8460f8b) dans des worktrees temporaires,
+#      écrit leurs empreintes pour CETTE machine et liste celles qui diffèrent du fichier versionné
+PAIN_TRACE_REFERENCES="${TMPDIR:-/tmp}/pain_traces_machine.json" \
+  dotnet test tests/TopDown.Tests -c Release --filter "FullyQualifiedName~IntegrationTraceTests"
+```
+
+- **Les tests passent ainsi** : la branche est identique à ses têtes sur cette machine. L'échec venait de l'environnement ; ajoutez les entrées listées par le script à l'anomalie ci-dessus.
+- **Les tests échouent encore** : c'est une régression réelle de la branche.
+
+Dans les deux cas, ne jamais copier le fichier produit par-dessus `tests/TopDown.Tests/Snapshots/integration_traces.json`. Seule une nouvelle génération sur les têtes sources, mandatée, peut le remplacer.
+
+**Autres réserves non bloquantes de la contre-revue**, notées sans modification du code (clôture sans changement fonctionnel) :
+
+- `tools/ci/check_render.py` pourrait vérifier explicitement, dans le journal, le niveau `i01_combinee` et une échelle de menace supérieure à 1, en plus de `sharp` et d'un zoom non entier. Le journal réel de la CI montre bien le cas exercé (`threat scale 1.310`).
+- Les témoins négatifs de la CI sont synthétiques, obtenus en dégradant une image réelle. La mutation S1 réelle n'a été exécutée qu'en local (§ 5 et § 8).
+- L'assemblage avec LEVEL-04 (1 791 tests) n'a pas été reproduit par l'orchestrateur.
+
+**Préparation à la fusion.**
+
+- **Conditions techniques réunies** : CI verte sur les 3 OS, PR sans conflit avec `main` (`bdfffd0`, inchangé), ascendance des deux chaînes conservée, réception du porteur acquise.
+- **La PR reste en brouillon.** La fusion attend un mandat explicite de l'orchestrateur.
+- LEVEL-04 (#25) reste indépendant ; sa fusion après #49 doit produire le changement attendu `_level04`, déjà reconnu par T1.
+- Les branches sources (#32, #44 et leurs chaînes) ne sont pas modifiées.
+
