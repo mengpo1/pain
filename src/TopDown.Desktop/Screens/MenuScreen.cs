@@ -76,6 +76,9 @@ public sealed class MenuScreen : Screen
             new(() => T.Get("menu.mods"), () => Open(Page.Mods)),
         };
 
+        // ACTION-04/E2: under the modifier, only where a pack brings a difficulty.json (the shipped profiles have no such line).
+        items.InsertRange(2, DifficultyItems());
+
         DiagnosticList diagnostics = Session.Content.Diagnostics;
         if (diagnostics.Items.Any(d => d.Severity != Severity.Info))
         {
@@ -85,6 +88,27 @@ public sealed class MenuScreen : Screen
 
         items.Add(new MenuItem(() => T.Get("menu.quit"), Host.Exit));
         return items;
+    }
+
+    private IEnumerable<MenuItem> DifficultyItems()
+    {
+        DifficultySelection difficulty = Host.Difficulty;
+        if (!difficulty.Offered) return [];
+        return
+        [
+            new(() => $"{DifficultySelection.Text(T, "menu.difficulty", "Difficulty")} : {DifficultySelection.Label(T, difficulty.Active!)}",
+                () => Host.CycleDifficulty(1), Host.CycleDifficulty) { Hint = DifficultyHint },
+        ];
+    }
+
+    private string? DifficultyHint()
+    {
+        DifficultySelection difficulty = Host.Difficulty;
+        if (difficulty.Warning is { } missing)
+            return DifficultySelection.Text(T, "difficulty.unavailable", "Difficulty '{level}' is not available: Normal", ("level", missing));
+        if (difficulty.CommandLine is not null)
+            return DifficultySelection.Text(T, "difficulty.commandLine", "Set by --difficulty for this session (the saved choice is kept)");
+        return null;
     }
 
     private List<MenuItem> LevelItems()
@@ -312,6 +336,12 @@ public sealed class MenuScreen : Screen
         {
             Rectangle last = ItemArea(_items.Count - 1);
             ui.Text(batch, itemHint, new Vector2(screen.Width * 0.5f, last.Bottom + 24f * ui.Scale), 20f, ui.Colors.Accent, Align.Center);
+        }
+        // ACTION-04/E2: a saved (or asked) difficulty that is not available stays in sight on the main page, whatever is selected.
+        else if (_page == Page.Main && _items.Count > 0 && Host.Difficulty.Warning is not null && DifficultyHint() is { } warning)
+        {
+            Rectangle last = ItemArea(_items.Count - 1);
+            ui.Text(batch, warning, new Vector2(screen.Width * 0.5f, last.Bottom + 24f * ui.Scale), 20f, ui.Colors.Danger, Align.Center);
         }
 
         if (_page == Page.Settings)

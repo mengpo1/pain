@@ -29,6 +29,11 @@ public sealed class UserSettings
     /// only). The E3 heartbeat, edges and tremor keep their own controls (Y, screen shake).
     /// </summary>
     public float StressRed { get; set; } = 1f;
+    /// <summary>
+    /// ACTION-04/E2: difficulty level chosen per content profile (profile id → level name). A profile missing here plays at
+    /// Normal; profiles without a difficulty.json never read nor write it. See <see cref="DifficultySelection"/>.
+    /// </summary>
+    public Dictionary<string, string> Difficulty { get; set; } = new(StringComparer.Ordinal);
     /// <summary>Multiplies the content's camera zoom.</summary>
     public float Zoom { get; set; } = 1f;
     /// <summary>Action name → bindings ("W", "Mouse:Left"…). Missing actions keep their defaults.</summary>
@@ -41,7 +46,10 @@ public sealed class UserSettings
         {
             string json = File.ReadAllText(path);
             var options = new JsonSerializerOptions(ContentJson.Options) { UnmappedMemberHandling = System.Text.Json.Serialization.JsonUnmappedMemberHandling.Skip };
-            return JsonSerializer.Deserialize<UserSettings>(json, options) ?? new UserSettings();
+            UserSettings settings = JsonSerializer.Deserialize<UserSettings>(json, options) ?? new UserSettings();
+            // ACTION-04/E2: "difficulty": null in a hand-edited file means no choice saved.
+            settings.Difficulty ??= new Dictionary<string, string>(StringComparer.Ordinal);
+            return settings;
         }
         catch (Exception exception) when (exception is JsonException or IOException)
         {

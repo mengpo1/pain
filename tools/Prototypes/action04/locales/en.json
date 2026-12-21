@@ -1,0 +1,16 @@
+{
+  "menu": {
+    "difficulty": "Difficulty"
+  },
+  "difficulty": {
+    "easy": "Easy",
+    "normal": "Normal",
+    "hard": "Hard",
+    "extreme": "Extreme",
+    "nextLevel": "Difficulty of the next level: {level}",
+    "nextGame": "Difficulty of the next game: {level}",
+    "endHint": "Left / right arrows: change",
+    "unavailable": "Difficulty '{level}' is not available: Normal",
+    "commandLine": "Set by --difficulty for this session (the saved choice is kept)"
+  }
+}
