@@ -85,6 +85,12 @@ internal sealed class DifficultyLoader
         _levels.TryGetValue(name, out LevelEntries? existing);
         if (node is null)
         {
+            if (!DifficultyKeys.Levels.Contains(name))
+            {
+                _diagnostics.Error(source, $"Unknown difficulty level '{name}' ignored (known: {string.Join(", ", DifficultyKeys.Levels)}).");
+                return;
+            }
+
             if (name == DifficultyKeys.Normal)
             {
                 _diagnostics.Error(source, "Normal cannot be removed (it is the identity); 'normal': null ignored.");
@@ -204,8 +210,9 @@ internal sealed class DifficultyLoader
             return null;
         }
 
+        // The range is checked on the number as written, before it becomes a float (2.00000001 is out of [0.5, 2]).
         float value = (float)asDouble;
-        if (!double.IsFinite(asDouble) || !float.IsFinite(value) || value < range.Min || value > range.Max)
+        if (!double.IsFinite(asDouble) || !float.IsFinite(value) || asDouble < range.Min || asDouble > range.Max)
         {
             _diagnostics.Error(source, $"Level '{level}': '{key}' = {asDouble.ToString(CultureInfo.InvariantCulture)} is outside [{range.Min.ToString(CultureInfo.InvariantCulture)}, {range.Max.ToString(CultureInfo.InvariantCulture)}]; ignored.");
             return null;

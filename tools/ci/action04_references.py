@@ -23,7 +23,9 @@ def run(cmd, **kw):
 
 def main(out):
     root = os.getcwd()
-    work = tempfile.mkdtemp(prefix="pain-a04-")
+    # realpath: on macOS the temporary folder is reached through the /var -> /private/var link, and a project restored under
+    # one spelling with references under the other loses the transitive package references (Microsoft.Xna of MonoGame).
+    work = os.path.realpath(tempfile.mkdtemp(prefix="pain-a04-"))
     run(["git", "fetch", "--no-tags", "--depth=1", "origin", BASE])
     tree = os.path.join(work, "base")
     run(["git", "worktree", "add", "--detach", tree, BASE])

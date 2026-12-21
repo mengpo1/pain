@@ -138,6 +138,9 @@ public class Action04ModelTests
     [InlineData("ai.loseTargetTime", "0.9")]
     [InlineData("ai.searchDuration", "2")]
     [InlineData("ai.closeDetectionRadius", "0.5")]
+    [InlineData("ground.pressRate", "2.0000001")]
+    [InlineData("ground.pressRate", "0.4999999")]
+    [InlineData("ai.visionRange", "1.00000001")]
     [InlineData("ground.pressRate", "1e999")]
     [InlineData("ground.pressRate", "-1e999")]
     [InlineData("ground.pressRate", "1e300")]
@@ -202,9 +205,12 @@ public class Action04ModelTests
     [InlineData("")]
     public void An_unknown_level_is_refused(string name)
     {
-        ContentDatabase content = One($$"""{ "levels": { "{{name}}": {} } }""");
-        Assert.Contains(Errors(content), m => m.Contains("Unknown difficulty level"));
-        Assert.Equal(["normal"], content.Difficulty!.Names);
+        foreach (string value in new[] { "{}", "null" })
+        {
+            ContentDatabase content = One($$"""{ "levels": { "{{name}}": {{value}} } }""");
+            Assert.Contains(Errors(content), m => m.Contains("Unknown difficulty level"));
+            Assert.Equal(["normal"], content.Difficulty!.Names);
+        }
     }
 
     [Theory]
@@ -472,6 +478,14 @@ public class Action04ModelTests
         Assert.Null(thug.Tuning);
         Assert.Equal(12f, world.Ground!.ValuesOf(thug).PressRate);
         Assert.Equal(Geo400, thug.Brain!.VisionAngle);
+
+        // A non-neutral level bounds only what it changes: the keys it does not list, or lists at 1, stay as defined.
+        definitions.Difficulty = Level("hard", (DifficultyKeys.Hearing, 1.3f), (DifficultyKeys.PressRate, 1f), (DifficultyKeys.VisionAngle, 1f));
+        GameWorld hard = World(definitions);
+        Actor tuned = hard.Actors.Single(a => a.Definition.Id == "thug");
+        Assert.Equal([DifficultyKeys.Hearing], tuned.Tuning!.Values.Select(v => v.Key));
+        Assert.Equal(12f, hard.Ground!.ValuesOf(tuned).PressRate);
+        Assert.Equal(Geo400, tuned.Brain!.VisionAngle);
     }
 
     private static readonly float Geo400 = TopDown.Core.Geometry.Geo.DegToRad(400f);

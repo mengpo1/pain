@@ -22,7 +22,7 @@ public sealed class DifficultyLevel
         // E4 only (D4, O2): the strict duo cannot be switched on before its own lot.
         if (!duoEscapable) throw new ArgumentException("The strict duo (duo.escapable false) is not available before ACTION-04/E4.", nameof(duoEscapable));
         Name = name;
-        Enemies = new Dictionary<string, float>(enemies, StringComparer.Ordinal);
+        Enemies = new System.Collections.ObjectModel.ReadOnlyDictionary<string, float>(new Dictionary<string, float>(enemies, StringComparer.Ordinal));
         DuoEscapable = duoEscapable;
         if (name == DifficultyKeys.Normal && !IsNeutral) throw new ArgumentException("Normal is the identity: every coefficient must be exactly 1.", nameof(enemies));
     }
@@ -88,7 +88,7 @@ public static class DifficultyKeys
     public const string Extreme = "extreme";
 
     /// <summary>The four levels of D2, from the easiest. Any other name is refused.</summary>
-    public static readonly string[] Levels = [Easy, Normal, Hard, Extreme];
+    public static readonly IReadOnlyList<string> Levels = Array.AsReadOnly([Easy, Normal, Hard, Extreme]);
 
     // Perception and alert (enemies/*.json, "ai").
     public const string VisionRange = "ai.visionRange";
