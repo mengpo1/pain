@@ -7,7 +7,7 @@ game=src/TopDown.Desktop/bin/Release/net10.0/TopDown.dll
 fixture=(--mods tests/TopDown.Tests/Data/Action04 --mod a04_choice_neutral)
 launcher=()
 command -v xvfb-run > /dev/null && launcher=(xvfb-run -a -s "-screen 0 1280x720x24")
-run() { local name=$1; shift; "${launcher[@]}" dotnet "$game" --mute --frames 30 --size 1280x720 --screenshot "a04e2_$name.png" "$@" > "a04e2_$name.log" 2>&1 || { cat "a04e2_$name.log"; exit 1; }; cat "a04e2_$name.log"; }
+run() { local name=$1; shift; ${launcher[@]+"${launcher[@]}"} dotnet "$game" --mute --frames 30 --size 1280x720 --screenshot "a04e2_$name.png" "$@" > "a04e2_$name.log" 2>&1 || { cat "a04e2_$name.log"; exit 1; }; cat "a04e2_$name.log"; }
 expect() { grep -qF -- "$2" "a04e2_$1.log" || { echo "::error::$1: expected '$2'"; exit 1; }; }
 reject() { if grep -qF -- "$2" "a04e2_$1.log"; then echo "::error::$1: unexpected '$2'"; exit 1; fi; }
 
