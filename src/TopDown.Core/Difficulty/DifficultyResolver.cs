@@ -21,7 +21,7 @@ public sealed class ActorTuning
 {
     internal ActorTuning(IReadOnlyList<TunedValue> values, ActorGroundValues? ground)
     {
-        Values = values;
+        Values = Array.AsReadOnly(values.ToArray());
         Ground = ground;
         foreach (TunedValue value in values) _effective[value.Key] = value.Effective;
     }

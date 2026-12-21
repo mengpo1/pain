@@ -1,4 +1,4 @@
-ACTION-04/E1 — mutations rejouées sur le code final (suite entière à chaque mutation)
+ACTION-04/E1 — mutations sur le code final (suite entière à chaque mutation ; M35-M44 : corrections de la seconde contre-revue)
 
 M01  KILLED  the hostility test dropped: an ally of the player is tuned
     src/TopDown.Core/Difficulty/DifficultyResolver.cs
@@ -147,6 +147,10 @@ M29  KILLED  a common rule is accepted silently
     src/TopDown.Content/DifficultyLoader.cs
     Failed!  - Failed:     6, Passed:  1775, Skipped:     0, Total:  1781, Duration: 33 s - TopDown.Tests.dll (net10.0)
     - Action04ModelTests.A_common_rule_or_an_unknown_rule_is_refused(key:
+M30  KILLED  an unknown level is kept (loader)
+    src/TopDown.Content/DifficultyLoader.cs
+    Failed!  - Failed:     4, Passed:  1777, Skipped:     0, Total:  1781, Duration: 42 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.An_unknown_level_is_refused(name:
 M31  KILLED  a conflict between packs is silent
     src/TopDown.Content/DifficultyLoader.cs
     Failed!  - Failed:     2, Passed:  1779, Skipped:     0, Total:  1781, Duration: 34 s - TopDown.Tests.dll (net10.0)
@@ -165,7 +169,41 @@ M34  KILLED  a level defined again keeps what the removed one had
     src/TopDown.Content/DifficultyLoader.cs
     Failed!  - Failed:     1, Passed:  1780, Skipped:     0, Total:  1781, Duration: 40 s - TopDown.Tests.dll (net10.0)
     - Action04ModelTests.A_later_pack_removes_a_level_with_null_and_may_define_it_again
-M30  KILLED  an unknown level is kept (loader)
+M35  SURVIVED  R1-01: the catalog accepts an unknown key
+    src/TopDown.Core/Difficulty/DifficultyLevel.cs
+    Passed!  - Failed:     0, Passed:  1793, Skipped:     0, Total:  1793, Duration: 29 s - TopDown.Tests.dll (net10.0)
+M36  KILLED  R1-01: the catalog accepts a level filed under another name
+    src/TopDown.Core/Difficulty/DifficultyLevel.cs
+    Failed!  - Failed:     1, Passed:  1792, Skipped:     0, Total:  1793, Duration: 32 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.The_catalog_refuses_an_unknown_key_and_a_level_filed_under_another_name
+M37  KILLED  R1-01: the catalog levels stay a mutable dictionary
+    src/TopDown.Core/Difficulty/DifficultyLevel.cs
+    Failed!  - Failed:     1, Passed:  1792, Skipped:     0, Total:  1793, Duration: 31 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.The_model_cannot_be_changed_from_outside
+M38  KILLED  R1-01: the ranges stay a mutable dictionary
+    src/TopDown.Core/Difficulty/DifficultyLevel.cs
+    Failed!  - Failed:     1, Passed:  1792, Skipped:     0, Total:  1793, Duration: 32 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.The_model_cannot_be_changed_from_outside
+M39  KILLED  R1-01: the frozen keys stay a mutable set
+    src/TopDown.Core/Difficulty/DifficultyLevel.cs
+    Failed!  - Failed:     1, Passed:  1792, Skipped:     0, Total:  1793, Duration: 28 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.The_model_cannot_be_changed_from_outside
+M40  KILLED  R1-01: the resolved values are the resolver's own list
+    src/TopDown.Core/Difficulty/DifficultyResolver.cs
+    Failed!  - Failed:     1, Passed:  1792, Skipped:     0, Total:  1793, Duration: 26 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.The_model_cannot_be_changed_from_outside
+M41  KILLED  R1-02: Normal checked after the conversion to float
     src/TopDown.Content/DifficultyLoader.cs
-    Failed!  - Failed:     4, Passed:  1777, Skipped:     0, Total:  1781, Duration: 42 s - TopDown.Tests.dll (net10.0)
-    - Action04ModelTests.An_unknown_level_is_refused(name:
+    Failed!  - Failed:     4, Passed:  1789, Skipped:     0, Total:  1793, Duration: 27 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.Normal_refuses_a_value_that_only_rounds_to_one(value:
+M42  KILLED  R1-03: the identity comparison ignores extra entries
+    tests/TopDown.Tests/Action04IdentityTraceTests.cs
+    Failed!  - Failed:     1, Passed:  1792, Skipped:     0, Total:  1793, Duration: 30 s - TopDown.Tests.dll (net10.0)
+    - Action04IdentityTraceTests.The_comparison_fails_on_a_missing_an_extra_or_a_different_entry
+M43  KILLED  R1-03: the identity comparison ignores missing entries (values compared only where present)
+    tests/TopDown.Tests/Action04IdentityTraceTests.cs
+    Failed!  - Failed:     1, Passed:  1792, Skipped:     0, Total:  1793, Duration: 29 s - TopDown.Tests.dll (net10.0)
+    - Action04IdentityTraceTests.The_comparison_fails_on_a_missing_an_extra_or_a_different_entry
+M44  SURVIVED  R1-03: the comparisons are silently skipped (the former guard)
+    tests/TopDown.Tests/Action04IdentityTraceTests.cs
+    Passed!  - Failed:     0, Passed:  1793, Skipped:     0, Total:  1793, Duration: 36 s - TopDown.Tests.dll (net10.0)

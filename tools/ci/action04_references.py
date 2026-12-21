@@ -44,13 +44,17 @@ def main(out):
     with open(os.path.join(root, SNAPSHOT), encoding="utf-8") as f:
         snapshot = json.load(f)
     versioned = {k: v for k, v in snapshot.items() if not k.startswith("_")}
-    differ = sorted(k for k in versioned if references.get(k) != versioned[k])
+    # Both directions: the keys first (none missing, none extra), then the values (a difference of value is anomaly #50).
     missing = sorted(k for k in versioned if k not in references)
-    print(f"References of this machine: {len(references)}; versioned: {len(versioned)}; different here: {len(differ)}; missing: {len(missing)}")
+    extra = sorted(k for k in references if k not in versioned)
+    differ = sorted(k for k in versioned if k in references and references[k] != versioned[k])
+    print(f"References of this machine: {len(references)}; versioned: {len(versioned)}; missing: {len(missing)}; extra: {len(extra)}; different here: {len(differ)}")
     for k in differ:
-        print(f"  {k}: versioned {versioned[k]}, this machine {references.get(k)}")
-    if missing:
-        print("FAIL some versioned references were not produced by the base")
+        print(f"  {k}: versioned {versioned[k]}, this machine {references[k]}")
+    if missing or extra:
+        for k in missing: print(f"  missing {k}")
+        for k in extra: print(f"  extra {k}")
+        print("FAIL the base does not produce exactly the versioned set of references")
         return 1
     meta = {k: v for k, v in snapshot.items() if k.startswith("_")}
     meta["_source"] = f"this machine, from the base {BASE[:7]} (tools/ci/action04_references.py)"

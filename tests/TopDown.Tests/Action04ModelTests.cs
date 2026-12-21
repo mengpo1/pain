@@ -261,6 +261,80 @@ public class Action04ModelTests
         Assert.Null(implicitNormal.Level("easy"));
     }
 
+    [Theory]
+    [InlineData("1.00000001")]
+    [InlineData("0.99999999")]
+    [InlineData("1.0000000000001")]
+    [InlineData("0.9999999999999")]
+    public void Normal_refuses_a_value_that_only_rounds_to_one(string value)
+    {
+        ContentDatabase content = One($$"""{ "levels": { "normal": { "enemies": { "ground.pressRate": {{value}} } } } }""");
+        Assert.Contains(Errors(content), m => m.Contains("identity"));
+        Assert.Empty(content.Definitions.Difficulty!.Enemies);
+        Assert.True(content.Definitions.Difficulty.IsNeutral);
+    }
+
+    [Theory]
+    [InlineData("1")]
+    [InlineData("1.0")]
+    [InlineData("1e0")]
+    [InlineData("10e-1")]
+    public void Normal_accepts_one_however_it_is_written(string value)
+    {
+        ContentDatabase content = One($$"""{ "levels": { "normal": { "enemies": { "ground.pressRate": {{value}} } } } }""");
+        Assert.Empty(Errors(content));
+        Assert.Equal(1f, content.Definitions.Difficulty!.Enemies[DifficultyKeys.PressRate]);
+    }
+
+    [Fact]
+    public void The_model_cannot_be_changed_from_outside()
+    {
+        DifficultyLevel hard = Level("hard", (DifficultyKeys.PressRate, 1.5f));
+        var catalog = new DifficultyCatalog(new Dictionary<string, DifficultyLevel> { ["hard"] = hard });
+        DefinitionSet definitions = Definitions(hard);
+        Actor thug = World(definitions).Actors.Single(a => a.Definition.Id == "thug");
+
+        // Neither a cast to the mutable interfaces nor to the usual concrete types gives write access.
+        Assert.Throws<NotSupportedException>(() => ((IDictionary<string, float>)hard.Enemies)[DifficultyKeys.PressRate] = 2f);
+        Assert.Throws<NotSupportedException>(() => ((IDictionary<string, DifficultyLevel>)catalog.Levels)["easy"] = hard);
+        Assert.Throws<NotSupportedException>(() => ((IDictionary<string, DifficultyLevel>)catalog.Levels).Remove("normal"));
+        Assert.Throws<NotSupportedException>(() => ((IDictionary<string, CoefficientRange>)DifficultyKeys.Ranges)[DifficultyKeys.VisionRange] = new(0f, 9f));
+        Assert.Throws<NotSupportedException>(() => ((ICollection<string>)DifficultyKeys.Frozen).Remove("ai.reactionTime"));
+        Assert.Throws<NotSupportedException>(() => ((IList<string>)DifficultyKeys.Levels)[0] = "nightmare");
+        Assert.Throws<NotSupportedException>(() => ((IList<TunedValue>)thug.Tuning!.Values).Clear());
+        Assert.Throws<NotSupportedException>(() => ((ICollection<TunedValue>)thug.Tuning!.Values).Add(default));
+        Assert.IsNotType<Dictionary<string, float>>(hard.Enemies);
+        Assert.IsNotType<Dictionary<string, DifficultyLevel>>(catalog.Levels);
+        Assert.IsNotType<Dictionary<string, CoefficientRange>>(DifficultyKeys.Ranges);
+        Assert.IsNotType<HashSet<string>>(DifficultyKeys.Frozen);
+        Assert.IsNotType<List<TunedValue>>(thug.Tuning!.Values);
+        Assert.IsNotType<string[]>(DifficultyKeys.Levels);
+
+        // The model copied what it was given: changing the caller's collections afterwards changes nothing.
+        var given = new Dictionary<string, float> { [DifficultyKeys.PressRate] = 1.5f };
+        var copied = new DifficultyLevel("hard", given);
+        given[DifficultyKeys.PressRate] = 2f;
+        var levels = new Dictionary<string, DifficultyLevel> { ["hard"] = copied };
+        var held = new DifficultyCatalog(levels);
+        levels.Remove("hard");
+        Assert.Equal(1.5f, copied.Coefficient(DifficultyKeys.PressRate));
+        Assert.Same(copied, held.Level("hard"));
+        Assert.Equal(11, DifficultyKeys.Ranges.Count);
+        Assert.Equal(4, DifficultyKeys.Frozen.Count);
+    }
+
+    [Fact]
+    public void The_catalog_refuses_an_unknown_key_and_a_level_filed_under_another_name()
+    {
+        DifficultyLevel hard = Level("hard", (DifficultyKeys.PressRate, 1.5f));
+        Assert.Throws<ArgumentException>(() => new DifficultyCatalog(new Dictionary<string, DifficultyLevel> { ["nightmare"] = hard }));
+        Assert.Throws<ArgumentException>(() => new DifficultyCatalog(new Dictionary<string, DifficultyLevel> { ["easy"] = hard }));
+        Assert.Throws<ArgumentException>(() => new DifficultyCatalog(new Dictionary<string, DifficultyLevel> { ["normal"] = Level("hard") }));
+        Assert.Throws<ArgumentException>(() => new DifficultyCatalog(new Dictionary<string, DifficultyLevel> { ["Hard"] = hard }));
+        Assert.Throws<ArgumentException>(() => new DifficultyCatalog(new Dictionary<string, DifficultyLevel> { ["hard"] = null! }));
+        Assert.Equal(["normal", "hard"], new DifficultyCatalog(new Dictionary<string, DifficultyLevel> { ["hard"] = hard }).Names);
+    }
+
     // ---------------- Loader: merge between packs (T10) ----------------
 
     [Fact]

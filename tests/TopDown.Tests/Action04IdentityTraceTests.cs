@@ -200,23 +200,58 @@ public class Action04IdentityTraceTests
 
     private static readonly Lazy<SortedDictionary<string, string>> NoFile = new(AllBase);
 
-    private static bool IsE1 => typeof(DefinitionSet).GetProperty("Difficulty") is not null;
+    /// <summary>
+    /// These comparisons only make sense on E1 and later: they FAIL (never pass silently) where the difficulty model is
+    /// missing. On the base, the reference script only runs <see cref="Write_the_references_when_asked"/>.
+    /// </summary>
+    private static void RequireE1() =>
+        Assert.True(typeof(DefinitionSet).GetProperty("Difficulty") is not null, "The difficulty model is missing: these comparisons cannot run here.");
 
-    private static void AssertSame(IReadOnlyDictionary<string, string> expected, IReadOnlyDictionary<string, string> now)
+    /// <summary>The number of references of the base (4 configurations, every level, natural and sturdy, modifiers).</summary>
+    internal const int BaseReferences = 496;
+
+    /// <summary>The same keys in both directions (none missing, none extra), then the same values.</summary>
+    internal static void AssertSame(IReadOnlyDictionary<string, string> expected, IReadOnlyDictionary<string, string> now)
     {
         Assert.NotEmpty(expected);
+        var missing = expected.Keys.Where(k => !now.ContainsKey(k)).Order(StringComparer.Ordinal).ToList();
+        var extra = now.Keys.Where(k => !expected.ContainsKey(k)).Order(StringComparer.Ordinal).ToList();
+        Assert.True(missing.Count == 0 && extra.Count == 0,
+            $"{missing.Count} missing, {extra.Count} extra:\n" + string.Join("\n", missing.Select(k => "missing " + k).Concat(extra.Select(k => "extra " + k)).Take(40)));
         var differences = expected
-            .Where(p => !now.TryGetValue(p.Key, out string? value) || value != p.Value)
-            .Select(p => $"{p.Key}: reference {p.Value}, now {(now.TryGetValue(p.Key, out string? value) ? value : "missing")}")
+            .Where(p => now[p.Key] != p.Value)
+            .Select(p => $"{p.Key}: reference {p.Value}, now {now[p.Key]}")
             .ToList();
         Assert.True(differences.Count == 0, $"{differences.Count} of {expected.Count} differ:\n" + string.Join("\n", differences.Take(40)));
+    }
+
+    /// <summary>The comparison itself: a missing entry, an extra entry or a different value each make it fail.</summary>
+    [Fact]
+    public void The_comparison_fails_on_a_missing_an_extra_or_a_different_entry()
+    {
+        var reference = new Dictionary<string, string> { ["a"] = "1", ["b"] = "2" };
+        AssertSame(reference, new Dictionary<string, string> { ["a"] = "1", ["b"] = "2" });
+        Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => AssertSame(reference, new Dictionary<string, string> { ["a"] = "1" }));
+        Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => AssertSame(reference, new Dictionary<string, string> { ["a"] = "1", ["b"] = "2", ["c"] = "3" }));
+        Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => AssertSame(reference, new Dictionary<string, string> { ["a"] = "1", ["b"] = "3" }));
+        Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => AssertSame(new Dictionary<string, string>(), new Dictionary<string, string>()));
+    }
+
+    /// <summary>The reference file has exactly the entries this file produces on the base, nothing more, nothing less.</summary>
+    [Fact]
+    public void The_references_cover_exactly_the_base_runs()
+    {
+        RequireE1();
+        Dictionary<string, string> references = References();
+        Assert.Equal(BaseReferences, references.Count);
+        Assert.Equal(references.Keys.Order(StringComparer.Ordinal), NoFile.Value.Keys);
     }
 
     /// <summary>(b) = (a): E1 without any difficulty.json, every configuration and modifier, fingerprints and draws.</summary>
     [Fact]
     public void Without_a_difficulty_file_every_run_is_the_base_one()
     {
-        if (!IsE1) return;
+        RequireE1();
         Dictionary<string, string> references = References();
         DefinitionSet shipped = LoadFrom(Path.Combine(Root, "Mods"), []).Definitions;
         Assert.Null(typeof(DefinitionSet).GetProperty("Difficulty")!.GetValue(shipped));
@@ -230,7 +265,7 @@ public class Action04IdentityTraceTests
     [InlineData("profile_action+explicit")]
     public void With_normal_every_run_is_the_base_one(string configuration)
     {
-        if (!IsE1) return;
+        RequireE1();
         (string name, string reference, Func<ContentDatabase> load) = NormalConfigurations().Single(c => c.Name == configuration);
         ContentDatabase content = load();
         Assert.Empty(content.Diagnostics.Errors);
@@ -240,6 +275,7 @@ public class Action04IdentityTraceTests
         var now = new SortedDictionary<string, string>(StringComparer.Ordinal);
         Play(content, reference, modifiers: true, now);
         Dictionary<string, string> expected = References().Where(p => p.Key.StartsWith(reference + "/", StringComparison.Ordinal)).ToDictionary();
+        Assert.Equal(reference == "chain" ? 408 : 60, expected.Count);
         AssertSame(expected, now);
     }
 }

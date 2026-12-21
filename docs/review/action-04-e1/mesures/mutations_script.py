@@ -8,6 +8,7 @@ LD = 'src/TopDown.Content/DifficultyLoader.cs'
 W = 'src/TopDown.Core/World/GameWorld.cs'
 E = 'src/TopDown.Core/Ai/EnemyBrain.cs'
 G = 'src/TopDown.Core/Ground/GroundSystem.cs'
+TT = 'tests/TopDown.Tests/Action04IdentityTraceTests.cs'
 SPAWN = "        else if (Difficulty is not null) actor.Tuning = TopDown.Core.Difficulty.DifficultyResolver.Resolve("
 CONCERNS = "        !actor.IsPlayer && player is not null && actor != player && actor.IsHostileTo(player);"
 M = [
@@ -61,6 +62,18 @@ M = [
 ("a level defined again keeps what the removed one had", [(LD, "            _levels[name] = null;\n", "            _ghost = existing ?? _ghost;\n            _levels[name] = null;\n"),
     (LD, "            _levels[name] = existing = new LevelEntries { Pack = packId };", "            _levels[name] = existing = _ghost ?? new LevelEntries { Pack = packId };"),
     (LD, "    private readonly DiagnosticList _diagnostics;", "    private readonly DiagnosticList _diagnostics;\n    private LevelEntries? _ghost;")]),
+# corrections of the second counter-review (R1-01 to R1-03)
+("R1-01: the catalog accepts an unknown key", [(LV, "            if (!DifficultyKeys.Levels.Contains(key)) throw new ArgumentException($\"Unknown difficulty level '{key}'.\", nameof(levels));\n", "")]),
+("R1-01: the catalog accepts a level filed under another name", [(LV, "            if (level is null || level.Name != key) throw", "            if (level is null) throw")]),
+("R1-01: the catalog levels stay a mutable dictionary", [(LV, "        Levels = new System.Collections.ObjectModel.ReadOnlyDictionary<string, DifficultyLevel>(copy);", "        Levels = copy;")]),
+("R1-01: the ranges stay a mutable dictionary", [(LV, "    }.ToFrozenDictionary(StringComparer.Ordinal);", "    };")]),
+("R1-01: the frozen keys stay a mutable set", [(LV, "    }.ToFrozenSet(StringComparer.Ordinal);", "    };")]),
+("R1-01: the resolved values are the resolver's own list", [(RES, "        Values = Array.AsReadOnly(values.ToArray());", "        Values = values;")]),
+("R1-02: Normal checked after the conversion to float", [(LD, "        if (level == DifficultyKeys.Normal && asDouble != 1.0)", "        if (level == DifficultyKeys.Normal && value != 1f)")]),
+("R1-03: the identity comparison ignores extra entries", [(TT, "        var extra = now.Keys.Where(k => !expected.ContainsKey(k)).Order(StringComparer.Ordinal).ToList();", "        var extra = new List<string>();")]),
+("R1-03: the identity comparison ignores missing entries (values compared only where present)", [(TT, "        var missing = expected.Keys.Where(k => !now.ContainsKey(k)).Order(StringComparer.Ordinal).ToList();", "        var missing = new List<string>();"),
+    (TT, "            .Where(p => now[p.Key] != p.Value)", "            .Where(p => now.ContainsKey(p.Key) && now[p.Key] != p.Value)")]),
+("R1-03: the comparisons are silently skipped (the former guard)", [(TT, "    private static void RequireE1() =>\n        Assert.True(", "    private static void RequireE1() =>\n        _ = (")]),
 ]
 
 only = set(sys.argv[1:])

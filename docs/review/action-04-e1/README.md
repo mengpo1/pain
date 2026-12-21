@@ -30,7 +30,7 @@ Seul niveau livré et utilisable : **Normal**, l'identité. Les niveaux Facile, 
 
   Normal ne peut devenir non neutre ni être retiré par aucune fusion.
 - **Fusion entre packs** : clé par clé, le pack chargé en dernier gagne. Un conflit est toujours signalé, avec les deux packs. Un niveau mis à `null` est retiré, puis peut être redéfini.
-- **Tests** : 1 697 → 1 781 (+84), tous verts. **Mutations : 34, dont 32 tuées et 2 équivalentes en E1, justifiées** (§ 6).
+- **Tests** : 1 697 → 1 792 (+95), tous verts. **Mutations : 44, dont 40 tuées et 4 équivalentes, justifiées** (§ 6). Les corrections de la seconde contre-revue (R1-01 à R1-03) sont au § 8 bis.
 - **Hors périmètre, rien n'est commencé** : menu, `--difficulty`, persistance (E2), activation des autres niveaux (E3), duo strict (E4), équilibrage (E5). Caméra D, e4-15, létalité, réactions, sons, rouge, contenus et niveaux sont inchangés.
 
 ---
@@ -138,7 +138,7 @@ Les packs sont lus dans l'ordre de chargement (base, puis mods ; le dernier gagn
 
 ## 5. Tests
 
-`dotnet test tests/TopDown.Tests -c Release` : **1 781 tests, 0 échec** (base `fb9ce69` : 1 697).
+`dotnet test tests/TopDown.Tests -c Release` : **1 792 tests, 0 échec** (base `fb9ce69` : 1 697).
 
 ### 5.1 T1 — identité de Normal (`Action04IdentityTraceTests`)
 
@@ -237,6 +237,24 @@ Script : `docs/review/action-04-e1/mesures/mutations_script.py`. Chaque mutation
 - **M15** : la perte de cible n'est pas branchée. La plage admise de `ai.loseTargetTime` est [1, 1] en E1 (R1-4), et le modèle refuse toute autre valeur. Aucun niveau construisible ne peut donc la changer, et la mutation est équivalente tant que la plage n'est pas ouverte. Il en va de même pour la recherche, l'endurance et la détection proche, qui ne sont pas mutées pour cette raison. Leur ouverture (E3/E5) devra s'accompagner d'un test de branchement.
 - **M22** : le chargeur ne vérifie plus la finitude. Un nombre JSON est toujours fini à la lecture (`1e999` n'est pas lisible). Une valeur finie qui déborde en float (`1e300`) reste hors de la plage, qui est vérifiée sur le double. La vérification de finitude est donc redondante avec celle de la plage, et elle est gardée comme défense explicite. Le modèle, lui, refuse NaN et l'infini (M21 tuée).
 
+**Corrections de la seconde contre-revue (M35 à M44)** :
+
+| # | Mutation | Résultat | Premier test qui échoue |
+|---|---|---|---|
+| M35 | R1-01 : le catalogue accepte une clé inconnue | **survit** | — |
+| M36 | R1-01 : le catalogue accepte un niveau rangé sous un autre nom | tuée | `The_catalog_refuses_an_unknown_key_and_a_level_filed_under_another_name` |
+| M37 | R1-01 : les niveaux du catalogue restent un dictionnaire modifiable | tuée | `The_model_cannot_be_changed_from_outside` |
+| M38 | R1-01 : les plages restent un dictionnaire modifiable | tuée | idem |
+| M39 | R1-01 : les clés gelées restent un ensemble modifiable | tuée | idem |
+| M40 | R1-01 : les valeurs résolues sont la liste du résolveur elle-même | tuée | idem |
+| M41 | R1-02 : Normal vérifié après la conversion en float | tuée | `Normal_refuses_a_value_that_only_rounds_to_one` |
+| M42 | R1-03 : la comparaison ignore les entrées en trop | tuée | `The_comparison_fails_on_a_missing_an_extra_or_a_different_entry` |
+| M43 | R1-03 : la comparaison ignore les entrées manquantes | tuée | idem |
+| M44 | R1-03 : les comparaisons sautées en silence (l'ancienne garde) | **survit** | — |
+
+- **M35** : équivalente. Un `DifficultyLevel` ne peut porter qu'un nom connu (son constructeur le refuse). Une clé inconnue est donc toujours aussi une incohérence entre la clé et le nom, refusée par le contrôle de M36. Les deux contrôles sont gardés : le premier donne le bon message.
+- **M44** : équivalente **en E1**, par construction. `RequireE1` n'échoue que là où le modèle de difficulté manque, ce qui n'arrive jamais sur cette branche. La garantie demandée (aucune réussite silencieuse) est structurelle. L'ancien `if (!IsE1) return;` est remplacé par une **assertion** qui échoue hors d'E1. Les tests vérifient en plus le nombre exact de références comparées (496, dont 408 pour la chaîne et 60 pour le profil d'action) et l'égalité des ensembles de clés. Un test ne peut pas être protégé contre sa propre suppression, ce qui est hors de portée d'une mutation.
+
 La mutation M19, qui ajoute un tirage aléatoire quand un ennemi est réglé, n'est tuée que par T1. Elle montre que le compteur des générateurs détecte bien un tirage de plus.
 
 ---
@@ -248,13 +266,30 @@ La mutation M19, qui ajoute un tirage aléatoire quand un ennemi est réglé, n'
 - **Correctif CI propre à E1** : au premier passage, le job de tests macOS a échoué *dans le script* `action04_references.py` : la copie de travail de la base sous `/var/folders` (lien vers `/private/var`) perdait les références transitives de MonoGame à la compilation. Le chemin est désormais canonisé (`realpath`). Ce n'était pas un échec de test.
 - **Méthode de comptage des tirages** : elle mesure la *position* de chaque générateur dans son flux (nombre d'échantillons consommés), pas la suite des appels. Deux appels de même coût permutés passeraient ce compteur seul. Ils changeraient toutefois les valeurs tirées, donc l'empreinte, qui est vérifiée en même temps.
 - **Finesse de l'empreinte** : positions à 0,01 u et santé à 0,1, toutes les 30 trames, plus la suite de tous les évènements. C'est le même grain qu'INTEGRATION-01. Un écart sous ce grain qui n'aurait aucune conséquence observable en 30 s ne serait pas vu.
-- **Tests gardés** : les tests d'identité s'arrêtent sans rien vérifier hors d'E1 (`IsE1`), et `Write_the_references_when_asked` ne fait rien sans sa variable. C'est voulu (ils tournent aussi sur la base), mais ils sont comptés comme réussis.
+- **Tests gardés** (corrigé en R1-03) : les tests d'identité **échouent** hors d'E1 au lieu de s'arrêter en silence. Ils comparent les clés dans les deux sens et vérifient le nombre de références. Seul `Write_the_references_when_asked` ne fait rien sans sa variable : c'est un outil d'écriture, pas une comparaison.
 - **Effet indirect** : sous un niveau non neutre (pas en E1), un ennemi réglé qui lutte contre un allié ou un rival agit sur lui par sa propre force ou résistance. Les valeurs de l'allié ne sont pas modifiées ; seul son adversaire l'est.
 - **Plages chiffrées** : les plages admises viennent du rapport R1 (§ 3.5), validé ; elles ne servent en E1 qu'au validateur et aux fixtures. Les ouvrir ou les changer reste un arbitrage (E3, E5).
 - **A5** : la vision réglée atteint D par `ThreatFraming.ReachOf`, comme prévu (test dédié) ; inactif en E1.
 - **Suppression d'une seule clé** : le format ne permet pas de retirer une clé d'un niveau défini par un pack précédent (`null` est refusé), seulement le niveau entier. C'est un choix simple, réversible.
 
 ---
+
+## 7 bis. Interactions à arbitrer avant E3 (consignées, rien n'est changé en E1)
+
+Ces interactions sont relevées par la contre-revue de `721ea45`. Elles sont **sans effet en E1** : Normal est neutre et aucun autre niveau n'est joignable. Elles décident en revanche de ce que voudront dire A2 (règles communes inchangées) et D8 (létalité et durées intactes) quand un niveau réglera ces clés.
+
+| Clé « ennemis » | Lue aussi par | Effet indirect sous un niveau non neutre | Arbitrage touché |
+|---|---|---|---|
+| `ground.pressRate` | `GroundSystem.SchedulePress` (l. 772-779), qui cadence **tous** les appuis d'une IA au sol : la lutte, mais aussi le **relèvement** (`GetUpPress`) | un ennemi à ×1,5 se relève 1,5 fois plus vite par l'effort (test `The_floor_rules_press_at_the_tuned_rate` : 0,3 + 12/2 s → 0,3 + 12/4 s pour ×2). Le nombre d'appuis requis (`getUp.presses`, règle commune) ne change pas, mais la durée réelle au sol de l'ennemi, si. Une IA plus rapide consomme aussi plus de tirages du générateur du sol (un par appui, gigue) : légitime hors Normal | **A2** : la règle commune reste intacte, mais son effet sur la durée au sol de l'ennemi change |
+| `ground.strength` (de l'attaquant) et `ground.resistance` (de la victime) | `GroundSystem.OnKnockedDown` (l. 176-180) : `ratio = force de l'auteur du coup / résistance de la victime`, comparé à `causes.<cause>.minForceRatio` pour décider si une chute **assomme** | un ennemi plus fort assomme le joueur dans des cas où il ne l'aurait pas fait (coup à mains nues : `melee:unarmed` exige un rapport ≥ 1,5 dans le pack) ; un ennemi plus résistant tombe **conscient** là où il aurait été assommé. Les durées elles-mêmes (`seconds`, `scale`) ne changent pas : seule la **condition** d'assommement bascule | **D8** (durées d'assommement intactes) et **A2** ; cela concerne aussi le joueur **comme victime**, par la force de l'ennemi, sans qu'aucune valeur du joueur ne change |
+| `ground.strength`, `ground.resistance` | `AttackerStep`, `DefenderStep` (lutte) | effet voulu, prévu par la matrice | — |
+| `ground.endurance` (plage [1, 1] en E1) | fatigue et récupération (`Tire`, l. 802 ; récupération, l. 398 et 1063) | aucun en E1 ; s'il est ouvert, il agira aussi sur la fatigue du relèvement quand `getUp.usesEndurance` est vrai | A2 |
+
+Pour E3, la proposition est de distinguer explicitement trois choses, sans rien trancher ici :
+
+1. **Conservation des règles communes** (A2). Les valeurs de `getUp`, `fatigue`, `struggle`, `positions` et `duo` restent identiques à tous les niveaux, et E1 le garantit déjà : ces règles sont refusées dans `rules`.
+2. **Conservation des durées et des conditions d'assommement** (D8). Il faut décider si la *condition* `minForceRatio` doit, elle aussi, rester indépendante de la difficulté. Si oui, il faudra par exemple lire la force et la résistance **individuelles**, non réglées, dans `OnKnockedDown`, ce qui suppose un changement de code en E3, à arbitrer. Sinon, il faudra consigner que la difficulté change le nombre d'assommements.
+3. **Effets indirects des caractéristiques individuelles**. Le relèvement plus rapide d'un ennemi plus vif est-il voulu ? Faut-il plutôt une cadence propre à la lutte, distincte de celle du relèvement ? C'est aussi un arbitrage avant E3.
 
 ## 8. Contre-revue indépendante
 
@@ -271,6 +306,20 @@ Relecture faite par un agent séparé, sur les objets git seulement (`fb9ce69..a
 | Effet indirect sur un allié ; plages anticipées ; dépendance A5 | remarques | consignées au § 7 |
 
 ---
+
+## 8 bis. Seconde contre-revue (`721ea45`) : corrections R1-01 à R1-03
+
+| Demande | Correction | Tests | Mutations |
+|---|---|---|---|
+| **R1-01** Immuabilité complète | `DifficultyCatalog.Levels` : `ReadOnlyDictionary` sur une copie ; `DifficultyKeys.Ranges` : `FrozenDictionary` ; `DifficultyKeys.Frozen` : `FrozenSet` ; `ActorTuning.Values` : `ReadOnlyCollection` sur une copie ; `Enemies` et `Levels` déjà en lecture seule. Aucun transtypage ne donne d'accès en écriture, et les collections fournies par l'appelant sont copiées | `The_model_cannot_be_changed_from_outside` (écritures par `IDictionary`, `ICollection`, `IList` : `NotSupportedException` ; types concrets modifiables absents ; copie défensive) | M37 à M40 tuées |
+| R1-01 Cohérence du catalogue | le constructeur refuse une clé inconnue, une clé dont le niveau porte un autre nom (`"easy"` → niveau `hard`, `"normal"` → `hard`, `"Hard"`) et un niveau nul | `The_catalog_refuses_an_unknown_key_and_a_level_filed_under_another_name` | M36 tuée, M35 équivalente |
+| **R1-02** Normal strict | l'égalité à 1 est vérifiée sur le **double** lu, avant conversion : `1.00000001`, `0.99999999`, `1.0000000000001` et `0.9999999999999` sont refusés ; `1`, `1.0`, `1e0` et `10e-1` sont acceptés | `Normal_refuses_a_value_that_only_rounds_to_one`, `Normal_accepts_one_however_it_is_written` | M41 tuée |
+| **R1-03** Exhaustivité | `AssertSame` compare les ensembles de clés dans les deux sens (manquantes, en trop), puis les valeurs ; `action04_references.py` fait de même et échoue sur une clé manquante ou en trop (un écart de valeur reste l'anomalie #50, affichée) ; l'ancienne garde silencieuse devient une assertion ; nombres de références vérifiés | `The_comparison_fails_on_a_missing_an_extra_or_a_different_entry`, `The_references_cover_exactly_the_base_runs` | M42, M43 tuées ; M44 équivalente en E1 |
+| Interactions pour E3 | consignées au § 7 bis, **aucun comportement modifié** | — | — |
+
+Références existantes : aucune réécrite (`Snapshots/action04_identity.json` et `integration_traces.json` inchangés). Comparaison d'identité rejouée : 496 références de `fb9ce69` recalculées sur la machine de la session, **0 manquante, 0 en trop, 0 différente** ; E1 sans fichier, E1 + `action04`, E1 + fixture explicite : identiques.
+
+Remarque : dans un niveau **autre que Normal**, une valeur que l'arrondi rend égale à 1 en float (par exemple `1.00000001`) est acceptée, puis jamais appliquée (T-7). Elle est donc neutre, sans effet sur le jeu.
 
 ## 9. CI
 

@@ -218,7 +218,8 @@ internal sealed class DifficultyLoader
             return null;
         }
 
-        if (level == DifficultyKeys.Normal && value != 1f)
+        // Checked on the number as written: 1.00000001 would become exactly 1 as a float.
+        if (level == DifficultyKeys.Normal && asDouble != 1.0)
         {
             _diagnostics.Error(source, $"Normal is the identity: '{key}' = {asDouble.ToString(CultureInfo.InvariantCulture)} refused (only 1).");
             return null;

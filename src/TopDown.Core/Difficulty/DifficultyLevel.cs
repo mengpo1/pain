@@ -1,3 +1,5 @@
+using System.Collections.Frozen;
+
 namespace TopDown.Core.Difficulty;
 
 /// <summary>
@@ -54,10 +56,17 @@ public sealed class DifficultyCatalog
 {
     public DifficultyCatalog(IReadOnlyDictionary<string, DifficultyLevel> levels)
     {
-        var copy = new Dictionary<string, DifficultyLevel>(levels, StringComparer.Ordinal);
+        var copy = new Dictionary<string, DifficultyLevel>(StringComparer.Ordinal);
+        foreach ((string key, DifficultyLevel level) in levels)
+        {
+            if (!DifficultyKeys.Levels.Contains(key)) throw new ArgumentException($"Unknown difficulty level '{key}'.", nameof(levels));
+            if (level is null || level.Name != key) throw new ArgumentException($"The level filed under '{key}' is named '{level?.Name}'.", nameof(levels));
+            copy[key] = level;
+        }
+
         if (!copy.TryGetValue(DifficultyKeys.Normal, out DifficultyLevel? normal)) copy[DifficultyKeys.Normal] = normal = DifficultyLevel.Neutral;
         if (!normal.IsNeutral) throw new ArgumentException("Normal must be neutral.", nameof(levels));
-        Levels = copy;
+        Levels = new System.Collections.ObjectModel.ReadOnlyDictionary<string, DifficultyLevel>(copy);
         Normal = normal;
     }
 
@@ -123,7 +132,7 @@ public static class DifficultyKeys
         [LoseTarget] = new(1f, 1f),
         [Search] = new(1f, 1f),
         [CloseDetection] = new(1f, 1f),
-    };
+    }.ToFrozenDictionary(StringComparer.Ordinal);
 
     /// <summary>
     /// Frozen for the whole first version (D3, A3): reaction, precision and aim speed of the enemies, reaction on the
@@ -132,7 +141,7 @@ public static class DifficultyKeys
     public static readonly IReadOnlySet<string> Frozen = new HashSet<string>(StringComparer.Ordinal)
     {
         "ai.reactionTime", "ai.aimErrorDegrees", "ai.turnSpeedDegrees", "ground.reaction",
-    };
+    }.ToFrozenSet(StringComparer.Ordinal);
 
     /// <summary>The only rule switch of the model: the strict duo of Extreme (E4). E1 refuses it switched on.</summary>
     public const string DuoEscapable = "duo.escapable";
