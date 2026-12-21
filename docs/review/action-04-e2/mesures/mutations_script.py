@@ -5,6 +5,7 @@ R = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..
 D = 'src/TopDown.Desktop/DifficultySelection.cs'
 U = 'src/TopDown.Desktop/UserSettings.cs'
 P = 'src/TopDown.Desktop/Screens/PlayScreen.cs'
+MS = 'src/TopDown.Desktop/Screens/MenuScreen.cs'
 NULL_BRANCH = "            Active = null;\n            Source = \"none\";\n"
 SAVE = "        settings.Difficulty[profileId] = Active.Name;\n"
 M = [
@@ -37,6 +38,9 @@ M = [
 ("worlds are created with the level of the definitions, not the one captured", [(D, "        definitions.Difficulty = difficulty;\n", "")]),
 ("the chosen level stays in the shared definitions after a world is created", [(D, "            definitions.Difficulty = loaded;\n", "")]),
 ("a restart takes the choice made meanwhile (play screen reads it live)", [(P, "seed: _attempt * 7919, _modifier, _difficulty);", "seed: _attempt * 7919, _modifier, Host.Difficulty.Active);")]),
+# R1 (counter-review of fe7cc26): menu screen, not testable without a graphics device (expected survivors, guide steps 2 and 8)
+("R1-01: the menu plays its generic sounds on the difficulty line", [(MS, "            if (!item.OwnSounds) Session.Audio.Play(Session.Content.Game.Sounds.UiSelect", "            if (true) Session.Audio.Play(Session.Content.Game.Sounds.UiSelect")]),
+("R1-02: the warning goes back under the list (where the hints of the items are)", [(MS, "    private static Vector2 WarningPosition(Rectangle screen) => new(screen.Width * 0.5f, screen.Height * 0.30f);", "    private Vector2 WarningPosition(Rectangle screen) => new(screen.Width * 0.5f, ItemArea(_items.Count - 1).Bottom + 24f * Session.Ui.Scale);")]),
 ]
 
 only = set(sys.argv[1:])

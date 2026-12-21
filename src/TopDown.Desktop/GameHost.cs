@@ -110,6 +110,8 @@ public sealed class GameHost : Game
         Paths = new AppPaths(options.ContentRoot, options.ModsRoot);
         Log.Open(Paths.LogFile);
         Settings = UserSettings.Load(Paths.SettingsFile);
+        // ACTION-04/E2 (R1 guide): where this run reads and writes its settings, so that a test can check its isolation.
+        Log.Info($"Settings file: {Paths.SettingsFile}; log file: {Paths.LogFile}.");
         if (options.Language is not null) Settings.Language = options.Language;
 
         _graphics = new GraphicsDeviceManager(this)
