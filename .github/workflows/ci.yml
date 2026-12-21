@@ -113,6 +113,12 @@ jobs:
           xvfb-run -a -s "-screen 0 1280x720x24" dotnet $game --profile action $packs --level i01_combinee --passive --mash 2 --mute --frames 240 --size 1280x720 --screenshot integration01.png > integration01.log 2>&1 || { cat integration01.log; exit 1; }
           cat integration01.log
           python3 tools/ci/check_render.py integration01.png integration01.log --self-test
+      # ACTION-04/E2 (#56): the real game reads the choice saved for the profile, --difficulty wins for the session without
+      # overwriting it, an unavailable level falls back to Normal with a warning, a profile without catalog has no difficulty.
+      - name: Difficulty choice and persistence (ACTION-04/E2)
+        env:
+          XDG_CONFIG_HOME: ${{ runner.temp }}/a04e2
+        run: bash tools/ci/action04_e2_smoke.sh
       - uses: actions/upload-artifact@v4
         with:
           name: screenshots-linux
