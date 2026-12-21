@@ -18,6 +18,9 @@ expect saved "Difficulty of profile 'action': easy (saved)."
 run command_line $fixture --difficulty hard
 expect command_line "Difficulty of profile 'action': hard (command line)."
 same_settings "$saved"
+run level $fixture --difficulty hard --level first_night --autopilot
+expect level "Level 'first_night', attempt 1: difficulty hard."
+same_settings "$saved"
 run unavailable $fixture --difficulty nightmare
 expect unavailable "is not available"
 expect unavailable "Difficulty of profile 'action': normal (fallback)."
