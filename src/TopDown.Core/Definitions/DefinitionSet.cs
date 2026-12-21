@@ -36,6 +36,13 @@ public sealed class DefinitionSet
     /// </summary>
     public Ground.GroundSettings? Ground { get; set; }
 
+    /// <summary>
+    /// ACTION-04/E1: the difficulty level the next worlds are created with. Null unless a loaded pack brings a
+    /// <c>difficulty.json</c> (then Normal, the identity, until a later lot lets the player choose): none of that code
+    /// runs then. Applied per character when a world is created; never written into these definitions.
+    /// </summary>
+    public TopDown.Core.Difficulty.DifficultyLevel? Difficulty { get; set; }
+
     public WeaponDefinition Weapon(string id) => Find(Weapons, id, "weapon");
     public ActorDefinition Actor(string id) => Find(Actors, id, "actor");
     public TileDefinition Tile(string id) => Find(Tiles, id, "tile");

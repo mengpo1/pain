@@ -1,0 +1,12 @@
+{
+  "levels": {
+    "normal": {
+      "enemies": {
+        "ai.visionRange": 1, "ai.visionAngleDegrees": 1, "ai.hearingMultiplier": 1, "ai.alertAlliesRadius": 1,
+        "ai.closeDetectionRadius": 1, "ai.loseTargetTime": 1, "ai.searchDuration": 1,
+        "ground.pressRate": 1, "ground.strength": 1, "ground.resistance": 1, "ground.endurance": 1
+      },
+      "rules": { "duo.escapable": true }
+    }
+  }
+}

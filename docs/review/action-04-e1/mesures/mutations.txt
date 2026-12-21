@@ -1,0 +1,209 @@
+ACTION-04/E1 — mutations sur le code final (suite entière à chaque mutation ; M35-M44 : corrections de la seconde contre-revue)
+
+M01  KILLED  the hostility test dropped: an ally of the player is tuned
+    src/TopDown.Core/Difficulty/DifficultyResolver.cs
+    Failed!  - Failed:     1, Passed:  1780, Skipped:     0, Total:  1781, Duration: 31 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.The_player_and_a_character_allied_to_it_are_never_tuned_and_keep_their_floor_values
+M02  KILLED  the player is tuned like an enemy
+    src/TopDown.Core/Difficulty/DifficultyResolver.cs, src/TopDown.Core/World/GameWorld.cs
+    Failed!  - Failed:     2, Passed:  1779, Skipped:     0, Total:  1781, Duration: 33 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.T2_frozen_values_are_those_without_difficulty_under_every_modifier_whose_effects_stay
+    - Action04ModelTests.The_player_and_a_character_allied_to_it_are_never_tuned_and_keep_their_floor_values
+M03  KILLED  the coefficient is written into the shared 'default' floor entry
+    src/TopDown.Core/Difficulty/DifficultyResolver.cs
+    Failed!  - Failed:     5, Passed:  1776, Skipped:     0, Total:  1781, Duration: 33 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.A_hostile_character_gets_its_values_scaled_from_its_own_entry_completed_by_default
+    - Action04ModelTests.Instances_are_tuned_one_by_one_and_successive_worlds_keep_their_own_level
+    - Action04ModelTests.Shared_definitions_and_the_default_floor_entry_are_never_written
+    - Action04ModelTests.The_floor_rules_press_at_the_tuned_rate
+    - Action04ModelTests.The_player_and_a_character_allied_to_it_are_never_tuned_and_keep_their_floor_values
+M04  KILLED  a neutral level still resolves (×1 multiplied and bounded)
+    src/TopDown.Core/Difficulty/DifficultyResolver.cs
+    Failed!  - Failed:     4, Passed:  1777, Skipped:     0, Total:  1781, Duration: 34 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.A_hostile_character_gets_its_values_scaled_from_its_own_entry_completed_by_default
+    - Action04ModelTests.A_neutral_level_never_bounds_a_value_the_engine_already_allows
+    - Action04ModelTests.Instances_are_tuned_one_by_one_and_successive_worlds_keep_their_own_level
+    - Action04ModelTests.Normal_and_no_level_leave_every_character_untuned
+M05  KILLED  a key the level does not list is still bounded
+    src/TopDown.Core/Difficulty/DifficultyResolver.cs
+    Failed!  - Failed:     2, Passed:  1779, Skipped:     0, Total:  1781, Duration: 32 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.A_hostile_character_gets_its_values_scaled_from_its_own_entry_completed_by_default
+    - Action04ModelTests.A_neutral_level_never_bounds_a_value_the_engine_already_allows
+M06  KILLED  a lower bound of 0.5 (an AI that never presses starts pressing)
+    src/TopDown.Core/Difficulty/DifficultyResolver.cs
+    Failed!  - Failed:     1, Passed:  1780, Skipped:     0, Total:  1781, Duration: 31 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.An_AI_that_never_presses_keeps_never_pressing_at_every_level
+M07  KILLED  no upper bound on the effective value
+    src/TopDown.Core/Difficulty/DifficultyResolver.cs
+    Failed!  - Failed:     1, Passed:  1780, Skipped:     0, Total:  1781, Duration: 31 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.The_bound_applies_to_the_requested_value_and_both_are_exposed
+M08  KILLED  the modifier is lost from a tuned vision
+    src/TopDown.Core/Difficulty/DifficultyResolver.cs
+    Failed!  - Failed:     2, Passed:  1779, Skipped:     0, Total:  1781, Duration: 33 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.T2_frozen_values_are_those_without_difficulty_under_every_modifier_whose_effects_stay
+    - Action04ModelTests.The_vision_multiplies_the_individual_value_the_difficulty_and_the_modifier
+M09  KILLED  the style layer is not neutral
+    src/TopDown.Core/Difficulty/DifficultyResolver.cs
+    Failed!  - Failed:     8, Passed:  1773, Skipped:     0, Total:  1781, Duration: 38 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.A_hostile_character_gets_its_values_scaled_from_its_own_entry_completed_by_default
+    - Action04ModelTests.A_neutral_level_never_bounds_a_value_the_engine_already_allows
+    - Action04ModelTests.Instances_are_tuned_one_by_one_and_successive_worlds_keep_their_own_level
+    - Action04ModelTests.T2_frozen_values_are_those_without_difficulty_under_every_modifier_whose_effects_stay
+    - Action04ModelTests.The_bound_applies_to_the_requested_value_and_both_are_exposed
+    - Action04ModelTests.The_camera_D_admits_threats_from_the_tuned_reach
+    ... and 2 more
+M10  KILLED  D and CanSee read the vision of the definition, not the tuned one
+    src/TopDown.Core/Ai/EnemyBrain.cs
+    Failed!  - Failed:     3, Passed:  1778, Skipped:     0, Total:  1781, Duration: 33 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.T2_frozen_values_are_those_without_difficulty_under_every_modifier_whose_effects_stay
+    - Action04ModelTests.The_camera_D_admits_threats_from_the_tuned_reach
+    - Action04ModelTests.The_vision_multiplies_the_individual_value_the_difficulty_and_the_modifier
+M11  KILLED  the vision angle is not tuned
+    src/TopDown.Core/Ai/EnemyBrain.cs
+    Failed!  - Failed:     1, Passed:  1780, Skipped:     0, Total:  1781, Duration: 30 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.The_bound_applies_to_the_requested_value_and_both_are_exposed
+M12  KILLED  the hearing is not tuned
+    src/TopDown.Core/World/GameWorld.cs
+    Failed!  - Failed:     1, Passed:  1780, Skipped:     0, Total:  1781, Duration: 30 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.Hearing_and_shared_alert_use_the_tuned_values
+M13  KILLED  the shared alert is not tuned
+    src/TopDown.Core/Ai/EnemyBrain.cs
+    Failed!  - Failed:     1, Passed:  1780, Skipped:     0, Total:  1781, Duration: 31 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.Hearing_and_shared_alert_use_the_tuned_values
+M14  KILLED  the floor reads the definition id, not the instance
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     4, Passed:  1777, Skipped:     0, Total:  1781, Duration: 31 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.A_hostile_character_gets_its_values_scaled_from_its_own_entry_completed_by_default
+    - Action04ModelTests.Instances_are_tuned_one_by_one_and_successive_worlds_keep_their_own_level
+    - Action04ModelTests.The_bound_applies_to_the_requested_value_and_both_are_exposed
+    - Action04ModelTests.The_floor_rules_press_at_the_tuned_rate
+M15  SURVIVED  lose-target time not tuned (range [1, 1] in E1)
+    src/TopDown.Core/Ai/EnemyBrain.cs
+    Passed!  - Failed:     0, Passed:  1781, Skipped:     0, Total:  1781, Duration: 36 s - TopDown.Tests.dll (net10.0)
+M16  KILLED  the world reads the level live instead of keeping its own
+    src/TopDown.Core/World/GameWorld.cs
+    Failed!  - Failed:     1, Passed:  1780, Skipped:     0, Total:  1781, Duration: 35 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.Instances_are_tuned_one_by_one_and_successive_worlds_keep_their_own_level
+M17  KILLED  tunings cached per definition id across worlds
+    src/TopDown.Core/World/GameWorld.cs
+    Failed!  - Failed:    10, Passed:  1771, Skipped:     0, Total:  1781, Duration: 34 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.A_hostile_character_gets_its_values_scaled_from_its_own_entry_completed_by_default
+    - Action04ModelTests.A_neutral_level_never_bounds_a_value_the_engine_already_allows
+    - Action04ModelTests.An_AI_that_never_presses_keeps_never_pressing_at_every_level
+    - Action04ModelTests.Hearing_and_shared_alert_use_the_tuned_values
+    - Action04ModelTests.Instances_are_tuned_one_by_one_and_successive_worlds_keep_their_own_level
+    - Action04ModelTests.T2_frozen_values_are_those_without_difficulty_under_every_modifier_whose_effects_stay
+    ... and 4 more
+M18  KILLED  one tuning shared by the instances of a definition in a world
+    src/TopDown.Core/World/GameWorld.cs
+    Failed!  - Failed:     1, Passed:  1780, Skipped:     0, Total:  1781, Duration: 38 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.Instances_are_tuned_one_by_one_and_successive_worlds_keep_their_own_level
+M19  KILLED  a random draw added when a character is tuned
+    src/TopDown.Core/World/GameWorld.cs
+    Failed!  - Failed:     4, Passed:  1777, Skipped:     0, Total:  1781, Duration: 27 s - TopDown.Tests.dll (net10.0)
+    - Action04IdentityTraceTests.With_normal_every_run_is_the_base_one(configuration:
+    - Action04ModelTests.The_resolution_draws_no_random_number
+M20  KILLED  a frozen key becomes configurable
+    src/TopDown.Content/DifficultyLoader.cs, src/TopDown.Core/Difficulty/DifficultyLevel.cs
+    Failed!  - Failed:     6, Passed:  1775, Skipped:     0, Total:  1781, Duration: 29 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.A_frozen_key_is_refused_even_at_one(key:
+    - Action04ModelTests.T2_frozen_values_are_those_without_difficulty_under_every_modifier_whose_effects_stay
+    - Action04ModelTests.The_model_refuses_what_the_loader_refuses
+M21  KILLED  the model accepts a non-finite coefficient
+    src/TopDown.Core/Difficulty/DifficultyLevel.cs
+    Failed!  - Failed:     1, Passed:  1780, Skipped:     0, Total:  1781, Duration: 30 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.The_model_refuses_what_the_loader_refuses
+M22  SURVIVED  the loader no longer checks finiteness (the range check remains)
+    src/TopDown.Content/DifficultyLoader.cs
+    Passed!  - Failed:     0, Passed:  1781, Skipped:     0, Total:  1781, Duration: 29 s - TopDown.Tests.dll (net10.0)
+M23  KILLED  the loader no longer checks the range
+    src/TopDown.Content/DifficultyLoader.cs
+    Failed!  - Failed:    17, Passed:  1764, Skipped:     0, Total:  1781, Duration: 31 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.A_value_that_is_not_a_finite_number_in_its_range_is_refused_and_dropped(key:
+    - Action04ModelTests.An_invalid_value_of_a_later_pack_drops_the_key_it_never_falls_back_silently
+M24  KILLED  the loader checks the range after the conversion to float
+    src/TopDown.Content/DifficultyLoader.cs
+    Failed!  - Failed:     2, Passed:  1779, Skipped:     0, Total:  1781, Duration: 34 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.A_value_that_is_not_a_finite_number_in_its_range_is_refused_and_dropped(key:
+M25  KILLED  an unknown level set to null is accepted
+    src/TopDown.Content/DifficultyLoader.cs
+    Failed!  - Failed:     4, Passed:  1777, Skipped:     0, Total:  1781, Duration: 39 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.An_unknown_level_is_refused(name:
+M26  KILLED  Normal accepts any coefficient (loader and model)
+    src/TopDown.Content/DifficultyLoader.cs, src/TopDown.Core/Difficulty/DifficultyLevel.cs
+    Failed!  - Failed:     2, Passed:  1779, Skipped:     0, Total:  1781, Duration: 33 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.No_pack_can_make_normal_non_neutral_nor_remove_it
+    - Action04ModelTests.Normal_refuses_any_coefficient_other_than_one
+M27  KILLED  Normal can be removed by a pack without an error
+    src/TopDown.Content/DifficultyLoader.cs
+    Failed!  - Failed:     1, Passed:  1780, Skipped:     0, Total:  1781, Duration: 36 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.No_pack_can_make_normal_non_neutral_nor_remove_it
+M28  KILLED  the strict duo is accepted before E4
+    src/TopDown.Content/DifficultyLoader.cs, src/TopDown.Core/Difficulty/DifficultyLevel.cs
+    Failed!  - Failed:     2, Passed:  1779, Skipped:     0, Total:  1781, Duration: 37 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.No_pack_can_make_normal_non_neutral_nor_remove_it
+    - Action04ModelTests.The_strict_duo_is_refused_before_E4_and_its_neutral_value_is_accepted
+M29  KILLED  a common rule is accepted silently
+    src/TopDown.Content/DifficultyLoader.cs
+    Failed!  - Failed:     6, Passed:  1775, Skipped:     0, Total:  1781, Duration: 33 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.A_common_rule_or_an_unknown_rule_is_refused(key:
+M30  KILLED  an unknown level is kept (loader)
+    src/TopDown.Content/DifficultyLoader.cs
+    Failed!  - Failed:     4, Passed:  1777, Skipped:     0, Total:  1781, Duration: 42 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.An_unknown_level_is_refused(name:
+M31  KILLED  a conflict between packs is silent
+    src/TopDown.Content/DifficultyLoader.cs
+    Failed!  - Failed:     2, Passed:  1779, Skipped:     0, Total:  1781, Duration: 34 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.An_invalid_value_of_a_later_pack_drops_the_key_it_never_falls_back_silently
+    - Action04ModelTests.Packs_merge_key_by_key_the_later_one_winning_with_a_warning_on_a_conflict
+M32  KILLED  the earlier pack wins a conflict
+    src/TopDown.Content/DifficultyLoader.cs
+    Failed!  - Failed:     2, Passed:  1779, Skipped:     0, Total:  1781, Duration: 31 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.An_invalid_value_of_a_later_pack_drops_the_key_it_never_falls_back_silently
+    - Action04ModelTests.Packs_merge_key_by_key_the_later_one_winning_with_a_warning_on_a_conflict
+M33  KILLED  a level set to null is not removed
+    src/TopDown.Content/DifficultyLoader.cs
+    Failed!  - Failed:     1, Passed:  1780, Skipped:     0, Total:  1781, Duration: 29 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.A_later_pack_removes_a_level_with_null_and_may_define_it_again
+M34  KILLED  a level defined again keeps what the removed one had
+    src/TopDown.Content/DifficultyLoader.cs
+    Failed!  - Failed:     1, Passed:  1780, Skipped:     0, Total:  1781, Duration: 40 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.A_later_pack_removes_a_level_with_null_and_may_define_it_again
+M35  SURVIVED  R1-01: the catalog accepts an unknown key
+    src/TopDown.Core/Difficulty/DifficultyLevel.cs
+    Passed!  - Failed:     0, Passed:  1793, Skipped:     0, Total:  1793, Duration: 29 s - TopDown.Tests.dll (net10.0)
+M36  KILLED  R1-01: the catalog accepts a level filed under another name
+    src/TopDown.Core/Difficulty/DifficultyLevel.cs
+    Failed!  - Failed:     1, Passed:  1792, Skipped:     0, Total:  1793, Duration: 32 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.The_catalog_refuses_an_unknown_key_and_a_level_filed_under_another_name
+M37  KILLED  R1-01: the catalog levels stay a mutable dictionary
+    src/TopDown.Core/Difficulty/DifficultyLevel.cs
+    Failed!  - Failed:     1, Passed:  1792, Skipped:     0, Total:  1793, Duration: 31 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.The_model_cannot_be_changed_from_outside
+M38  KILLED  R1-01: the ranges stay a mutable dictionary
+    src/TopDown.Core/Difficulty/DifficultyLevel.cs
+    Failed!  - Failed:     1, Passed:  1792, Skipped:     0, Total:  1793, Duration: 32 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.The_model_cannot_be_changed_from_outside
+M39  KILLED  R1-01: the frozen keys stay a mutable set
+    src/TopDown.Core/Difficulty/DifficultyLevel.cs
+    Failed!  - Failed:     1, Passed:  1792, Skipped:     0, Total:  1793, Duration: 28 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.The_model_cannot_be_changed_from_outside
+M40  KILLED  R1-01: the resolved values are the resolver's own list
+    src/TopDown.Core/Difficulty/DifficultyResolver.cs
+    Failed!  - Failed:     1, Passed:  1792, Skipped:     0, Total:  1793, Duration: 26 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.The_model_cannot_be_changed_from_outside
+M41  KILLED  R1-02: Normal checked after the conversion to float
+    src/TopDown.Content/DifficultyLoader.cs
+    Failed!  - Failed:     4, Passed:  1789, Skipped:     0, Total:  1793, Duration: 27 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.Normal_refuses_a_value_that_only_rounds_to_one(value:
+M42  KILLED  R1-03: the identity comparison ignores extra entries
+    tests/TopDown.Tests/Action04IdentityTraceTests.cs
+    Failed!  - Failed:     1, Passed:  1792, Skipped:     0, Total:  1793, Duration: 30 s - TopDown.Tests.dll (net10.0)
+    - Action04IdentityTraceTests.The_comparison_fails_on_a_missing_an_extra_or_a_different_entry
+M43  KILLED  R1-03: the identity comparison ignores missing entries (values compared only where present)
+    tests/TopDown.Tests/Action04IdentityTraceTests.cs
+    Failed!  - Failed:     1, Passed:  1792, Skipped:     0, Total:  1793, Duration: 29 s - TopDown.Tests.dll (net10.0)
+    - Action04IdentityTraceTests.The_comparison_fails_on_a_missing_an_extra_or_a_different_entry
+M44  SURVIVED  R1-03: the comparisons are silently skipped (the former guard)
+    tests/TopDown.Tests/Action04IdentityTraceTests.cs
+    Passed!  - Failed:     0, Passed:  1793, Skipped:     0, Total:  1793, Duration: 36 s - TopDown.Tests.dll (net10.0)

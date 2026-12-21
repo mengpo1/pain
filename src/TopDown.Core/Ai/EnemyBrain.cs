@@ -1,5 +1,6 @@
 using System.Numerics;
 using TopDown.Core.Definitions;
+using TopDown.Core.Difficulty;
 using TopDown.Core.Geometry;
 using TopDown.Core.World;
 
@@ -120,9 +121,15 @@ public sealed class EnemyBrain
     /// <summary>How far the preparation has come, from 0 to 1.</summary>
     public float AimProgress { get; private set; }
 
-    public float VisionRange => _ai.VisionRange * _world.Modifier.EnemyVision;
-    public float VisionAngle => Geo.DegToRad(_ai.VisionAngleDegrees);
-    public float CloseDetectionRadius => _ai.CloseDetectionRadius;
+    public float VisionRange => Tuned(DifficultyKeys.VisionRange, _ai.VisionRange * _world.Modifier.EnemyVision);
+    public float VisionAngle => Geo.DegToRad(Tuned(DifficultyKeys.VisionAngle, _ai.VisionAngleDegrees));
+    public float CloseDetectionRadius => Tuned(DifficultyKeys.CloseDetection, _ai.CloseDetectionRadius);
+
+    /// <summary>
+    /// ACTION-04/E1: the value the difficulty resolved for this character, or <paramref name="value"/> itself (the
+    /// definition as read before) when it has no tuning or its level leaves that key alone.
+    /// </summary>
+    private float Tuned(string key, float value) => _self.Tuning is { } tuning ? tuning.Get(key, value) : value;
 
     /// <summary>Wakes up a dormant enemy (level trigger).</summary>
     public void Activate()
@@ -387,11 +394,12 @@ public sealed class EnemyBrain
         _reactionTimer = _ai.ReactionTime;
         Enter(AiState.Chase);
         _world.AddEvent(new EnemyAlerted(_self));
-        if (!shareAlert || _ai.AlertAlliesRadius <= 0f) return;
+        float alertRadius = Tuned(DifficultyKeys.AlertAllies, _ai.AlertAlliesRadius);
+        if (!shareAlert || alertRadius <= 0f) return;
         foreach (Actor ally in _world.Actors)
         {
             if (ally == _self || ally.Brain is null || !ally.IsAlive || ally.Faction != _self.Faction) continue;
-            if (Vector2.Distance(ally.Position, _self.Position) > _ai.AlertAlliesRadius) continue;
+            if (Vector2.Distance(ally.Position, _self.Position) > alertRadius) continue;
             // Allies only react to what they can see: no telepathy through walls.
             if (_world.Physics.HasLineOfSight(ally.Position, _self.Position, Blocking.Vision)) ally.Brain.AlertTo(target);
         }
@@ -489,7 +497,7 @@ public sealed class EnemyBrain
 
         if (!CanSeeTarget)
         {
-            if (TimeSinceTargetSeen > _ai.LoseTargetTime || MoveTo(LastKnownTargetPosition, _self.Definition.RunSpeed, dt))
+            if (TimeSinceTargetSeen > Tuned(DifficultyKeys.LoseTarget, _ai.LoseTargetTime) || MoveTo(LastKnownTargetPosition, _self.Definition.RunSpeed, dt))
             {
                 _pointOfInterest = LastKnownTargetPosition;
                 Enter(AiState.Search);
@@ -730,7 +738,7 @@ public sealed class EnemyBrain
     {
         Stop();
         LookAround(dt, _self.Facing, spread: 1.6f, interval: 0.9f, turnFactor: 0.8f);
-        if (_stateTime >= _ai.SearchDuration) Enter(AiState.Return);
+        if (_stateTime >= Tuned(DifficultyKeys.Search, _ai.SearchDuration)) Enter(AiState.Return);
     }
 
     private void UpdateReturn(float dt)

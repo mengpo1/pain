@@ -35,6 +35,13 @@ public sealed class GroundSystem
     public GroundSettings Settings { get; }
 
     /// <summary>
+    /// ACTION-04/E1: the floor values of one character: those its difficulty tuning resolved when it appeared (a hostile
+    /// of the player under a non-neutral level), else those of its definition id completed by "default", as before.
+    /// Never the shared entry with a coefficient applied: the coefficient lives on the instance (R1, § 3.6).
+    /// </summary>
+    public ActorGroundValues ValuesOf(Actor actor) => actor.Tuning?.Ground ?? Settings.ValuesOf(actor.Definition.Id);
+
+    /// <summary>
     /// Position preferred from now on instead of the settings' <see cref="StruggleSettings.Prefer"/> (null = the
     /// settings', "" = none). Lets a test session switch between kicks and mounts without reloading.
     /// </summary>
@@ -111,8 +118,8 @@ public sealed class GroundSystem
     /// </summary>
     public float AttackerStep(Struggle struggle, Actor attacker)
     {
-        ActorGroundValues values = Settings.ValuesOf(attacker.Definition.Id);
-        ActorGroundValues defender = Settings.ValuesOf(struggle.Defender.Definition.Id);
+        ActorGroundValues values = ValuesOf(attacker);
+        ActorGroundValues defender = ValuesOf(struggle.Defender);
         float weapon = attacker.ExecutionWeapon is { } w ? Settings.ForceOf(w.Id) : 1f;
         float pair = struggle.Assistant is null ? 1f : (1f + Settings.Duo.CollectiveBonus) / 2f;
         return Settings.Struggle.AttackerStep * Settings.Position(struggle.Position).Attacker * weapon * pair
@@ -125,12 +132,12 @@ public sealed class GroundSystem
     /// </summary>
     public float DefenderStep(Struggle struggle)
     {
-        ActorGroundValues attacker = Settings.ValuesOf(struggle.Attacker.Definition.Id);
-        ActorGroundValues defender = Settings.ValuesOf(struggle.Defender.Definition.Id);
+        ActorGroundValues attacker = ValuesOf(struggle.Attacker);
+        ActorGroundValues defender = ValuesOf(struggle.Defender);
         float resistance = attacker.Resistance, coefficient = Settings.Position(struggle.Position).Defender;
         if (struggle.Assistant is { } assistant)
         {
-            resistance = (resistance + Settings.ValuesOf(assistant.Definition.Id).Resistance) / 2f;
+            resistance = (resistance + ValuesOf(assistant).Resistance) / 2f;
             coefficient = Settings.Duo.Defender;
         }
 
@@ -168,8 +175,8 @@ public sealed class GroundSystem
         float seconds = 0f;
         if (cause.KnockedOut)
         {
-            float strength = hit.Source is { } source ? Settings.ValuesOf(source.Definition.Id).Strength : 1f;
-            float ratio = strength / MathF.Max(0.01f, Settings.ValuesOf(target.Definition.Id).Resistance);
+            float strength = hit.Source is { } source ? ValuesOf(source).Strength : 1f;
+            float ratio = strength / MathF.Max(0.01f, ValuesOf(target).Resistance);
             if (ratio >= cause.MinForceRatio) seconds = MathF.Max(0f, (cause.Seconds ?? hit.KnockdownDuration) * cause.Scale);
         }
 
@@ -395,7 +402,7 @@ public sealed class GroundSystem
         FatigueSettings fatigue = Settings.Fatigue;
         if (state.Endurance < 1f && _world.Time - state.LastPressTime >= fatigue.RestDelay)
         {
-            float rate = fatigue.Recovery * Settings.ValuesOf(actor.Definition.Id).Endurance;
+            float rate = fatigue.Recovery * ValuesOf(actor).Endurance;
             state.Endurance = MathF.Min(1f, state.Endurance + rate * dt);
         }
     }
@@ -755,7 +762,7 @@ public sealed class GroundSystem
         }
 
         if (actor.IsPlayer) return;
-        ActorGroundValues values = Settings.ValuesOf(actor.Definition.Id);
+        ActorGroundValues values = ValuesOf(actor);
         if (changed)
         {
             state.NextAiPress = _world.Time + values.Reaction;
@@ -799,7 +806,7 @@ public sealed class GroundSystem
 
     private void Tire(Actor actor, GroundState state)
     {
-        float cost = Settings.Fatigue.PerPress / MathF.Max(0.01f, Settings.ValuesOf(actor.Definition.Id).Endurance);
+        float cost = Settings.Fatigue.PerPress / MathF.Max(0.01f, ValuesOf(actor).Endurance);
         state.Endurance = MathF.Max(0f, state.Endurance - cost);
     }
 
@@ -1060,7 +1067,7 @@ public sealed class GroundSystem
     /// <summary>Seconds an AI that let go needs to get half of its endurance back.</summary>
     private float RestToRecover(Actor actor)
     {
-        float rate = Settings.Fatigue.Recovery * Settings.ValuesOf(actor.Definition.Id).Endurance;
+        float rate = Settings.Fatigue.Recovery * ValuesOf(actor).Endurance;
         if (rate <= 0f) return 0f;
         return Settings.Fatigue.RestDelay + MathF.Max(0f, 0.5f - StateOf(actor).Endurance) / rate;
     }

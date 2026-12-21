@@ -1,0 +1,9 @@
+// ACTION-04/E1 (mengpo1/pain#54): the difficulty model with its only level of this lot, Normal, the identity (no
+// coefficient: every value of every character as defined). Format and validation: docs/review/action-04-e1/README.md.
+// Coefficients only ever apply to the characters hostile to the player, per instance; frozen keys (reaction, precision,
+// aim speed, floor reaction) are refused; the strict duo is refused before E4.
+{
+  "levels": {
+    "normal": {}
+  }
+}
