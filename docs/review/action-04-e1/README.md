@@ -30,7 +30,7 @@ Seul niveau livré et utilisable : **Normal**, l'identité. Les niveaux Facile, 
 
   Normal ne peut devenir non neutre ni être retiré par aucune fusion.
 - **Fusion entre packs** : clé par clé, le pack chargé en dernier gagne. Un conflit est toujours signalé, avec les deux packs. Un niveau mis à `null` est retiré, puis peut être redéfini.
-- **Tests** : 1 697 → 1 792 (+95), tous verts. **Mutations : 44, dont 40 tuées et 4 équivalentes, justifiées** (§ 6). Les corrections de la seconde contre-revue (R1-01 à R1-03) sont au § 8 bis.
+- **Tests** : 1 697 → 1 793 (+96), tous verts. **Mutations : 44, dont 40 tuées et 4 équivalentes, justifiées** (§ 6). Les corrections de la seconde contre-revue (R1-01 à R1-03) sont au § 8 bis.
 - **Hors périmètre, rien n'est commencé** : menu, `--difficulty`, persistance (E2), activation des autres niveaux (E3), duo strict (E4), équilibrage (E5). Caméra D, e4-15, létalité, réactions, sons, rouge, contenus et niveaux sont inchangés.
 
 ---
@@ -138,7 +138,7 @@ Les packs sont lus dans l'ordre de chargement (base, puis mods ; le dernier gagn
 
 ## 5. Tests
 
-`dotnet test tests/TopDown.Tests -c Release` : **1 792 tests, 0 échec** (base `fb9ce69` : 1 697).
+`dotnet test tests/TopDown.Tests -c Release` : **1 793 tests, 0 échec** (base `fb9ce69` : 1 697).
 
 ### 5.1 T1 — identité de Normal (`Action04IdentityTraceTests`)
 
@@ -283,7 +283,7 @@ Ces interactions sont relevées par la contre-revue de `721ea45`. Elles sont **s
 | `ground.pressRate` | `GroundSystem.SchedulePress` (l. 772-779), qui cadence **tous** les appuis d'une IA au sol : la lutte, mais aussi le **relèvement** (`GetUpPress`) | un ennemi à ×1,5 se relève 1,5 fois plus vite par l'effort (test `The_floor_rules_press_at_the_tuned_rate` : 0,3 + 12/2 s → 0,3 + 12/4 s pour ×2). Le nombre d'appuis requis (`getUp.presses`, règle commune) ne change pas, mais la durée réelle au sol de l'ennemi, si. Une IA plus rapide consomme aussi plus de tirages du générateur du sol (un par appui, gigue) : légitime hors Normal | **A2** : la règle commune reste intacte, mais son effet sur la durée au sol de l'ennemi change |
 | `ground.strength` (de l'attaquant) et `ground.resistance` (de la victime) | `GroundSystem.OnKnockedDown` (l. 176-180) : `ratio = force de l'auteur du coup / résistance de la victime`, comparé à `causes.<cause>.minForceRatio` pour décider si une chute **assomme** | un ennemi plus fort assomme le joueur dans des cas où il ne l'aurait pas fait (coup à mains nues : `melee:unarmed` exige un rapport ≥ 1,5 dans le pack) ; un ennemi plus résistant tombe **conscient** là où il aurait été assommé. Les durées elles-mêmes (`seconds`, `scale`) ne changent pas : seule la **condition** d'assommement bascule | **D8** (durées d'assommement intactes) et **A2** ; cela concerne aussi le joueur **comme victime**, par la force de l'ennemi, sans qu'aucune valeur du joueur ne change |
 | `ground.strength`, `ground.resistance` | `AttackerStep`, `DefenderStep` (lutte) | effet voulu, prévu par la matrice | — |
-| `ground.endurance` (plage [1, 1] en E1) | fatigue et récupération (`Tire`, l. 802 ; récupération, l. 398 et 1063) | aucun en E1 ; s'il est ouvert, il agira aussi sur la fatigue du relèvement quand `getUp.usesEndurance` est vrai | A2 |
+| `ground.endurance` (plage [1, 1] en E1) | fatigue et récupération (`Tire`, l. 807-811 ; récupération, l. 403-406 et 1068-1072) | aucun en E1 ; s'il est ouvert, il agira aussi sur la fatigue du relèvement quand `getUp.usesEndurance` est vrai | A2 |
 
 Pour E3, la proposition est de distinguer explicitement trois choses, sans rien trancher ici :
 
@@ -316,6 +316,15 @@ Relecture faite par un agent séparé, sur les objets git seulement (`fb9ce69..a
 | **R1-02** Normal strict | l'égalité à 1 est vérifiée sur le **double** lu, avant conversion : `1.00000001`, `0.99999999`, `1.0000000000001` et `0.9999999999999` sont refusés ; `1`, `1.0`, `1e0` et `10e-1` sont acceptés | `Normal_refuses_a_value_that_only_rounds_to_one`, `Normal_accepts_one_however_it_is_written` | M41 tuée |
 | **R1-03** Exhaustivité | `AssertSame` compare les ensembles de clés dans les deux sens (manquantes, en trop), puis les valeurs ; `action04_references.py` fait de même et échoue sur une clé manquante ou en trop (un écart de valeur reste l'anomalie #50, affichée) ; l'ancienne garde silencieuse devient une assertion ; nombres de références vérifiés | `The_comparison_fails_on_a_missing_an_extra_or_a_different_entry`, `The_references_cover_exactly_the_base_runs` | M42, M43 tuées ; M44 équivalente en E1 |
 | Interactions pour E3 | consignées au § 7 bis, **aucun comportement modifié** | — | — |
+
+**Contre-revue indépendante des corrections** (agent séparé, sur `721ea45..8d2a3ed`, suite rejouée dans une copie de travail à part) : **favorable, rien de bloquant ni de majeur**.
+- Ce qu'il a rejoué : 1 793/1 793 tests ; les mutations M36, M38, M41, M42 et M43 sont tuées par les tests cités.
+- Ce qu'il a confirmé : aucun chemin d'écriture restant ; M35 et M44 équivalentes ; aucun fichier de `Snapshots/` ni de `Ground/` touché.
+- Ce qu'il a relevé : deux erreurs du rapport, corrigées. Le nombre de tests était de 1 793 (+96), et non de 1 792. Trois numéros de ligne étaient faux pour l'endurance, au § 7 bis.
+- Remarques consignées :
+  - Le script de CI échoue sur une clé manquante ou en trop. Il ne fait qu'afficher un écart de valeur (#50) : ce sont les tests d'E1 qui comparent strictement les valeurs aux références de la machine.
+  - La logique Python n'a pas de test automatisé.
+  - Un littéral plus proche de 1 que la précision d'un double est lu comme 1. C'est sans portée pratique.
 
 Références existantes : aucune réécrite (`Snapshots/action04_identity.json` et `integration_traces.json` inchangés). Comparaison d'identité rejouée : 496 références de `fb9ce69` recalculées sur la machine de la session, **0 manquante, 0 en trop, 0 différente** ; E1 sans fichier, E1 + `action04`, E1 + fixture explicite : identiques.
 
