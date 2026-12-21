@@ -1,0 +1,9 @@
+{
+  "id": "a04_normal_explicit",
+  "name": "ACTION-04/E1 test fixture: Normal with every configurable key at exactly 1",
+  "version": "0.1.0",
+  "formatVersion": 1,
+  "description": "Test fixture only (Action04IdentityTraceTests): Normal listing every configurable coefficient at 1 and the duo escapable. Must play exactly as without any difficulty.json.",
+  "author": "TopDown contributors",
+  "dependencies": ["base"]
+}

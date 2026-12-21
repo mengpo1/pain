@@ -1,0 +1,12 @@
+{
+  "id": "action04",
+  "name": "ACTION-04 prototype: difficulty model (E1, Normal only)",
+  "version": "0.1.0",
+  "formatVersion": 1,
+  "description": "Experimental pack of ACTION-04/E1 (mengpo1/pain#54, docs/review/action-04-e1): brings difficulty.json with the Normal level only, the identity. No rule, no setting, no scene: with it the game plays exactly as without it. Loaded over the integration chain: --mods tools/Prototypes --mod action02 --mod action03 --mod action03e1 --mod action03e2 --mod action03e3 --mod action03e4 --mod integration01 --mod action04. The other levels (easy, hard, extreme) come with later lots, after arbitration.",
+  "author": "TopDown contributors",
+  "dependencies": [
+    "base",
+    "integration01"
+  ]
+}

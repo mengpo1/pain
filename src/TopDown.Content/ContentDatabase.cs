@@ -51,6 +51,12 @@ public sealed class ContentDatabase
     /// </summary>
     public TopDown.Core.Ground.GroundCatalog? Ground { get; init; }
 
+    /// <summary>
+    /// ACTION-04/E1: the merged and validated difficulty.json of the packs; null when no pack brings one. The level in
+    /// use is <see cref="DefinitionSet.Difficulty"/> (Normal in E1).
+    /// </summary>
+    public TopDown.Core.Difficulty.DifficultyCatalog? Difficulty { get; init; }
+
     /// <summary>ACTION-03/E3: the merged impacts.json of the packs (presentation only), null when no pack brings one.</summary>
     public TopDown.Core.Presentation.Impacts.ImpactCharter? Impacts { get; init; }
 

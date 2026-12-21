@@ -52,6 +52,7 @@ public sealed class GameWorld
         Score = new ScoreTracker(definitions.Rules.Score);
         Triggers = new TriggerSystem(level.Triggers);
         Ground = definitions.Ground is { Enabled: true } ground ? new GroundSystem(this, ground, seed) : null;
+        Difficulty = definitions.Difficulty;
         Player = null!;
     }
 
@@ -75,6 +76,12 @@ public sealed class GameWorld
     public Fairness.FairnessRuntime? Fairness { get; internal set; }
     /// <summary>Experimental ACTION-03 floor rules; null unless the definitions bring them, enabled.</summary>
     public GroundSystem? Ground { get; }
+
+    /// <summary>
+    /// ACTION-04/E1: the difficulty level this world was created with (null without a difficulty.json). Taken once from
+    /// the definitions: choosing another level later changes the next world, never this one.
+    /// </summary>
+    public TopDown.Core.Difficulty.DifficultyLevel? Difficulty { get; }
 
     /// <summary>What the player carries (spare ammunition, medkits, mission items).</summary>
     public Inventory Inventory { get; } = new();
@@ -356,6 +363,7 @@ public sealed class GameWorld
         var actor = new Actor(_nextActorId++, definition, isPlayer, position, facing);
         _actors.Add(actor);
         if (isPlayer) Player = actor;
+        else if (Difficulty is not null) actor.Tuning = TopDown.Core.Difficulty.DifficultyResolver.Resolve(Difficulty, actor, Player, Modifier, Ground?.Settings);
         return actor;
     }
 
@@ -383,7 +391,10 @@ public sealed class GameWorld
             foreach (Noise noise in _noises)
             {
                 if (noise.Source == actor) continue;
-                float radius = noise.Radius * actor.Definition.Ai.HearingMultiplier;
+                float hearing = actor.Tuning is { } tuning
+                    ? tuning.Get(TopDown.Core.Difficulty.DifficultyKeys.Hearing, actor.Definition.Ai.HearingMultiplier)
+                    : actor.Definition.Ai.HearingMultiplier;
+                float radius = noise.Radius * hearing;
                 if (Vector2.DistanceSquared(actor.Position, noise.Position) <= radius * radius)
                     actor.Brain.OnNoise(noise.Position, noise.Source);
             }

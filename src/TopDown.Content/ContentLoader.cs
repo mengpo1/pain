@@ -60,6 +60,7 @@ public static class ContentLoader
         JsonObject? fairness = null;
         JsonObject? ground = null;
         JsonObject? impacts = null;
+        var difficulty = new DifficultyLoader(diagnostics);
 
         foreach (ContentPack pack in packs)
         {
@@ -74,10 +75,12 @@ public static class ContentLoader
                 ContentJson.Merge(ground ??= new JsonObject(ContentJson.NodeOptions), groundNode);
             if (ReadJson(Path.Combine(pack.RootDirectory, ImpactsFile), diagnostics, optional: true) is JsonObject impactsNode)
                 ContentJson.Merge(impacts ??= new JsonObject(ContentJson.NodeOptions), impactsNode);
+            difficulty.Add(pack);
         }
 
         FairnessCatalog? fairnessCatalog = fairness is null ? null : BuildFairness(fairness, diagnostics);
         GroundCatalog? groundCatalog = ground is null ? null : BuildGround(ground, diagnostics);
+        TopDown.Core.Difficulty.DifficultyCatalog? difficultyCatalog = difficulty.Build();
 
         GameSettings settings = TryDeserialize<GameSettings>(game, "game.json", diagnostics) ?? new GameSettings();
         var definitions = new DefinitionSet(
@@ -90,6 +93,8 @@ public static class ContentLoader
         {
             Fairness = fairnessCatalog?.Settings,
             Ground = groundCatalog?.Settings,
+            // ACTION-04/E1: Normal (the identity) until a later lot lets the player choose.
+            Difficulty = difficultyCatalog?.Normal,
         };
 
         var database = new ContentDatabase(
@@ -105,6 +110,7 @@ public static class ContentLoader
         {
             Fairness = fairnessCatalog,
             Ground = groundCatalog,
+            Difficulty = difficultyCatalog,
             Impacts = impacts is null ? null : TryDeserialize<TopDown.Core.Presentation.Impacts.ImpactCharter>(impacts, ImpactsFile, diagnostics),
         };
 
@@ -144,6 +150,9 @@ public static class ContentLoader
     }
 
     public const string GroundFile = "ground.json";
+
+    /// <summary>Optional file of a pack: the difficulty levels (ACTION-04), see <see cref="DifficultyLoader"/>.</summary>
+    public const string DifficultyFile = DifficultyLoader.File;
 
     /// <summary>Optional file of a pack: the charter of impacts (ACTION-03/E3), presentation only, merged like ground.json.</summary>
     public const string ImpactsFile = "impacts.json";

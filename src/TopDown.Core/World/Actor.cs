@@ -63,6 +63,13 @@ public sealed class Actor
     public ActorDefinition Definition { get; }
     public bool IsPlayer { get; }
     public string Faction => Definition.Faction;
+
+    /// <summary>
+    /// ACTION-04/E1: the values the difficulty level of the world changes for this character, resolved once when it
+    /// appeared. Null (the definitions read as before) for the player, for any character not hostile to it, and whenever
+    /// the level is neutral or absent.
+    /// </summary>
+    public Difficulty.ActorTuning? Tuning { get; internal set; }
     public float Radius => Definition.Radius;
 
     /// <summary>Name given in the level file (for triggers), if any.</summary>

@@ -44,6 +44,13 @@ jobs:
           PY=$(command -v python3 || command -v python)
           "$PY" tools/ci/trace_references.py "$RUNNER_TEMP/integration_traces.json"
           echo "PAIN_TRACE_REFERENCES=$RUNNER_TEMP/integration_traces.json" >> "$GITHUB_ENV"
+      # ACTION-04/E1 (T1): the references of the integrated base fb9ce69, computed on this machine (see the script).
+      - name: Identity references of the base on this machine (ACTION-04/E1)
+        shell: bash
+        run: |
+          PY=$(command -v python3 || command -v python)
+          "$PY" tools/ci/action04_references.py "$RUNNER_TEMP/action04_identity.json"
+          echo "PAIN_A04_REFERENCES=$RUNNER_TEMP/action04_identity.json" >> "$GITHUB_ENV"
       - run: dotnet test tests/TopDown.Tests -c Release --no-build
 
   build-and-test-macos:
@@ -63,6 +70,13 @@ jobs:
           PY=$(command -v python3 || command -v python)
           "$PY" tools/ci/trace_references.py "$RUNNER_TEMP/integration_traces.json"
           echo "PAIN_TRACE_REFERENCES=$RUNNER_TEMP/integration_traces.json" >> "$GITHUB_ENV"
+      # ACTION-04/E1 (T1): the references of the integrated base fb9ce69, computed on this machine (see the script).
+      - name: Identity references of the base on this machine (ACTION-04/E1)
+        shell: bash
+        run: |
+          PY=$(command -v python3 || command -v python)
+          "$PY" tools/ci/action04_references.py "$RUNNER_TEMP/action04_identity.json"
+          echo "PAIN_A04_REFERENCES=$RUNNER_TEMP/action04_identity.json" >> "$GITHUB_ENV"
       - run: dotnet test tests/TopDown.Tests -c Release --no-build
 
   # Runs the real game (OpenGL software rendering) on every level, the game playing itself.
