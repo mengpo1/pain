@@ -105,8 +105,10 @@ Script : `mesures/mutations_script.py` (chaque mutation : reconstruction et **su
 | M19 | monde créé avec la difficulté des définitions, pas celle capturée | tuée |
 | M20 | le choix reste dans les définitions partagées après la création | tuée |
 | M21 | redémarrage avec le choix fait entre-temps (`PlayScreen` le relit) | **survivante attendue** |
+| M22 | R1-01 : le menu rejoue ses sons génériques sur la ligne Difficulté | **survivante attendue** |
+| M23 | R1-02 : l'avertissement revient sous la liste (place des aides des lignes) | **survivante attendue** |
 
-**21 mutations, 20 tuées, 1 survivante attendue (M21)** : la capture au lancement du niveau est dans `PlayScreen`, qui ne s'instancie pas sans carte graphique. Le contrat est couvert par `A_restart_keeps…` (séquence équivalente), par le journal `Level '…', attempt n: difficulty …` et par les étapes 5 à 7 du guide.
+**23 mutations, 20 tuées, 3 survivantes attendues (M21 à M23)** : elles portent sur `PlayScreen` et `MenuScreen`, qui ne s'instancient pas sans carte graphique (M22 et M23 : corrections R1, vérifiées aux étapes 2 et 8 du guide). M01 à M21 ont été exécutées sur `7e32b8f` ; depuis, `DifficultySelection`, `UserSettings` et les tests sont inchangés (vérifié : les 21 ancres sont intactes). Le contrat est couvert par `A_restart_keeps…` (séquence équivalente), par le journal `Level '…', attempt n: difficulty …` et par les étapes 5 à 7 du guide.
 
 ## 6. Captures (`captures/`, 1280×720, français)
 
@@ -115,9 +117,9 @@ Script : `mesures/mutations_script.py` (chaque mutation : reconstruction et **su
 | `menu_action_livre.png` | profil Action livré : **aucune** ligne Difficulté |
 | `menu_action04_normal.png` | chaîne d'intégration + `action04` : « Difficulté : Normal » |
 | `menu_fixture_difficulty_hard.png` | fixture neutre + `--difficulty hard` : « Difficulté : Difficile » (préférence `easy` intacte dans le fichier) |
-| `menu_action04_repli_normal.png` | préférence `easy` indisponible avec `action04` : Normal et avertissement en rouge |
+| `menu_action04_repli_normal.png` | préférence `easy` indisponible avec `action04` : Normal, avertissement en rouge sur sa propre ligne, sous le sous-titre (R1-02) |
 
-L'écran de victoire n'a pas pu être capturé automatiquement (le pilote automatique ne termine pas de niveau) : il est vérifié au guide macOS (§ 8, étapes 5 à 7).
+L'écran de victoire n'a pas pu être capturé automatiquement (le pilote automatique ne termine pas de niveau) : il est vérifié au guide macOS (§ 8.4, étapes 5 à 7).
 
 ## 7. Contre-revue indépendante
 
@@ -135,36 +137,91 @@ Relecture par un agent distinct, sur le diff seul. **Aucun bloquant** ; les 8 po
 | Essai manuel avec la fixture : un choix « Difficile » sauvé sous `action` provoque ensuite l'avertissement avec `action04` | voulu (T-2) ; le guide utilise un dossier de réglages temporaire |
 | `--difficulty` suit les changements de profil (avertissement répété sur les profils sans catalogue) | voulu (« pour la session »), documenté |
 
-## 8. Guide de réception sur macOS
+## 7 bis. Révision R1 (contre-revue du porteur sur `fe7cc26`)
 
-Préparation (Terminal, à la racine du dépôt) :
+Contre-revue favorable avec deux réserves mineures et des compléments au guide. Le périmètre reste E2.
 
-```bash
+| Point | Correction |
+|---|---|
+| **R1-01** : sur la ligne Difficulté avec Normal seul, `CycleDifficulty` ne changeait rien, mais `MenuScreen.Update` jouait encore ses sons génériques (sélection, déplacement) | la ligne joue elle-même ses sons, **seulement si le choix change** (`MenuItem.OwnSounds`) ; le menu ne joue rien d'autre pour elle. Rien n'est sauvegardé sans changement (inchangé). La ligne reste visible |
+| **R1-02** : l'avertissement « indisponible » s'affichait à la place de l'aide d'une ligne, donc il disparaissait ou se superposait quand une ligne (Modificateur) avait sa propre description | l'avertissement a **sa propre ligne**, entre le sous-titre et la liste (30 % de la hauteur, 18 points), affichée **quelle que soit la ligne sélectionnée** ; les aides des lignes restent sous la liste ; l'aide de la ligne Difficulté ne répète plus l'avertissement |
+| Guide : zsh, variables non découpées | listes de packs en tableaux zsh/bash (`"${CHAIN[@]}"`), commandes testées sous zsh 5 |
+| Guide : `--profile action` | ajouté à chaque essai concerné |
+| Guide : isolation des réglages sous macOS | le jeu **écrit au lancement le chemin réel** des réglages et du journal (`Settings file: …; log file: …`) ; le guide le lit et **sauvegarde puis rétablit** le fichier. Cette procédure ne dépend pas de `XDG_CONFIG_HOME` et peut être relancée sans risque (testée avec et sans fichier préexistant) |
+| Guide : journal | § 8.3 : où le lire, quand (il est réécrit à chaque lancement), lignes à rechercher pour le redémarrage et le niveau suivant |
+| Vérification macOS | le smoke E2 tourne **aussi sur macOS** en CI. Il lit le chemin annoncé par le jeu, dit si `XDG_CONFIG_HOME` est respecté, et sauvegarde puis rétablit un fichier trouvé ailleurs |
+
+Non-régression : 1 830 tests verts ; smoke E2 vert (cas « respecté » et « non respecté » essayés sur Linux). Mutations M22 et M23 ajoutées (§ 5).
+
+## 8. Guide de réception sur macOS (révisé en R1)
+
+Les commandes fonctionnent telles quelles dans **zsh** (Terminal par défaut de macOS) et dans bash. Les listes de packs sont des **tableaux** (`CHAIN=(…)`, utilisés sous la forme `"${CHAIN[@]}"`) : aucune variable n'est découpée implicitement. Chaque essai force **`--profile action`** (sauf l'essai NOCT).
+
+### 8.1 Préparation
+
+```zsh
+cd <dossier du dépôt pain>
 git fetch origin && git checkout claude/project-thread-8zu6t0 && git pull
 dotnet build src/TopDown.Desktop -c Release
 GAME=src/TopDown.Desktop/bin/Release/net10.0/TopDown.dll
-CHAIN="--mods tools/Prototypes --mod action02 --mod action03 --mod action03e1 --mod action03e2 --mod action03e3 --mod action03e4 --mod integration01 --mod action04"
-FIX="--mods tests/TopDown.Tests/Data/Action04 --mod a04_choice_neutral"
-export XDG_CONFIG_HOME="$(mktemp -d)"   # réglages d'essai : vos réglages habituels ne sont pas touchés
+CHAIN=(--mods tools/Prototypes --mod action02 --mod action03 --mod action03e1 --mod action03e2 --mod action03e3 --mod action03e4 --mod integration01 --mod action04)
+FIX=(--mods tests/TopDown.Tests/Data/Action04 --mod a04_choice_neutral)
 ```
 
-Ouvrir **Paramètres** une fois : la ligne du bas affiche le chemin de `settings.json` ; il doit commencer par le dossier temporaire (sinon, copier le fichier indiqué avant l'essai et le remettre après).
+### 8.2 Protéger vos réglages (procédure sûre, sans hypothèse sur `XDG_CONFIG_HOME`)
+
+`AppPaths` place les réglages dans `Environment.SpecialFolder.ApplicationData`/TopDown. Le jeu **affiche désormais au lancement** le fichier qu'il utilise réellement (`Settings file: …; log file: …`). On le lit, on sauvegarde le fichier, on le remet à la fin :
+
+```zsh
+INFO="$(dotnet "$GAME" --profile action --mute --frames 1 | grep 'Settings file:')"
+SETTINGS="$(print -r -- "$INFO" | sed -n 's/.*Settings file: \(.*\); log file: .*/\1/p')"
+LOG="$(print -r -- "$INFO" | sed -n 's/.*; log file: \(.*\)\.$/\1/p')"
+print -r -- "Réglages : $SETTINGS" ; print -r -- "Journal : $LOG"
+if [ -f "$SETTINGS" ]; then cp -p "$SETTINGS" "$SETTINGS.avant-e2"; else touch "$SETTINGS.avant-e2.absent"; fi
+```
+
+(Une petite fenêtre s'ouvre et se ferme : c'est la lecture du chemin.) Dans bash, remplacer `print -r --` par `printf '%s\n'`.
+
+Ce procédé ne dépend pas de `XDG_CONFIG_HOME`. La CI macOS (étape « Difficulty choice and persistence ») indique dans son journal si macOS respecte ou non cette variable : SUBSTITUÉ_ISOLATION
+
+Pour repartir d'un état vierge entre deux essais : `rm -f "$SETTINGS"`.
+
+**Fin de l'essai** (remet vos réglages exactement comme avant) :
+
+```zsh
+if [ -f "$SETTINGS.avant-e2" ]; then mv "$SETTINGS.avant-e2" "$SETTINGS"
+elif [ -f "$SETTINGS.avant-e2.absent" ]; then rm -f "$SETTINGS" "$SETTINGS.avant-e2.absent"
+else print -r -- "Rien à restaurer (déjà fait, ou sauvegarde non faite)."; fi
+```
+
+Ce bloc ne fait rien s'il est relancé : il ne peut pas effacer vos réglages par erreur.
+
+### 8.3 Lire le journal
+
+Le jeu écrit chaque ligne **dans le Terminal** et dans `$LOG`. `$LOG` est **réécrit à chaque lancement** : le consulter après avoir quitté le jeu et avant de le relancer.
+
+```zsh
+grep -E "Difficulty of profile|attempt|not available|ignored" "$LOG"
+```
+
+Lignes utiles : `Difficulty of profile 'action': hard (saved|command line|default|fallback|choice)` au chargement ou après un choix ; `Level '<niveau>', attempt <n>: difficulty <niveau>` à **chaque lancement ou redémarrage** d'un niveau.
+
+### 8.4 Essais
 
 | # | Commande / geste | Attendu |
 |---|---|---|
-| 1 | `dotnet $GAME` | profil Action livré : **pas** de ligne Difficulté ; NOCT et SIGNAL (ligne « Jeu ») : pas de ligne non plus |
-| 2 | `dotnet $GAME $CHAIN` | « Difficulté : Normal » ; ←/→ ne change rien, sans son |
-| 3 | `dotnet $GAME $FIX` | « Difficulté : Normal » ; ←/→ : Facile, Normal, Difficile, Extrême ; choisir **Difficile**, quitter, relancer : Difficile est conservé |
-| 4 | `dotnet $GAME $FIX --difficulty extreme` | « Extrême » et l'aide « Fixée par --difficulty… » ; quitter ; relancer sans l'option : **Difficile** (préférence intacte) |
-| 5 | `dotnet $GAME $FIX`, Jouer → niveau 1, le terminer | écran de victoire : « < Difficulté du niveau suivant : Difficile > » et « Flèches gauche / droite : changer » |
-| 6 | sur l'écran de victoire : → (Extrême), puis **R** | le niveau recommence ; le journal (`log.txt`, même dossier que `settings.json`) indique `Level '…', attempt 2: difficulty hard` — la difficulté de départ est conservée |
-| 7 | terminer à nouveau, Entrée (niveau suivant) | journal : `Level '…', attempt 1: difficulty extreme` ; aucun moyen de changer pendant le niveau (pause : Reprendre / Recommencer / Quitter seulement) |
-| 8 | `dotnet $GAME $CHAIN` (après l'étape 3) | « Difficulté : Normal » et, en rouge, « Difficulté « extreme » indisponible : Normal » ; le jeu se joue à Normal |
-| 9 | `dotnet $GAME $CHAIN --difficulty hard` | Normal + avertissement (Difficile n'est pas livré) |
-| 10 | `dotnet $GAME --profile noct --difficulty hard` | aucune ligne ; journal : « --difficulty hard is ignored » |
-| 11 | jeu habituel sur la chaîne (`$CHAIN --level i01_combinee`) | caméra D et combat au sol E4-15 inchangés (Normal = identité) |
-
-Fin : `unset XDG_CONFIG_HOME`.
+| 1 | `rm -f "$SETTINGS"` puis `dotnet "$GAME" --profile action` | profil Action livré : **pas** de ligne Difficulté ; en changeant « Jeu » vers NOCT puis SIGNAL : pas de ligne non plus |
+| 2 | `dotnet "$GAME" --profile action "${CHAIN[@]}"` | « Difficulté : Normal » ; Entrée ou ←/→ sur la ligne : **aucun son**, rien ne change ; après avoir quitté, `grep difficulty "$SETTINGS"` ne renvoie rien |
+| 3 | `dotnet "$GAME" --profile action "${FIX[@]}"` | « Difficulté : Normal » ; ←/→ : Facile, Normal, Difficile, Extrême (son à chaque changement) ; choisir **Difficile**, quitter, relancer la même commande : Difficile est conservé |
+| 4 | `dotnet "$GAME" --profile action "${FIX[@]}" --difficulty extreme` | « Extrême » ; sur la ligne, l'aide « Fixée par --difficulty… » ; quitter ; `grep difficulty "$SETTINGS"` montre toujours `hard` ; relancer sans l'option : **Difficile** |
+| 5 | `dotnet "$GAME" --profile action "${FIX[@]}"`, Jouer → niveau 1, le terminer | écran de victoire : « < Difficulté du niveau suivant : Difficile > » et « Flèches gauche / droite : changer » |
+| 6 | sur l'écran de victoire : → (Extrême), puis **R** | le niveau recommence ; dans le Terminal : `Level '…', attempt 2: difficulty hard` (la difficulté de départ est conservée) |
+| 7 | terminer à nouveau, Entrée (niveau suivant) ; ouvrir la pause (Échap) | Terminal : `Level '…', attempt 1: difficulty extreme` ; pause : Reprendre / Recommencer / Quitter seulement, aucune difficulté |
+| 8 | quitter ; `dotnet "$GAME" --profile action "${CHAIN[@]}"` | « Difficulté : Normal » et, **sous le sous-titre**, en rouge : « Difficulté « extreme » indisponible : Normal » ; l'avertissement reste lisible en sélectionnant chaque ligne, y compris « Modificateur » avec un modificateur dont la description s'affiche sous la liste |
+| 9 | `dotnet "$GAME" --profile action "${CHAIN[@]}" --difficulty hard` | Normal et avertissement « « hard » indisponible » (Difficile n'est pas livré) |
+| 10 | `dotnet "$GAME" --profile noct --difficulty hard` | aucune ligne ; Terminal : « --difficulty hard is ignored » |
+| 11 | `dotnet "$GAME" --profile action "${CHAIN[@]}" --level i01_combinee` | caméra D et combat au sol E4-15 inchangés (Normal = identité) |
+| 12 | fin de l'essai (§ 8.2) | vos réglages sont rétablis |
 
 ## 9. Limites et anomalies
 

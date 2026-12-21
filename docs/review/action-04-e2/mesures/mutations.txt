@@ -114,3 +114,9 @@ M20  KILLED  the chosen level stays in the shared definitions after a world is c
 M21  SURVIVED  a restart takes the choice made meanwhile (play screen reads it live)
     src/TopDown.Desktop/Screens/PlayScreen.cs
     Passed!  - Failed:     0, Passed:  1830, Skipped:     0, Total:  1830, Duration: 34 s - TopDown.Tests.dll (net10.0)
+M22  SURVIVED  R1-01: the menu plays its generic sounds on the difficulty line
+    src/TopDown.Desktop/Screens/MenuScreen.cs
+    Passed!  - Failed:     0, Passed:  1830, Skipped:     0, Total:  1830, Duration: 32 s - TopDown.Tests.dll (net10.0)
+M23  SURVIVED  R1-02: the warning goes back under the list (where the hints of the items are)
+    src/TopDown.Desktop/Screens/MenuScreen.cs
+    Passed!  - Failed:     0, Passed:  1830, Skipped:     0, Total:  1830, Duration: 36 s - TopDown.Tests.dll (net10.0)
