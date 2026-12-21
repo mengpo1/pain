@@ -149,7 +149,7 @@ Contre-revue favorable avec deux réserves mineures et des compléments au guide
 | Guide : `--profile action` | ajouté à chaque essai concerné |
 | Guide : isolation des réglages sous macOS | le jeu **écrit au lancement le chemin réel** des réglages et du journal (`Settings file: …; log file: …`) ; le guide le lit et **sauvegarde puis rétablit** le fichier. Cette procédure ne dépend pas de `XDG_CONFIG_HOME` et peut être relancée sans risque (testée avec et sans fichier préexistant) |
 | Guide : journal | § 8.3 : où le lire, quand (il est réécrit à chaque lancement), lignes à rechercher pour le redémarrage et le niveau suivant |
-| Vérification macOS | le smoke E2 tourne **aussi sur macOS** en CI. Il lit le chemin annoncé par le jeu, dit si `XDG_CONFIG_HOME` est respecté, et sauvegarde puis rétablit un fichier trouvé ailleurs |
+| Vérification macOS | le smoke E2 tourne **aussi sur macOS** en CI et y est vert. Il lit le chemin annoncé par le jeu, dit si `XDG_CONFIG_HOME` est respecté, et sauvegarde puis rétablit un fichier trouvé ailleurs. Constat : sur macOS, `XDG_CONFIG_HOME` **n'est pas respecté** (réglages dans `~/Library/Application Support/TopDown`) |
 
 Non-régression : 1 830 tests verts ; smoke E2 vert (cas « respecté » et « non respecté » essayés sur Linux). Mutations M22 et M23 ajoutées (§ 5).
 
@@ -182,7 +182,7 @@ if [ -f "$SETTINGS" ]; then cp -p "$SETTINGS" "$SETTINGS.avant-e2"; else touch "
 
 (Une petite fenêtre s'ouvre et se ferme : c'est la lecture du chemin.) Dans bash, remplacer `print -r --` par `printf '%s\n'`.
 
-Ce procédé ne dépend pas de `XDG_CONFIG_HOME`. La CI macOS (étape « Difficulty choice and persistence ») indique dans son journal si macOS respecte ou non cette variable : SUBSTITUÉ_ISOLATION
+Ce procédé ne dépend pas de `XDG_CONFIG_HOME`. La CI macOS (étape « Difficulty choice and persistence ») indique dans son journal si macOS respecte ou non cette variable. Résultat (run 50889182579, `b6c52e0`) : **non**. Sur macOS, le jeu utilise `~/Library/Application Support/TopDown/settings.json` même avec `XDG_CONFIG_HOME` défini (`Settings isolation: XDG_CONFIG_HOME is NOT honoured…`). La version du guide livrée en `fe7cc26`, qui s'appuyait sur cette variable, aurait donc modifié vos vrais réglages : la sauvegarde ci-dessus est **indispensable**.
 
 Pour repartir d'un état vierge entre deux essais : `rm -f "$SETTINGS"`.
 
