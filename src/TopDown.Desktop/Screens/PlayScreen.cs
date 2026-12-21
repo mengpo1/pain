@@ -193,15 +193,16 @@ public sealed class PlayScreen : Screen
             return;
         }
 
-        // ACTION-04/E2: the end-of-level screen chooses the difficulty of the next level (arrow keys only: the letters also
-        // move the player). This level, and its restarts, keep the one it started at.
+        // ACTION-04/E2: the end-of-level screen chooses the difficulty of the next level with the left and right arrow keys
+        // (fixed keys, not the A/Q/D letters of the menus). The arrows also walk the player, as before, after the victory;
+        // the frame of a change is not simulated. This level, and its restarts, keep the difficulty it started at.
         if (_world.Outcome == WorldOutcome.Victory && _outcomeTime > 0.6f && Host.Difficulty.Offered)
         {
             int step = (Input.KeyPressed(Microsoft.Xna.Framework.Input.Keys.Right) ? 1 : 0) - (Input.KeyPressed(Microsoft.Xna.Framework.Input.Keys.Left) ? 1 : 0);
-            if (step != 0)
+            if (step != 0 && Host.CycleDifficulty(step))
             {
-                Host.CycleDifficulty(step);
                 Audio.Play(Sounds.UiMove, channel: AudioChannel.Interface);
+                return;
             }
         }
 

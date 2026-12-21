@@ -434,7 +434,6 @@ public class Action04ChoiceTests
         var tuned = new DifficultyLevel("hard", new Dictionary<string, float> { [DifficultyKeys.Hearing] = 1.5f });
         GameWorld world = DifficultySelection.CreateWorld(level, content.Definitions, 1, ModifierDefinition.None, tuned);
         Actor[] enemies = world.Actors.Where(a => a != world.Player && world.Player.IsHostileTo(a)).ToArray();
-        content.Definitions.Difficulty = content.Difficulty.Normal;
 
         Assert.NotEmpty(enemies);
         Assert.Same(tuned, world.Difficulty);
@@ -442,34 +441,52 @@ public class Action04ChoiceTests
         Assert.Null(world.Player.Tuning);
     }
 
+    private static Func<LevelDefinition, DefinitionSet, int, ModifierDefinition?, GameWorld> Through(DifficultyLevel? difficulty) =>
+        (level, definitions, seed, modifier) => DifficultySelection.CreateWorld(level, definitions, seed, modifier, difficulty);
+
+    [Fact]
+    public void Creating_a_world_leaves_the_shared_definitions_as_loaded()
+    {
+        ContentDatabase content = Neutral();
+        DifficultyLevel? loaded = content.Definitions.Difficulty;
+        GameWorld world = DifficultySelection.CreateWorld(content.PlayableCampaign[0], content.Definitions, 1, ModifierDefinition.None, content.Difficulty!.Level("extreme"));
+
+        Assert.Equal("extreme", world.Difficulty!.Name);
+        Assert.Same(loaded, content.Definitions.Difficulty);
+        Assert.Same(content.Difficulty.Normal, content.Definitions.Difficulty);
+    }
+
     [Fact]
     public void Without_catalog_the_worlds_are_those_of_before()
     {
         ContentDatabase content = Action04Support.Shipped();
         LevelDefinition level = content.PlayableCampaign[0];
-        string before = Action04IdentityTraceTests.Trace(content, level, null, sturdy: false);
 
         GameWorld world = DifficultySelection.CreateWorld(level, content.Definitions, 1, ModifierDefinition.None, null);
 
         Assert.Null(world.Difficulty);
-        Assert.Null(content.Definitions.Difficulty);
         Assert.All(world.Actors, actor => Assert.Null(actor.Tuning));
-        Assert.Equal(before, Action04IdentityTraceTests.Trace(content, level, null, sturdy: false));
+        Assert.Equal(Action04IdentityTraceTests.Trace(content, level, null, sturdy: false),
+            Action04IdentityTraceTests.Trace(content, level, null, sturdy: false, Through(null)));
     }
 
-    [Fact]
-    public void Normal_chosen_in_the_game_is_the_identity_of_e1()
+    /// <summary>Normal reached through the choice plays exactly as the integration chain without any difficulty.json.</summary>
+    [Theory]
+    [InlineData(null)]
+    [InlineData("hard")]
+    public void Normal_chosen_in_the_game_plays_as_the_chain_without_difficulty(string? commandLine)
     {
-        ContentDatabase content = Action04Support.Chain(withAction04: true);
-        LevelDefinition level = content.Levels["i01_combinee"];
-        string loaded = Action04IdentityTraceTests.Trace(content, level, null, sturdy: true);
-        (DifficultySelection selection, _) = Selection();
-        selection.Load(content.Difficulty, new UserSettings(), "action");
+        ContentDatabase without = Action04Support.Chain(withAction04: false);
+        ContentDatabase with = Action04Support.Chain(withAction04: true);
+        (DifficultySelection selection, _) = Selection(commandLine); // "hard" is not shipped: Normal with a warning
+        selection.Load(with.Difficulty, new UserSettings(), "action");
+        Assert.Same(with.Difficulty!.Normal, selection.Active);
 
-        GameWorld world = DifficultySelection.CreateWorld(level, content.Definitions, 1, ModifierDefinition.None, selection.Active);
-
-        Assert.Same(content.Difficulty!.Normal, world.Difficulty);
-        Assert.Equal(loaded, Action04IdentityTraceTests.Trace(content, level, null, sturdy: true));
+        foreach (string id in new[] { "i01_combinee", "first_night" })
+        {
+            string reference = Action04IdentityTraceTests.Trace(without, without.Levels[id], null, sturdy: true);
+            Assert.Equal(reference, Action04IdentityTraceTests.Trace(with, with.Levels[id], null, sturdy: true, Through(selection.Active)));
+        }
     }
 
     [Fact]
@@ -477,16 +494,34 @@ public class Action04ChoiceTests
     {
         ContentDatabase content = Neutral();
         LevelDefinition level = content.PlayableCampaign[0];
-        DifficultySelection.CreateWorld(level, content.Definitions, 1, ModifierDefinition.None, content.Difficulty!.Normal);
-        string normal = Action04IdentityTraceTests.Trace(content, level, null, sturdy: false);
-        try
-        {
-            DifficultySelection.CreateWorld(level, content.Definitions, 1, ModifierDefinition.None, content.Difficulty.Level("extreme"));
-            Assert.Equal(normal, Action04IdentityTraceTests.Trace(content, level, null, sturdy: false));
-        }
-        finally
-        {
-            content.Definitions.Difficulty = content.Difficulty.Normal;
-        }
+        string normal = Action04IdentityTraceTests.Trace(content, level, null, sturdy: false, Through(content.Difficulty!.Normal));
+        foreach (string name in new[] { "easy", "hard", "extreme" })
+            Assert.Equal(normal, Action04IdentityTraceTests.Trace(content, level, null, sturdy: false, Through(content.Difficulty.Level(name))));
+    }
+
+    // ---------------- The settings file ----------------
+
+    [Fact]
+    public void A_settings_file_gets_no_difficulty_key_until_a_choice_is_made()
+    {
+        using var file = new SettingsFile();
+        UserSettings settings = file.Load();
+        (DifficultySelection selection, _) = Selection();
+
+        // A profile without catalog: the game saves other settings, no "difficulty" key appears.
+        selection.Load(null, settings, "noct");
+        settings.Zoom = 1.2f;
+        settings.Save(file.Path);
+        Assert.DoesNotContain("difficulty", file.Text, StringComparison.OrdinalIgnoreCase);
+
+        // Normal by default with a catalog: still nothing written.
+        selection.Load(FourLevels(), settings, "action");
+        settings.Save(file.Path);
+        Assert.DoesNotContain("difficulty", file.Text, StringComparison.OrdinalIgnoreCase);
+
+        selection.Cycle(1, settings, "action");
+        settings.Save(file.Path);
+        Assert.Contains("\"difficulty\"", file.Text, StringComparison.Ordinal);
+        Assert.Equal("hard", file.Load().Difficulty["action"]);
     }
 }

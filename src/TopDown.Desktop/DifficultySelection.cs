@@ -99,12 +99,21 @@ public sealed class DifficultySelection
     /// <summary>
     /// A world of a level at the difficulty the level was started with. The play screen captures <see cref="Active"/> once,
     /// when the level starts, and passes it again on every restart: a choice made meanwhile (on the end-of-level screen)
-    /// applies to the next level only. A null level (profile without catalog) gives the worlds of before ACTION-04.
+    /// applies to the next level only. A null level (profile without catalog) gives the worlds of before ACTION-04. The world
+    /// keeps the level it was created with (E1); the shared definitions get back the loader's value right after.
     /// </summary>
-    public static GameWorld CreateWorld(LevelDefinition level, DefinitionSet definitions, int seed, ModifierDefinition modifier, DifficultyLevel? difficulty)
+    public static GameWorld CreateWorld(LevelDefinition level, DefinitionSet definitions, int seed, ModifierDefinition? modifier, DifficultyLevel? difficulty)
     {
+        DifficultyLevel? loaded = definitions.Difficulty;
         definitions.Difficulty = difficulty;
-        return GameWorld.Create(level, definitions, seed, modifier);
+        try
+        {
+            return GameWorld.Create(level, definitions, seed, modifier);
+        }
+        finally
+        {
+            definitions.Difficulty = loaded;
+        }
     }
 
     /// <summary>The name shown for a level: its text in the pack's locale (difficulty.&lt;name&gt;), else its name.</summary>

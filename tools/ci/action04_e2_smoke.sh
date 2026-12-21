@@ -23,6 +23,7 @@ expect unavailable "is not available"
 expect unavailable "Difficulty of profile 'action': normal (fallback)."
 same_settings "$saved"
 run shipped
+same_settings "$saved"
 reject shipped "Difficulty of profile"
 run noct --profile noct --difficulty hard
 expect noct "--difficulty hard is ignored"

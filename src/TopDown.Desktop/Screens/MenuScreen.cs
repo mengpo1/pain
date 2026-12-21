@@ -97,7 +97,7 @@ public sealed class MenuScreen : Screen
         return
         [
             new(() => $"{DifficultySelection.Text(T, "menu.difficulty", "Difficulty")} : {DifficultySelection.Label(T, difficulty.Active!)}",
-                () => Host.CycleDifficulty(1), Host.CycleDifficulty) { Hint = DifficultyHint },
+                () => Host.CycleDifficulty(1), step => Host.CycleDifficulty(step)) { Hint = DifficultyHint },
         ];
     }
 

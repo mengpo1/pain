@@ -146,11 +146,12 @@ public sealed class GameHost : Game
         if (Difficulty.Active is { } level) Log.Info($"Difficulty of profile '{Session.Profile.Id}': {level.Name} ({Difficulty.Source}).");
     }
 
-    public void CycleDifficulty(int step)
+    public bool CycleDifficulty(int step)
     {
-        if (!Difficulty.Cycle(step, Settings, Session.Profile.Id)) return;
+        if (!Difficulty.Cycle(step, Settings, Session.Profile.Id)) return false;
         Log.Info($"Difficulty of profile '{Session.Profile.Id}': {Difficulty.Active!.Name} (saved).");
         SaveSettings();
+        return true;
     }
 
     /// <summary>ACTION-03 prototype: the floor rules the next world gets (only with a pack that has a ground.json).</summary>
