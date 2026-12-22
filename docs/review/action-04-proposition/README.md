@@ -492,15 +492,19 @@ L'ordre des couches est déjà arbitré (D9) : **individuel, puis style, puis di
 
 #### 3.12.3 Esquisses de différenciation [H]
 
-Exemples pour vérifier que l'architecture suffit, **pas des réglages proposés**. La classe orientée dégagement est une hypothèse de travail.
+Exemples pour vérifier que l'architecture suffit, **pas des réglages proposés**. Deux lignes viennent du porteur : le boxeur a l'avantage à la frappe (E3-6), le **jujitsu brésilien** sur les **coefficients de lutte** (précision du 22 décembre 2026, § 9.5). Les autres sont des hypothèses.
 
 | | Frappe | Lutte | Dégagement | Prises et contre-attaques |
 |---|---|---|---|---|
 | Standard | 4 coups en Extrême | référence | référence | existantes |
 | Boxeur | **2 coups** | référence | référence | cherche à rester debout |
-| MMA | 4 coups | **plus fort** | plus fort | amenée au sol, préfère le retournement |
+| MMA | 4 coups | plus fort, moins que le jujitsu brésilien | plus fort, moins que le jujitsu brésilien | amenée au sol, préfère le retournement |
 | Kung-fu | 4 coups, portée plus longue (techniques) | référence | référence | repousse, tient à distance |
-| Orientée dégagement | 4 coups | plus faible | **nettement plus fort** | s'échappe d'un duo mieux qu'un autre |
+| **Jujitsu brésilien** | 4 coups | **le plus fort** (porteur) | **le plus fort** (lecture proposée : la lutte vaut dans les deux sens) | cherche le sol ; à préciser dans ACTION-05 |
+
+L'avantage du jujitsu brésilien passe par les valeurs de lutte existantes (force, résistance et, si besoin, endurance), multipliées par la couche style : aucune règle nouvelle. Pour le joueur, la cadence reste celle de ses appuis ; son avantage tient à l'effet de chaque appui, ce qui respecte l'orientation d'Extrême. Le point d'accès unique d'E3 suffit donc à l'accueillir, dès lors que ces valeurs se lisent aussi pour le joueur (T27).
+
+**À trancher dans ACTION-05, sans bloquer E3** : le jujitsu brésilien ne figure pas dans l'ordre retenu (boxe, MMA, kung-fu). Il faudra décider si c'est une classe de plus et son rang, ou la forme que prend la partie sol du MMA.
 
 Le duo strict d'E4 mérite attention : « impossible à quitter en pressant » s'applique-t-il à toutes les classes ? D4 dit oui aujourd'hui. Une exception par classe demanderait un arbitrage, à poser avec ACTION-05 et non maintenant.
 
@@ -630,7 +634,7 @@ Harnais existant : scènes déterministes, graines fixes, sondes inertes hors `P
 | T24 | E3-6, oubli : pause juste sous et juste au-dessus de 1,5 s ; après un relèvement | reprise, puis remise à zéro |
 | T25 | E3-6, exceptions : porte, objet lancé, matraque, cible à genoux, chien, brute, joueur frappé | comme en Normal |
 | T26 | E3-6, mesures : joueur contre un voyou, un garde, deux voyous, de 2 à 4,5 coups/s, 40 graines | taux de victoire et temps consignés |
-| T27 | E3-7 : style de test (puissance 2 ; dégagement plus fort) sur le joueur puis sur un ennemi ; style neutre | seule la valeur visée change ; neutre identique au pas près |
+| T27 | E3-7 : styles de test (« frappe » : puissance 2 ; « lutte » : force et résistance plus hautes) sur le joueur puis sur un ennemi ; style neutre | seule la valeur visée change ; neutre identique au pas près |
 
 Mutations ajoutées en R3 : stabilité active en Normal ou pour le joueur ; coup encaissé qui retire des points de vie ; chancellement qui fait tomber au coup suivant ; oubli jamais appliqué ; force utilisée comme puissance de frappe ; couche difficulté lue au relèvement ; couche style oubliée pour le joueur.
 
@@ -716,6 +720,7 @@ Principe : toute la finesse du jeu s'exprime en Extrême, où les classes devien
 
 - **E3-6, résistance aux coups de poing** : en Extrême, un ennemi ordinaire reçoit plusieurs coups de poing avant de tomber. Le nombre exact reste à déterminer. Puissance de frappe, résistance à la chute, dégâts et assommement sont distingués, sans augmenter artificiellement les points de vie. Un boxeur pourra faire tomber en deux coups un ennemi qui en demande davantage à un personnage standard. Paramètres configurables, valeurs expérimentales. Traduction : § 3.11.
 - **E3-7, utilité des classes** : les mécaniques de difficulté préparent leur interaction avec les classes et styles d'ACTION-05 : frappe, lutte, dégagement, prises, contre-attaques. Les classes ne sont pas implémentées dans E3 ; l'architecture permet leur différenciation sans dupliquer les mécanismes. Traduction : § 3.12.
+- **Précision du porteur (même jour)** : « Les coefficients de lutte seront à l'avantage de la classe qui fait du jujitsu brésilien ». Traduction : § 3.12.3. Aucune classe dans E3.
 - Normal reste strictement identique au gameplay réceptionné. E3-4 et E3-5 sont conservés.
 
 ### 9.6 E3-8, E3-9 et E3-10 (tranchés le 22 décembre 2026)
@@ -803,6 +808,7 @@ Vérifications de R2 : relecture à `d41fbe6` de `GroundSystem` (`Contests`, `St
 | E3-6 : paramètres configurables, valeurs expérimentales | § 3.11.3, 3.11.4 | stabilité, puissance, chancellement, oubli |
 | Compatibilité avec E3-2 et D8 | § 3.11.5 | compatibles : chute et assommement sont deux conditions |
 | E3-7 : préparer frappe, lutte, dégagement, prises, contre-attaques | § 3.12.2 | préparé ou point d'entrée recensé |
+| Coefficients de lutte à l'avantage du jujitsu brésilien | § 3.12.3, T27 | par la couche style ; place de la classe à trancher dans ACTION-05 |
 | E3-7 : pas de classes dans E3, pas de duplication | § 3.12.1, T27 | un point d'accès, style de test seulement |
 | Normal strictement identique | § 3.11.3, T1, T21 | code actuel exécuté tel quel hors Extrême |
 | E3-4 et E3-5 conservés | § 9.4 | inchangés |
