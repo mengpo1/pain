@@ -24,7 +24,7 @@ Convention : **[V]** vérifié dans le code ou les données de la base (fichier 
 - **Constat nouveau [H, à mesurer]** : augmenter la vision des ennemis élargit la portée admise par la caméra D (portée effective, R1). Au-delà de la hauteur maximale de D (800 unités), des tireurs admis pourraient ne plus tenir à l'écran. **Proposition : vision à ×1 en Difficile et Extrême** dans la première version, tant que T6d n'a pas été mesuré.
 - **Découpage** : cinq lots courts (§ 6), dont les deux premiers sans aucun effet de jeu (Normal = identité stricte, vérifiée par les traces T1 à T3 d'INTEGRATION-01).
 - **Arbitrages A1 à A7 tranchés le 21 décembre 2026** (§ 9) : pack `tools/Prototypes/action04` ; relèvement et fatigue communs et inchangés ; réaction au sol gelée ; choix au menu principal et en fin de niveau ; vision ×1 en Difficile et Extrême ; logique existante du duo ; matrice du § 3.4 comme valeurs initiales d'essai.
-- **R2** : en Difficile et en Extrême, un ennemi assommé lutte contre son exécution au corps à corps, sans se réveiller pour autant (§ 3.8) ; les coefficients du sol n'agissent **que dans la lutte** (§ 3.7) ; les quatre niveaux sont comparés et mesurés (§ 3.9) ; deux arbitrages nouveaux, E3-4 et E3-5 (§ 9.4).
+- **R2** : en Difficile et en Extrême, un ennemi assommé lutte contre son exécution au corps à corps, sans se réveiller pour autant (§ 3.8) ; les coefficients du sol n'agissent **que dans la lutte** (§ 3.7) ; les quatre niveaux sont comparés et mesurés (§ 3.9) ; deux arbitrages complémentaires, E3-4 et E3-5, tranchés A (§ 9.4).
 - **R1** : identité stricte de Normal précisée (§ 2.4), prise valide définie sur le code réel de `SyncDuos` et ordre de mise à jour (§ 3.3), matrice complétée avec bornes, valeurs demandées et effectives, isolement du joueur (§ 3.4 à 3.6), protocole de tests corrigé (§ 7).
 
 ---
@@ -290,10 +290,10 @@ Conséquences :
 | **Hors exécution** | Rien ne change : assommé, il ne bouge pas, ne frappe pas et ne presse pas pour se relever. |
 | **Début de la lutte** | À la fin de la mise en place de l'attaquant, comme contre une victime consciente. Le premier appui de l'ennemi vient après sa réaction au sol, gelée (0,3 s ; chien 0,2 s). Attendre un premier coup est impossible : couteau, machette et batte tuent au premier. |
 | **Systématique** | La contestation a toujours lieu, sans tirage au sort. Le joueur peut l'anticiper et les parties restent reproductibles. |
-| **Jauge de départ** | Celle de la position (0,3 en latéral, 0,5 à califourchon), proposition de l'arbitrage **E3-4**. |
+| **Jauge de départ** | Celle de la position (0,3 en latéral, 0,5 à califourchon), la même que pour un ennemi conscient (**E3-4**, A). |
 | **L'ennemi perd** | Coup final et mort par les règles existantes : même létalité, même score (500). |
 | **L'ennemi gagne** | Le joueur subit la contre-attaque existante : à genoux 3 s en latéral ; projeté et assommé 2 s à califourchon, ou à genoux 3 s s'il n'y a pas la place de le projeter. L'ennemi reste au sol. |
-| **Relèvement après sa victoire** | Pas de relèvement instantané. Il finit son assommement (arbitrage **E3-5**), puis fait l'effort existant d'un appui. Il est debout environ 0,65 s après la fin de son assommement (0,25 s de délai, 0,3 s de réaction, 0,1 s pour se lever), contre 0,4 s pour un vainqueur conscient. |
+| **Relèvement après sa victoire** | Pas de relèvement instantané. Il finit son assommement (**E3-5**, A), puis fait l'effort existant d'un appui. Il est debout environ 0,65 s après la fin de son assommement (0,25 s de délai, 0,3 s de réaction, 0,1 s pour se lever), contre 0,4 s pour un vainqueur conscient. |
 | **Retournement** | Refusé tant qu'il est assommé : le motif `unconscious` de `ReversalBlock` existe déjà et la contre-attaque ordinaire s'applique. Sans ce refus, il se relèverait d'un coup. S'il est revenu à lui, la règle ordinaire vaut. Le retournement reste coupé par défaut hors scènes d'essai. |
 | **Nouvelle tentative** | Permise dès que le joueur a récupéré (durée de la contre-attaque + 0,5 s, délai existant). L'ennemi conteste de nouveau avec une jauge neuve. Aucune immunité, aucun compteur. |
 | **Blessures** | Un ennemi blessé qui rampe ne conteste toujours pas. Les coups parés ne font aucun dégât. La blessure à la jambe (10 % en latéral) ne touche pas le joueur, dont la définition ne prévoit pas de blessure. |
@@ -312,7 +312,7 @@ Conséquences :
 
 - L'ennemi reste immobile et désarmé : après une porte en bois, il est au sol 4,26 s, contre 1,66 s après une chute consciente [M].
 - **Les coups ordinaires et les balles atteignent un corps au sol** [V] (`ResolveMelee`, `bulletsHitDowned: true`). Une batte, un couteau ou un tir le tue donc sans exécution ni lutte, à tous les niveaux. C'est la règle actuelle ; E3-3 ne concerne que l'exécution et ne la change pas. En pratique, la lutte s'impose surtout au joueur **à mains nues**, dont les poings ne tuent pas.
-- Même s'il gagne, il reste au sol jusqu'à la fin de son assommement (selon E3-5).
+- Même s'il gagne, il reste au sol jusqu'à la fin de son assommement (E3-5).
 
 ### 3.9 Différences de gameplay entre les quatre niveaux
 
@@ -352,7 +352,7 @@ Le chien et la brute n'alertent personne aujourd'hui ; un coefficient ne change 
 
 Méthode : moteur de `7484016` **sans modification**, coefficients de la matrice appliqués par le modèle d'E1, e4-15, 40 graines par ligne, arrêt à 30 s. Résultats complets : `mesures/spec_e3_niveaux_7484016.txt` ; sonde : `mesures/sonde_spec_e3.cs.txt`.
 
-La victime mesurée est **consciente**. Avec la jauge de départ inchangée (option A d'E3-4), un ennemi assommé jouerait la même lutte ; la règle E3-3 elle-même n'est pas codée et reste à mesurer en E3.
+La victime mesurée est **consciente**. Avec la jauge de départ inchangée (E3-4, A), un ennemi assommé jouera la même lutte ; la règle E3-3 elle-même n'est pas codée et reste à mesurer en E3.
 
 **Le joueur exécute un voyou** (temps moyen jusqu'à l'issue) :
 
@@ -497,7 +497,7 @@ Harnais existant : scènes déterministes, graines fixes, sondes inertes hors `P
 | T15 | E3-2 : pour chaque cause de chute, à chaque niveau, ennemi auteur ou victime, dont le cas limite de 1,5 | mêmes assommements et mêmes durées qu'en Normal |
 | T16 | E3-3, qui conteste : ennemi assommé en Facile et Normal (non), Difficile et Extrême (oui) ; joueur, allié et neutre assommés (jamais) ; ennemi blessé, tir à bout portant (jamais) | tableau du § 3.8.3 |
 | T17 | E3-3, conscience : assommement jamais raccourci ni prolongé par la lutte ; réveil en pleine lutte sans saut de jauge ni nouveau délai ; aucune action ni aucun appui hors lutte | durées exactes à un pas près |
-| T18 | E3-3, victoire de l'ennemi : contre-attaque existante, retournement refusé tant qu'il est assommé, relèvement seulement après l'assommement et un appui, nouvelle tentative possible | selon E3-5 |
+| T18 | E3-3, victoire de l'ennemi : contre-attaque existante, retournement refusé tant qu'il est assommé, relèvement seulement après l'assommement et un appui, nouvelle tentative possible | durées exactes ; jauge de départ de la position (E3-4) |
 | T19 | E3-3, interruptions : le joueur lâche, est touché, est tué ; un tiers touche ou tue l'ennemi ; un rival exécute | tableau du § 3.8.3 |
 | T20 | E3-3, mesures : 40 graines, cadences 2 à 10/s, par arme et position, assommement de 2 à 3 s | taux et temps consignés, comparés au § 3.9.3 |
 
@@ -565,14 +565,16 @@ Option retenue par le porteur : **« Lutter même assommé »**.
 
 E3-3 remplace, pour ce seul point, la ligne « assommements inchangés à tous les niveaux » de R1 (D8). Le reste de D8 tient. Traduction dans le moteur : § 3.8.
 
-### 9.4 Arbitrages ouverts avant E3
+### 9.4 E3-4 et E3-5 (tranchés le 22 décembre 2026)
 
-| # | Question | Option A (proposée) | Option B |
+**Décision du porteur : A pour les deux.** Aucun arbitrage ne reste ouvert avant E3 ; il manque la validation de la spécification.
+
+| # | Question | Option A (**retenue**) | Option B (écartée) |
 |---|---|---|---|
 | **E3-4** | Avec quelle jauge commence la lutte d'un ennemi assommé ? | **La même que pour un ennemi conscient** (0,3 en latéral, 0,5 à califourchon). Aucune valeur nouvelle ; l'intérêt de l'assommement tient au temps passé au sol et aux coups ordinaires, toujours mortels. | **Une avance pour l'attaquant**, par exemple +0,15 (valeur d'essai). |
 | **E3-5** | L'ennemi assommé gagne la lutte : que devient le reste de son assommement ? | **Il continue.** L'ennemi reste au sol jusqu'au bout, puis se relève par un appui. Lecture stricte de « durées inchangées ». | **Il s'arrête.** L'ennemi est debout environ 0,4 s après sa victoire, comme un vainqueur conscient. |
 
-Mesure pour E3-4, à mains nues en latéral : avec +0,15, Difficile à 4/s passe de 2,95 s à 2,27 s, et à 3/s de 97 % d'indécis à 92 % d'achevés (17,67 s en moyenne). Extrême à 4/s reste perdu ou indécis. L'avance aide donc surtout en Difficile. A est proposée pour le premier essai parce qu'elle n'ajoute aucun réglage ; B pourra être ajoutée ensuite sans rien défaire.
+Mesure pour E3-4, à mains nues en latéral : avec +0,15, Difficile à 4/s passe de 2,95 s à 2,27 s, et à 3/s de 97 % d'indécis à 92 % d'achevés (17,67 s en moyenne). Extrême à 4/s reste perdu ou indécis. L'avance aide donc surtout en Difficile. A n'ajoute aucun réglage ; revenir à B demanderait un nouvel arbitrage.
 
 ## 10. Vérifications faites pour cette proposition
 
@@ -625,10 +627,10 @@ Mesure pour E3-4, à mains nues en latéral : avec +0,15, Difficile à 4/s passe
 | E3-3 : armes | § 3.8.3, T16 | tir à bout portant non contesté, poids des armes existant |
 | E3-3 : interruptions | § 3.8.3, T19 | décrites une à une |
 | E3-3 : contre-attaques | § 3.8.3, T18 | existantes ; retournement refusé tant qu'il est assommé |
-| E3-3 : ni relèvement instantané, ni immunité | § 3.8.3, T18 | respecté avec l'option A d'E3-5 |
+| E3-3 : ni relèvement instantané, ni immunité | § 3.8.3, T18 | respecté (E3-5, A) |
 | E3-3 : assommement utile | § 3.8.4, E3-4 | décrit |
 | § 3 Différences entre les quatre niveaux | § 3.9 | recensées, chiffrées et mesurées |
-| § 3 Nouveaux arbitrages | § 9.4 | E3-4 et E3-5 |
+| § 3 Nouveaux arbitrages | § 9.4 | E3-4 = A, E3-5 = A |
 | § 3 Normal identique au gameplay réceptionné | § 2.4, § 3.8.2, T1 | règle refusée pour Normal, aucun code de jeu modifié par R2 |
 | § 3 Ne pas commencer E4 ni E5 | § 6 | non commencés |
 | § 4 Attendre la validation avant l'implémentation | en-tête | R2 ne contient que de la documentation et des mesures |
