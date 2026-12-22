@@ -48,6 +48,12 @@ public sealed class MenuScreen : Screen
     {
         /// <summary>Extra line shown under the menu while the item is selected.</summary>
         public Func<string?>? Hint { get; init; }
+
+        /// <summary>
+        /// ACTION-04/E2 (R1-01): the item plays its own sounds, only when something changes; the menu plays none for it on
+        /// confirm or left/right.
+        /// </summary>
+        public bool OwnSounds { get; init; }
     }
 
     private void Build()
@@ -76,6 +82,9 @@ public sealed class MenuScreen : Screen
             new(() => T.Get("menu.mods"), () => Open(Page.Mods)),
         };
 
+        // ACTION-04/E2: under the modifier, only where a pack brings a difficulty.json (the shipped profiles have no such line).
+        items.InsertRange(2, DifficultyItems());
+
         DiagnosticList diagnostics = Session.Content.Diagnostics;
         if (diagnostics.Items.Any(d => d.Severity != Severity.Info))
         {
@@ -85,6 +94,39 @@ public sealed class MenuScreen : Screen
 
         items.Add(new MenuItem(() => T.Get("menu.quit"), Host.Exit));
         return items;
+    }
+
+    private IEnumerable<MenuItem> DifficultyItems()
+    {
+        DifficultySelection difficulty = Host.Difficulty;
+        if (!difficulty.Offered) return [];
+        return
+        [
+            new(() => $"{DifficultySelection.Text(T, "menu.difficulty", "Difficulty")} : {DifficultySelection.Label(T, difficulty.Active!)}",
+                () => CycleDifficulty(1, Session.Content.Game.Sounds.UiSelect), step => CycleDifficulty(step, Session.Content.Game.Sounds.UiMove))
+            {
+                Hint = DifficultyHint,
+                OwnSounds = true,
+            },
+        ];
+    }
+
+    /// <summary>
+    /// R1-01: with nothing to choose (Normal alone), the line stays but does nothing: no sound, nothing saved
+    /// (<see cref="GameHost.CycleDifficulty"/> saves only on a change).
+    /// </summary>
+    private void CycleDifficulty(int step, string? sound)
+    {
+        if (Host.CycleDifficulty(step)) Session.Audio.Play(sound, channel: AudioChannel.Interface);
+    }
+
+    private string? DifficultyHint()
+    {
+        DifficultySelection difficulty = Host.Difficulty;
+        if (difficulty.Warning is not null) return null; // shown on its own line (R1-02)
+        if (difficulty.CommandLine is not null)
+            return DifficultySelection.Text(T, "difficulty.commandLine", "Set by --difficulty for this session (the saved choice is kept)");
+        return null;
     }
 
     private List<MenuItem> LevelItems()
@@ -235,12 +277,12 @@ public sealed class MenuScreen : Screen
         bool clicked = Input.LeftClicked && ItemArea(_index).Contains(Input.MousePosition);
         if (item.Enabled && (Input.Pressed(GameAction.Confirm) || clicked))
         {
-            Session.Audio.Play(Session.Content.Game.Sounds.UiSelect, channel: AudioChannel.Interface);
+            if (!item.OwnSounds) Session.Audio.Play(Session.Content.Game.Sounds.UiSelect, channel: AudioChannel.Interface);
             item.Select?.Invoke();
         }
         else if (item.Adjust is not null && (Input.Pressed(GameAction.MenuLeft) || Input.Pressed(GameAction.MenuRight)))
         {
-            Session.Audio.Play(Session.Content.Game.Sounds.UiMove, channel: AudioChannel.Interface);
+            if (!item.OwnSounds) Session.Audio.Play(Session.Content.Game.Sounds.UiMove, channel: AudioChannel.Interface);
             item.Adjust(Input.Pressed(GameAction.MenuRight) ? 1 : -1);
         }
         else if (Input.Pressed(GameAction.Back))
@@ -314,6 +356,11 @@ public sealed class MenuScreen : Screen
             ui.Text(batch, itemHint, new Vector2(screen.Width * 0.5f, last.Bottom + 24f * ui.Scale), 20f, ui.Colors.Accent, Align.Center);
         }
 
+        // ACTION-04/E2 (R1-02): a saved (or asked) difficulty that is not available stays in sight on the main page, whatever
+        // is selected, on a line of its own between the subtitle and the list (the hints of the items stay under the list).
+        if (_page == Page.Main && DifficultyWarningLine() is { } warning)
+            ui.Text(batch, warning, WarningPosition(screen), 18f, ui.Colors.Danger, Align.Center);
+
         if (_page == Page.Settings)
         {
             string hint = T.Format("settings.bindingsHint", ("path", Host.Paths.SettingsFile));
@@ -323,6 +370,14 @@ public sealed class MenuScreen : Screen
         Host.Debug.DrawPanel(batch, ui, null, null);
         batch.End();
     }
+
+    private string? DifficultyWarningLine() =>
+        Host.Difficulty.Warning is { } missing
+            ? DifficultySelection.Text(T, "difficulty.unavailable", "Difficulty '{level}' is not available: Normal", ("level", missing))
+            : null;
+
+    /// <summary>R1-02: midway between the subtitle (0.25 of the height, 24 points) and the first item (0.36).</summary>
+    private static Vector2 WarningPosition(Rectangle screen) => new(screen.Width * 0.5f, screen.Height * 0.30f);
 
     private void DrawBackdrop(SpriteBatch batch, Rectangle screen)
     {

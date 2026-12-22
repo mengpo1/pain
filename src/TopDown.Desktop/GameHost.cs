@@ -27,6 +27,9 @@ public sealed class LaunchOptions
     public int? RecordFrom { get; set; }
     public bool Autopilot { get; set; }
     public string? Modifier { get; set; }
+
+    /// <summary>ACTION-04/E2: difficulty level for this session, in place of the saved one (which is not overwritten).</summary>
+    public string? Difficulty { get; set; }
     public bool Mute { get; set; }
     public int? Width { get; set; }
     public int? Height { get; set; }
@@ -107,6 +110,8 @@ public sealed class GameHost : Game
         Paths = new AppPaths(options.ContentRoot, options.ModsRoot);
         Log.Open(Paths.LogFile);
         Settings = UserSettings.Load(Paths.SettingsFile);
+        // ACTION-04/E2 (R1 guide): where this run reads and writes its settings, so that a test can check its isolation.
+        Log.Info($"Settings file: {Paths.SettingsFile}; log file: {Paths.LogFile}.");
         if (options.Language is not null) Settings.Language = options.Language;
 
         _graphics = new GraphicsDeviceManager(this)
@@ -121,6 +126,7 @@ public sealed class GameHost : Game
         Window.AllowUserResizing = true;
         Window.ClientSizeChanged += (_, _) => OnResize();
         Input = new InputState(InputBindings.Create(Settings.Bindings, Log.Warning));
+        Difficulty = new DifficultySelection(options.Difficulty, Log.Warning);
     }
 
     public AppPaths Paths { get; }
@@ -128,6 +134,27 @@ public sealed class GameHost : Game
     public InputState Input { get; }
     public DebugOverlay Debug { get; } = new();
     public FairnessChoices Fairness { get; } = new();
+
+    /// <summary>ACTION-04/E2: the difficulty level the next level is played at (only with a pack that has a difficulty.json).</summary>
+    public DifficultySelection Difficulty { get; }
+
+    /// <summary>
+    /// ACTION-04/E2: the player changes the difficulty (main menu, end-of-level screen; never during a level). Saved for the
+    /// loaded profile. Does nothing where the profile has no catalog or a single level.
+    /// </summary>
+    private void LoadDifficulty()
+    {
+        Difficulty.Load(Session.Content.Difficulty, Settings, Session.Profile.Id);
+        if (Difficulty.Active is { } level) Log.Info($"Difficulty of profile '{Session.Profile.Id}': {level.Name} ({Difficulty.Source}).");
+    }
+
+    public bool CycleDifficulty(int step)
+    {
+        if (!Difficulty.Cycle(step, Settings, Session.Profile.Id)) return false;
+        Log.Info($"Difficulty of profile '{Session.Profile.Id}': {Difficulty.Active!.Name} (saved).");
+        SaveSettings();
+        return true;
+    }
 
     /// <summary>ACTION-03 prototype: the floor rules the next world gets (only with a pack that has a ground.json).</summary>
     public GroundChoice Ground { get; } = new();
@@ -178,6 +205,7 @@ public sealed class GameHost : Game
             profile = new ProfileDefinition { Id = profile.Id, NameKey = profile.NameKey, Mods = [.. profile.Mods, .. _options.ExtraMods] };
 
         Session = GameSession.Load(GraphicsDevice, Paths, Settings, profile, _audioAvailable);
+        LoadDifficulty();
         ApplyFairnessOptions();
         if (_options.Ground is { } groundRules) Ground.Enabled = groundRules;
         Ground.Preset = _options.GroundPreset;
@@ -291,6 +319,7 @@ public sealed class GameHost : Game
         _nextScreen = null;
         Session.Dispose();
         Session = GameSession.Load(GraphicsDevice, Paths, Settings, profile ?? Session.Profile, _audioAvailable);
+        LoadDifficulty();
         ApplyGroundChoice();
         UpdateTitle();
         OnResize();

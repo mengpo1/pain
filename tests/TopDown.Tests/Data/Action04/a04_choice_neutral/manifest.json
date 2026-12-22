@@ -1,0 +1,9 @@
+{
+  "id": "a04_choice_neutral",
+  "name": "ACTION-04/E2 test fixture: four neutral difficulty levels",
+  "version": "0.1.0",
+  "formatVersion": 1,
+  "description": "Test fixture only (Action04ChoiceTests, manual check of the E2 menus): easy, normal, hard and extreme, all without any coefficient, so that the choice can be tried while every level plays exactly as Normal. Not a shipped difficulty.",
+  "author": "TopDown contributors",
+  "dependencies": ["base"]
+}

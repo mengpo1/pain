@@ -36,6 +36,7 @@ static LaunchOptions ParseArguments(string[] args)
             case "--record-from": options.RecordFrom = int.Parse(Value(), CultureInfo.InvariantCulture); break;
             case "--autopilot": options.Autopilot = true; break;
             case "--modifier": options.Modifier = Value(); break;
+            case "--difficulty": options.Difficulty = Value(); break;
             case "--mute": options.Mute = true; break;
             case "--debug": options.DebugLayers.AddRange(Value().Split(',')); break;
             case "--variant": options.Variant = Value(); break;
@@ -89,6 +90,8 @@ static void PrintUsage() => Console.WriteLine("""
       --mute              no audio
       --autopilot         the game plays itself (testing)
       --modifier <id>     play with this modifier (overrides the saved choice)
+      --difficulty <name> ACTION-04 pack: difficulty level for this session (easy, normal, hard, extreme), in place of the
+                          one saved for the profile, which is kept; Normal with a warning if the pack has no such level
       --ground <on|off>   ACTION-03 prototype pack: its floor rules, or the base rules on the same scenes
       --ground-preset <n> ACTION-03 prototype pack: a preset of its ground.json
       --ground-prefer <p> ACTION-03 prototype pack: preferred execution position (lateral, mounted)

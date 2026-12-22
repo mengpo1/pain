@@ -28,6 +28,9 @@ public sealed class PlayScreen : Screen
     private readonly IReadOnlyList<LevelDefinition> _playlist;
     private readonly int _levelIndex;
     private readonly ModifierDefinition _modifier;
+
+    /// <summary>ACTION-04/E2: the difficulty this level started at, kept by every restart (null: the profile has none).</summary>
+    private readonly TopDown.Core.Difficulty.DifficultyLevel? _difficulty;
     private readonly Camera2D _camera = new();
     private readonly EffectsLayer _effects = new();
     private readonly GoreLayer _gore = new();
@@ -74,6 +77,7 @@ public sealed class PlayScreen : Screen
         _playlist = playlist;
         _levelIndex = levelIndex;
         _modifier = modifier;
+        _difficulty = host.Difficulty.Active;
         ThemeDefinition theme = Session.Content.Theme;
         _renderer = new WorldRenderer(Session.Assets, theme, Session.Content.Game.Feel);
         _post = new PostProcessor(host.GraphicsDevice, Session.Assets, theme.Post);
@@ -97,7 +101,8 @@ public sealed class PlayScreen : Screen
     private void Restart()
     {
         _attempt++;
-        _world = GameWorld.Create(Level, Session.Content.Definitions, seed: _attempt * 7919, _modifier);
+        _world = DifficultySelection.CreateWorld(Level, Session.Content.Definitions, seed: _attempt * 7919, _modifier, _difficulty);
+        if (_difficulty is not null) Log.Info($"Level '{Level.Id}', attempt {_attempt}: difficulty {_difficulty.Name}.");
         if (_world.Ground is { } ground)
         {
             ground.PreferOverride = Host.Ground.Prefer;
@@ -187,6 +192,19 @@ public sealed class PlayScreen : Screen
         {
             NextLevel();
             return;
+        }
+
+        // ACTION-04/E2: the end-of-level screen chooses the difficulty of the next level with the left and right arrow keys
+        // (fixed keys, not the A/Q/D letters of the menus). The arrows also walk the player, as before, after the victory;
+        // the frame of a change is not simulated. This level, and its restarts, keep the difficulty it started at.
+        if (_world.Outcome == WorldOutcome.Victory && _outcomeTime > 0.6f && Host.Difficulty.Offered)
+        {
+            int step = (Input.KeyPressed(Microsoft.Xna.Framework.Input.Keys.Right) ? 1 : 0) - (Input.KeyPressed(Microsoft.Xna.Framework.Input.Keys.Left) ? 1 : 0);
+            if (step != 0 && Host.CycleDifficulty(step))
+            {
+                Audio.Play(Sounds.UiMove, channel: AudioChannel.Interface);
+                return;
+            }
         }
 
         HandleFairnessKeys();
@@ -924,7 +942,11 @@ public sealed class PlayScreen : Screen
             _groundHud.DrawBanner(batch, screen, Host.Ground, _world);
         }
         if (_world.Outcome == WorldOutcome.Defeat) _hud.DrawDeath(batch, screen, _outcomeTime);
-        if (_world.Outcome == WorldOutcome.Victory) _hud.DrawVictory(batch, screen, _world, _time, _levelIndex + 1 < _playlist.Count);
+        if (_world.Outcome == WorldOutcome.Victory)
+        {
+            _hud.DrawVictory(batch, screen, _world, _time, _levelIndex + 1 < _playlist.Count);
+            DrawDifficultyChoice(batch, screen);
+        }
         if (_paused) DrawPause(batch, screen);
         DrawFairnessLabel(batch, screen);
         Host.Debug.DrawPanel(batch, Session.Ui, _world, _camera);
@@ -964,6 +986,21 @@ public sealed class PlayScreen : Screen
         float scale = 2f * Session.Ui.Scale;
         Color color = _lockTarget is not null ? _renderer.Colors.Accent : Color.White;
         batch.Draw(frame.Texture, position, frame.Source, color, _lockTarget is not null ? _time * 3f : 0f, frame.Origin, scale, SpriteEffects.None, 0f);
+    }
+
+    /// <summary>ACTION-04/E2: the difficulty line of the end-of-level screen (only where the profile has a catalog).</summary>
+    private void DrawDifficultyChoice(SpriteBatch batch, Rectangle screen)
+    {
+        if (Host.Difficulty.Active is not { } chosen) return;
+        UiContext ui = Session.Ui;
+        bool hasNext = _levelIndex + 1 < _playlist.Count;
+        string line = DifficultySelection.Text(T, hasNext ? "difficulty.nextLevel" : "difficulty.nextGame",
+            hasNext ? "Difficulty of the next level: {level}" : "Difficulty of the next game: {level}", ("level", DifficultySelection.Label(T, chosen)));
+        if (Host.Difficulty.Catalog!.Levels.Count > 1) line = $"< {line} >";
+        ui.Text(batch, line, new Vector2(screen.Width * 0.5f, screen.Height * 0.8f), 22f, ui.Colors.Text, Align.Center);
+        if (Host.Difficulty.Catalog.Levels.Count > 1)
+            ui.Text(batch, DifficultySelection.Text(T, "difficulty.endHint", "Left / right arrows: change"),
+                new Vector2(screen.Width * 0.5f, screen.Height * 0.8f + 30f * ui.Scale), 16f, ui.Colors.Text * 0.7f, Align.Center);
     }
 
     private void DrawPause(SpriteBatch batch, Rectangle screen)

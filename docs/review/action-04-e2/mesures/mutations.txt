@@ -1,0 +1,122 @@
+M01  KILLED  the choice is saved for every profile at once (global)
+    src/TopDown.Desktop/DifficultySelection.cs
+    Failed!  - Failed:     9, Passed:  1821, Skipped:     0, Total:  1830, Duration: 40 s - TopDown.Tests.dll (net10.0)
+    - Action04ChoiceTests.A_choice_in_the_game_replaces_the_command_line_and_is_saved
+    - Action04ChoiceTests.A_choice_made_after_a_fallback_clears_the_warning
+    - Action04ChoiceTests.A_restart_keeps_the_level_started_at_and_the_next_level_takes_the_new_choice
+    - Action04ChoiceTests.A_saved_level_no_longer_available_gives_normal_with_a_warning_and_is_kept(saved:
+    - Action04ChoiceTests.A_settings_file_gets_no_difficulty_key_until_a_choice_is_made
+    - Action04ChoiceTests.Each_profile_keeps_its_own_choice
+    ... and 2 more
+M02  KILLED  the choice of the game is not saved
+    src/TopDown.Desktop/DifficultySelection.cs
+    Failed!  - Failed:     7, Passed:  1823, Skipped:     0, Total:  1830, Duration: 31 s - TopDown.Tests.dll (net10.0)
+    - Action04ChoiceTests.A_choice_in_the_game_replaces_the_command_line_and_is_saved
+    - Action04ChoiceTests.A_choice_made_after_a_fallback_clears_the_warning
+    - Action04ChoiceTests.A_restart_keeps_the_level_started_at_and_the_next_level_takes_the_new_choice
+    - Action04ChoiceTests.A_settings_file_gets_no_difficulty_key_until_a_choice_is_made
+    - Action04ChoiceTests.Each_profile_keeps_its_own_choice
+    - Action04ChoiceTests.The_choice_goes_round_the_levels_of_the_catalog_in_order
+    ... and 1 more
+M03  KILLED  the old settings file with "difficulty": null is not repaired
+    src/TopDown.Desktop/UserSettings.cs
+    Failed!  - Failed:     1, Passed:  1829, Skipped:     0, Total:  1830, Duration: 33 s - TopDown.Tests.dll (net10.0)
+    - Action04ChoiceTests.A_settings_file_without_a_choice_gives_normal(json:
+M04  KILLED  an empty choice is still written to the settings file
+    src/TopDown.Desktop/UserSettings.cs
+    Failed!  - Failed:     1, Passed:  1829, Skipped:     0, Total:  1830, Duration: 45 s - TopDown.Tests.dll (net10.0)
+    - Action04ChoiceTests.A_settings_file_gets_no_difficulty_key_until_a_choice_is_made
+M05  KILLED  the default is the first level of the catalog, not Normal
+    src/TopDown.Desktop/DifficultySelection.cs
+    Failed!  - Failed:    10, Passed:  1820, Skipped:     0, Total:  1830, Duration: 34 s - TopDown.Tests.dll (net10.0)
+    - Action04ChoiceTests.A_restart_keeps_the_level_started_at_and_the_next_level_takes_the_new_choice
+    - Action04ChoiceTests.A_settings_file_gets_no_difficulty_key_until_a_choice_is_made
+    - Action04ChoiceTests.A_settings_file_without_a_choice_gives_normal(json:
+    - Action04ChoiceTests.Each_profile_keeps_its_own_choice
+    - Action04ChoiceTests.Normal_is_the_default
+    - Action04ChoiceTests.The_choice_goes_round_the_levels_of_the_catalog_in_order
+    ... and 1 more
+M06  KILLED  --difficulty overwrites the saved choice
+    src/TopDown.Desktop/DifficultySelection.cs
+    Failed!  - Failed:     3, Passed:  1827, Skipped:     0, Total:  1830, Duration: 31 s - TopDown.Tests.dll (net10.0)
+    - Action04ChoiceTests.An_unavailable_command_line_level_gives_normal_with_a_warning(asked:
+    - Action04ChoiceTests.The_command_line_wins_for_the_session_without_overwriting_the_saved_choice
+M07  KILLED  --difficulty is ignored (the saved choice wins)
+    src/TopDown.Desktop/DifficultySelection.cs
+    Failed!  - Failed:     6, Passed:  1824, Skipped:     0, Total:  1830, Duration: 42 s - TopDown.Tests.dll (net10.0)
+    - Action04ChoiceTests.A_choice_in_the_game_replaces_the_command_line_and_is_saved
+    - Action04ChoiceTests.An_unavailable_command_line_level_gives_normal_with_a_warning(asked:
+    - Action04ChoiceTests.The_command_line_name_is_read_without_case_or_spaces(asked:
+    - Action04ChoiceTests.The_command_line_wins_for_the_session_without_overwriting_the_saved_choice
+M08  KILLED  a choice in the game keeps the command line in force
+    src/TopDown.Desktop/DifficultySelection.cs
+    Failed!  - Failed:     1, Passed:  1829, Skipped:     0, Total:  1830, Duration: 37 s - TopDown.Tests.dll (net10.0)
+    - Action04ChoiceTests.A_choice_in_the_game_replaces_the_command_line_and_is_saved
+M09  KILLED  the name of --difficulty is read as typed (case, spaces)
+    src/TopDown.Desktop/DifficultySelection.cs
+    Failed!  - Failed:     1, Passed:  1829, Skipped:     0, Total:  1830, Duration: 35 s - TopDown.Tests.dll (net10.0)
+    - Action04ChoiceTests.The_command_line_name_is_read_without_case_or_spaces(asked:
+M10  KILLED  an unavailable level falls back silently
+    src/TopDown.Desktop/DifficultySelection.cs
+    Failed!  - Failed:     4, Passed:  1826, Skipped:     0, Total:  1830, Duration: 31 s - TopDown.Tests.dll (net10.0)
+    - Action04ChoiceTests.A_saved_level_no_longer_available_gives_normal_with_a_warning_and_is_kept(saved:
+    - Action04ChoiceTests.An_unavailable_command_line_level_gives_normal_with_a_warning(asked:
+M11  KILLED  an unavailable level falls back to the first level, not Normal
+    src/TopDown.Desktop/DifficultySelection.cs
+    Failed!  - Failed:     5, Passed:  1825, Skipped:     0, Total:  1830, Duration: 35 s - TopDown.Tests.dll (net10.0)
+    - Action04ChoiceTests.A_choice_made_after_a_fallback_clears_the_warning
+    - Action04ChoiceTests.A_saved_level_no_longer_available_gives_normal_with_a_warning_and_is_kept(saved:
+    - Action04ChoiceTests.An_unavailable_command_line_level_gives_normal_with_a_warning(asked:
+M12  KILLED  the fallback erases the saved choice
+    src/TopDown.Desktop/DifficultySelection.cs
+    Failed!  - Failed:     2, Passed:  1828, Skipped:     0, Total:  1830, Duration: 41 s - TopDown.Tests.dll (net10.0)
+    - Action04ChoiceTests.A_saved_level_no_longer_available_gives_normal_with_a_warning_and_is_kept(saved:
+M13  KILLED  the warning stays after a choice
+    src/TopDown.Desktop/DifficultySelection.cs
+    Failed!  - Failed:     1, Passed:  1829, Skipped:     0, Total:  1830, Duration: 33 s - TopDown.Tests.dll (net10.0)
+    - Action04ChoiceTests.A_choice_made_after_a_fallback_clears_the_warning
+M14  KILLED  the setting is offered without a catalog
+    src/TopDown.Desktop/DifficultySelection.cs
+    Failed!  - Failed:     4, Passed:  1826, Skipped:     0, Total:  1830, Duration: 35 s - TopDown.Tests.dll (net10.0)
+    - Action04ChoiceTests.A_shipped_profile_has_no_catalog_so_no_setting(profile:
+    - Action04ChoiceTests.The_integration_chain_without_action04_has_no_setting
+M15  KILLED  a profile without catalog clears its saved choice
+    src/TopDown.Desktop/DifficultySelection.cs
+    Failed!  - Failed:     1, Passed:  1829, Skipped:     0, Total:  1830, Duration: 34 s - TopDown.Tests.dll (net10.0)
+    - Action04ChoiceTests.Without_catalog_a_saved_choice_is_neither_read_nor_rewritten
+M16  KILLED  a profile without catalog gets Normal anyway
+    src/TopDown.Desktop/DifficultySelection.cs
+    Failed!  - Failed:     6, Passed:  1824, Skipped:     0, Total:  1830, Duration: 36 s - TopDown.Tests.dll (net10.0)
+    - Action04ChoiceTests.A_shipped_profile_has_no_catalog_so_no_setting(profile:
+    - Action04ChoiceTests.The_integration_chain_without_action04_has_no_setting
+    - Action04ChoiceTests.Without_catalog_a_saved_choice_is_neither_read_nor_rewritten
+    - Action04ChoiceTests.Without_catalog_the_command_line_is_ignored_with_a_warning
+M17  KILLED  a single level is still 'chosen' and saved
+    src/TopDown.Desktop/DifficultySelection.cs
+    Failed!  - Failed:     1, Passed:  1829, Skipped:     0, Total:  1830, Duration: 29 s - TopDown.Tests.dll (net10.0)
+    - Action04ChoiceTests.The_integration_chain_with_action04_offers_normal_alone
+M18  KILLED  the choice always goes forward
+    src/TopDown.Desktop/DifficultySelection.cs
+    Failed!  - Failed:     3, Passed:  1827, Skipped:     0, Total:  1830, Duration: 31 s - TopDown.Tests.dll (net10.0)
+    - Action04ChoiceTests.A_choice_in_the_game_replaces_the_command_line_and_is_saved
+    - Action04ChoiceTests.Each_profile_keeps_its_own_choice
+    - Action04ChoiceTests.The_choice_goes_round_the_levels_of_the_catalog_in_order
+M19  KILLED  worlds are created with the level of the definitions, not the one captured
+    src/TopDown.Desktop/DifficultySelection.cs
+    Failed!  - Failed:     3, Passed:  1827, Skipped:     0, Total:  1830, Duration: 32 s - TopDown.Tests.dll (net10.0)
+    - Action04ChoiceTests.A_restart_keeps_the_level_started_at_and_the_next_level_takes_the_new_choice
+    - Action04ChoiceTests.Creating_a_world_leaves_the_shared_definitions_as_loaded
+    - Action04ChoiceTests.Every_enemy_of_a_world_gets_the_level_it_was_created_with
+M20  KILLED  the chosen level stays in the shared definitions after a world is created
+    src/TopDown.Desktop/DifficultySelection.cs
+    Failed!  - Failed:     1, Passed:  1829, Skipped:     0, Total:  1830, Duration: 39 s - TopDown.Tests.dll (net10.0)
+    - Action04ChoiceTests.Creating_a_world_leaves_the_shared_definitions_as_loaded
+M21  SURVIVED  a restart takes the choice made meanwhile (play screen reads it live)
+    src/TopDown.Desktop/Screens/PlayScreen.cs
+    Passed!  - Failed:     0, Passed:  1830, Skipped:     0, Total:  1830, Duration: 34 s - TopDown.Tests.dll (net10.0)
+M22  SURVIVED  R1-01: the menu plays its generic sounds on the difficulty line
+    src/TopDown.Desktop/Screens/MenuScreen.cs
+    Passed!  - Failed:     0, Passed:  1830, Skipped:     0, Total:  1830, Duration: 32 s - TopDown.Tests.dll (net10.0)
+M23  SURVIVED  R1-02: the warning goes back under the list (where the hints of the items are)
+    src/TopDown.Desktop/Screens/MenuScreen.cs
+    Passed!  - Failed:     0, Passed:  1830, Skipped:     0, Total:  1830, Duration: 36 s - TopDown.Tests.dll (net10.0)

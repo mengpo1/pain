@@ -90,9 +90,11 @@ public class Action04IdentityTraceTests
     private static readonly FieldInfo? StrugglePressed = typeof(PlayerCommands).GetField("StrugglePressed");
 
     /// <summary>One scripted run (the script of IntegrationTraceTests), its fingerprint and the draws of both generators.</summary>
-    internal static string Trace(ContentDatabase content, LevelDefinition level, ModifierDefinition? modifier, bool sturdy)
+    internal static string Trace(ContentDatabase content, LevelDefinition level, ModifierDefinition? modifier, bool sturdy,
+        Func<LevelDefinition, DefinitionSet, int, ModifierDefinition?, GameWorld>? create = null)
     {
-        GameWorld world = GameWorld.Create(level, content.Definitions, seed: Seed, modifier: modifier);
+        // ACTION-04/E2: the world can come from another factory (the one of the play screen), same seed and script.
+        GameWorld world = create is null ? GameWorld.Create(level, content.Definitions, seed: Seed, modifier: modifier) : create(level, content.Definitions, Seed, modifier);
         var text = new StringBuilder();
         if (sturdy) world.Player.Health = 100000f;
         for (int i = 0; i < 60 * 30; i++)

@@ -1,0 +1,16 @@
+{
+  "menu": {
+    "difficulty": "Difficulté"
+  },
+  "difficulty": {
+    "easy": "Facile",
+    "normal": "Normal",
+    "hard": "Difficile",
+    "extreme": "Extrême",
+    "nextLevel": "Difficulté du niveau suivant : {level}",
+    "nextGame": "Difficulté de la prochaine partie : {level}",
+    "endHint": "Flèches gauche / droite : changer",
+    "unavailable": "Difficulté « {level} » indisponible : Normal",
+    "commandLine": "Fixée par --difficulty pour cette session (le choix sauvegardé est conservé)"
+  }
+}

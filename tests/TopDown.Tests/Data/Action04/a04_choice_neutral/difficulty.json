@@ -1,0 +1,10 @@
+// ACTION-04/E2 (mengpo1/pain#56) test fixture: the four level names, every one neutral (no coefficient). Only for the tests
+// of the choice and its persistence, and for the manual check of the menus: every level plays exactly as Normal.
+{
+  "levels": {
+    "easy": {},
+    "normal": {},
+    "hard": {},
+    "extreme": {}
+  }
+}
