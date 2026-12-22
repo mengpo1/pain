@@ -25,7 +25,7 @@ Convention : **[V]** vérifié dans le code ou les données de la base (fichier 
 - **Constat nouveau [H, à mesurer]** : augmenter la vision des ennemis élargit la portée admise par la caméra D (portée effective, R1). Au-delà de la hauteur maximale de D (800 unités), des tireurs admis pourraient ne plus tenir à l'écran. **Proposition : vision à ×1 en Difficile et Extrême** dans la première version, tant que T6d n'a pas été mesuré.
 - **Découpage** : cinq lots courts (§ 6), dont les deux premiers sans aucun effet de jeu (Normal = identité stricte, vérifiée par les traces T1 à T3 d'INTEGRATION-01).
 - **Arbitrages A1 à A7 tranchés le 21 décembre 2026** (§ 9) : pack `tools/Prototypes/action04` ; relèvement et fatigue communs et inchangés ; réaction au sol gelée ; choix au menu principal et en fin de niveau ; vision ×1 en Difficile et Extrême ; logique existante du duo ; matrice du § 3.4 comme valeurs initiales d'essai.
-- **R3** : Extrême se distingue par des **règles** (coups de poing qui n'abattent plus d'un coup, ennemi assommé qui lutte, puis duo strict) et non par une cadence d'appui plus haute. Une valeur de **stabilité**, séparée des points de vie et de l'assommement, est comparée à la **puissance de frappe** (§ 3.11). Les futures classes agiront sur les mêmes valeurs, par la couche « style » déjà prévue (§ 3.12). Trois arbitrages : E3-8, E3-9 et E3-10 (§ 9.6).
+- **R3** : Extrême se distingue par des **règles** (coups de poing qui n'abattent plus d'un coup, ennemi assommé qui lutte, puis duo strict) et non par une cadence d'appui plus haute. Une valeur de **stabilité**, séparée des points de vie et de l'assommement, est comparée à la **puissance de frappe** (§ 3.11). Les futures classes agiront sur les mêmes valeurs, par la couche « style » déjà prévue (§ 3.12). Trois arbitrages tranchés par le porteur (§ 9.6) : quatre coups, chancellement de 0,3 s, coefficients de lutte adoucis.
 - **R2** : en Difficile et en Extrême, un ennemi assommé lutte contre son exécution au corps à corps, sans se réveiller pour autant (§ 3.8) ; les coefficients du sol n'agissent **que dans la lutte** (§ 3.7) ; les quatre niveaux sont comparés et mesurés (§ 3.9) ; deux arbitrages complémentaires, E3-4 et E3-5, tranchés A (§ 9.4).
 - **R1** : identité stricte de Normal précisée (§ 2.4), prise valide définie sur le code réel de `SyncDuos` et ordre de mise à jour (§ 3.3), matrice complétée avec bornes, valeurs demandées et effectives, isolement du joueur (§ 3.4 à 3.6), protocole de tests corrigé (§ 7).
 
@@ -195,9 +195,9 @@ Point à observer en réception, sans le trancher ici : un retour « appui ineff
 | Réaction, précision, visée (gel D3) | ×1 | ×1 | ×1 | ×1 |
 | Létalité, conditions et durées d'assommement, e4-15, D | inchangés | inchangés | inchangés | inchangés |
 | **Ennemi assommé qu'on exécute au corps à corps** (E3-3) | ne conteste pas | **ne conteste pas** | **conteste** | **conteste** |
-| **Coups de poing pour faire tomber un voyou ou un garde** (E3-6) | 1 | **1** | 1 | **3** (essai, E3-8) |
-| `pressRate` des ennemis, en lutte (2/s en Normal) | ×0,75 | ×1 | ×1,25 | ×1,5 |
-| `strength` des ennemis, en lutte | ×0,9 | ×1 | ×1,1 | ×1,2 |
+| **Coups de poing pour faire tomber un voyou ou un garde** (E3-6) | 1 | **1** | 1 | **4** (E3-8) |
+| `pressRate` des ennemis, en lutte (2/s en Normal) | ×0,75 | ×1 | ×1,25 | **×1,25** (E3-10 ; ×1,5 en A7) |
+| `strength` des ennemis, en lutte | ×0,9 | ×1 | ×1,1 | **×1,1** (E3-10 ; ×1,2 en A7) |
 | `resistance` des ennemis, en lutte | ×0,9 | ×1 | ×1 | ×1,1 |
 | `alertAlliesRadius` | ×0,75 | ×1 | ×1,25 | ×1,5 |
 | `hearingMultiplier` | ×0,8 | ×1 | ×1,15 | ×1,3 |
@@ -212,11 +212,11 @@ Point à observer en réception, sans le trancher ici : un retour « appui ineff
 | Relèvement, fatigue (communs) | inchangés | inchangés | inchangés | inchangés (A2) |
 | Modificateurs | cumulables, effets propres (D8) | idem | idem | idem |
 
-Les trois lignes de lutte d'Extrême sont remises en question par E3-10 (§ 9.6).
+Cadence et force d'Extrême adoucies par le porteur (E3-10, § 9.6). Il ne reste, en lutte, qu'un écart de résistance avec Difficile : la différence d'Extrême vient des **règles**.
 
 Statut (A7) : **valeurs initiales d'expérimentation**, acceptées comme telles, **pas des réglages définitifs**.
 
-Effets : R1 prévoyait un seuil de dégagement contre un adversaire seul allant de 3/s vers 4/s en Difficile, et vers 4 à 5/s en Extrême. **R2 l'a mesuré** (§ 3.9.3) : contre un voyou à mains nues, 3/s suffit encore en Difficile ; en Extrême, 4/s ne suffit pas à coup sûr et 6/s suffit. Contre un couteau ou une brute, il faut davantage. Le duo strict (E4) impose d'éviter le duo ou de l'interrompre.
+Effets : R1 prévoyait un seuil de dégagement contre un adversaire seul allant de 3/s vers 4/s en Difficile, et vers 4 à 5/s en Extrême. **R2 l'a mesuré** (§ 3.9.3) : contre un voyou à mains nues, 3/s suffit encore en Difficile ; en Extrême, avec les coefficients d'E3-10, 4/s suffit (il fallait entre 4 et 6/s avec ceux d'A7). Contre un couteau ou une brute, il faut davantage. Le duo strict (E4) impose d'éviter le duo ou de l'interrompre.
 
 ### 3.5 Bornes, valeurs demandées et valeurs effectives (correction R1-4)
 
@@ -267,7 +267,7 @@ Conséquences :
 
 - « valeur de la définition » veut dire **sans la couche difficulté**. Quand les classes existeront, leur couche « style » s'appliquera aussi au relèvement et à l'assommement (§ 3.12) : E3-1 et E3-2 portent sur la difficulté, pas sur les classes ;
 - un voyou laissé seul se relève à tous les niveaux comme en Normal : 1,66 s après une chute consciente, 4,26 s après une porte en bois [M, § 3.9.3] ;
-- aucun coup n'assomme plus, ni moins, selon le niveau. Le cas limite existe : une brute en Extrême aurait une force de 1,25 × 1,2 = 1,5, soit exactement le seuil de `melee:unarmed`. Ses poings tuent dans les packs actuels, donc rien ne se verrait, mais un mod pourrait l'atteindre ;
+- aucun coup n'assomme plus, ni moins, selon le niveau. Le cas limite existe : une brute en Extrême aurait eu, avec la matrice d'A7, une force de 1,25 × 1,2 = 1,5, soit exactement le seuil (1,375 depuis E3-10) de `melee:unarmed`. Ses poings tuent dans les packs actuels, donc rien ne se verrait, mais un mod pourrait l'atteindre ;
 - le test d'E1 `The_floor_rules_press_at_the_tuned_rate` affirme l'inverse d'E3-1 (relèvement accéléré). Il sera **remplacé** en E3 par le test T14, et ce remplacement sera signalé dans le rapport. C'est le seul test existant dont l'attendu change à notre connaissance.
 
 ### 3.8 Exécution d'un ennemi assommé (E3-3)
@@ -331,10 +331,10 @@ Conséquences :
 | Un ennemi donne l'alerte | moins d'alliés prévenus | référence | plus d'alliés | encore plus |
 | Une fois repéré : réaction, précision, visée | identiques | référence | identiques | identiques |
 | Dégâts, points de vie, armes | identiques | référence | identiques | identiques |
-| Faire tomber un voyou à coups de poing | un coup | **un coup** | un coup | **plusieurs coups** (E3-6) |
-| Exécuter un ennemi **conscient** | lutte plus facile | lutte | lutte plus dure | lutte nettement plus dure |
-| Exécuter un ennemi **assommé** | sûr | **sûr** | **il lutte** | **il lutte, plus fort** |
-| Se dégager d'un ennemi seul | plus facile | référence | plus dur | nettement plus dur |
+| Faire tomber un voyou à coups de poing | un coup | **un coup** | un coup | **quatre coups** (E3-6) |
+| Exécuter un ennemi **conscient** | lutte plus facile | lutte | lutte plus dure | proche de Difficile, l'ennemi résiste un peu mieux |
+| Exécuter un ennemi **assommé** | sûr | **sûr** | **il lutte** | **il lutte**, un peu plus résistant |
+| Se dégager d'un ennemi seul | plus facile | référence | plus dur | proche de Difficile |
 | Se dégager d'un duo | plus facile | possible dès 3/s | dès 4/s | dès 6/s en E3 ; **impossible en pressant seul** à partir d'E4 |
 | Temps de relèvement, assommements, fatigue | identiques | référence | identiques | identiques |
 | Avantage donné au joueur | aucun | aucun | aucun | aucun |
@@ -349,15 +349,15 @@ Ordre : Facile / **Normal** / Difficile / Extrême. Calcul sur les définitions 
 | Angle de vue (°) | 117 / **130** / 143 / 156 | 108 / **120** / 132 / 144 | 144 / **160** / 176 / 192 | 108 / **120** / 132 / 144 |
 | Ouïe (multiplicateur) | 0,8 / **1** / 1,15 / 1,3 | 0,8 / **1** / 1,15 / 1,3 | 1,28 / **1,6** / 1,84 / 2,08 | 0,8 / **1** / 1,15 / 1,3 |
 | Rayon d'alerte (unités) | 90 / **120** / 150 / 180 | 120 / **160** / 200 / 240 | 0 partout | 0 partout |
-| Cadence en lutte (appuis/s) | 1,5 / **2** / 2,5 / 3 | 1,5 / **2** / 2,5 / 3 | 2,25 / **3** / 3,75 / 4,5 | 1,5 / **2** / 2,5 / 3 |
-| Force en lutte | 0,9 / **1** / 1,1 / 1,2 | 0,9 / **1** / 1,1 / 1,2 | 0,72 / **0,8** / 0,88 / 0,96 | 1,125 / **1,25** / 1,375 / 1,5 |
+| Cadence en lutte (appuis/s) | 1,5 / **2** / 2,5 / 2,5 | 1,5 / **2** / 2,5 / 2,5 | 2,25 / **3** / 3,75 / 3,75 | 1,5 / **2** / 2,5 / 2,5 |
+| Force en lutte | 0,9 / **1** / 1,1 / 1,1 | 0,9 / **1** / 1,1 / 1,1 | 0,72 / **0,8** / 0,88 / 0,88 | 1,125 / **1,25** / 1,375 / 1,375 |
 | Résistance en lutte | 0,9 / **1** / 1 / 1,1 | 0,9 / **1** / 1 / 1,1 | 0,72 / **0,8** / 0,8 / 0,88 | 1,125 / **1,25** / 1,25 / 1,375 |
 
 Le chien et la brute n'alertent personne aujourd'hui ; un coefficient ne change rien à zéro. La brute ne peut pas être renversée, donc E3-3 ne la concerne pas. La créature ne peut pas être exécutée.
 
 #### 3.9.3 Mesures au sol sur le moteur actuel [M]
 
-Méthode : moteur de `7484016` **sans modification**, coefficients de la matrice appliqués par le modèle d'E1, e4-15, 40 graines par ligne, arrêt à 30 s. Résultats complets : `mesures/spec_e3_niveaux_7484016.txt` ; sonde : `mesures/sonde_spec_e3.cs.txt`.
+Méthode : moteur de `7484016` **sans modification**, coefficients de la matrice appliqués par le modèle d'E1, e4-15, 40 graines par ligne, arrêt à 30 s. Résultats complets : `mesures/spec_e3_niveaux_7484016.txt` (matrice d'A7) et `mesures/spec_e3_niveaux_extreme_1.25_1.1_1.1.txt` (**Extrême retenu en E3-10**, colonne ci-dessous) ; sonde : `mesures/sonde_spec_e3.cs.txt`.
 
 La victime mesurée est **consciente**. Avec la jauge de départ inchangée (E3-4, A), un ennemi assommé jouera la même lutte ; la règle E3-3 elle-même n'est pas codée et reste à mesurer en E3.
 
@@ -365,34 +365,34 @@ La victime mesurée est **consciente**. Avec la jauge de départ inchangée (E3-
 
 | Cas | Cadence du joueur | Facile | **Normal** | Difficile | Extrême |
 |---|---|---|---|---|---|
-| Latéral, mains nues | 3/s | achevé, 1,92 s | **achevé, 3,51 s** | indécis à 97 % après 30 s | l'ennemi se dégage, 2,90 s |
-| idem | 4/s | achevé, 1,26 s | **achevé, 1,81 s** | achevé, 2,95 s | l'ennemi se dégage, 15,91 s |
-| idem | 6/s | achevé, 0,84 s | **achevé, 0,97 s** | achevé, 1,02 s | achevé, 2,04 s |
-| Califourchon, mains nues | 3/s | achevé, 1,24 s | **achevé, 2,60 s** | achevé, 10,95 s | l'ennemi se dégage, 4,52 s |
-| idem | 4/s | achevé, 0,76 s | **achevé, 1,33 s** | achevé, 1,65 s | dégagé 55 %, indécis 45 % |
-| Califourchon, couteau | 3/s | achevé, 0,67 s | **achevé, 1,01 s** | achevé, 1,34 s | achevé 17 %, indécis 82 % |
-| idem | 4/s | achevé, 0,51 s | **achevé, 0,76 s** | achevé, 1,01 s | achevé, 1,28 s |
+| Latéral, mains nues | 3/s | achevé, 1,92 s | **achevé, 3,51 s** | indécis à 97 % après 30 s | l'ennemi se dégage, 20,12 s |
+| idem | 4/s | achevé, 1,26 s | **achevé, 1,81 s** | achevé, 2,95 s | achevé, 4,33 s |
+| idem | 6/s | achevé, 0,84 s | **achevé, 0,97 s** | achevé, 1,02 s | achevé, 1,34 s |
+| Califourchon, mains nues | 3/s | achevé, 1,24 s | **achevé, 2,60 s** | achevé, 10,95 s | indécis 80 %, l'ennemi se dégage 20 % |
+| idem | 4/s | achevé, 0,76 s | **achevé, 1,33 s** | achevé, 1,65 s | achevé, 2,33 s |
+| Califourchon, couteau | 3/s | achevé, 0,67 s | **achevé, 1,01 s** | achevé, 1,34 s | achevé, 2,60 s |
+| idem | 4/s | achevé, 0,51 s | **achevé, 0,76 s** | achevé, 1,01 s | achevé, 1,01 s |
 
 **Le joueur se défend** :
 
 | Cas | Cadence du joueur | Facile | **Normal** | Difficile | Extrême |
 |---|---|---|---|---|---|
-| Voyou à mains nues, latéral | 3/s | libre, 0,67 s | **libre, 1,61 s** | libre, 2,60 s | achevé, 6,20 s |
-| idem | 4/s | libre, 0,26 s | **libre, 0,81 s** | libre, 1,01 s | libre 47 %, indécis 52 % |
+| Voyou à mains nues, latéral | 3/s | libre, 0,67 s | **libre, 1,61 s** | libre, 2,60 s | indécis après 30 s |
+| idem | 4/s | libre, 0,26 s | **libre, 0,81 s** | libre, 1,01 s | libre, 1,01 s |
 | idem | 6/s | libre, 0,17 s | **libre, 0,51 s** | libre, 0,51 s | libre, 0,51 s |
-| Voyou au couteau, à califourchon | 4/s | libre, 1,18 s | **libre, 1,81 s** | libre 27 %, indécis 42 %, l'ennemi lâche 30 % | achevé, 3,17 s |
-| idem | 6/s | libre, 0,67 s | **libre, 0,67 s** | libre, 0,78 s | libre 72 %, l'ennemi lâche 27 % |
-| Brute, latéral | 4/s | libre, 0,76 s | **achevé 97 %, 12,33 s** | achevé, 3,91 s | achevé, 2,00 s |
-| idem | 6/s | libre, 0,51 s | **libre, 0,67 s** | libre 95 %, 1,61 s | achevé, 3,33 s |
-| Duo à mains nues | 3/s | libre, 1,97 s | **libre, 7,56 s** | achevé, 6,46 s | achevé, 1,90 s |
-| idem (Extrême sans duo strict) | 4/s | libre, 1,26 s | **libre, 1,87 s** | libre, 6,19 s | achevé, 3,70 s |
-| idem (Extrême sans duo strict) | 6/s | libre, 0,67 s | **libre, 0,94 s** | libre, 1,02 s | libre, 3,15 s |
+| Voyou au couteau, à califourchon | 4/s | libre, 1,18 s | **libre, 1,81 s** | libre 27 %, indécis 42 %, l'ennemi lâche 30 % | achevé, 12,83 s |
+| idem | 6/s | libre, 0,67 s | **libre, 0,67 s** | libre, 0,78 s | libre, 1,34 s |
+| Brute, latéral | 4/s | libre, 0,76 s | **achevé 97 %, 12,33 s** | achevé, 3,91 s | achevé, 3,17 s |
+| idem | 6/s | libre, 0,51 s | **libre, 0,67 s** | libre 95 %, 1,61 s | achevé 92 %, 8,66 s |
+| Duo à mains nues | 3/s | libre, 1,97 s | **libre, 7,56 s** | achevé, 6,46 s | achevé, 4,32 s |
+| idem (Extrême sans duo strict) | 4/s | libre, 1,26 s | **libre, 1,87 s** | libre, 6,19 s | achevé 95 %, 20,99 s |
+| idem (Extrême sans duo strict) | 6/s | libre, 0,67 s | **libre, 0,94 s** | libre, 1,02 s | libre, 1,54 s |
 
 Lecture :
 
 - **Normal** reproduit les seuils de référence du § 1.1 : 1,61 s, 2,60 s, 7,56 s et 1,87 s.
 - **Difficile** reste gagnable à 4/s contre un voyou à mains nues ou un duo, mais plus à coup sûr contre un couteau. La brute bat déjà le joueur à 4/s en Normal. À 3/s et à mains nues, une exécution latérale peut durer plus de 30 s sans vainqueur : le joueur peut lâcher prise. Le porteur a déjà accepté les égalités longues en E4 ; ici, elles touchent aussi l'ennemi assommé.
-- **Extrême** est plus dur que R1 ne l'annonçait : le basculement se fait entre 4/s et 6/s, et non entre 4/s et 5/s comme attendu. À 4/s et à mains nues, exécuter un ennemi échoue ou reste indécis. Contre une brute, 6/s ne suffit plus. Les valeurs restent celles d'A7 ; leur réglage relève d'E5, ou d'une demande du porteur après l'essai d'E3.
+- **Extrême** (coefficients d'E3-10) : 4/s suffit contre un voyou à mains nues, comme en Difficile. Couteau, duo et brute battent le joueur à 4/s ; 6/s suffit contre les deux premiers, pas contre la brute. La matrice d'A7, plus dure, demandait entre 4 et 6/s contre un simple voyou : c'est ce qui a motivé E3-10.
 - Un joueur rapide (8/s et plus) sent peu l'écart entre les niveaux.
 
 ### 3.10 Décisions techniques prévues pour E3 (réversibles)
@@ -430,21 +430,21 @@ Lecture :
 
 > Chaque coup de poing retire sa puissance à la stabilité de la cible debout. La cible tombe quand la stabilité est épuisée. Sinon, elle encaisse.
 
-- **Nombre de coups** = stabilité / puissance, arrondi au-dessus. Avec une stabilité de 3 : personnage standard (1) 3 coups, boxeur (1,5) **2 coups**. Un seul réglage par personnage et par niveau.
+- **Nombre de coups** = stabilité / puissance, arrondi au-dessus. Avec la stabilité de 4 retenue en Extrême (E3-8) : personnage standard (puissance 1) **4 coups**, futur boxeur (puissance 2) **2 coups**. Un seul réglage par personnage et par niveau.
 - **Niveaux** : la stabilité vaut 1 partout, multipliée par un coefficient `combat.balance`, qui n'existe qu'en Extrême. En Facile, Normal et Difficile, le coefficient est absent : **le code actuel s'exécute tel quel**, un coup suffit.
 - **Qui** : les ennemis humains hostiles au joueur, donc voyou, garde et rival. Le chien reste à un coup (valeur d'essai modifiable), la brute reste immunisée. **Le joueur garde sa règle actuelle à tous les niveaux** : un coup le fait tomber. Lui donner de la stabilité serait un avantage joueur (D6) ; ce sera possible par une classe.
 - **Quels coups** : ceux de type `unarmed`. Portes, objets lancés, armes, tirs, contre-attaques et projections font tomber ou tuent comme aujourd'hui.
 - **Oubli** : après 1,5 s sans coup reçu, la stabilité redevient entière. Elle l'est aussi quand le personnage se relève.
 - **Cible à genoux ou étourdie par autre chose** : un coup de poing la fait tomber, comme aujourd'hui. Seul le chancellement causé par un poing est exempté de `hitOnStunnedKnocksDown`.
-- **Cible en train d'exécuter quelqu'un** : le coup interrompt l'exécution, même s'il ne fait pas tomber (avec l'option A d'E3-9).
+- **Cible en train d'exécuter quelqu'un** : le coup interrompt l'exécution, même s'il ne fait pas tomber (E3-9).
 
 #### 3.11.4 Réaction à un coup encaissé
 
-Proposition (E3-9, A) : la cible **chancelle 0,3 s**. Elle ne peut ni agir ni frapper, sans tomber ni lâcher son arme. C'est la durée que le moteur donne déjà par défaut à un personnage immunisé qui reçoit un coup de chute.
+Retenu (E3-9, A) : la cible **chancelle 0,3 s**. Elle ne peut ni agir ni frapper, sans tomber ni lâcher son arme. C'est la durée que le moteur donne déjà par défaut à un personnage immunisé qui reçoit un coup de chute.
 
 | Situation, voyou à mains nues | Calcul [C] | Résultat |
 |---|---|---|
-| Le joueur enchaîne sans traîner | un coup toutes les 0,22 s, chancellement de 0,3 s | le voyou tombe au troisième coup, 0,49 s après le premier appui (contre 0,04 s en Normal) |
+| Le joueur enchaîne sans traîner | un coup toutes les 0,22 s, chancellement de 0,3 s | le voyou tombe au quatrième coup, environ 0,71 s après le premier appui (contre 0,04 s en Normal ; 0,26 s pour un futur boxeur) |
 | Le joueur est plus lent | riposte possible 0,3 + 0,125 + 0,04 = 0,465 s après un coup | environ **2,2 coups par seconde** suffisent : pas besoin de presser vite |
 | Le joueur s'interrompt plus longtemps | au-delà de 0,465 s | le voyou riposte et le fait tomber |
 | Deux ennemis | le second n'est pas tenu | il frappe pendant l'enchaînement : il faut les isoler, passer par une porte ou lancer un objet |
@@ -475,7 +475,7 @@ L'ordre des couches est déjà arbitré (D9) : **individuel, puis style, puis di
 - toute valeur de combat se lit par **un seul point d'accès par personnage**, joueur compris ; aucune règle ne demande « est-ce un boxeur ? » ;
 - la couche **style** pourra s'appliquer au joueur et aux ennemis ; la couche **difficulté** reste réservée aux ennemis hostiles ;
 - chaque lecture dit quelles couches elle accepte. Relèvement et assommement : individuel et style, **sans** difficulté (E3-1, E3-2). Lutte et stabilité : les trois ;
-- **une seule règle par mécanisme** : deux coups d'un boxeur et trois coups d'un personnage standard viennent de la même division, pas de deux codes ;
+- **une seule règle par mécanisme** : deux coups d'un boxeur et quatre coups d'un personnage standard viennent de la même division, pas de deux codes ;
 - sans style, ou avec un style neutre, tout reste identique au pas près (exigence A2 d'ACTION-05).
 
 #### 3.12.2 Ce qu'une classe pourra changer
@@ -496,26 +496,26 @@ Exemples pour vérifier que l'architecture suffit, **pas des réglages proposés
 
 | | Frappe | Lutte | Dégagement | Prises et contre-attaques |
 |---|---|---|---|---|
-| Standard | 3 coups en Extrême | référence | référence | existantes |
+| Standard | 4 coups en Extrême | référence | référence | existantes |
 | Boxeur | **2 coups** | référence | référence | cherche à rester debout |
-| MMA | 3 coups | **plus fort** | plus fort | amenée au sol, préfère le retournement |
-| Kung-fu | 3 coups, portée plus longue (techniques) | référence | référence | repousse, tient à distance |
-| Orientée dégagement | 3 coups | plus faible | **nettement plus fort** | s'échappe d'un duo mieux qu'un autre |
+| MMA | 4 coups | **plus fort** | plus fort | amenée au sol, préfère le retournement |
+| Kung-fu | 4 coups, portée plus longue (techniques) | référence | référence | repousse, tient à distance |
+| Orientée dégagement | 4 coups | plus faible | **nettement plus fort** | s'échappe d'un duo mieux qu'un autre |
 
 Le duo strict d'E4 mérite attention : « impossible à quitter en pressant » s'applique-t-il à toutes les classes ? D4 dit oui aujourd'hui. Une exception par classe demanderait un arbitrage, à poser avec ACTION-05 et non maintenant.
 
 #### 3.12.4 Extrême sans course à l'appui
 
-Mesuré au § 3.9.3 : avec la matrice actuelle, un voyou en Extrême se bat surtout à la cadence. Il faut entre 4 et 6 appuis par seconde pour l'emporter, contre 3 en Normal. C'est ce que l'orientation demande d'éviter. Deux variantes d'Extrême mesurées sur le moteur inchangé, 40 graines, mains nues :
+Mesuré en R2 : avec la matrice d'A7, un voyou en Extrême se battait surtout à la cadence. Il fallait entre 4 et 6 appuis par seconde pour l'emporter, contre 3 en Normal. C'est ce que l'orientation demande d'éviter. Deux variantes d'Extrême mesurées sur le moteur inchangé, 40 graines, mains nues :
 
-| Cas, à 4 appuis/s | Difficile | Extrême actuel (×1,5 / ×1,2 / ×1,1) | Variante ×1,25 / ×1,2 / ×1,1 | **Variante ×1,25 / ×1,1 / ×1,1** |
+| Cas, à 4 appuis/s | Difficile | Extrême d'A7 (×1,5 / ×1,2 / ×1,1) | Variante ×1,25 / ×1,2 / ×1,1 | **Variante ×1,25 / ×1,1 / ×1,1** |
 |---|---|---|---|---|
 | Exécuter un voyou, latéral | achevé, 2,95 s | l'ennemi se dégage | achevé, 6,68 s | **achevé, 4,33 s** |
 | Exécuter un voyou, à califourchon | achevé, 1,65 s | dégagé 55 %, indécis 45 % | achevé, 3,38 s | **achevé, 2,33 s** |
 | Se dégager d'un voyou, latéral | libre, 1,01 s | libre 47 %, indécis 52 % | libre, 1,03 s | **libre, 1,01 s** |
 | Se dégager d'un duo (sans la règle stricte) | libre, 6,19 s | achevé, 3,70 s | achevé, 10,52 s | **achevé 95 %, 20,99 s** |
 
-Ordre des coefficients : cadence, force, résistance. La dernière variante garde un ennemi plus tenace qu'en Difficile, mais 4 appuis par seconde suffisent contre un ennemi seul à mains nues. Le duo, le couteau et la brute restent des menaces à éviter ou à interrompre. Elle est proposée en E3-10. Fichiers : `mesures/spec_e3_niveaux_extreme_1.25_*.txt`.
+Ordre des coefficients : cadence, force, résistance. La dernière variante garde un ennemi plus tenace qu'en Difficile, mais 4 appuis par seconde suffisent contre un ennemi seul à mains nues. Le duo, le couteau et la brute restent des menaces à éviter ou à interrompre. **Elle est retenue (E3-10).** Fichiers : `mesures/spec_e3_niveaux_extreme_1.25_*.txt`.
 
 ---
 
@@ -618,19 +618,19 @@ Harnais existant : scènes déterministes, graines fixes, sondes inertes hors `P
 | T12 | Validateur : clé inconnue, paramètre gelé, borne, `duo.allowed` dans un niveau | erreur |
 | T13 | Rendu réel (T7 d'INTEGRATION-01) avec chaque niveau sur la scène combinée | capture valide, HUD, aucune erreur |
 | T14 | E3-1 : temps de relèvement d'un ennemi (chute consciente, porte, après une lutte gagnée) à chaque niveau | égal à Normal, aux tirages près ; cadence réglée en lutte |
-| T15 | E3-2 : pour chaque cause de chute, à chaque niveau, ennemi auteur ou victime, dont le cas limite de 1,5 | mêmes assommements et mêmes durées qu'en Normal |
+| T15 | E3-2, chute par chute : pour chaque cause de chute, à chaque niveau, ennemi auteur ou victime, dont le cas limite de 1,5 | mêmes assommements et mêmes durées qu'en Normal |
 | T16 | E3-3, qui conteste : ennemi assommé en Facile et Normal (non), Difficile et Extrême (oui) ; joueur, allié et neutre assommés (jamais) ; ennemi blessé, tir à bout portant (jamais) | tableau du § 3.8.3 |
 | T17 | E3-3, conscience : assommement jamais raccourci ni prolongé par la lutte ; réveil en pleine lutte sans saut de jauge ni nouveau délai ; aucune action ni aucun appui hors lutte | durées exactes à un pas près |
 | T18 | E3-3, victoire de l'ennemi : contre-attaque existante, retournement refusé tant qu'il est assommé, relèvement seulement après l'assommement et un appui, nouvelle tentative possible | durées exactes ; jauge de départ de la position (E3-4) |
 | T19 | E3-3, interruptions : le joueur lâche, est touché, est tué ; un tiers touche ou tue l'ennemi ; un rival exécute | tableau du § 3.8.3 |
 | T20 | E3-3, mesures : 40 graines, cadences 2 à 10/s, par arme et position, assommement de 2 à 3 s | taux et temps consignés, comparés au § 3.9.3 |
-| T21 | E3-6, nombre de coups : Extrême, puissance 1 et 1,5, stabilité 2, 3 et 4 ; Facile, Normal, Difficile | stabilité / puissance arrondi au-dessus ; un seul coup hors Extrême |
+| T21 | E3-6, nombre de coups : Extrême, puissance 1, 1,5 et 2, stabilité 2, 3 et 4 ; Facile, Normal, Difficile | stabilité / puissance arrondi au-dessus ; un seul coup hors Extrême |
 | T22 | E3-6, séparation : points de vie intacts ; à chaque chute, même assommement et même durée qu'en Normal ; changer la force ne change pas le nombre de coups | égalité |
 | T23 | E3-6, enchaînement : cadence maximale, contre un mur, deux attaquants | chute au nombre de coups prévu, aucune boucle |
 | T24 | E3-6, oubli : pause juste sous et juste au-dessus de 1,5 s ; après un relèvement | reprise, puis remise à zéro |
 | T25 | E3-6, exceptions : porte, objet lancé, matraque, cible à genoux, chien, brute, joueur frappé | comme en Normal |
 | T26 | E3-6, mesures : joueur contre un voyou, un garde, deux voyous, de 2 à 4,5 coups/s, 40 graines | taux de victoire et temps consignés |
-| T27 | E3-7 : style de test (puissance 1,5 ; dégagement plus fort) sur le joueur puis sur un ennemi ; style neutre | seule la valeur visée change ; neutre identique au pas près |
+| T27 | E3-7 : style de test (puissance 2 ; dégagement plus fort) sur le joueur puis sur un ennemi ; style neutre | seule la valeur visée change ; neutre identique au pas près |
 
 Mutations ajoutées en R3 : stabilité active en Normal ou pour le joueur ; coup encaissé qui retire des points de vie ; chancellement qui fait tomber au coup suivant ; oubli jamais appliqué ; force utilisée comme puissance de frappe ; couche difficulté lue au relèvement ; couche style oubliée pour le joueur.
 
@@ -708,7 +708,7 @@ E3-3 remplace, pour ce seul point, la ligne « assommements inchangés à tous l
 | **E3-4** | Avec quelle jauge commence la lutte d'un ennemi assommé ? | **La même que pour un ennemi conscient** (0,3 en latéral, 0,5 à califourchon). Aucune valeur nouvelle ; l'intérêt de l'assommement tient au temps passé au sol et aux coups ordinaires, toujours mortels. | **Une avance pour l'attaquant**, par exemple +0,15 (valeur d'essai). |
 | **E3-5** | L'ennemi assommé gagne la lutte : que devient le reste de son assommement ? | **Il continue.** L'ennemi reste au sol jusqu'au bout, puis se relève par un appui. Lecture stricte de « durées inchangées ». | **Il s'arrête.** L'ennemi est debout environ 0,4 s après sa victoire, comme un vainqueur conscient. |
 
-Mesure pour E3-4, à mains nues en latéral : avec +0,15, Difficile à 4/s passe de 2,95 s à 2,27 s, et à 3/s de 97 % d'indécis à 92 % d'achevés (17,67 s en moyenne). Extrême à 4/s reste perdu ou indécis. L'avance aide donc surtout en Difficile. A n'ajoute aucun réglage ; revenir à B demanderait un nouvel arbitrage.
+Mesure pour E3-4, à mains nues en latéral : avec +0,15, Difficile à 4/s passe de 2,95 s à 2,27 s, et à 3/s de 97 % d'indécis à 92 % d'achevés (17,67 s en moyenne). Extrême à 4/s restait perdu ou indécis (matrice d'A7, avant E3-10). L'avance aide donc surtout en Difficile. A n'ajoute aucun réglage ; revenir à B demanderait un nouvel arbitrage.
 
 ### 9.5 E3-6 et E3-7 — Orientation d'Extrême (porteur, 22 décembre 2026)
 
@@ -718,15 +718,17 @@ Principe : toute la finesse du jeu s'exprime en Extrême, où les classes devien
 - **E3-7, utilité des classes** : les mécaniques de difficulté préparent leur interaction avec les classes et styles d'ACTION-05 : frappe, lutte, dégagement, prises, contre-attaques. Les classes ne sont pas implémentées dans E3 ; l'architecture permet leur différenciation sans dupliquer les mécanismes. Traduction : § 3.12.
 - Normal reste strictement identique au gameplay réceptionné. E3-4 et E3-5 sont conservés.
 
-### 9.6 Arbitrages ouverts avant E3
+### 9.6 E3-8, E3-9 et E3-10 (tranchés le 22 décembre 2026)
 
-| # | Question | Option A (proposée) | Option B |
+**Décisions du porteur : E3-8 = B, E3-9 = A, E3-10 = A.** Les valeurs restent des valeurs d'essai.
+
+| # | Question | Option A | Option B |
 |---|---|---|---|
-| **E3-8** | Combien de coups de poing font tomber un voyou ou un garde en Extrême ? | **3**, et 2 pour un futur boxeur (puissance 1,5) | **4**, et 2 pour un futur boxeur (puissance 2) : l'écart entre classes est plus fort, mais le combat à mains nues plus risqué |
-| **E3-9** | Que fait l'ennemi qui encaisse un coup sans tomber ? | **Il chancelle 0,3 s** : un enchaînement régulier le tient jusqu'à la chute, une pause le laisse riposter | **Il est seulement repoussé** : il peut riposter entre deux coups |
-| **E3-10** | Quels coefficients de lutte en Extrême ? | **Adoucis** : cadence ×1,25, force ×1,1, résistance ×1,1. La difficulté vient des règles | **Ceux d'A7** : ×1,5, ×1,2, ×1,1. Il faut presser nettement plus vite qu'en Normal |
+| **E3-8** | Combien de coups de poing font tomber un voyou ou un garde en Extrême ? | 3, et 2 pour un futur boxeur (puissance 1,5) | **Retenue : 4**, et 2 pour un futur boxeur (puissance 2) : l'écart entre classes est plus fort, mais le combat à mains nues plus risqué |
+| **E3-9** | Que fait l'ennemi qui encaisse un coup sans tomber ? | **Retenue : il chancelle 0,3 s** : un enchaînement régulier le tient jusqu'à la chute, une pause le laisse riposter | Il est seulement repoussé : il peut riposter entre deux coups |
+| **E3-10** | Quels coefficients de lutte en Extrême ? | **Retenue : adoucis** : cadence ×1,25, force ×1,1, résistance ×1,1. La difficulté vient des règles | Ceux d'A7 : ×1,5, ×1,2, ×1,1. Il faut presser nettement plus vite qu'en Normal |
 
-E3-10 modifierait des valeurs d'essai acceptées en A7 ; elle n'est posée que parce que l'orientation du porteur et la mesure se contredisent.
+E3-10 remplace, pour la cadence et la force en Extrême, les valeurs initiales acceptées en A7. **Aucun arbitrage ne reste ouvert avant E3 ; il manque la validation de la spécification.**
 
 ## 10. Vérifications faites pour cette proposition
 
@@ -793,11 +795,11 @@ Vérifications de R2 : relecture à `d41fbe6` de `GroundSystem` (`Contests`, `St
 
 | Demande (22/12/2026, orientation Extrême) | Où elle est traitée | Réponse |
 |---|---|---|
-| Extrême n'est pas une affaire de coefficients ou de vitesse d'appui | § 3.12.4, E3-10 | contradiction mesurée, variante proposée |
-| E3-6 : plusieurs coups avant la chute, nombre à déterminer | § 3.11.3, E3-8 | 3 proposés |
+| Extrême n'est pas une affaire de coefficients ou de vitesse d'appui | § 3.12.4, E3-10 | contradiction mesurée, coefficients adoucis |
+| E3-6 : plusieurs coups avant la chute, nombre à déterminer | § 3.11.3, E3-8 | 4, tranché |
 | E3-6 : puissance, chute, dégâts, assommement distingués | § 3.11.2, T22 | quatre notions, deux valeurs nouvelles |
 | E3-6 : pas de points de vie artificiels | § 3.11.2, T22 | inchangés |
-| E3-6 : boxeur en deux coups | § 3.11.3, T21, T27 | même règle, puissance 1,5 |
+| E3-6 : boxeur en deux coups | § 3.11.3, T21, T27 | même règle, puissance 2 |
 | E3-6 : paramètres configurables, valeurs expérimentales | § 3.11.3, 3.11.4 | stabilité, puissance, chancellement, oubli |
 | Compatibilité avec E3-2 et D8 | § 3.11.5 | compatibles : chute et assommement sont deux conditions |
 | E3-7 : préparer frappe, lutte, dégagement, prises, contre-attaques | § 3.12.2 | préparé ou point d'entrée recensé |
