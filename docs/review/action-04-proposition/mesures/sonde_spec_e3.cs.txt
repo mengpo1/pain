@@ -1,0 +1,89 @@
+// ACTION-04, specification R2: the throwaway probe behind mesures/spec_e3_niveaux_7484016.txt. NOT compiled, not part of any test
+// run: kept so that the figures can be reproduced. In a scratch worktree at 7484016 (or d41fbe6), paste it into the class
+// Action03E4Probes (tests/TopDown.Tests/Probes/Action03E4Probes.cs) just before the section "E4-1", then:
+//   PAIN_PROBE_OUT=/tmp/out PAIN_PROBE_TAG=7484016 dotnet test tests/TopDown.Tests -c Release --filter Spec_the_four
+// It changes no engine code: the levels are built with the E1 model (DifficultyLevel).
+
+    // ------------------------------------------------------------------ ACTION-04/E3 specification: the matrix of R1 on the present engine
+
+    /// <summary>The floor coefficients of the matrix of R1 (section 3.4), on the engine as it is (E1 model, no code change).</summary>
+    private static TopDown.Core.Difficulty.DifficultyLevel LevelOf(string name) => new(name, name switch
+    {
+        "easy" => new Dictionary<string, float> { ["ground.pressRate"] = 0.75f, ["ground.strength"] = 0.9f, ["ground.resistance"] = 0.9f },
+        "hard" => new Dictionary<string, float> { ["ground.pressRate"] = 1.25f, ["ground.strength"] = 1.1f },
+        "extreme" => new Dictionary<string, float> { ["ground.pressRate"] = 1.5f, ["ground.strength"] = 1.2f, ["ground.resistance"] = 1.1f },
+        _ => new Dictionary<string, float>(),
+    });
+
+    [Fact]
+    public void Spec_the_four_levels_on_the_floor()
+    {
+        if (Out is null) return;
+        var text = new StringBuilder();
+        text.AppendLine(I($"ACTION-04, specification before E3: the floor coefficients of the matrix of R1 on the engine of 7484016 (no code change), e4-15, {Seeds} seeds per line, stopped after 30 s."));
+        text.AppendLine("'finished' = the attacker won, 'free' = the defender broke free. A conscious thug: what a knocked-out one would play under E3-3 with the same start.");
+        text.AppendLine();
+        string[] levels = ["easy", "normal", "hard", "extreme"];
+        void Line(string level, float rate, Action<GroundSettings>? change, Func<ContentDatabase, int, Result> run)
+        {
+            ContentDatabase pack = Pack("e4-15", change);
+            pack.Definitions.Difficulty = LevelOf(level);
+            text.AppendLine(I($"  {level,-7} player {rate,2:0}/s  {Row(Many(seed => run(pack, seed)))}"));
+            pack.Definitions.Difficulty = null;
+        }
+
+        foreach (float shift in new[] { 0f, 0.15f })
+            foreach ((string name, string position, string weapon) in new[]
+                     {
+                         ("lateral, unarmed", GroundSettings.Lateral, "none"), ("astride, unarmed", GroundSettings.Mounted, "none"),
+                         ("lateral, bat", GroundSettings.Lateral, "bat"), ("astride, knife", GroundSettings.Mounted, "knife"),
+                     })
+            {
+                text.AppendLine(I($"THE PLAYER FINISHES a thug, {name}, start {(shift == 0f ? "of the position" : "of the position + 0.15")}"));
+                foreach (float rate in new[] { 2f, 3f, 4f, 6f, 8f })
+                    foreach (string level in levels)
+                        Line(level, rate, shift == 0f ? null : s => { foreach (var p in s.Positions.Values) p.Start += shift; },
+                            (pack, seed) => Fight(pack, 1, position, rate, seed, playerAttacks: true, playerWeapon: weapon));
+                text.AppendLine();
+            }
+
+        foreach (var c in DefenceCases)
+        {
+            text.AppendLine(I($"THE PLAYER DEFENDS against: {c.Name}"));
+            foreach (float rate in new[] { 2f, 3f, 4f, 6f, 8f })
+                foreach (string level in levels)
+                    Line(level, rate, null, (pack, seed) => Fight(pack, 1, c.Position, rate, seed, c.Enemy, c.Weapon));
+            text.AppendLine();
+        }
+
+        text.AppendLine("THE PLAYER DEFENDS against a pair of unarmed thugs (lateralPair; Extreme WITHOUT the strict pair of E4)");
+        foreach (float rate in new[] { 2f, 3f, 4f, 6f, 8f, 10f })
+            foreach (string level in levels)
+                Line(level, rate, null, (pack, seed) => Fight(pack, 2, GroundSettings.Lateral, rate, seed, configuration: DuoSettings.LateralPair));
+        text.AppendLine();
+
+        // How long a thug stays down when nobody touches it: conscious fall, or knocked out by a wooden door (2.6 s).
+        text.AppendLine("A THUG LEFT ALONE on the floor, from the fall to standing (Normal: common rules, E3-1 keeps this at every level)");
+        foreach ((string name, HitMethod method, float seconds) in new[] { ("conscious fall", HitMethod.Thrown, 2f), ("wooden door", HitMethod.Door, 2.6f) })
+        {
+            var times = new List<double>();
+            for (int seed = 1; seed <= Seeds; seed++)
+            {
+                ContentDatabase pack = Pack("e4-15");
+                LevelDefinition level = BodyWidthTests.Copy(pack.Levels["a03e1_lateral"]);
+                level.Weapons.Clear();
+                level.Actors.Clear();
+                level.Player.Position = new Vector2(3f, 5f);
+                level.Actors.Add(new LevelActor { Id = "a0", Definition = "thug", Behavior = AiBehavior.Dormant, WeaponId = "none", Position = new Vector2(10f, 5f) });
+                GameWorld world = GameWorld.Create(level, pack.Definitions, seed);
+                Actor thug = world.Actors[1];
+                world.Combat.ApplyHit(thug, new Hit(0f, "door", true, seconds, Vector2.UnitX, 0f, null, method));
+                while (!thug.CanAct && world.Time < 20f) world.Step(Dt, default);
+                times.Add(world.Time);
+            }
+
+            text.AppendLine(I($"  {name,-15} {times.Average(),5:0.00} ± {Sd(times),4:0.00} s ({times.Min(),5:0.00}-{times.Max(),5:0.00})"));
+        }
+
+        Save("spec_e3_niveaux", text.ToString());
+    }
