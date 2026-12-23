@@ -332,6 +332,32 @@ public class Action04E3bTests
         Assert.Equal(ActorState.KnockedDown, world.Player.State);
     }
 
+    [Theory]
+    [InlineData("normal")]
+    [InlineData("extreme")]
+    public void In_a_pair_whoever_is_punched_lets_go_and_the_other_takes_over(string level)
+    {
+        LevelDefinition scene = BodyWidthTests.Copy(Pack.Levels["a03e1_double"]);
+        scene.Actors.Add(new LevelActor { Id = "rival", Definition = "a03e1_rival", Behavior = AiBehavior.Dormant, WeaponId = "none", Position = scene.Player.Position + new Vector2(6f, 0f) });
+        GameWorld world = Create(scene, Level(level));
+        for (int i = 0; world.Ground!.StruggleOf(world.Player)?.Assistant is null; i++)
+        {
+            Assert.True(i < 1440, "no pair");
+            world.Step(Dt, new PlayerCommands { StrugglePressed = i % 60 == 0 });
+        }
+
+        Struggle pair = world.Ground.StruggleOf(world.Player)!;
+        Actor leader = pair.Attacker, second = pair.Assistant!;
+        float gauge = pair.Gauge;
+        Punch(world, leader, world.Actors[^1]);
+        world.Step(Dt, default);
+        Assert.Equal(level == "extreme" ? ActorState.Stunned : ActorState.KnockedDown, leader.State);
+        Assert.Null(leader.ExecutionTarget);
+        Assert.Same(second, world.Player.Executioner);
+        Assert.Null(second.ExecutionPartner);
+        Assert.Equal(gauge, world.Ground.StruggleOf(world.Player)!.Gauge, 3);
+    }
+
     // ---------------- T24: the recovery ----------------
 
     [Theory]
@@ -391,6 +417,44 @@ public class Action04E3bTests
         GameWorld world = Duel("extreme");
         world.Combat.ApplyHit(world.Actors[1], new Hit(0f, type, true, 2f, Vector2.UnitX, 0f, world.Player, method));
         Assert.Equal(ActorState.KnockedDown, world.Actors[1].State);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_real_door_floors_a_staggering_enemy_as_any_other(bool punched)
+    {
+        GameWorld world = Create(Pack.Levels["a04_assomme"], Level("extreme"));
+        Door door = world.Doors[0];
+        Actor thug = world.Actors[1];
+        thug.Position = door.Hinge + door.Direction * 20f + new Vector2(-door.Direction.Y, door.Direction.X) * 14f;
+        if (punched) Punch(world, thug, world.Player);
+        Assert.Equal(punched, thug.IsStaggered);
+        door.LastPusher = world.Player;
+        door.AngularVelocity = door.SideOf(thug.Position) * 10f;
+        for (int i = 0; i < 24 && !thug.IsDown; i++) world.Step(Dt, default);
+        Assert.Equal(ActorState.KnockedDown, thug.State);
+        Assert.Single(world.Events.OfType<DoorHit>());
+        Assert.False(world.Ground!.StateOf(thug).Conscious); // knocked out, like behind any door
+    }
+
+    [Fact]
+    public void Nobody_finishes_off_a_staggering_enemy_on_its_feet_even_where_the_dazed_can_be()
+    {
+        ExecutionRules rules = Pack.Definitions.Rules.Execution;
+        rules.AllowOnStunned = true;
+        try
+        {
+            GameWorld world = Duel("extreme");
+            Punch(world, world.Actors[1], world.Player);
+            Assert.Null(world.Combat.FindExecutionTarget(world.Player));
+            world.Actors[1].Stun(0.5f);
+            Assert.Same(world.Actors[1], world.Combat.FindExecutionTarget(world.Player));
+        }
+        finally
+        {
+            rules.AllowOnStunned = false;
+        }
     }
 
     [Fact]
@@ -509,6 +573,17 @@ public class Action04E3bTests
         Assert.Empty(world.Weapons);
         Assert.Equal(enemies, world.Actors.Skip(1).Select(a => a.Definition.Id));
         Assert.All(world.Actors, a => Assert.Null(a.Weapon));
+    }
+
+    [Fact]
+    public void In_the_witness_scene_a_punch_wakes_only_the_one_it_hits()
+    {
+        for (int hit = 1; hit <= 3; hit++)
+        {
+            GameWorld world = Create(Pack.Levels["a04_poings_temoins"], Level("extreme"));
+            Punch(world, world.Actors[hit], world.Player);
+            for (int i = 1; i <= 3; i++) Assert.Equal(i == hit, world.Actors[i].Brain!.State != AiState.Dormant);
+        }
     }
 
     [Theory]

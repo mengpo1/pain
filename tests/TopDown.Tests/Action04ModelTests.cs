@@ -56,6 +56,14 @@ public class Action04ModelTests
         return packs.Add("p", difficulty).Load("p");
     }
 
+    private static ContentDatabase PunchesOnly(string punches)
+    {
+        using var packs = new Packs();
+        packs.Add("p", null);
+        File.WriteAllText(Path.Combine(packs.Root, "p", ContentLoader.PunchesFile), punches);
+        return packs.Load("p");
+    }
+
     private static List<string> Errors(ContentDatabase content) =>
         content.Diagnostics.Errors.Where(e => e.Source.Contains("difficulty.json", StringComparison.Ordinal)).Select(e => e.Message).ToList();
 
@@ -646,6 +654,43 @@ public class Action04ModelTests
         Assert.Equal(errors, content.Diagnostics.Errors.Count());
         Assert.Equal(used, content.Difficulty!.Level(level)!.Coefficient(DifficultyKeys.Balance));
     }
+
+    [Theory]
+    [InlineData("""{ "stagger": 0.3, "recovery": 1.5, "actors": { "default": { "impact": 1 }, "thug": { "balance": 2 } } }""", null)]
+    [InlineData("""{ "recovery": 0 }""", "'recovery' must be longer than 'stagger'")]
+    [InlineData("""{ "stagger": 2 }""", "'recovery' must be longer than 'stagger'")]
+    [InlineData("""{ "stagger": 0 }""", "'stagger' must be > 0")]
+    [InlineData("""{ "actors": null }""", "'actors' must be an object")]
+    [InlineData("""{ "actors": { "thug": null } }""", "'actors.thug' must be an object")]
+    [InlineData("""{ "actors": { "thug": { "impact": 0 } } }""", "'impact' must be > 0")]
+    [InlineData("""{ "actors": { "thug": { "balance": -1 } } }""", "'balance' must be > 0")]
+    public void The_punches_file_is_validated(string json, string? error)
+    {
+        ContentDatabase content = PunchesOnly(json);
+        if (error is null)
+        {
+            Assert.Empty(content.Diagnostics.Errors);
+            Assert.Equal(2f, content.Definitions.Punches!.ValuesOf("thug").Balance);
+        }
+        else
+        {
+            Assert.Contains(error, Assert.Single(content.Diagnostics.Errors).Message);
+        }
+    }
+
+    [Fact]
+    public void A_character_listed_with_one_value_keeps_the_default_of_the_other_and_a_missing_default_is_one()
+    {
+        PunchSettings punches = PunchesOnly("""{ "actors": { "default": { "impact": 3, "balance": 2 }, "dog": { "balance": 0.5 }, "thug": { "impact": 4 } } }""").Definitions.Punches!;
+        Assert.Equal(new TopDown.Core.World.StrikeValues(3f, 0.5f, 1f), punches.ValuesOf("dog"));
+        Assert.Equal(new TopDown.Core.World.StrikeValues(4f, 2f, 1f), punches.ValuesOf("thug"));
+        Assert.Equal(new TopDown.Core.World.StrikeValues(3f, 2f, 1f), punches.ValuesOf("guard"));
+        Assert.Equal(TopDown.Core.World.StrikeValues.Standard, PunchesOnly("{}").Definitions.Punches!.ValuesOf("thug"));
+    }
+
+    [Fact]
+    public void A_resistance_without_a_punches_file_is_said_to_have_no_effect() =>
+        Assert.Contains(Warnings(One("""{ "levels": { "extreme": { "enemies": { "combat.balance": 4 } } } }""")), m => m.Contains("'combat.balance' has no effect"));
 
     [Fact]
     public void T2_frozen_values_are_those_without_difficulty_under_every_modifier_whose_effects_stay()

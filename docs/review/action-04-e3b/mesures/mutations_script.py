@@ -62,6 +62,11 @@ M = [
 ("a character listed with one value loses the default of the other", [(S, "own?.Impact ?? shared?.Impact ?? 1f", "own is not null ? own.Impact ?? 1f : shared?.Impact ?? 1f")]),
 ("the file is not read", [(K, "Punches = punches is null ? null : TryDeserialize", "Punches = punches is null || string.Empty.Length == 0 ? null : TryDeserialize")]),
 ("the rule runs without the file", [('src/TopDown.Core/Definitions/DefinitionSet.cs', "public PunchSettings? Punches { get; init; }", "public PunchSettings? Punches { get; init => field = value ?? new PunchSettings(); }")]),
+# after the counter-review
+("a staggering enemy stops a door like a wall", [('src/TopDown.Core/World/DoorSystem.cs', "(actor.CanAct || actor.IsStaggered)", "actor.CanAct")]),
+("a staggering enemy can be finished off standing", [(B, "target.State == ActorState.Stunned && !target.IsStaggered && Rules.Execution", "target.State == ActorState.Stunned && Rules.Execution")]),
+("a recovery shorter than the stagger is accepted", [('src/TopDown.Content/ContentValidator.cs', "punches.Recovery <= punches.Stagger)", "punches.Recovery < 0f)")]),
+("a resistance without its file is silent", [('src/TopDown.Content/ContentValidator.cs', "l.Coefficient(TopDown.Core.Difficulty.DifficultyKeys.Balance) != 1f)", "l.Coefficient(TopDown.Core.Difficulty.DifficultyKeys.Balance) > 99f)")]),
 ]
 
 

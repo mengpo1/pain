@@ -828,7 +828,7 @@ public sealed class CombatSystem
         if (target.Executioner is not null || !target.IsAlive) return false;
         if (target.Definition.DamageMultipliers.GetValueOrDefault("execution", 1f) <= 0f) return false;
         return target.State is ActorState.KnockedDown or ActorState.GettingUp or ActorState.Wounded
-            || (target.State == ActorState.Stunned && Rules.Execution.AllowOnStunned);
+            || (target.State == ActorState.Stunned && !target.IsStaggered && Rules.Execution.AllowOnStunned);
     }
 
     /// <summary>Scales execution timings: global multiplier, and the player's modifier.</summary>

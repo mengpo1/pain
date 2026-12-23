@@ -125,8 +125,9 @@ public sealed class Actor
     private float _lastPunchTime = float.NegativeInfinity;
 
     /// <summary>
-    /// Dazed by a punch it took standing, and by nothing else: this daze is the reaction to the punch, not an opening that
-    /// makes the next hit floor it (<see cref="CombatRules.HitOnStunnedKnocksDown"/>).
+    /// Dazed by a punch it took standing, and by nothing else: this daze is the reaction to the punch, not an opening: the next
+    /// hit does not floor it for that (<see cref="CombatRules.HitOnStunnedKnocksDown"/>), nobody finishes it off standing
+    /// (<see cref="ExecutionRules.AllowOnStunned"/>), and a door still floors it.
     /// </summary>
     public bool IsStaggered => State == ActorState.Stunned && _staggered;
     private bool _staggered;

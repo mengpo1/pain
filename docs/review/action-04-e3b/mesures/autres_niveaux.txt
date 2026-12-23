@@ -1,0 +1,2 @@
+Traces de 240 parties par version : Facile, Difficile et Extreme sans combat.balance, tous les niveaux de la chaine (scenes a04_poing* exclues), deux variantes.
+Base 0555ba1 et branche E3b, meme machine : empreintes identiques (cmp). SHA-256 du fichier commun : 60e9d4be5a28d16bdb4472053ddce8957914767762c5fec4263931d7c36502ec
