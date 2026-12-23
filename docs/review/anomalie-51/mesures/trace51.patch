@@ -1,5 +1,5 @@
 diff --git a/src/TopDown.Desktop/GameHost.cs b/src/TopDown.Desktop/GameHost.cs
-index 7f9b36b..f44dd77 100644
+index 7f9b36b..8d2845b 100644
 --- a/src/TopDown.Desktop/GameHost.cs
 +++ b/src/TopDown.Desktop/GameHost.cs
 @@ -98,6 +98,9 @@ public sealed class GameHost : Game
@@ -28,7 +28,17 @@ index 7f9b36b..f44dd77 100644
          // ACTION-03/E3: the screen asked the whole image to tremble: drawn off screen, then put down shifted.
          Vector2 tremor = Tremor;
          bool shifted = tremor != Vector2.Zero;
-@@ -402,6 +407,7 @@ public sealed class GameHost : Game
+@@ -394,7 +399,9 @@ public sealed class GameHost : Game
+         _screen?.Draw(_batch, dt);
+         if (shifted)
+         {
++            Trace("window");
+             GraphicsDevice.SetRenderTarget(null);
++            Trace("window bound");
+             GraphicsDevice.Clear(Color.Black);
+             _batch.Begin(SpriteSortMode.Deferred, BlendState.Opaque, SamplerState.PointClamp);
+             _batch.Draw(_frameTarget!, new Vector2(MathF.Round(tremor.X), MathF.Round(tremor.Y)), Color.White);
+@@ -402,6 +409,7 @@ public sealed class GameHost : Game
          }
  
          base.Draw(gameTime);
@@ -36,7 +46,7 @@ index 7f9b36b..f44dd77 100644
  
          _frame++;
          if (_frame == TimedFromFrame) _timer.Restart();
-@@ -434,6 +440,7 @@ public sealed class GameHost : Game
+@@ -434,6 +442,7 @@ public sealed class GameHost : Game
          int width = Math.Max(1, GraphicsDevice.PresentationParameters.BackBufferWidth);
          int height = Math.Max(1, GraphicsDevice.PresentationParameters.BackBufferHeight);
          if (_frameTarget is not null && _frameTarget.Width == width && _frameTarget.Height == height) return;
@@ -44,7 +54,7 @@ index 7f9b36b..f44dd77 100644
          _frameTarget?.Dispose();
          _frameTarget = new RenderTarget2D(GraphicsDevice, width, height, false, SurfaceFormat.Color, DepthFormat.None);
      }
-@@ -443,7 +450,9 @@ public sealed class GameHost : Game
+@@ -443,7 +452,9 @@ public sealed class GameHost : Game
          int width = GraphicsDevice.PresentationParameters.BackBufferWidth;
          int height = GraphicsDevice.PresentationParameters.BackBufferHeight;
          var data = new Color[width * height];

@@ -1,25 +1,38 @@
-# Anomaly #51, experiment (never to be merged): native crash reports of the game on macOS. One job, a bounded number of launches.
+# Anomaly #51, experiment (never to be merged): which change removes the crash of the game on macOS. Bounded number of launches.
 name: Diagnostic 51 (macOS)
 on:
   push:
     branches: [claude/project-thread-qog9tv]
     paths: [.github/workflows/diag-51.yml]
 jobs:
-  collect:
+  compare:
+    name: ${{ matrix.name }}
     runs-on: macos-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: temoin-lldb, launches: 0, crashes: 0, options: '' }
+          - { name: temoin, launches: 20, crashes: 20, options: '' }
+          - { name: correctif, launches: 20, crashes: 1, options: '' }
+          - { name: sans-tremblement, launches: 20, crashes: 1, options: '--ground-fx off' }
+          - { name: fenetre-1024x640, launches: 20, crashes: 1, options: '--size 1024x640' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
       - run: |
-          sw_vers; sysctl hw.model hw.ncpu hw.memsize machdep.cpu.brand_string; system_profiler SPDisplaysDataType; dotnet --info | head -20
           git apply docs/review/anomalie-51/mesures/trace51.patch
+          if [ ${{ matrix.name }} = correctif ]; then git apply docs/review/anomalie-51/correctif-candidat.patch; fi
           dotnet build src/TopDown.Desktop -c Release
-      - run: bash docs/review/anomalie-51/mesures/collect.sh out 20 3 600 base
+      - if: matrix.name == 'temoin-lldb'
+        run: bash docs/review/anomalie-51/mesures/lldb.sh out 7
+      - if: matrix.name != 'temoin-lldb'
+        run: bash docs/review/anomalie-51/mesures/collect.sh out ${{ matrix.launches }} ${{ matrix.crashes }} 720 ${{ matrix.name }} --level i01_combinee --passive --mash 2 --frames 240 ${{ matrix.options }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: diag-51
+          name: diag-51-${{ matrix.name }}
           path: out

@@ -19,7 +19,7 @@ for ((i = 1; i <= launches; i++)); do
   dump=0; ((i % 2 == 0)) && dump=1
   DOTNET_DbgEnableMiniDump=$dump DOTNET_DbgMiniDumpType=1 DOTNET_EnableCrashReport=$dump \
     DOTNET_DbgMiniDumpName="$out/$label-$i.dmp" \
-    dotnet "$game" --profile action "${packs[@]}" "${options[@]}" --mute --size 1280x720 --screenshot "$out/$label-$i.png" > "$log" 2>&1
+    dotnet "$game" --profile action "${packs[@]}" --mute --size 1280x720 "${options[@]}" --screenshot "$out/$label-$i.png" > "$log" 2>&1
   code=$?
   echo "$label $i exit=$code dotnet_report=$dump last: $(grep '^T51' "$log" | tail -1)" | tee -a "$out/summary.txt"
   if ((code != 0)); then

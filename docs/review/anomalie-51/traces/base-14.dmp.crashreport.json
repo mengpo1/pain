@@ -1,0 +1,1293 @@
+{
+ "payload" : {
+  "protocol_version": "1.0.0",
+  "configuration" : {
+   "architecture": "arm64",
+   "version": "10.0.1626.57010 @Commit: 70751fcf866e05a69b085a8d9e233b5da81aef80 "
+  },
+  "process_name": "TopDown.dll",
+  "threads" : [
+   {
+    "is_managed": "true",
+    "crashed": "true",
+    "native_thread_id": "0x63a4",
+    "ctx" : {
+     "IP": "0x180f412a8",
+     "SP": "0x16faabfb0",
+     "BP": "0x16faac030"
+    },
+    "stack_frames" : [
+     {
+      "is_managed": "false",
+      "module_address": "0x180f34000",
+      "stack_pointer": "0x16faabfb0",
+      "native_address": "0x180f412a8",
+      "native_offset": "0x34",
+      "native_image_offset": "0xd2a8",
+      "unmanaged_name": "__wait4_nocancel",
+      "native_module": "libsystem_kernel.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x1054bc000",
+      "stack_pointer": "0x16faabfb0",
+      "native_address": "0x10587e240",
+      "native_offset": "0x448",
+      "native_image_offset": "0x3c2240",
+      "unmanaged_name": "PROCCreateCrashDump(std::__1::vector<char const*, std::__1::allocator<char const*>>&, char*, int, bool)",
+      "native_module": "libcoreclr.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x1054bc000",
+      "stack_pointer": "0x16faac040",
+      "native_address": "0x10587f4a0",
+      "native_offset": "0x9cc",
+      "native_image_offset": "0x3c34a0",
+      "unmanaged_name": "PROCCreateCrashDumpIfEnabled",
+      "native_module": "libcoreclr.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x1054bc000",
+      "stack_pointer": "0x16faac0d0",
+      "native_address": "0x10585acc4",
+      "native_offset": "0x58",
+      "native_image_offset": "0x39ecc4",
+      "unmanaged_name": "invoke_previous_action(sigaction*, int, __siginfo*, void*, bool)",
+      "native_module": "libcoreclr.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x180f7f000",
+      "stack_pointer": "0x16faac100",
+      "native_address": "0x180f82744",
+      "native_offset": "0x38",
+      "native_image_offset": "0x3744",
+      "unmanaged_name": "_sigtramp",
+      "native_module": "libsystem_platform.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x22702f000",
+      "stack_pointer": "0x16faac130",
+      "native_address": "0x22703a7f4",
+      "native_offset": "0x15c",
+      "native_image_offset": "0xb7f4",
+      "unmanaged_name": "gldSetUInt",
+      "native_module": "GLRendererFloat"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x22702f000",
+      "stack_pointer": "0x16faac5d0",
+      "native_address": "0x2270341f0",
+      "native_offset": "0xbf0",
+      "native_image_offset": "0x51f0",
+      "unmanaged_name": "gldClearDrawBuffer",
+      "native_module": "GLRendererFloat"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x22702f000",
+      "stack_pointer": "0x16faac780",
+      "native_address": "0x227035cf8",
+      "native_offset": "0x44",
+      "native_image_offset": "0x6cf8",
+      "unmanaged_name": "gldClearFramebufferData",
+      "native_module": "GLRendererFloat"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x226ed1000",
+      "stack_pointer": "0x16faac7b0",
+      "native_address": "0x226eed1a0",
+      "native_offset": "0x254",
+      "native_image_offset": "0x1c1a0",
+      "unmanaged_name": "glClear_Exec",
+      "native_module": "GLEngine"
+     },
+     {
+      "is_managed": "true",
+      "module_address": "0x0",
+      "stack_pointer": "0x16faac810",
+      "native_address": "0x108ee873c",
+      "native_offset": "0x0",
+      "native_image_offset": "0x108ee873c",
+      "token": "0x0",
+      "il_offset": "0x0"
+     },
+     {
+      "is_managed": "true",
+      "module_address": "0x105370000",
+      "stack_pointer": "0x16faac8b0",
+      "native_address": "0x10a5d25bc",
+      "native_offset": "0x45d5d4",
+      "native_image_offset": "0x52625bc",
+      "token": "0x6000d75",
+      "il_offset": "0x71",
+      "method_name": "Microsoft.Xna.Framework.Graphics.GraphicsDevice.SetRenderTargets(Microsoft.Xna.Framework.Graphics.RenderTargetBinding[])",
+      "timestamp": "0xfa8a669f",
+      "sizeofimage": "0x144000",
+      "filename": "MonoGame.Framework.dll",
+      "guid": "20c13654b789448f99311cc33ada8faa"
+     },
+     {
+      "is_managed": "true",
+      "module_address": "0x1003a0000",
+      "stack_pointer": "0x16faac940",
+      "native_address": "0x10a6f5e10",
+      "native_offset": "0x581b30",
+      "native_image_offset": "0xa355e10",
+      "token": "0x60000a6",
+      "il_offset": "0xc6",
+      "method_name": "TopDown.Desktop.GameHost.Draw(Microsoft.Xna.Framework.GameTime)",
+      "timestamp": "0x9fa365a1",
+      "sizeofimage": "0x40000",
+      "filename": "TopDown.dll",
+      "guid": "0a9a3543321d44d1b81dc5aaa936cb6a"
+     },
+     {
+      "is_managed": "true",
+      "module_address": "0x105370000",
+      "stack_pointer": "0x16faacad0",
+      "native_address": "0x10a6e5e80",
+      "native_offset": "0x572760",
+      "native_image_offset": "0x5375e80",
+      "token": "0x60004bb",
+      "il_offset": "0x257",
+      "method_name": "Microsoft.Xna.Framework.Game.Tick()",
+      "timestamp": "0xfa8a669f",
+      "sizeofimage": "0x144000",
+      "filename": "MonoGame.Framework.dll",
+      "guid": "20c13654b789448f99311cc33ada8faa"
+     },
+     {
+      "is_managed": "true",
+      "module_address": "0x105370000",
+      "stack_pointer": "0x16faacb10",
+      "native_address": "0x10a1720ac",
+      "native_offset": "0x12c",
+      "native_image_offset": "0x4e020ac",
+      "token": "0x600084a",
+      "il_offset": "0x26",
+      "method_name": "Microsoft.Xna.Framework.SdlGamePlatform.RunLoop()",
+      "timestamp": "0xfa8a669f",
+      "sizeofimage": "0x144000",
+      "filename": "MonoGame.Framework.dll",
+      "guid": "20c13654b789448f99311cc33ada8faa"
+     },
+     {
+      "is_managed": "true",
+      "module_address": "0x105370000",
+      "stack_pointer": "0x16faacb60",
+      "native_address": "0x108ed61f8",
+      "native_offset": "0x228",
+      "native_image_offset": "0x3b661f8",
+      "token": "0x60004ba",
+      "il_offset": "0xfffffffd",
+      "method_name": "Microsoft.Xna.Framework.Game.Run(Microsoft.Xna.Framework.GameRunBehavior)",
+      "timestamp": "0xfa8a669f",
+      "sizeofimage": "0x144000",
+      "filename": "MonoGame.Framework.dll",
+      "guid": "20c13654b789448f99311cc33ada8faa"
+     },
+     {
+      "is_managed": "true",
+      "module_address": "0x105370000",
+      "stack_pointer": "0x16faacbc0",
+      "native_address": "0x108ed5f7c",
+      "native_offset": "0x54",
+      "native_image_offset": "0x3b65f7c",
+      "token": "0x60004b9",
+      "il_offset": "0xfffffffd",
+      "method_name": "Microsoft.Xna.Framework.Game.Run()",
+      "timestamp": "0xfa8a669f",
+      "sizeofimage": "0x144000",
+      "filename": "MonoGame.Framework.dll",
+      "guid": "20c13654b789448f99311cc33ada8faa"
+     },
+     {
+      "is_managed": "true",
+      "module_address": "0x1003a0000",
+      "stack_pointer": "0x16faacbf0",
+      "native_address": "0x108ec1cdc",
+      "native_offset": "0x8c",
+      "native_image_offset": "0x8b21cdc",
+      "token": "0x6000021",
+      "il_offset": "0x30",
+      "method_name": "Program.<Main>$(System.String[])",
+      "timestamp": "0x9fa365a1",
+      "sizeofimage": "0x40000",
+      "filename": "TopDown.dll",
+      "guid": "0a9a3543321d44d1b81dc5aaa936cb6a"
+     }
+    ]
+   },
+   {
+    "is_managed": "false",
+    "crashed": "false",
+    "native_thread_id": "0x63a5",
+    "ctx" : {
+     "IP": "0x180f34c34",
+     "SP": "0x16fb330f0",
+     "BP": "0x16fb33140"
+    },
+    "stack_frames" : [
+     {
+      "is_managed": "false",
+      "module_address": "0x180f34000",
+      "stack_pointer": "0x16fb330f0",
+      "native_address": "0x180f34c34",
+      "native_offset": "0x1ac",
+      "native_image_offset": "0xc34",
+      "unmanaged_name": "mach_msg2_trap",
+      "native_module": "libsystem_kernel.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x180f34000",
+      "stack_pointer": "0x16fb330f0",
+      "native_address": "0x180f475a4",
+      "native_offset": "0x4c",
+      "native_image_offset": "0x135a4",
+      "unmanaged_name": "mach_msg2_internal",
+      "native_module": "libsystem_kernel.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x180f34000",
+      "stack_pointer": "0x16fb33150",
+      "native_address": "0x180f3d9c0",
+      "native_offset": "0x1e0",
+      "native_image_offset": "0x99c0",
+      "unmanaged_name": "mach_msg_overwrite",
+      "native_module": "libsystem_kernel.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x180f34000",
+      "stack_pointer": "0x16fb33270",
+      "native_address": "0x180f34fc0",
+      "native_offset": "0x18",
+      "native_image_offset": "0xfc0",
+      "unmanaged_name": "mach_msg",
+      "native_module": "libsystem_kernel.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x1054bc000",
+      "stack_pointer": "0x16fb33290",
+      "native_address": "0x105883b68",
+      "native_offset": "0x17c",
+      "native_image_offset": "0x3c7b68",
+      "unmanaged_name": "MachMessage::Receive(unsigned int)",
+      "native_module": "libcoreclr.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x1054bc000",
+      "stack_pointer": "0x16fb336d0",
+      "native_address": "0x105882f08",
+      "native_offset": "0x9c",
+      "native_image_offset": "0x3c6f08",
+      "unmanaged_name": "SEHExceptionThread(void*)",
+      "native_module": "libcoreclr.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x180f72000",
+      "stack_pointer": "0x16fb36fd0",
+      "native_address": "0x180f78c58",
+      "native_offset": "0xcc",
+      "native_image_offset": "0x6c58",
+      "unmanaged_name": "_pthread_start",
+      "native_module": "libsystem_pthread.dylib"
+     }
+    ]
+   },
+   {
+    "is_managed": "false",
+    "crashed": "false",
+    "native_thread_id": "0x63a6",
+    "ctx" : {
+     "IP": "0x180f3afc4",
+     "SP": "0x16fcc2ec0",
+     "BP": "0x16fcc2f40"
+    },
+    "stack_frames" : [
+     {
+      "is_managed": "false",
+      "module_address": "0x180f34000",
+      "stack_pointer": "0x16fcc2ec0",
+      "native_address": "0x180f3afc4",
+      "native_offset": "0x34",
+      "native_image_offset": "0x6fc4",
+      "unmanaged_name": "kevent",
+      "native_module": "libsystem_kernel.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x1054bc000",
+      "stack_pointer": "0x16fcc2ec0",
+      "native_address": "0x10587835c",
+      "native_offset": "0x1d8",
+      "native_image_offset": "0x3bc35c",
+      "unmanaged_name": "CorUnix::CPalSynchronizationManager::ReadBytesFromProcessPipe(int, unsigned char*, int)",
+      "native_module": "libcoreclr.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x1054bc000",
+      "stack_pointer": "0x16fcc2f50",
+      "native_address": "0x105877db4",
+      "native_offset": "0x70",
+      "native_image_offset": "0x3bbdb4",
+      "unmanaged_name": "CorUnix::CPalSynchronizationManager::WorkerThread(void*)",
+      "native_module": "libcoreclr.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x1054bc000",
+      "stack_pointer": "0x16fcc2fa0",
+      "native_address": "0x105880a94",
+      "native_offset": "0x160",
+      "native_image_offset": "0x3c4a94",
+      "unmanaged_name": "CorUnix::CPalThread::ThreadEntry(void*)",
+      "native_module": "libcoreclr.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x180f72000",
+      "stack_pointer": "0x16fcc2fd0",
+      "native_address": "0x180f78c58",
+      "native_offset": "0xcc",
+      "native_image_offset": "0x6c58",
+      "unmanaged_name": "_pthread_start",
+      "native_module": "libsystem_pthread.dylib"
+     }
+    ]
+   },
+   {
+    "is_managed": "false",
+    "crashed": "false",
+    "native_thread_id": "0x63a7",
+    "ctx" : {
+     "IP": "0x180f42610",
+     "SP": "0x16fe4ed20",
+     "BP": "0x16fe4ed70"
+    },
+    "stack_frames" : [
+     {
+      "is_managed": "false",
+      "module_address": "0x180f34000",
+      "stack_pointer": "0x16fe4ed20",
+      "native_address": "0x180f42610",
+      "native_offset": "0x10f0",
+      "native_image_offset": "0xe610",
+      "unmanaged_name": "__poll_nocancel",
+      "native_module": "libsystem_kernel.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x1054bc000",
+      "stack_pointer": "0x16fe4ed20",
+      "native_address": "0x105563444",
+      "native_offset": "0xb4",
+      "native_image_offset": "0xa7444",
+      "unmanaged_name": "ds_ipc_poll(_DiagnosticsIpcPollHandle*, unsigned long, unsigned int, void (*)(char const*, unsigned int))",
+      "native_module": "libcoreclr.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x1054bc000",
+      "stack_pointer": "0x16fe4ed80",
+      "native_address": "0x1054e71a4",
+      "native_offset": "0x31c",
+      "native_image_offset": "0x2b1a4",
+      "unmanaged_name": "ds_ipc_stream_factory_get_next_available_stream(void (*)(char const*, unsigned int))",
+      "native_module": "libcoreclr.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x1054bc000",
+      "stack_pointer": "0x16fe4eed0",
+      "native_address": "0x1054eb7ac",
+      "native_offset": "0x16c",
+      "native_image_offset": "0x2f7ac",
+      "unmanaged_name": "server_thread(void*)",
+      "native_module": "libcoreclr.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x1054bc000",
+      "stack_pointer": "0x16fe4efa0",
+      "native_address": "0x105880a94",
+      "native_offset": "0x160",
+      "native_image_offset": "0x3c4a94",
+      "unmanaged_name": "CorUnix::CPalThread::ThreadEntry(void*)",
+      "native_module": "libcoreclr.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x180f72000",
+      "stack_pointer": "0x16fe4efd0",
+      "native_address": "0x180f78c58",
+      "native_offset": "0xcc",
+      "native_image_offset": "0x6c58",
+      "unmanaged_name": "_pthread_start",
+      "native_module": "libsystem_pthread.dylib"
+     }
+    ]
+   },
+   {
+    "is_managed": "false",
+    "crashed": "false",
+    "native_thread_id": "0x63a8",
+    "ctx" : {
+     "IP": "0x180f35948",
+     "SP": "0x16ffdaca0",
+     "BP": "0x16ffdacd0"
+    },
+    "stack_frames" : [
+     {
+      "is_managed": "false",
+      "module_address": "0x180f34000",
+      "stack_pointer": "0x16ffdaca0",
+      "native_address": "0x180f35948",
+      "native_offset": "0x1b0",
+      "native_image_offset": "0x1948",
+      "unmanaged_name": "__open_nocancel",
+      "native_module": "libsystem_kernel.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x180f34000",
+      "stack_pointer": "0x16ffdaca0",
+      "native_address": "0x180f49c64",
+      "native_offset": "0xc8",
+      "native_image_offset": "0x15c64",
+      "unmanaged_name": "open$NOCANCEL",
+      "native_module": "libsystem_kernel.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x1054bc000",
+      "stack_pointer": "0x16ffdace0",
+      "native_address": "0x105562e20",
+      "native_offset": "0x1c4",
+      "native_image_offset": "0xa6e20",
+      "unmanaged_name": "TwoWayPipe::WaitForConnection()",
+      "native_module": "libcoreclr.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x1054bc000",
+      "stack_pointer": "0x16ffdad00",
+      "native_address": "0x10555e214",
+      "native_offset": "0xc8",
+      "native_image_offset": "0xa2214",
+      "unmanaged_name": "DbgTransportSession::TransportWorker()",
+      "native_module": "libcoreclr.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x1054bc000",
+      "stack_pointer": "0x16ffdaf80",
+      "native_address": "0x10555d198",
+      "native_offset": "0x28",
+      "native_image_offset": "0xa1198",
+      "unmanaged_name": "DbgTransportSession::TransportWorkerStatic(void*)",
+      "native_module": "libcoreclr.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x1054bc000",
+      "stack_pointer": "0x16ffdafa0",
+      "native_address": "0x105880a94",
+      "native_offset": "0x160",
+      "native_image_offset": "0x3c4a94",
+      "unmanaged_name": "CorUnix::CPalThread::ThreadEntry(void*)",
+      "native_module": "libcoreclr.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x180f72000",
+      "stack_pointer": "0x16ffdafd0",
+      "native_address": "0x180f78c58",
+      "native_offset": "0xcc",
+      "native_image_offset": "0x6c58",
+      "unmanaged_name": "_pthread_start",
+      "native_module": "libsystem_pthread.dylib"
+     }
+    ]
+   },
+   {
+    "is_managed": "false",
+    "crashed": "false",
+    "native_thread_id": "0x63a9",
+    "ctx" : {
+     "IP": "0x180f3850c",
+     "SP": "0x170166bb0",
+     "BP": "0x170166c40"
+    },
+    "stack_frames" : [
+     {
+      "is_managed": "false",
+      "module_address": "0x180f34000",
+      "stack_pointer": "0x170166bb0",
+      "native_address": "0x180f3850c",
+      "native_offset": "0x13c",
+      "native_image_offset": "0x450c",
+      "unmanaged_name": "__psynch_cvwait",
+      "native_module": "libsystem_kernel.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x180f72000",
+      "stack_pointer": "0x170166bb0",
+      "native_address": "0x180f79154",
+      "native_offset": "0x400",
+      "native_image_offset": "0x7154",
+      "unmanaged_name": "_pthread_cond_wait",
+      "native_module": "libsystem_pthread.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x1054bc000",
+      "stack_pointer": "0x170166c50",
+      "native_address": "0x1058766b4",
+      "native_offset": "0x74",
+      "native_image_offset": "0x3ba6b4",
+      "unmanaged_name": "CorUnix::CPalSynchronizationManager::ThreadNativeWait(CorUnix::_ThreadNativeWaitData*, unsigned int, CorUnix::ThreadWakeupReason*, unsigned int*)",
+      "native_module": "libcoreclr.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x1054bc000",
+      "stack_pointer": "0x170166c90",
+      "native_address": "0x105876460",
+      "native_offset": "0x12c",
+      "native_image_offset": "0x3ba460",
+      "unmanaged_name": "CorUnix::CPalSynchronizationManager::BlockThread(CorUnix::CPalThread*, unsigned int, bool, bool, CorUnix::ThreadWakeupReason*, unsigned int*)",
+      "native_module": "libcoreclr.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x1054bc000",
+      "stack_pointer": "0x170166cf0",
+      "native_address": "0x105879884",
+      "native_offset": "0x50c",
+      "native_image_offset": "0x3bd884",
+      "unmanaged_name": "CorUnix::InternalWaitForMultipleObjectsEx(CorUnix::CPalThread*, unsigned int, void* const*, int, unsigned int, int, int)",
+      "native_module": "libcoreclr.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x1054bc000",
+      "stack_pointer": "0x170166ea0",
+      "native_address": "0x10555b9d4",
+      "native_offset": "0xdc",
+      "native_image_offset": "0x9f9d4",
+      "unmanaged_name": "DebuggerRCThread::MainLoop()",
+      "native_module": "libcoreclr.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x1054bc000",
+      "stack_pointer": "0x170166f50",
+      "native_address": "0x10555b890",
+      "native_offset": "0x104",
+      "native_image_offset": "0x9f890",
+      "unmanaged_name": "DebuggerRCThread::ThreadProc()",
+      "native_module": "libcoreclr.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x1054bc000",
+      "stack_pointer": "0x170166f80",
+      "native_address": "0x10555b640",
+      "native_offset": "0x38",
+      "native_image_offset": "0x9f640",
+      "unmanaged_name": "DebuggerRCThread::ThreadProcStatic(void*)",
+      "native_module": "libcoreclr.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x1054bc000",
+      "stack_pointer": "0x170166fa0",
+      "native_address": "0x105880a94",
+      "native_offset": "0x160",
+      "native_image_offset": "0x3c4a94",
+      "unmanaged_name": "CorUnix::CPalThread::ThreadEntry(void*)",
+      "native_module": "libcoreclr.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x180f72000",
+      "stack_pointer": "0x170166fd0",
+      "native_address": "0x180f78c58",
+      "native_offset": "0xcc",
+      "native_image_offset": "0x6c58",
+      "unmanaged_name": "_pthread_start",
+      "native_module": "libsystem_pthread.dylib"
+     }
+    ]
+   },
+   {
+    "is_managed": "true",
+    "crashed": "false",
+    "native_thread_id": "0x63aa",
+    "ctx" : {
+     "IP": "0x180f3850c",
+     "SP": "0x1702f2870",
+     "BP": "0x1702f2900"
+    },
+    "stack_frames" : [
+     {
+      "is_managed": "false",
+      "module_address": "0x180f34000",
+      "stack_pointer": "0x1702f2870",
+      "native_address": "0x180f3850c",
+      "native_offset": "0x13c",
+      "native_image_offset": "0x450c",
+      "unmanaged_name": "__psynch_cvwait",
+      "native_module": "libsystem_kernel.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x180f72000",
+      "stack_pointer": "0x1702f2870",
+      "native_address": "0x180f79154",
+      "native_offset": "0x400",
+      "native_image_offset": "0x7154",
+      "unmanaged_name": "_pthread_cond_wait",
+      "native_module": "libsystem_pthread.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x1054bc000",
+      "stack_pointer": "0x1702f2910",
+      "native_address": "0x1058766b4",
+      "native_offset": "0x74",
+      "native_image_offset": "0x3ba6b4",
+      "unmanaged_name": "CorUnix::CPalSynchronizationManager::ThreadNativeWait(CorUnix::_ThreadNativeWaitData*, unsigned int, CorUnix::ThreadWakeupReason*, unsigned int*)",
+      "native_module": "libcoreclr.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x1054bc000",
+      "stack_pointer": "0x1702f2950",
+      "native_address": "0x105876460",
+      "native_offset": "0x12c",
+      "native_image_offset": "0x3ba460",
+      "unmanaged_name": "CorUnix::CPalSynchronizationManager::BlockThread(CorUnix::CPalThread*, unsigned int, bool, bool, CorUnix::ThreadWakeupReason*, unsigned int*)",
+      "native_module": "libcoreclr.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x1054bc000",
+      "stack_pointer": "0x1702f29b0",
+      "native_address": "0x105879884",
+      "native_offset": "0x50c",
+      "native_image_offset": "0x3bd884",
+      "unmanaged_name": "CorUnix::InternalWaitForMultipleObjectsEx(CorUnix::CPalThread*, unsigned int, void* const*, int, unsigned int, int, int)",
+      "native_module": "libcoreclr.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x1054bc000",
+      "stack_pointer": "0x1702f2b60",
+      "native_address": "0x10570b858",
+      "native_offset": "0x110",
+      "native_image_offset": "0x24f858",
+      "unmanaged_name": "FinalizerThread::WaitForFinalizerEvent(CLREvent*)",
+      "native_module": "libcoreclr.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x1054bc000",
+      "stack_pointer": "0x1702f2bc0",
+      "native_address": "0x10570b908",
+      "native_offset": "0x90",
+      "native_image_offset": "0x24f908",
+      "unmanaged_name": "FinalizerThread::FinalizerThreadWorker(void*)",
+      "native_module": "libcoreclr.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x1054bc000",
+      "stack_pointer": "0x1702f2e40",
+      "native_address": "0x1056a913c",
+      "native_offset": "0xec",
+      "native_image_offset": "0x1ed13c",
+      "unmanaged_name": "ManagedThreadBase::KickOff(void (*)(void*), void*)",
+      "native_module": "libcoreclr.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x1054bc000",
+      "stack_pointer": "0x1702f2f70",
+      "native_address": "0x10570bd60",
+      "native_offset": "0x5c",
+      "native_image_offset": "0x24fd60",
+      "unmanaged_name": "FinalizerThread::FinalizerThreadStart(void*)",
+      "native_module": "libcoreclr.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x1054bc000",
+      "stack_pointer": "0x1702f2fa0",
+      "native_address": "0x105880a94",
+      "native_offset": "0x160",
+      "native_image_offset": "0x3c4a94",
+      "unmanaged_name": "CorUnix::CPalThread::ThreadEntry(void*)",
+      "native_module": "libcoreclr.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x180f72000",
+      "stack_pointer": "0x1702f2fd0",
+      "native_address": "0x180f78c58",
+      "native_offset": "0xcc",
+      "native_image_offset": "0x6c58",
+      "unmanaged_name": "_pthread_start",
+      "native_module": "libsystem_pthread.dylib"
+     }
+    ]
+   },
+   {
+    "is_managed": "true",
+    "crashed": "false",
+    "native_thread_id": "0x63ab",
+    "ctx" : {
+     "IP": "0x180f3850c",
+     "SP": "0x17047ea10",
+     "BP": "0x17047eaa0"
+    },
+    "stack_frames" : [
+     {
+      "is_managed": "false",
+      "module_address": "0x180f34000",
+      "stack_pointer": "0x17047ea10",
+      "native_address": "0x180f3850c",
+      "native_offset": "0x13c",
+      "native_image_offset": "0x450c",
+      "unmanaged_name": "__psynch_cvwait",
+      "native_module": "libsystem_kernel.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x180f72000",
+      "stack_pointer": "0x17047ea10",
+      "native_address": "0x180f79154",
+      "native_offset": "0x400",
+      "native_image_offset": "0x7154",
+      "unmanaged_name": "_pthread_cond_wait",
+      "native_module": "libsystem_pthread.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x1054bc000",
+      "stack_pointer": "0x17047eab0",
+      "native_address": "0x105876794",
+      "native_offset": "0x154",
+      "native_image_offset": "0x3ba794",
+      "unmanaged_name": "CorUnix::CPalSynchronizationManager::ThreadNativeWait(CorUnix::_ThreadNativeWaitData*, unsigned int, CorUnix::ThreadWakeupReason*, unsigned int*)",
+      "native_module": "libcoreclr.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x1054bc000",
+      "stack_pointer": "0x17047eaf0",
+      "native_address": "0x105876460",
+      "native_offset": "0x12c",
+      "native_image_offset": "0x3ba460",
+      "unmanaged_name": "CorUnix::CPalSynchronizationManager::BlockThread(CorUnix::CPalThread*, unsigned int, bool, bool, CorUnix::ThreadWakeupReason*, unsigned int*)",
+      "native_module": "libcoreclr.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x1054bc000",
+      "stack_pointer": "0x17047eb50",
+      "native_address": "0x105879884",
+      "native_offset": "0x50c",
+      "native_image_offset": "0x3bd884",
+      "unmanaged_name": "CorUnix::InternalWaitForMultipleObjectsEx(CorUnix::CPalThread*, unsigned int, void* const*, int, unsigned int, int, int)",
+      "native_module": "libcoreclr.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x1054bc000",
+      "stack_pointer": "0x17047ed00",
+      "native_address": "0x105879b74",
+      "native_offset": "0xac",
+      "native_image_offset": "0x3bdb74",
+      "unmanaged_name": "WaitForSingleObjectEx",
+      "native_module": "libcoreclr.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x1054bc000",
+      "stack_pointer": "0x17047ed30",
+      "native_address": "0x10577e060",
+      "native_offset": "0xbc",
+      "native_image_offset": "0x2c2060",
+      "unmanaged_name": "CLREventBase::WaitEx(unsigned int, WaitMode, PendingSync*)",
+      "native_module": "libcoreclr.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x1054bc000",
+      "stack_pointer": "0x17047edb0",
+      "native_address": "0x1056acc14",
+      "native_offset": "0x13c",
+      "native_image_offset": "0x1f0c14",
+      "unmanaged_name": "TieredCompilationManager::BackgroundWorkerStart()",
+      "native_module": "libcoreclr.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x1054bc000",
+      "stack_pointer": "0x17047ee20",
+      "native_address": "0x1056aca60",
+      "native_offset": "0x60",
+      "native_image_offset": "0x1f0a60",
+      "unmanaged_name": "TieredCompilationManager::BackgroundWorkerBootstrapper1(void*)",
+      "native_module": "libcoreclr.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x1054bc000",
+      "stack_pointer": "0x17047ee50",
+      "native_address": "0x1056a913c",
+      "native_offset": "0xec",
+      "native_image_offset": "0x1ed13c",
+      "unmanaged_name": "ManagedThreadBase::KickOff(void (*)(void*), void*)",
+      "native_module": "libcoreclr.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x1054bc000",
+      "stack_pointer": "0x17047ef80",
+      "native_address": "0x1056ac988",
+      "native_offset": "0x28",
+      "native_image_offset": "0x1f0988",
+      "unmanaged_name": "TieredCompilationManager::BackgroundWorkerBootstrapper0(void*)",
+      "native_module": "libcoreclr.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x1054bc000",
+      "stack_pointer": "0x17047efa0",
+      "native_address": "0x105880a94",
+      "native_offset": "0x160",
+      "native_image_offset": "0x3c4a94",
+      "unmanaged_name": "CorUnix::CPalThread::ThreadEntry(void*)",
+      "native_module": "libcoreclr.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x180f72000",
+      "stack_pointer": "0x17047efd0",
+      "native_address": "0x180f78c58",
+      "native_offset": "0xcc",
+      "native_image_offset": "0x6c58",
+      "unmanaged_name": "_pthread_start",
+      "native_module": "libsystem_pthread.dylib"
+     }
+    ]
+   },
+   {
+    "is_managed": "false",
+    "crashed": "false",
+    "native_thread_id": "0x63ac",
+    "ctx" : {
+     "IP": "0x180f369f0",
+     "SP": "0x17050ab30",
+     "BP": "0x17050ab50"
+    },
+    "stack_frames" : [
+     {
+      "is_managed": "false",
+      "module_address": "0x180f34000",
+      "stack_pointer": "0x17050ab30",
+      "native_address": "0x180f369f0",
+      "native_offset": "0x34",
+      "native_image_offset": "0x29f0",
+      "unmanaged_name": "__workq_kernreturn",
+      "native_module": "libsystem_kernel.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x180f72000",
+      "stack_pointer": "0x17050ab30",
+      "native_address": "0x180f74f0c",
+      "native_offset": "0x170",
+      "native_image_offset": "0x2f0c",
+      "unmanaged_name": "_pthread_wqthread",
+      "native_module": "libsystem_pthread.dylib"
+     }
+    ]
+   },
+   {
+    "is_managed": "false",
+    "crashed": "false",
+    "native_thread_id": "0x63ad",
+    "ctx" : {
+     "IP": "0x180f369f0",
+     "SP": "0x170596b40",
+     "BP": "0x170596b60"
+    },
+    "stack_frames" : [
+     {
+      "is_managed": "false",
+      "module_address": "0x180f34000",
+      "stack_pointer": "0x170596b40",
+      "native_address": "0x180f369f0",
+      "native_offset": "0x34",
+      "native_image_offset": "0x29f0",
+      "unmanaged_name": "__workq_kernreturn",
+      "native_module": "libsystem_kernel.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x180f72000",
+      "stack_pointer": "0x170596b40",
+      "native_address": "0x180f74f0c",
+      "native_offset": "0x170",
+      "native_image_offset": "0x2f0c",
+      "unmanaged_name": "_pthread_wqthread",
+      "native_module": "libsystem_pthread.dylib"
+     }
+    ]
+   },
+   {
+    "is_managed": "false",
+    "crashed": "false",
+    "native_thread_id": "0x63b2",
+    "ctx" : {
+     "IP": "0x180f34c34",
+     "SP": "0x170621fa0",
+     "BP": "0x170621ff0"
+    },
+    "stack_frames" : [
+     {
+      "is_managed": "false",
+      "module_address": "0x180f34000",
+      "stack_pointer": "0x170621fa0",
+      "native_address": "0x180f34c34",
+      "native_offset": "0x1ac",
+      "native_image_offset": "0xc34",
+      "unmanaged_name": "mach_msg2_trap",
+      "native_module": "libsystem_kernel.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x180f34000",
+      "stack_pointer": "0x170621fa0",
+      "native_address": "0x180f475a4",
+      "native_offset": "0x4c",
+      "native_image_offset": "0x135a4",
+      "unmanaged_name": "mach_msg2_internal",
+      "native_module": "libsystem_kernel.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x180f34000",
+      "stack_pointer": "0x170622000",
+      "native_address": "0x180f3d9c0",
+      "native_offset": "0x1e0",
+      "native_image_offset": "0x99c0",
+      "unmanaged_name": "mach_msg_overwrite",
+      "native_module": "libsystem_kernel.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x180f34000",
+      "stack_pointer": "0x170622120",
+      "native_address": "0x180f34fc0",
+      "native_offset": "0x18",
+      "native_image_offset": "0xfc0",
+      "unmanaged_name": "mach_msg",
+      "native_module": "libsystem_kernel.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x180fb8000",
+      "stack_pointer": "0x170622140",
+      "native_address": "0x181036158",
+      "native_offset": "0xa0",
+      "native_image_offset": "0x7e158",
+      "unmanaged_name": "__CFRunLoopServiceMachPort",
+      "native_module": "CoreFoundation"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x180fb8000",
+      "stack_pointer": "0x1706221b0",
+      "native_address": "0x181034a44",
+      "native_offset": "0x4a4",
+      "native_image_offset": "0x7ca44",
+      "unmanaged_name": "__CFRunLoopRun",
+      "native_module": "CoreFoundation"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x180fb8000",
+      "stack_pointer": "0x170622f10",
+      "native_address": "0x181107508",
+      "native_offset": "0x214",
+      "native_image_offset": "0x14f508",
+      "unmanaged_name": "_CFRunLoopRunSpecificWithOptions",
+      "native_module": "CoreFoundation"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x18543a000",
+      "stack_pointer": "0x170622fa0",
+      "native_address": "0x185594cac",
+      "native_offset": "0xb8",
+      "native_image_offset": "0x15acac",
+      "unmanaged_name": "_NSEventThread",
+      "native_module": "AppKit"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x180f72000",
+      "stack_pointer": "0x170622fd0",
+      "native_address": "0x180f78c58",
+      "native_offset": "0xcc",
+      "native_image_offset": "0x6c58",
+      "unmanaged_name": "_pthread_start",
+      "native_module": "libsystem_pthread.dylib"
+     }
+    ]
+   },
+   {
+    "is_managed": "false",
+    "crashed": "false",
+    "native_thread_id": "0x63b3",
+    "ctx" : {
+     "IP": "0x180f369f0",
+     "SP": "0x1706aeb40",
+     "BP": "0x1706aeb60"
+    },
+    "stack_frames" : [
+     {
+      "is_managed": "false",
+      "module_address": "0x180f34000",
+      "stack_pointer": "0x1706aeb40",
+      "native_address": "0x180f369f0",
+      "native_offset": "0x34",
+      "native_image_offset": "0x29f0",
+      "unmanaged_name": "__workq_kernreturn",
+      "native_module": "libsystem_kernel.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x180f72000",
+      "stack_pointer": "0x1706aeb40",
+      "native_address": "0x180f74f0c",
+      "native_offset": "0x170",
+      "native_image_offset": "0x2f0c",
+      "unmanaged_name": "_pthread_wqthread",
+      "native_module": "libsystem_pthread.dylib"
+     }
+    ]
+   },
+   {
+    "is_managed": "false",
+    "crashed": "false",
+    "native_thread_id": "0x63ba",
+    "ctx" : {
+     "IP": "0x180f36cac",
+     "SP": "0x17073af60",
+     "BP": "0x17073afc0"
+    },
+    "stack_frames" : [
+     {
+      "is_managed": "false",
+      "module_address": "0x180f34000",
+      "stack_pointer": "0x17073af60",
+      "native_address": "0x180f36cac",
+      "native_offset": "0x8",
+      "native_image_offset": "0x2cac",
+      "unmanaged_name": "__read_nocancel",
+      "native_module": "libsystem_kernel.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x1004b8000",
+      "stack_pointer": "0x17073af60",
+      "native_address": "0x1004c38c0",
+      "native_offset": "0x70",
+      "native_image_offset": "0xb8c0",
+      "unmanaged_name": "SignalHandlerLoop",
+      "native_module": "libSystem.Native.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x180f72000",
+      "stack_pointer": "0x17073afd0",
+      "native_address": "0x180f78c58",
+      "native_offset": "0xcc",
+      "native_image_offset": "0x6c58",
+      "unmanaged_name": "_pthread_start",
+      "native_module": "libsystem_pthread.dylib"
+     }
+    ]
+   },
+   {
+    "is_managed": "false",
+    "crashed": "false",
+    "native_thread_id": "0x63c4",
+    "ctx" : {
+     "IP": "0x180f3850c",
+     "SP": "0x1707c6d20",
+     "BP": "0x1707c6db0"
+    },
+    "stack_frames" : [
+     {
+      "is_managed": "false",
+      "module_address": "0x180f34000",
+      "stack_pointer": "0x1707c6d20",
+      "native_address": "0x180f3850c",
+      "native_offset": "0x13c",
+      "native_image_offset": "0x450c",
+      "unmanaged_name": "__psynch_cvwait",
+      "native_module": "libsystem_kernel.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x180f72000",
+      "stack_pointer": "0x1707c6d20",
+      "native_address": "0x180f79154",
+      "native_offset": "0x400",
+      "native_image_offset": "0x7154",
+      "unmanaged_name": "_pthread_cond_wait",
+      "native_module": "libsystem_pthread.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x18b948000",
+      "stack_pointer": "0x1707c6dc0",
+      "native_address": "0x18b94bb44",
+      "native_offset": "0x150",
+      "native_image_offset": "0x3b44",
+      "unmanaged_name": "CVDisplayLink::waitUntil(unsigned long long)",
+      "native_module": "CoreVideo"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x18b948000",
+      "stack_pointer": "0x1707c6e20",
+      "native_address": "0x18b94ac2c",
+      "native_offset": "0x1c4",
+      "native_image_offset": "0x2c2c",
+      "unmanaged_name": "CVDisplayLink::runIOThread()",
+      "native_module": "CoreVideo"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x180f72000",
+      "stack_pointer": "0x1707c6fd0",
+      "native_address": "0x180f78c58",
+      "native_offset": "0xcc",
+      "native_image_offset": "0x6c58",
+      "unmanaged_name": "_pthread_start",
+      "native_module": "libsystem_pthread.dylib"
+     }
+    ]
+   },
+   {
+    "is_managed": "true",
+    "crashed": "false",
+    "native_thread_id": "0x65b4",
+    "ctx" : {
+     "IP": "0x180f3850c",
+     "SP": "0x170952e10",
+     "BP": "0x170952ea0"
+    },
+    "stack_frames" : [
+     {
+      "is_managed": "false",
+      "module_address": "0x180f34000",
+      "stack_pointer": "0x170952e10",
+      "native_address": "0x180f3850c",
+      "native_offset": "0x13c",
+      "native_image_offset": "0x450c",
+      "unmanaged_name": "__psynch_cvwait",
+      "native_module": "libsystem_kernel.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x180f72000",
+      "stack_pointer": "0x170952e10",
+      "native_address": "0x180f79154",
+      "native_offset": "0x400",
+      "native_image_offset": "0x7154",
+      "unmanaged_name": "_pthread_cond_wait",
+      "native_module": "libsystem_pthread.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x1054bc000",
+      "stack_pointer": "0x170952eb0",
+      "native_address": "0x1055ce400",
+      "native_offset": "0xfc",
+      "native_image_offset": "0x112400",
+      "unmanaged_name": "GCEvent::Impl::Wait(unsigned int, bool)",
+      "native_module": "libcoreclr.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x1054bc000",
+      "stack_pointer": "0x170952f00",
+      "native_address": "0x105830748",
+      "native_offset": "0xd0",
+      "native_image_offset": "0x374748",
+      "unmanaged_name": "WKS::gc_heap::bgc_thread_function()",
+      "native_module": "libcoreclr.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x1054bc000",
+      "stack_pointer": "0x170952f60",
+      "native_address": "0x10570fac4",
+      "native_offset": "0x84",
+      "native_image_offset": "0x253ac4",
+      "unmanaged_name": "(anonymous namespace)::CreateSuspendableThread(void (*)(void*), void*, char16_t const*)::$_0::__invoke(void*)",
+      "native_module": "libcoreclr.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x1054bc000",
+      "stack_pointer": "0x170952fa0",
+      "native_address": "0x105880a94",
+      "native_offset": "0x160",
+      "native_image_offset": "0x3c4a94",
+      "unmanaged_name": "CorUnix::CPalThread::ThreadEntry(void*)",
+      "native_module": "libcoreclr.dylib"
+     },
+     {
+      "is_managed": "false",
+      "module_address": "0x180f72000",
+      "stack_pointer": "0x170952fd0",
+      "native_address": "0x180f78c58",
+      "native_offset": "0xcc",
+      "native_image_offset": "0x6c58",
+      "unmanaged_name": "_pthread_start",
+      "native_module": "libsystem_pthread.dylib"
+     }
+    ]
+   }
+  ]
+ },
+ "parameters" : {
+  "ExceptionType": "0x20000000",
+  "OSVersion": "26.7.3",
+  "SystemModel": "VirtualMac2,1",
+  "SystemManufacturer": "apple"
+ }
+}
