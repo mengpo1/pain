@@ -1,0 +1,40 @@
+using TopDown.Core.World;
+
+namespace TopDown.Core.Definitions;
+
+/// <summary>
+/// ACTION-04/E3b (specification R3, § 3.11): the resistance to punches, from the optional <c>punches.json</c> of a pack.
+/// Without the file (every shipped profile) none of this exists: the first punch floors, by the rule of always. With it too,
+/// as long as nobody has a balance above 1.
+/// </summary>
+public sealed class PunchSettings
+{
+    /// <summary>Key of <see cref="Actors"/> for the characters not listed.</summary>
+    public const string DefaultKey = "default";
+
+    /// <summary>A standing character that takes a punch without falling staggers this long (seconds).</summary>
+    public float Stagger { get; set; } = 0.3f;
+
+    /// <summary>Without a punch for longer than this, the balance is whole again (seconds).</summary>
+    public float Recovery { get; set; } = 1.5f;
+
+    /// <summary>Per character definition id; "default" for the others. Missing values fall back to it, then to 1.</summary>
+    public Dictionary<string, ActorPunchSettings> Actors { get; set; } = new();
+
+    /// <summary>The individual values of one character, before its style and the difficulty.</summary>
+    public StrikeValues ValuesOf(string actorId)
+    {
+        Actors.TryGetValue(actorId, out ActorPunchSettings? own);
+        Actors.TryGetValue(DefaultKey, out ActorPunchSettings? shared);
+        return new StrikeValues(own?.Impact ?? shared?.Impact ?? 1f, own?.Balance ?? shared?.Balance ?? 1f, 1f);
+    }
+}
+
+public sealed class ActorPunchSettings
+{
+    /// <summary>What one of its punches takes from the balance of its target.</summary>
+    public float? Impact { get; set; }
+
+    /// <summary>What it takes to floor it. Up to 1: any punch does.</summary>
+    public float? Balance { get; set; }
+}

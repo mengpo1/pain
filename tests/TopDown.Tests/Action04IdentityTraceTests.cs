@@ -88,7 +88,7 @@ public class Action04IdentityTraceTests
     }
 
     /// <summary>The scenes of tools/Prototypes/action04, listed one by one: any other new scene would make T1 fail.</summary>
-    private static readonly string[] AddedScenes = ["a04_assomme", "a04_perception", "a04_portee", "a04_angle", "a04_bruit", "a04_alerte"];
+    private static readonly string[] AddedScenes = ["a04_assomme", "a04_perception", "a04_portee", "a04_angle", "a04_bruit", "a04_alerte", "a04_poing", "a04_poings_deux", "a04_poings_temoins"];
 
     private static readonly FieldInfo? StrugglePressed = typeof(PlayerCommands).GetField("StrugglePressed");
 

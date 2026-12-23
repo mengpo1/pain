@@ -23,6 +23,18 @@
     "a04_alerte": {
       "name": "ACTION-04: shared alert only",
       "intro": "Only one sees you: how many come?"
+    },
+    "a04_poing": {
+      "name": "ACTION-04: punches against one thug",
+      "intro": "Bare hands: how many punches before he falls?"
+    },
+    "a04_poings_deux": {
+      "name": "ACTION-04: punches against two thugs",
+      "intro": "Bare hands against two: isolate one."
+    },
+    "a04_poings_temoins": {
+      "name": "ACTION-04: punches, guard, dog and brute",
+      "intro": "Punch each of them bare-handed and compare."
     }
   },
   "objective": {

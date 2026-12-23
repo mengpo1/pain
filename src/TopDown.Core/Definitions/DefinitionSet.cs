@@ -37,6 +37,12 @@ public sealed class DefinitionSet
     public Ground.GroundSettings? Ground { get; set; }
 
     /// <summary>
+    /// ACTION-04/E3b: the resistance to punches. Null unless a loaded pack brings a <c>punches.json</c>: none of that code
+    /// runs then.
+    /// </summary>
+    public PunchSettings? Punches { get; init; }
+
+    /// <summary>
     /// ACTION-04/E1: the difficulty level the next worlds are created with. Null unless a loaded pack brings a
     /// <c>difficulty.json</c> (then Normal, the identity, until a later lot lets the player choose): none of that code
     /// runs then. Applied per character when a world is created; never written into these definitions.

@@ -76,6 +76,14 @@ public sealed class Actor
     /// Null without a style, which is every character until ACTION-05: the settings are read as they are.
     /// </summary>
     public Ground.ActorGroundValues? StyledGround { get; internal set; }
+
+    /// <summary>
+    /// ACTION-04/E3b: the effective punch values, individual → style → difficulty (D9), resolved once when it appeared. The
+    /// only place the rule reads them from, for every character: it never asks who or what one is. Standard, and never read,
+    /// without a <c>punches.json</c>.
+    /// </summary>
+    public StrikeValues Strike { get; internal set; } = StrikeValues.Standard;
+
     public float Radius => Definition.Radius;
 
     /// <summary>Name given in the level file (for triggers), if any.</summary>
@@ -111,6 +119,17 @@ public sealed class Actor
     public WeaponDefinition? CurrentAttack { get; private set; }
     public float AttackElapsed { get; private set; }
     public bool AttackResolved { get; internal set; }
+
+    /// <summary>ACTION-04/E3b: what the last punches took from its balance (0 = whole; see <see cref="TakePunch"/>).</summary>
+    public float BalanceLost { get; private set; }
+    private float _lastPunchTime = float.NegativeInfinity;
+
+    /// <summary>
+    /// Dazed by a punch it took standing, and by nothing else: this daze is the reaction to the punch, not an opening that
+    /// makes the next hit floor it (<see cref="CombatRules.HitOnStunnedKnocksDown"/>).
+    /// </summary>
+    public bool IsStaggered => State == ActorState.Stunned && _staggered;
+    private bool _staggered;
 
     /// <summary>World time of the last hit that did damage, and its damage type (for animations).</summary>
     public float LastHurtTime { get; internal set; } = float.NegativeInfinity;
@@ -227,6 +246,30 @@ public sealed class Actor
         return true;
     }
 
+    /// <summary>
+    /// ACTION-04/E3b: takes a punch on its balance. False when it falls by the usual rules: a balance of 1 or less, a balance
+    /// used up, or a character that is not standing free (on the floor, getting up, dazed by something else, leaping).
+    /// </summary>
+    internal bool TakePunch(float impact, float recovery, float time)
+    {
+        float balance = Strike.Balance;
+        if (balance <= 1f || !(CanAct || State == ActorState.Executing || IsStaggered)) return false;
+        if (time - _lastPunchTime > recovery + TimerTolerance) BalanceLost = 0f;
+        _lastPunchTime = time;
+        BalanceLost += impact;
+        return BalanceLost < balance - BalanceTolerance;
+    }
+
+    /// <summary>A sum of impacts that misses the balance by float noise (ten times 0.1 against 1) reaches it.</summary>
+    private const float BalanceTolerance = 1e-4f;
+
+    /// <summary>The daze of a punch <see cref="TakePunch"/> let it take standing. Anything else that dazes it ends the exemption.</summary>
+    internal void Stagger(float duration)
+    {
+        Stun(duration);
+        _staggered = State == ActorState.Stunned;
+    }
+
     internal void KnockDown(float duration)
     {
         if (!IsAlive || IsWounded) return;
@@ -245,6 +288,7 @@ public sealed class Actor
     internal void Stun(float duration)
     {
         if (duration <= 0f) return;
+        _staggered = false;
         if (State == ActorState.Stunned)
         {
             StateTimer = MathF.Max(StateTimer, duration);
@@ -531,6 +575,8 @@ public sealed class Actor
     {
         State = state;
         StateElapsed = 0f;
+        // Whoever gets up again does so with its whole balance.
+        if (state == ActorState.KnockedDown) BalanceLost = 0f;
     }
 
     private void CancelActions()

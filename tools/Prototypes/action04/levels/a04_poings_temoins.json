@@ -1,0 +1,75 @@
+{
+ "id": "a04_poings_temoins",
+ "nameKey": "level.a04_poings_temoins.name",
+ "introKey": "level.a04_poings_temoins.intro",
+ "tileSize": 32,
+ "legend": {
+  "#": "wall_brick",
+  ".": "floor_wood"
+ },
+ "map": [
+  "####################",
+  "#..................#",
+  "#..................#",
+  "#..................#",
+  "#..................#",
+  "#..................#",
+  "#..................#",
+  "#..................#",
+  "#..................#",
+  "#..................#",
+  "####################"
+ ],
+ "player": {
+  "definition": "player",
+  "position": [
+   5,
+   5
+  ],
+  "facingDegrees": 0,
+  "weaponId": "none"
+ },
+ "actors": [
+  {
+   "id": "garde",
+   "definition": "guard",
+   "position": [
+    9,
+    2.5
+   ],
+   "facingDegrees": 180,
+   "behavior": "dormant",
+   "weaponId": "none"
+  },
+  {
+   "id": "chien",
+   "definition": "dog",
+   "position": [
+    9,
+    8.5
+   ],
+   "facingDegrees": 180,
+   "behavior": "dormant",
+   "weaponId": "none"
+  },
+  {
+   "id": "colosse",
+   "definition": "brute",
+   "position": [
+    15,
+    5.5
+   ],
+   "facingDegrees": 180,
+   "behavior": "dormant",
+   "weaponId": "none"
+  }
+ ],
+ "weapons": [],
+ "objectives": [
+  {
+   "type": "eliminateAll",
+   "textKey": "objective.eliminateAll"
+  }
+ ],
+ "music": "music.action"
+}

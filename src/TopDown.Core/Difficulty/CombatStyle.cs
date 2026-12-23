@@ -19,7 +19,16 @@ public sealed class CombatStyle
     /// <summary>Weight of the presses when breaking free, on top of the strength.</summary>
     public const string Escape = "struggle.escape";
 
-    public static readonly IReadOnlyList<string> Keys = Array.AsReadOnly([Strength, Resistance, Endurance, Attack, Escape]);
+    /// <summary>E3b: what its punches take from the balance of others. Never its damage, nor its strength in a struggle.</summary>
+    public const string Impact = "combat.impact";
+
+    /// <summary>E3b: what it takes from punches before falling.</summary>
+    public const string Balance = "combat.balance";
+
+    /// <summary>E3b: how long its punches make others stagger.</summary>
+    public const string Stagger = "combat.stagger";
+
+    public static readonly IReadOnlyList<string> Keys = Array.AsReadOnly([Strength, Resistance, Endurance, Attack, Escape, Impact, Balance, Stagger]);
 
     private readonly Dictionary<string, float> _coefficients;
 

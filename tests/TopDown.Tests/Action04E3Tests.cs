@@ -146,6 +146,7 @@ public class Action04E3Tests
             [DifficultyKeys.LoseTarget] = [1f, 1f, 1f, 1f],
             [DifficultyKeys.Search] = [1f, 1f, 1f, 1f],
             [DifficultyKeys.CloseDetection] = [1f, 1f, 1f, 1f],
+            [DifficultyKeys.Balance] = [1f, 1f, 1f, 4f], // E3b (E3-8)
         };
         Assert.Equal(DifficultyKeys.Ranges.Keys.Order(), matrix.Keys.Order());
         foreach ((string key, float[] row) in matrix)
@@ -160,10 +161,10 @@ public class Action04E3Tests
         Assert.True(Pack.Difficulty.Normal.IsNeutral);
     }
 
-    private static readonly string[] AddedScenes = ["a04_assomme", "a04_perception", "a04_portee", "a04_angle", "a04_bruit", "a04_alerte"];
+    private static readonly string[] AddedScenes = ["a04_assomme", "a04_perception", "a04_portee", "a04_angle", "a04_bruit", "a04_alerte", "a04_poing", "a04_poings_deux", "a04_poings_temoins"];
 
     [Fact]
-    public void The_pack_adds_six_scenes_to_the_menu_of_the_chain()
+    public void The_pack_adds_nine_scenes_to_the_menu_of_the_chain()
     {
         ContentDatabase chain = Action04Support.Chain(withAction04: false);
         Assert.Equal([.. chain.Game.ExtraLevels, .. AddedScenes], Pack.Game.ExtraLevels);
@@ -322,7 +323,9 @@ public class Action04E3Tests
                         GameWorld world = Create(Room("none", ("thug", Contact, "none")), level,
                             floor: s => s.Actors["thug"] = new ActorGroundSettings { Strength = strength, Resistance = resistance });
                         Actor thug = world.Actors[1], victim = author ? world.Player : thug, source = author ? thug : world.Player;
-                        world.Combat.ApplyHit(victim, new Hit(0f, type, true, 1.7f, Vector2.UnitX, 0f, source, method));
+                        // Fall by fall, not blow by blow: in Extreme an enemy takes four punches first (E3b, R3 § 3.11.5).
+                        int blows = level == "extreme" && type == "unarmed" && !author ? 4 : 1;
+                        for (int n = 0; n < blows; n++) world.Combat.ApplyHit(victim, new Hit(0f, type, true, 1.7f, Vector2.UnitX, 0f, source, method));
                         Assert.Equal(ActorState.KnockedDown, victim.State);
                         return world.Ground!.StateOf(victim).KnockedOutLeft;
                     }
@@ -1023,7 +1026,7 @@ public class Action04E3Tests
     [Fact]
     public void A_style_refuses_what_is_not_a_positive_number_or_an_unknown_value()
     {
-        Assert.Throws<ArgumentException>(() => new CombatStyle("x", new Dictionary<string, float> { ["combat.impact"] = 2f })); // E3b
+        Assert.Throws<ArgumentException>(() => new CombatStyle("x", new Dictionary<string, float> { ["combat.damage"] = 2f })); // never the damage
         Assert.Throws<ArgumentOutOfRangeException>(() => new CombatStyle("x", new Dictionary<string, float> { [CombatStyle.Strength] = 0f }));
         Assert.Throws<ArgumentOutOfRangeException>(() => new CombatStyle("x", new Dictionary<string, float> { [CombatStyle.Strength] = float.NaN }));
     }

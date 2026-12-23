@@ -149,6 +149,19 @@ internal static class ContentValidator
         }
     }
 
+    /// <summary>ACTION-04/E3b: the resistance to punches.</summary>
+    private static void ValidatePunches(PunchSettings punches, DefinitionSet defs, DiagnosticList d, string source)
+    {
+        if (!float.IsFinite(punches.Stagger) || punches.Stagger <= 0f) d.Error(source, "'stagger' must be > 0.");
+        if (!float.IsFinite(punches.Recovery) || punches.Recovery < 0f) d.Error(source, "'recovery' must be 0 or more.");
+        foreach ((string actor, ActorPunchSettings values) in punches.Actors)
+        {
+            if (actor != PunchSettings.DefaultKey && !defs.Actors.ContainsKey(actor)) d.Warning(source, $"'actors.{actor}': no such character.");
+            if (values.Impact is { } impact && !(float.IsFinite(impact) && impact > 0f)) d.Error(source, $"'actors.{actor}': 'impact' must be > 0.");
+            if (values.Balance is { } balance && !(float.IsFinite(balance) && balance > 0f)) d.Error(source, $"'actors.{actor}': 'balance' must be > 0.");
+        }
+    }
+
     /// <summary>Roles the ACTION-03/E1 floor rules give pose keys to (see GroundSystem.PoseKeys).</summary>
     private static readonly string[] KnownPoseRoles =
         ["duo.holder", "duo.striker", "struggle.attacker", "struggle.defender", "counter.kneel", "counter.projection", "counter.leg", "counter.second", "counter.push",
@@ -232,6 +245,7 @@ internal static class ContentValidator
             foreach ((string name, var preset) in fairness.Presets)
                 ValidateFairness(content, preset, $"{ContentLoader.FairnessFile} (preset {name})", d);
         }
+        if (defs.Punches is { } punches) ValidatePunches(punches, defs, d, ContentLoader.PunchesFile);
         if (content.Ground is { } ground)
         {
             ValidateGround(ground.Settings, defs, d, ContentLoader.GroundFile, content.Levels.Keys);

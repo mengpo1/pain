@@ -364,10 +364,18 @@ public sealed class GameWorld
         _actors.Add(actor);
         if (isPlayer) Player = actor;
         // Layers of D9: individual → style (nobody has one until ACTION-05) → difficulty (hostiles of the player only).
+        if (Definitions.Punches is { } punches) actor.Strike = punches.ValuesOf(definition.Id);
         if (Definitions.StyleOf?.Invoke(actor) is { } style)
+        {
             actor.StyledGround = TopDown.Core.Difficulty.DifficultyResolver.Styled(style, actor, Ground?.Settings);
+            if (Definitions.Punches is not null) actor.Strike = TopDown.Core.Difficulty.DifficultyResolver.Styled(style, actor.Strike);
+        }
+
         if (!isPlayer && Difficulty is not null)
-            actor.Tuning = TopDown.Core.Difficulty.DifficultyResolver.Resolve(Difficulty, actor, Player, Modifier, Ground?.Settings, actor.StyledGround);
+            actor.Tuning = TopDown.Core.Difficulty.DifficultyResolver.Resolve(Difficulty, actor, Player, Modifier, Ground?.Settings, actor.StyledGround,
+                Definitions.Punches is null ? null : actor.Strike);
+        if (actor.Tuning is { } tuning)
+            actor.Strike = actor.Strike with { Balance = tuning.Get(TopDown.Core.Difficulty.DifficultyKeys.Balance, actor.Strike.Balance) };
         return actor;
     }
 

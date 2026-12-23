@@ -23,6 +23,18 @@
     "a04_alerte": {
       "name": "ACTION-04 : alerte entre ennemis seule",
       "intro": "Un seul vous voit : combien accourent ?"
+    },
+    "a04_poing": {
+      "name": "ACTION-04 : coups de poing contre un voyou",
+      "intro": "À mains nues : combien de coups avant qu'il tombe ?"
+    },
+    "a04_poings_deux": {
+      "name": "ACTION-04 : coups de poing contre deux voyous",
+      "intro": "À mains nues contre deux : isolez-en un."
+    },
+    "a04_poings_temoins": {
+      "name": "ACTION-04 : coups de poing, garde, chien et colosse",
+      "intro": "Frappez chacun à mains nues et comparez."
     }
   },
   "objective": {

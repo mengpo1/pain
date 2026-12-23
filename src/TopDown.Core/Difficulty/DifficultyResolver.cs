@@ -80,15 +80,25 @@ public static class DifficultyResolver
         };
     }
 
+    /// <summary>
+    /// ACTION-04/E3b: the punch values of a character with its style, before any difficulty: individual × style. Any
+    /// character, the player included.
+    /// </summary>
+    public static StrikeValues Styled(CombatStyle style, StrikeValues own) => new(
+        Times(own.Impact, style.Coefficient(CombatStyle.Impact)),
+        Times(own.Balance, style.Coefficient(CombatStyle.Balance)),
+        Times(own.Stagger, style.Coefficient(CombatStyle.Stagger)));
+
     /// <summary>A coefficient of exactly 1 is never applied.</summary>
     private static float Times(float value, float coefficient) => coefficient == 1f ? value : value * coefficient;
 
     /// <summary>
     /// The tuning of <paramref name="actor"/>, or null when the level changes nothing for it. <paramref name="styled"/>: its
-    /// floor values with its style (<see cref="Styled"/>), the ones the difficulty multiplies.
+    /// floor values with its style (<see cref="Styled(CombatStyle, Actor, GroundSettings)"/>), the ones the difficulty multiplies.
+    /// <paramref name="strike"/>: its punch values, style included.
     /// </summary>
     public static ActorTuning? Resolve(DifficultyLevel? level, Actor actor, Actor? player, ModifierDefinition modifier, GroundSettings? ground,
-        ActorGroundValues? styled = null)
+        ActorGroundValues? styled = null, StrikeValues? strike = null)
     {
         if (level is null || level.IsNeutral || !Concerns(actor, player)) return null;
         AiDefinition ai = actor.Definition.Ai;
@@ -124,6 +134,11 @@ public static class DifficultyResolver
             };
             if (values.Count > before) floor = tuned;
         }
+
+        // Punches: the balance only (the impact has no coefficient: the punches of the enemies are the same at every level),
+        // and never of a character that no blow floors anyway.
+        if (strike is { } punches && !actor.Definition.KnockdownImmune)
+            Add(values, level, DifficultyKeys.Balance, punches.Balance, 1f, float.PositiveInfinity);
 
         // The floor rules alone read the switch: without them the character stays untuned.
         bool contests = level.ContestKnockedOut && ground is not null;

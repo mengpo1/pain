@@ -350,7 +350,7 @@ public class Action04ModelTests
         levels.Remove("hard");
         Assert.Equal(1.5f, copied.Coefficient(DifficultyKeys.PressRate));
         Assert.Same(copied, held.Level("hard"));
-        Assert.Equal(11, DifficultyKeys.Ranges.Count);
+        Assert.Equal(12, DifficultyKeys.Ranges.Count);
         Assert.Equal(4, DifficultyKeys.Frozen.Count);
     }
 
@@ -630,6 +630,22 @@ public class Action04ModelTests
     private static readonly DifficultyLevel Widest = new("extreme", DifficultyKeys.Ranges
         .Where(r => r.Value.Min != r.Value.Max)
         .ToDictionary(r => r.Key, r => r.Value.Max != 1f ? r.Value.Max : r.Value.Min));
+
+    [Theory]
+    [InlineData("easy", "2", 1, 1f)]
+    [InlineData("hard", "4", 1, 1f)]
+    [InlineData("normal", "4", 1, 1f)]
+    [InlineData("hard", "1", 0, 1f)]
+    [InlineData("extreme", "4", 0, 4f)]
+    [InlineData("extreme", "10", 0, 10f)]
+    [InlineData("extreme", "10.1", 1, 1f)]
+    [InlineData("extreme", "0.5", 1, 1f)] // never easier to floor than in Normal
+    public void The_resistance_to_punches_is_a_coefficient_of_Extreme_only(string level, string value, int errors, float used)
+    {
+        ContentDatabase content = One("""{ "levels": { "LEVEL": { "enemies": { "combat.balance": VALUE } } } }""".Replace("LEVEL", level).Replace("VALUE", value));
+        Assert.Equal(errors, content.Diagnostics.Errors.Count());
+        Assert.Equal(used, content.Difficulty!.Level(level)!.Coefficient(DifficultyKeys.Balance));
+    }
 
     [Fact]
     public void T2_frozen_values_are_those_without_difficulty_under_every_modifier_whose_effects_stay()

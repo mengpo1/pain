@@ -1,0 +1,123 @@
+"""ACTION-04/E3b mutations (docs/review/action-04-e3b): applies each mutation to a COPY of the branch, rebuilds, runs the
+ACTION-04 tests, then the whole suite when they do not see it, restores. The copies (one per worker) are made in /tmp.
+Usage: python3 mutations_script.py [M01 M02 ...]   (result in /tmp/mutA4E3b/mutations.txt)"""
+import os, re, shutil, subprocess, sys
+from concurrent.futures import ThreadPoolExecutor
+from queue import Queue
+R = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", ".."))
+OUT, WORKERS = "/tmp/mutA4E3b", 3
+A = 'src/TopDown.Core/World/Actor.cs'
+B = 'src/TopDown.Core/World/Combat.cs'
+W = 'src/TopDown.Core/World/GameWorld.cs'
+V = 'src/TopDown.Core/Difficulty/DifficultyResolver.cs'
+L = 'src/TopDown.Core/Difficulty/DifficultyLevel.cs'
+S = 'src/TopDown.Core/Definitions/PunchSettings.cs'
+C = 'src/TopDown.Content/DifficultyLoader.cs'
+K = 'src/TopDown.Content/ContentLoader.cs'
+P = 'tools/Prototypes/action04/difficulty.json'
+N = 'tools/Prototypes/action04/punches.json'
+TAKEN = "            if (target.TakePunch(striker.Impact, punches.Recovery, _world.Time))\n            {\n"
+STANDING = "balance <= 1f || !(CanAct || State == ActorState.Executing || IsStaggered)"
+M = [
+# who resists
+("the balance is active in Normal (every enemy starts with 4)", [(N, '"default": { "impact": 1, "balance": 1 }', '"default": { "impact": 1, "balance": 4 }')]),
+("the balance of Extreme reaches the player", [(W, "        if (actor.Tuning is { } tuning)\n", "        if (isPlayer && Difficulty is { } level) actor.Strike = actor.Strike with { Balance = level.Coefficient(TopDown.Core.Difficulty.DifficultyKeys.Balance) };\n        if (actor.Tuning is { } tuning)\n")]),
+("the loader accepts the balance outside Extreme", [(C, "asDouble != 1.0 && !DifficultyKeys.MayChange(level, key)", "asDouble != 1.0 && string.Empty.Length > 0")]),
+("the balance is allowed in Hard (loader and model)", [(L, "key != Balance || level == Extreme;", "key != Balance || level is Extreme or Hard;")]),
+("the model accepts the balance outside Extreme", [(L, "if (coefficient != 1f && !DifficultyKeys.MayChange(name, key))", "if (coefficient != 1f && !DifficultyKeys.MayChange(name, key) && string.Empty.Length > 0)")]),
+("the dog resists like the others", [(N, '"dog": { "balance": 0.25 }', '"dog": { "balance": 1 }')]),
+("the brute resists on its balance instead of its immunity", [(B, "is { } punches && !immune\n", "is { } punches\n"), (V, "strike is { } punches && !actor.Definition.KnockdownImmune", "strike is { } punches")]),
+# number of punches
+("Extreme asks for three punches", [(P, '"combat.balance": 4', '"combat.balance": 3')]),
+("one punch too many (falls below the balance, not at it)", [(A, "return BalanceLost < balance - BalanceTolerance;", "return BalanceLost <= balance + BalanceTolerance;")]),
+("no tolerance for float noise", [(A, "BalanceLost < balance - BalanceTolerance", "BalanceLost < balance")]),
+("every punch counts for one, whatever the impact", [(A, "BalanceLost += impact;", "BalanceLost += 1f;")]),
+# separation
+("the strength serves as the impact", [(B, "target.TakePunch(striker.Impact,", "target.TakePunch(hit.Source is { } by ? _world.Ground?.ValuesOf(by).Strength ?? 1f : 1f,")]),
+("a punch taken costs health", [(B, TAKEN, TAKEN + "                target.Health -= 1f;\n")]),
+("a punch taken makes the weapon fall", [(B, TAKEN, TAKEN + "                DropWeapon(target, hit.Direction * 60f);\n")]),
+("the impact of the striker's style also multiplies its strength", [(V, "float strength = Times(own.Strength, style.Coefficient(CombatStyle.Strength));", "float strength = Times(Times(own.Strength, style.Coefficient(CombatStyle.Strength)), style.Coefficient(CombatStyle.Impact));")]),
+("the punches wear the knock-out condition: the last one always knocks out", [(B, "            _world.Ground?.OnKnockedDown(target, hit);\n", "            _world.Ground?.OnKnockedDown(target, hit);\n            if (target.Tuning is not null && hit.DamageType == StrikeValues.PunchType && _world.Ground is { } g) g.StateOf(target).KnockedOutLeft = 1f;\n")]),
+# the stagger
+("the stagger opens the enemy to the next hit", [(B, "!target.IsStaggered && Rules", "Rules")]),
+("the stagger is not recognised: the second punch floors", [(A, "_staggered = State == ActorState.Stunned;", "_staggered = false;")]),
+("no stagger at all", [(B, "                target.Stagger(MathF.Max(hit.StunDuration, punches.Stagger * striker.Stagger));\n", "")]),
+("the stagger lasts twice as long", [(N, '"stagger": 0.3', '"stagger": 0.6')]),
+("another daze during the stagger keeps the exemption", [(A, "        if (duration <= 0f) return;\n        _staggered = false;\n", "        if (duration <= 0f) return;\n")]),
+("the stagger ignores the style of the striker", [(B, "punches.Stagger * striker.Stagger", "punches.Stagger")]),
+# the recovery
+("the balance never recovers", [(A, "if (time - _lastPunchTime > recovery + TimerTolerance) BalanceLost = 0f;", "if (time - _lastPunchTime > recovery + 1e9f) BalanceLost = 0f;")]),
+("the balance recovers after one second", [(N, '"recovery": 1.5', '"recovery": 1')]),
+("the wait is counted from the first punch", [(A, "        _lastPunchTime = time;\n", "        if (BalanceLost == 0f) _lastPunchTime = time;\n")]),
+("the balance is not whole after a fall", [(A, "        if (state == ActorState.KnockedDown) BalanceLost = 0f;\n", "")]),
+# which blows, which states
+("every knock-down blow in melee is taken on the balance", [(B, "Method: HitMethod.Melee, DamageType: StrikeValues.PunchType }", "Method: HitMethod.Melee }")]),
+("thrown things are taken on the balance too", [(B, "Knockdown: true, Method: HitMethod.Melee, DamageType", "Knockdown: true, DamageType")]),
+("a character on the floor or getting up resists", [(A, STANDING, "balance <= 1f")]),
+("dazed by something else, it resists", [(A, "|| IsStaggered)", "|| State == ActorState.Stunned)")]),
+("an enemy finishing somebody off does not resist", [(A, "CanAct || State == ActorState.Executing || IsStaggered", "CanAct || IsStaggered")]),
+# the layers
+("the difficulty ignores the style of the target", [(V, "DifficultyKeys.Balance, punches.Balance,", "DifficultyKeys.Balance, 1f,")]),
+("the style is forgotten for the player", [(W, "if (Definitions.Punches is not null) actor.Strike", "if (Definitions.Punches is not null && !isPlayer) actor.Strike")]),
+("a character listed with one value loses the default of the other", [(S, "own?.Impact ?? shared?.Impact ?? 1f", "own is not null ? own.Impact ?? 1f : shared?.Impact ?? 1f")]),
+("the file is not read", [(K, "Punches = punches is null ? null : TryDeserialize", "Punches = punches is null || string.Empty.Length == 0 ? null : TryDeserialize")]),
+("the rule runs without the file", [('src/TopDown.Core/Definitions/DefinitionSet.cs', "public PunchSettings? Punches { get; init; }", "public PunchSettings? Punches { get; init => field = value ?? new PunchSettings(); }")]),
+]
+
+
+def run(at, command):
+    return subprocess.run(command, shell=True, cwd=at, capture_output=True, text=True).stdout
+
+
+def tests(at, only):
+    out = run(at, "dotnet test tests/TopDown.Tests -c Release --no-build" + (" --filter FullyQualifiedName~Action04" if only else "") + " 2>&1")
+    summary = [l.strip() for l in out.splitlines() if "Passed!" in l or "Failed!" in l]
+    return sorted(set(re.findall(r"^\s+Failed (\S+)", out, re.M))), summary[-1] if summary else "?"
+
+
+def mutate(at, mid, desc, edits):
+    saved = {}
+    try:
+        for f, old, new in edits:
+            p = os.path.join(at, f)
+            text = open(p).read()
+            saved.setdefault(p, text)
+            if text.count(old) != 1: return f"{mid}  N/A (found {text.count(old)} times in {f})  {desc}\n"
+            open(p, 'w').write(text.replace(old, new))
+        built = run(at, "dotnet build tests/TopDown.Tests -c Release --nodeReuse:false 2>&1")
+        if " 0 Error(s)" not in built:
+            return f"{mid}  COMPILE  {desc}\n" + "\n".join(sorted(set(re.findall(r"error \w+: [^\[]*", built))))[:600] + "\n"
+        fails, summary = tests(at, True)
+        if not fails: fails, summary = tests(at, False)
+        text = f"{mid}  {'KILLED' if fails else 'SURVIVED'}  {desc}\n    {', '.join(sorted({f for f, _, _ in edits}))}\n    {summary}\n"
+        for f in fails[:6]: text += f"    - {f.replace('TopDown.Tests.', '')}\n"
+        return text + (f"    ... and {len(fails) - 6} more\n" if len(fails) > 6 else "")
+    finally:
+        for p, text in saved.items(): open(p, 'w').write(text)
+
+
+only = set(sys.argv[1:])
+os.makedirs(OUT, exist_ok=True)
+free = Queue()
+for n in range(WORKERS):
+    copy = f"{OUT}/copy{n}"
+    shutil.rmtree(copy, ignore_errors=True)
+    shutil.copytree(R, copy, ignore=shutil.ignore_patterns("bin", "obj"))
+    free.put(copy)
+
+
+def work(item):
+    i, (desc, edits) = item
+    at = free.get()
+    try:
+        text = mutate(at, f"M{i:02d}", desc, edits)
+        print(text.splitlines()[0], flush=True)
+        return text
+    finally:
+        free.put(at)
+
+
+with ThreadPoolExecutor(WORKERS) as pool:
+    results = list(pool.map(work, [x for x in enumerate(M, 1) if not only or f"M{x[0]:02d}" in only]))
+open(f"{OUT}/mutations.txt", "w").write("".join(results))
+print({k: sum(1 for r in results if f"  {k}" in r.splitlines()[0]) for k in ("KILLED", "SURVIVED", "COMPILE", "N/A")})

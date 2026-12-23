@@ -308,8 +308,22 @@ public sealed class CombatSystem
         if (hit.Source is not null && target.Brain is not null) target.Brain.OnAttacked(hit.Source);
 
         bool immune = target.Definition.KnockdownImmune;
-        // A dazed character goes down from any further hit (configurable).
-        bool knockdown = hit.Knockdown || (target.State == ActorState.Stunned && Rules.Combat.HitOnStunnedKnocksDown);
+        // ACTION-04/E3b: a punch on a standing character with balance left is taken on its feet. Its damage, if any, is
+        // already done; only the fall is spared, and nothing below decides differently once the character does fall.
+        if (_world.Definitions.Punches is { } punches && !immune
+            && hit is { Knockdown: true, Method: HitMethod.Melee, DamageType: StrikeValues.PunchType })
+        {
+            StrikeValues striker = hit.Source?.Strike ?? StrikeValues.Standard;
+            if (target.TakePunch(striker.Impact, punches.Recovery, _world.Time))
+            {
+                target.Stagger(MathF.Max(hit.StunDuration, punches.Stagger * striker.Stagger));
+                target.Velocity += hit.Direction * hit.Knockback * 0.5f;
+                return;
+            }
+        }
+
+        // A dazed character goes down from any further hit (configurable), except for the stagger of a punch.
+        bool knockdown = hit.Knockdown || (target.State == ActorState.Stunned && !target.IsStaggered && Rules.Combat.HitOnStunnedKnocksDown);
         if (knockdown && !immune && target.State != ActorState.BeingExecuted && !target.IsWounded)
         {
             target.KnockDown(MathF.Max(hit.KnockdownDuration, MinimumKnockdown));
