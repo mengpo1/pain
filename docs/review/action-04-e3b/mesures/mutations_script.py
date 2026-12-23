@@ -39,7 +39,7 @@ M = [
 ("the impact of the striker's style also multiplies its strength", [(V, "float strength = Times(own.Strength, style.Coefficient(CombatStyle.Strength));", "float strength = Times(Times(own.Strength, style.Coefficient(CombatStyle.Strength)), style.Coefficient(CombatStyle.Impact));")]),
 ("the punches wear the knock-out condition: the last one always knocks out", [(B, "            _world.Ground?.OnKnockedDown(target, hit);\n", "            _world.Ground?.OnKnockedDown(target, hit);\n            if (target.Tuning is not null && hit.DamageType == StrikeValues.PunchType && _world.Ground is { } g) g.StateOf(target).KnockedOutLeft = 1f;\n")]),
 # the stagger
-("the stagger opens the enemy to the next hit", [(B, "!target.IsStaggered && Rules", "Rules")]),
+("the stagger opens the enemy to the next hit", [(B, "!target.IsStaggered && Rules.Combat", "Rules.Combat")]),
 ("the stagger is not recognised: the second punch floors", [(A, "_staggered = State == ActorState.Stunned;", "_staggered = false;")]),
 ("no stagger at all", [(B, "                target.Stagger(MathF.Max(hit.StunDuration, punches.Stagger * striker.Stagger));\n", "")]),
 ("the stagger lasts twice as long", [(N, '"stagger": 0.3', '"stagger": 0.6')]),
