@@ -103,6 +103,8 @@ public sealed class PlayScreen : Screen
         _attempt++;
         _world = DifficultySelection.CreateWorld(Level, Session.Content.Definitions, seed: _attempt * 7919, _modifier, _difficulty);
         if (_difficulty is not null) Log.Info($"Level '{Level.Id}', attempt {_attempt}: difficulty {_difficulty.Name}.");
+        if (_attempt == 1)
+            foreach (string line in DifficultySelection.Describe(_world)) Log.Info($"Difficulty values, {line}.");
         if (_world.Ground is { } ground)
         {
             ground.PreferOverride = Host.Ground.Prefer;

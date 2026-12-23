@@ -1,0 +1,120 @@
+ACTION-04/E3a, T6: variant D on the pack, by level and modifier. notice: how long the shooter had been wholly on screen before its first shot.
+
+WALKS, modifier none (6 scenes, 2 screens, 10 seeds, 20 s at most, no fighting back)
+level	deaths/runs	shots	off screen	first shots	off screen	notice min/median (s)	time widened
+easy	100/120	366	0	146	0	0.24/0.31	30.1 %
+normal	100/120	386	0	124	0	0.24/0.39	30.6 %
+hard	100/120	432	0	158	0	0.23/0.29	29.5 %
+extreme	100/120	418	0	156	0	0.23/0.30	29.5 %
+
+SUDDEN ENTRY into sight, modifier none (pistol and rifle, 3 directions, 200 to 430 units, 2 screens)
+level	deaths/runs	shots	off screen	first shots	off screen	notice min/median (s)	time widened
+easy	36/60	50	0	36	0	0.23/0.30	10.1 %
+normal	60/60	98	0	60	0	0.22/0.26	41.1 %
+hard	60/60	98	0	60	0	0.22/0.26	41.1 %
+extreme	60/60	98	0	60	0	0.22/0.26	41.1 %
+
+WALKS, modifier armored (6 scenes, 2 screens, 10 seeds, 20 s at most, no fighting back)
+level	deaths/runs	shots	off screen	first shots	off screen	notice min/median (s)	time widened
+easy	100/120	648	0	136	0	0.24/0.70	32.0 %
+normal	100/120	620	0	142	0	0.24/0.47	33.1 %
+hard	100/120	574	0	168	0	0.23/0.33	31.1 %
+extreme	100/120	582	0	166	0	0.24/0.33	31.0 %
+
+SUDDEN ENTRY into sight, modifier armored (pistol and rifle, 3 directions, 200 to 430 units, 2 screens)
+level	deaths/runs	shots	off screen	first shots	off screen	notice min/median (s)	time widened
+easy	36/60	114	0	36	0	0.23/0.30	15.8 %
+normal	60/60	222	0	60	0	0.22/0.26	54.9 %
+hard	60/60	222	0	60	0	0.22/0.26	54.9 %
+extreme	60/60	222	0	60	0	0.22/0.26	54.9 %
+
+WALKS, modifier brawler (6 scenes, 2 screens, 10 seeds, 20 s at most, no fighting back)
+level	deaths/runs	shots	off screen	first shots	off screen	notice min/median (s)	time widened
+easy	100/120	366	0	146	0	0.24/0.31	30.1 %
+normal	100/120	386	0	124	0	0.24/0.39	30.6 %
+hard	100/120	432	0	158	0	0.23/0.29	29.5 %
+extreme	100/120	418	0	156	0	0.23/0.30	29.5 %
+
+SUDDEN ENTRY into sight, modifier brawler (pistol and rifle, 3 directions, 200 to 430 units, 2 screens)
+level	deaths/runs	shots	off screen	first shots	off screen	notice min/median (s)	time widened
+easy	36/60	50	0	36	0	0.23/0.30	10.1 %
+normal	60/60	98	0	60	0	0.22/0.26	41.1 %
+hard	60/60	98	0	60	0	0.22/0.26	41.1 %
+extreme	60/60	98	0	60	0	0.22/0.26	41.1 %
+
+WALKS, modifier gunner (6 scenes, 2 screens, 10 seeds, 20 s at most, no fighting back)
+level	deaths/runs	shots	off screen	first shots	off screen	notice min/median (s)	time widened
+easy	100/120	366	0	146	0	0.24/0.31	30.1 %
+normal	100/120	386	0	124	0	0.24/0.39	30.6 %
+hard	100/120	432	0	158	0	0.23/0.29	29.5 %
+extreme	100/120	418	0	156	0	0.23/0.30	29.5 %
+
+SUDDEN ENTRY into sight, modifier gunner (pistol and rifle, 3 directions, 200 to 430 units, 2 screens)
+level	deaths/runs	shots	off screen	first shots	off screen	notice min/median (s)	time widened
+easy	36/60	50	0	36	0	0.23/0.30	10.1 %
+normal	60/60	98	0	60	0	0.22/0.26	41.1 %
+hard	60/60	98	0	60	0	0.22/0.26	41.1 %
+extreme	60/60	98	0	60	0	0.22/0.26	41.1 %
+
+WALKS, modifier shadow (6 scenes, 2 screens, 10 seeds, 20 s at most, no fighting back)
+level	deaths/runs	shots	off screen	first shots	off screen	notice min/median (s)	time widened
+easy	94/120	116	0	94	0	0.27/0.31	9.1 %
+normal	94/120	150	0	104	0	0.28/0.31	15.5 %
+hard	96/120	140	0	98	0	0.28/0.31	14.6 %
+extreme	100/120	174	0	118	0	0.28/0.31	16.9 %
+
+SUDDEN ENTRY into sight, modifier shadow (pistol and rifle, 3 directions, 200 to 430 units, 2 screens)
+level	deaths/runs	shots	off screen	first shots	off screen	notice min/median (s)	time widened
+easy	12/60	14	0	12	0	0.28/0.81	1.3 %
+normal	24/60	32	0	24	0	0.25/0.32	4.4 %
+hard	24/60	32	0	24	0	0.25/0.32	4.4 %
+extreme	24/60	32	0	24	0	0.25/0.32	4.4 %
+
+WALKS, modifier swift (6 scenes, 2 screens, 10 seeds, 20 s at most, no fighting back)
+level	deaths/runs	shots	off screen	first shots	off screen	notice min/median (s)	time widened
+easy	100/120	498	0	174	0	0.24/0.29	34.9 %
+normal	100/120	530	0	144	0	0.23/0.54	31.1 %
+hard	100/120	506	0	172	0	0.23/0.24	29.1 %
+extreme	100/120	540	0	174	0	0.23/0.28	29.4 %
+
+SUDDEN ENTRY into sight, modifier swift (pistol and rifle, 3 directions, 200 to 430 units, 2 screens)
+level	deaths/runs	shots	off screen	first shots	off screen	notice min/median (s)	time widened
+easy	36/60	50	0	36	0	0.23/0.30	10.1 %
+normal	60/60	98	0	60	0	0.22/0.26	41.1 %
+hard	60/60	98	0	60	0	0.22/0.26	41.1 %
+extreme	60/60	98	0	60	0	0.22/0.26	41.1 %
+
+T6e, guard with its back half turned (100 degrees)
+level	deaths/runs	shots	off screen	first shots	off screen	notice min/median (s)	time widened
+easy	2/9	2	0	2	0	0.26/0.81	37.4 %
+normal	3/9	3	0	3	0	0.24/0.26	68.7 %
+hard	3/9	3	0	3	0	0.24/0.26	68.7 %
+extreme	9/9	9	0	9	0	0.24/2.13	65.9 %
+
+T6e, a02_sight (glass, door, table, crates, patrol behind a pillar), 10 seeds
+level	deaths/runs	shots	off screen	first shots	off screen	notice min/median (s)	time widened
+easy	10/10	79	0	14	0	0.52/1.25	100.0 %
+normal	10/10	73	0	13	0	1.17/1.17	100.0 %
+hard	10/10	71	0	12	0	1.17/1.17	100.0 %
+extreme	10/10	82	0	13	0	0.47/1.17	100.0 %
+
+T6e, reach 'Weapon' (not the pack's), sudden entry, 16:9
+level	deaths/runs	shots	off screen	first shots	off screen	notice min/median (s)	time widened
+easy	6/9	6	0	6	0	0.24/0.66	69.8 %
+normal	9/9	9	0	9	0	0.22/0.26	42.3 %
+hard	9/9	9	0	9	0	0.22/0.26	42.3 %
+extreme	9/9	9	0	9	0	0.22/0.26	42.3 %
+
+T6e, reach 'Unlimited' (not the pack's), sudden entry, 16:9
+level	deaths/runs	shots	off screen	first shots	off screen	notice min/median (s)	time widened
+easy	6/9	6	0	6	0	0.24/0.66	69.8 %
+normal	9/9	9	0	9	0	0.22/0.26	42.3 %
+hard	9/9	9	0	9	0	0.22/0.26	42.3 %
+extreme	9/9	9	0	9	0	0.22/0.26	42.3 %
+
+T6d, vision x1.3 (NOT used by any level), sudden entry at 430 to 550 units, 2 screens
+level	deaths/runs	shots	off screen	first shots	off screen	notice min/median (s)	time widened
+easy	6/18	18	0	6	0	0.22/0.24	5.8 %
+normal	18/18	54	0	18	0	0.19/0.23	49.3 %
+hard	18/18	54	0	18	0	0.19/0.23	49.3 %
+extreme	18/18	54	0	18	0	0.19/0.23	49.3 %

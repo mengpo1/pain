@@ -1,4 +1,14 @@
 {
+  "level": {
+    "a04_assomme": {
+      "name": "ACTION-04 : ennemi assommé par une porte, puis exécution",
+      "intro": "Claquez la porte sur le voyou, puis achevez-le."
+    },
+    "a04_perception": {
+      "name": "ACTION-04 : portée de vue et alerte entre ennemis",
+      "intro": "Restez immobile : êtes-vous vu, et combien d'ennemis sont prévenus ?"
+    }
+  },
   "menu": {
     "difficulty": "Difficulté"
   },

@@ -11,7 +11,7 @@ namespace TopDown.Core.Difficulty;
 /// </summary>
 public sealed class DifficultyLevel
 {
-    public DifficultyLevel(string name, IReadOnlyDictionary<string, float> enemies, bool duoEscapable = true)
+    public DifficultyLevel(string name, IReadOnlyDictionary<string, float> enemies, bool duoEscapable = true, bool contestKnockedOut = false)
     {
         if (!DifficultyKeys.Levels.Contains(name)) throw new ArgumentException($"Unknown difficulty level '{name}'.", nameof(name));
         foreach ((string key, float coefficient) in enemies)
@@ -23,9 +23,13 @@ public sealed class DifficultyLevel
 
         // E4 only (D4, O2): the strict duo cannot be switched on before its own lot.
         if (!duoEscapable) throw new ArgumentException("The strict duo (duo.escapable false) is not available before ACTION-04/E4.", nameof(duoEscapable));
+        // E3-3: Easy and Normal keep the received behaviour, a knocked-out enemy never contests there.
+        if (contestKnockedOut && !DifficultyKeys.MayContestKnockedOut(name))
+            throw new ArgumentException($"A knocked-out enemy never contests its execution in '{name}' (E3-3).", nameof(contestKnockedOut));
         Name = name;
         Enemies = new System.Collections.ObjectModel.ReadOnlyDictionary<string, float>(new Dictionary<string, float>(enemies, StringComparer.Ordinal));
         DuoEscapable = duoEscapable;
+        ContestKnockedOut = contestKnockedOut;
         if (name == DifficultyKeys.Normal && !IsNeutral) throw new ArgumentException("Normal is the identity: every coefficient must be exactly 1.", nameof(enemies));
     }
 
@@ -41,11 +45,17 @@ public sealed class DifficultyLevel
     /// <summary>The duo can be escaped by pressing (every level until E4).</summary>
     public bool DuoEscapable { get; }
 
+    /// <summary>
+    /// ACTION-04/E3a (E3-3): an enemy contests an execution even knocked out. It stays knocked out: only Hard and Extreme
+    /// may set it, and it is carried by each hostile character (<see cref="ActorTuning.ContestsKnockedOut"/>).
+    /// </summary>
+    public bool ContestKnockedOut { get; }
+
     /// <summary>The coefficient of one key, 1 when the level does not list it.</summary>
     public float Coefficient(string key) => Enemies.TryGetValue(key, out float value) ? value : 1f;
 
-    /// <summary>True when the level changes nothing: every coefficient exactly 1 and the duo escapable.</summary>
-    public bool IsNeutral => DuoEscapable && Enemies.Values.All(value => value == 1f);
+    /// <summary>True when the level changes nothing: every coefficient exactly 1 and every rule as in Normal.</summary>
+    public bool IsNeutral => DuoEscapable && !ContestKnockedOut && Enemies.Values.All(value => value == 1f);
 
     /// <summary>The identity: Normal without any coefficient.</summary>
     public static DifficultyLevel Neutral { get; } = new(DifficultyKeys.Normal, new Dictionary<string, float>());
@@ -143,8 +153,14 @@ public static class DifficultyKeys
         "ai.reactionTime", "ai.aimErrorDegrees", "ai.turnSpeedDegrees", "ground.reaction",
     }.ToFrozenSet(StringComparer.Ordinal);
 
-    /// <summary>The only rule switch of the model: the strict duo of Extreme (E4). E1 refuses it switched on.</summary>
+    /// <summary>Rule switch: the strict duo of Extreme (E4). Refused switched on until then.</summary>
     public const string DuoEscapable = "duo.escapable";
+
+    /// <summary>Rule switch of E3a (E3-3): a knocked-out enemy contests its execution. Hard and Extreme only.</summary>
+    public const string ContestKnockedOut = "execution.contestKnockedOut";
+
+    /// <summary>The levels that may switch <see cref="ContestKnockedOut"/> on.</summary>
+    public static bool MayContestKnockedOut(string level) => level is Hard or Extreme;
 
     public static CoefficientRange? Range(string key) => Ranges.TryGetValue(key, out CoefficientRange range) ? range : null;
 }

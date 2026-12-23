@@ -1,9 +1,9 @@
 {
   "id": "action04",
-  "name": "ACTION-04 prototype: difficulty model and choice (E1-E2, Normal only)",
-  "version": "0.1.0",
+  "name": "ACTION-04 prototype: four difficulty levels (E1-E3a)",
+  "version": "0.2.0",
   "formatVersion": 1,
-  "description": "Experimental pack of ACTION-04/E1 (mengpo1/pain#54, docs/review/action-04-e1): brings difficulty.json with the Normal level only, the identity. No rule, no setting, no scene: with it the game plays exactly as without it. Since E2 (mengpo1/pain#56) it also brings the difficulty line of the main menu and of the end-of-level screen, saved per profile, and --difficulty. Loaded over the integration chain: --mods tools/Prototypes --mod action02 --mod action03 --mod action03e1 --mod action03e2 --mod action03e3 --mod action03e4 --mod integration01 --mod action04. The other levels (easy, hard, extreme) come with later lots, after arbitration.",
+  "description": "Experimental pack of ACTION-04 (docs/review/action-04-e1, -e2, -e3a): difficulty.json with Easy, Normal (the identity: the game plays exactly as without the pack), Hard and Extreme. E3a (mengpo1/pain#59): perception, shared alert and struggle of the enemies per level, and a knocked-out enemy that contests its execution in Hard and Extreme; two test scenes. Not there yet: the resistance to punches (E3b) and the strict duo (E4) of Extreme. Trial values. The choice (main menu, end-of-level screen, --difficulty) is E2's. Loaded over the integration chain: --mods tools/Prototypes --mod action02 --mod action03 --mod action03e1 --mod action03e2 --mod action03e3 --mod action03e4 --mod integration01 --mod action04.",
   "author": "TopDown contributors",
   "dependencies": [
     "base",

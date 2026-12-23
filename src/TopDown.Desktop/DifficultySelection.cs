@@ -116,6 +116,25 @@ public sealed class DifficultySelection
         }
     }
 
+    /// <summary>
+    /// ACTION-04/E3a (R1, § 3.5): what the level of a world changes, for the log: one line per kind of enemy present, each
+    /// value as defined → as used, and what was asked when a bound lowered it. Empty in Normal and without a difficulty.
+    /// </summary>
+    public static IReadOnlyList<string> Describe(GameWorld world)
+    {
+        var lines = new List<string>();
+        foreach (IGrouping<string, Actor> kind in world.Actors.Where(a => a.Tuning is not null).GroupBy(a => a.Definition.Id).OrderBy(g => g.Key, StringComparer.Ordinal))
+        {
+            ActorTuning tuning = kind.First().Tuning!;
+            IEnumerable<string> parts = tuning.Values.Select(v =>
+                FormattableString.Invariant($"{v.Key} {v.Base:0.###} -> {v.Effective:0.###}") + (v.Capped ? FormattableString.Invariant($" (bounded, asked {v.Requested:0.###})") : ""));
+            if (tuning.ContestsKnockedOut) parts = parts.Append("contests knocked out");
+            lines.Add($"{kind.Key} x{kind.Count()}: {string.Join(", ", parts)}");
+        }
+
+        return lines;
+    }
+
     /// <summary>The name shown for a level: its text in the pack's locale (difficulty.&lt;name&gt;), else its name.</summary>
     public static string Label(Localizer texts, DifficultyLevel level) =>
         texts.Has($"difficulty.{level.Name}") ? texts.Get($"difficulty.{level.Name}") : level.Name;

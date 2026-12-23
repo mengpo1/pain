@@ -109,7 +109,7 @@ public class Action04ChoiceTests
     }
 
     [Fact]
-    public void The_integration_chain_with_action04_offers_normal_alone()
+    public void The_integration_chain_with_action04_offers_the_four_levels_normal_first()
     {
         ContentDatabase content = Action04Support.Chain(withAction04: true);
         var settings = new UserSettings();
@@ -119,12 +119,23 @@ public class Action04ChoiceTests
 
         Assert.True(selection.Offered);
         Assert.Same(content.Difficulty!.Normal, selection.Active);
-        Assert.Equal(["normal"], content.Difficulty.Names);
-        // A single level: nothing to choose, nothing saved.
+        Assert.Equal(["easy", "normal", "hard", "extreme"], content.Difficulty.Names);
+        Assert.Empty(settings.Difficulty);
+        Assert.True(selection.Cycle(1, settings, "action"));
+        Assert.Equal("hard", selection.Active!.Name);
+        Assert.Equal("hard", settings.Difficulty["action"]);
+    }
+
+    [Fact]
+    public void A_catalog_with_normal_alone_leaves_nothing_to_choose()
+    {
+        var settings = new UserSettings();
+        (DifficultySelection selection, _) = Selection();
+        selection.Load(Catalog("normal"), settings, "action");
         Assert.False(selection.Cycle(1, settings, "action"));
         Assert.False(selection.Cycle(-1, settings, "action"));
         Assert.Empty(settings.Difficulty);
-        Assert.Same(content.Difficulty.Normal, selection.Active);
+        Assert.Equal("normal", selection.Active!.Name);
     }
 
     [Fact]
@@ -473,12 +484,12 @@ public class Action04ChoiceTests
     /// <summary>Normal reached through the choice plays exactly as the integration chain without any difficulty.json.</summary>
     [Theory]
     [InlineData(null)]
-    [InlineData("hard")]
+    [InlineData("nightmare")]
     public void Normal_chosen_in_the_game_plays_as_the_chain_without_difficulty(string? commandLine)
     {
         ContentDatabase without = Action04Support.Chain(withAction04: false);
         ContentDatabase with = Action04Support.Chain(withAction04: true);
-        (DifficultySelection selection, _) = Selection(commandLine); // "hard" is not shipped: Normal with a warning
+        (DifficultySelection selection, _) = Selection(commandLine); // no such level: Normal with a warning
         selection.Load(with.Difficulty, new UserSettings(), "action");
         Assert.Same(with.Difficulty!.Normal, selection.Active);
 

@@ -19,8 +19,9 @@ public readonly record struct TunedValue(string Key, float Base, float Requested
 /// </summary>
 public sealed class ActorTuning
 {
-    internal ActorTuning(IReadOnlyList<TunedValue> values, ActorGroundValues? ground)
+    internal ActorTuning(IReadOnlyList<TunedValue> values, ActorGroundValues? ground, bool contestsKnockedOut)
     {
+        ContestsKnockedOut = contestsKnockedOut;
         Values = Array.AsReadOnly(values.ToArray());
         Ground = ground;
         foreach (TunedValue value in values) _effective[value.Key] = value.Effective;
@@ -31,8 +32,14 @@ public sealed class ActorTuning
     /// <summary>Every parameter the level touches for this character (base, requested, effective), in key order.</summary>
     public IReadOnlyList<TunedValue> Values { get; }
 
-    /// <summary>Floor values with the coefficients applied; null when the world has no floor rules.</summary>
+    /// <summary>
+    /// Floor values with the coefficients applied, for the STRUGGLE only (E3-1, E3-2: getting up and the knock-out
+    /// condition read <see cref="GroundSystem.OwnValuesOf"/>); null when the level changes none of them.
+    /// </summary>
     public ActorGroundValues? Ground { get; }
+
+    /// <summary>E3-3: this character contests its execution even knocked out (read by <see cref="GroundSystem"/>).</summary>
+    public bool ContestsKnockedOut { get; }
 
     /// <summary>The effective value of a key, or <paramref name="fallback"/> when the level does not change it.</summary>
     public float Get(string key, float fallback) => _effective.TryGetValue(key, out float value) ? value : fallback;
@@ -41,7 +48,7 @@ public sealed class ActorTuning
 /// <summary>
 /// ACTION-04/E1: resolves the values of a character for the difficulty level of its world, once, when it appears.
 /// Order of the layers (D9): individual value (its definition, the floor entry of its id or "default") → combat style
-/// (ACTION-05, none yet: neutral) → difficulty → player advantages (D6: none, and never on an enemy). For the vision,
+/// (<see cref="CombatStyle"/>, ACTION-05, none yet: neutral) → difficulty → player advantages (D6: none, and never on an enemy). For the vision,
 /// the modifier's factor comes last, as it does today (D8: cumulative). A coefficient of exactly 1 is NEVER applied (no
 /// multiplication, no bound): a neutral level leaves every value bit for bit as defined. Draws no random number.
 /// </summary>
@@ -54,8 +61,34 @@ public static class DifficultyResolver
     public static bool Concerns(Actor actor, Actor? player) =>
         !actor.IsPlayer && player is not null && actor != player && actor.IsHostileTo(player);
 
-    /// <summary>The tuning of <paramref name="actor"/>, or null when the level changes nothing for it.</summary>
-    public static ActorTuning? Resolve(DifficultyLevel? level, Actor actor, Actor? player, ModifierDefinition modifier, GroundSettings? ground)
+    /// <summary>
+    /// The floor values of a character with its style, before any difficulty: individual × style. Null without a style
+    /// that changes something (the settings are then read as they are). Any character, the player included.
+    /// </summary>
+    public static ActorGroundValues? Styled(CombatStyle? style, Actor actor, GroundSettings? ground)
+    {
+        if (style is null || style.IsNeutral || ground is null) return null;
+        ActorGroundValues own = ground.ValuesOf(actor.Definition.Id);
+        float strength = Times(own.Strength, style.Coefficient(CombatStyle.Strength));
+        return own with
+        {
+            Strength = strength,
+            Resistance = Times(own.Resistance, style.Coefficient(CombatStyle.Resistance)),
+            Endurance = Times(own.Endurance, style.Coefficient(CombatStyle.Endurance)),
+            Attack = Times(strength, style.Coefficient(CombatStyle.Attack)),
+            Escape = Times(strength, style.Coefficient(CombatStyle.Escape)),
+        };
+    }
+
+    /// <summary>A coefficient of exactly 1 is never applied.</summary>
+    private static float Times(float value, float coefficient) => coefficient == 1f ? value : value * coefficient;
+
+    /// <summary>
+    /// The tuning of <paramref name="actor"/>, or null when the level changes nothing for it. <paramref name="styled"/>: its
+    /// floor values with its style (<see cref="Styled"/>), the ones the difficulty multiplies.
+    /// </summary>
+    public static ActorTuning? Resolve(DifficultyLevel? level, Actor actor, Actor? player, ModifierDefinition modifier, GroundSettings? ground,
+        ActorGroundValues? styled = null)
     {
         if (level is null || level.IsNeutral || !Concerns(actor, player)) return null;
         AiDefinition ai = actor.Definition.Ai;
@@ -75,36 +108,39 @@ public static class DifficultyResolver
         if (ground is not null)
         {
             int before = values.Count;
-            ActorGroundValues own = ground.ValuesOf(actor.Definition.Id);
+            ActorGroundValues own = styled ?? ground.ValuesOf(actor.Definition.Id);
             float maxRate = ground.Presses.MaxPerSecond > 0f ? ground.Presses.MaxPerSecond : float.PositiveInfinity;
+            float strength = level.Coefficient(DifficultyKeys.Strength);
             ActorGroundValues tuned = own with
             {
                 Strength = Add(values, level, DifficultyKeys.Strength, own.Strength, 1f, float.PositiveInfinity),
                 Resistance = Add(values, level, DifficultyKeys.Resistance, own.Resistance, 1f, float.PositiveInfinity),
                 Endurance = Add(values, level, DifficultyKeys.Endurance, own.Endurance, 1f, float.PositiveInfinity),
                 PressRate = Add(values, level, DifficultyKeys.PressRate, own.PressRate, 1f, maxRate),
+                // The difficulty has one strength for both roles; only a style tells them apart.
+                Attack = Times(own.Attack, strength),
+                Escape = Times(own.Escape, strength),
                 // Reaction: frozen (A3), copied as it is.
             };
             if (values.Count > before) floor = tuned;
         }
 
-        return values.Count == 0 ? null : new ActorTuning(values, floor);
+        // The floor rules alone read the switch: without them the character stays untuned.
+        bool contests = level.ContestKnockedOut && ground is not null;
+        return values.Count == 0 && !contests ? null : new ActorTuning(values, floor, contests);
     }
 
     /// <summary>
-    /// Adds one resolved value when a layer changes it, and returns the value to use (<paramref name="individual"/>
-    /// itself, untouched, when no layer does). <paramref name="after"/>: the factor the engine already applies after the
+    /// Adds one resolved value when the level changes it, and returns the value to use (<paramref name="individual"/>
+    /// itself, style included, untouched when it does not). <paramref name="after"/>: the factor the engine already applies after the
     /// layers (the modifier's, for the vision; 1 elsewhere). <paramref name="cap"/>: bound of the effective value, only
     /// ever applied to a value a coefficient changed. A zero stays zero (an AI that never presses keeps never pressing).
     /// </summary>
     private static float Add(List<TunedValue> values, DifficultyLevel level, string key, float individual, float after, float cap)
     {
-        float style = StyleCoefficient(key);
         float difficulty = level.Coefficient(key);
-        if (style == 1f && difficulty == 1f) return individual;
-        float requested = individual;
-        if (style != 1f) requested *= style;
-        if (difficulty != 1f) requested *= difficulty;
+        if (difficulty == 1f) return individual;
+        float requested = individual * difficulty;
         float today = individual;
         if (after != 1f)
         {
@@ -116,7 +152,4 @@ public static class DifficultyResolver
         values.Add(new TunedValue(key, today, requested, effective));
         return effective;
     }
-
-    /// <summary>D9, second layer: the combat style of ACTION-05 (#37), not built. Neutral for every key until it is.</summary>
-    private static float StyleCoefficient(string key) => 1f;
 }

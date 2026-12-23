@@ -1,4 +1,14 @@
 {
+  "level": {
+    "a04_assomme": {
+      "name": "ACTION-04: an enemy knocked out by a door, then an execution",
+      "intro": "Slam the door into the thug, then finish it off."
+    },
+    "a04_perception": {
+      "name": "ACTION-04: sight range and shared alert",
+      "intro": "Stand still: are you seen, and how many enemies are told?"
+    }
+  },
   "menu": {
     "difficulty": "Difficulty"
   },
