@@ -1,6 +1,6 @@
 # ACTION-04/E2 — Choix et persistance de la difficulté (issue #56, PR #57)
 
-Statut : **livré en brouillon, en attente de réception.** Aucune fusion. Ni E3, ni E4, ni E5 commencés.
+Statut : **réceptionné le 22 décembre 2026 à `7484016`, fusionné dans `main` (`d41fbe6`).** Ni E3, ni E4, ni E5 commencés.
 
 ## 1. Mandat et base
 
@@ -229,7 +229,19 @@ Lignes utiles : `Difficulty of profile 'action': hard (saved|command line|defaul
 - L'écran de victoire et la conservation au redémarrage ne sont pas testables automatiquement (fenêtre graphique) : couverts par la séquence équivalente dans les tests, le journal et le guide.
 - Anomalies **maintenues**, ni masquées ni corrigées : #50 (empreintes de traces), #51 (segfault du smoke macOS, informatif), #52 (`check_render`).
 
-## 10. Arbitrages ouverts pour le porteur
+## 10. Arbitrages du porteur
+
+> **Réception validée le 22 décembre 2026** au SHA `7484016` (neuf essais), #57 fusionnée (`d41fbe6`). Décisions, avec l'énoncé complet des options :
+>
+> | Arbitrage | Option A | Option B | Décision |
+> |---|---|---|---|
+> | T-2 — Préférence indisponible | Conserver la préférence | La remplacer par Normal | **A** |
+> | T-3 — Choix manuel après `--difficulty` | Le choix manuel devient prioritaire | La ligne de commande reste prioritaire | **A** |
+> | T-5 — Touches sur l'écran de victoire | Flèches gauche/droite | Autres commandes | **A** |
+>
+> Ces trois choix confirment le comportement livré. E3-1, E3-2 et E3-3 : [spécification R2](../action-04-proposition/README.md), § 9.
+
+Points tels qu'ils étaient ouverts à la livraison :
 
 - T-5 : touches de l'écran de fin (flèches fixes) — à confirmer à l'essai.
 - T-2 / T-3 : comportement de la préférence (conservée en cas d'indisponibilité ; un choix en jeu remplace `--difficulty`).

@@ -1,0 +1,128 @@
+ACTION-04, specification before E3: Extreme VARIANT: pressRate x1.25, strength x1.1, resistance x1.1 (Hard: the matrix of R1) on the engine of 7484016 (no code change), e4-15, 40 seeds per line, stopped after 30 s.
+'finished' = the attacker won, 'free' = the defender broke free. A conscious thug: what a knocked-out one would play under E3-3 with the same start.
+
+THE PLAYER FINISHES a thug, lateral, unarmed, start of the position
+  hard    player  2/s  free 100%  finished   0%  undecided   0%  time  3.91 ± 0.45 s ( 2.96- 4.50)  presses player  7.9 / AI  9.9
+  extreme player  2/s  free 100%  finished   0%  undecided   0%  time  2.35 ± 0.10 s ( 2.17- 2.88)  presses player  5.0 / AI  6.0
+  hard    player  3/s  free   0%  finished   2%  undecided  97%  time 29.97 ± 0.26 s (28.34-30.01)  presses player 90.9 / AI 74.4
+  extreme player  3/s  free 100%  finished   0%  undecided   0%  time 20.12 ± 1.85 s (15.67-22.64)  presses player 60.6 / AI 50.4
+  hard    player  4/s  free   0%  finished 100%  undecided   0%  time  2.95 ± 0.14 s ( 2.76- 3.26)  presses player 12.8 / AI  6.8
+  extreme player  4/s  free   0%  finished 100%  undecided   0%  time  4.33 ± 0.52 s ( 3.26- 5.26)  presses player 18.3 / AI 10.2
+  hard    player  6/s  free   0%  finished 100%  undecided   0%  time  1.02 ± 0.05 s ( 1.01- 1.34)  presses player  7.1 / AI  2.0
+  extreme player  6/s  free   0%  finished 100%  undecided   0%  time  1.34 ± 0.03 s ( 1.17- 1.34)  presses player  9.0 / AI  3.0
+  hard    player  8/s  free   0%  finished 100%  undecided   0%  time  0.63 ± 0.00 s ( 0.63- 0.63)  presses player  6.0 / AI  1.0
+  extreme player  8/s  free   0%  finished 100%  undecided   0%  time  0.88 ± 0.00 s ( 0.88- 0.88)  presses player  8.0 / AI  2.0
+
+THE PLAYER FINISHES a thug, astride, unarmed, start of the position
+  hard    player  2/s  free 100%  finished   0%  undecided   0%  time  5.90 ± 0.58 s ( 4.48- 6.94)  presses player 11.9 / AI 14.9
+  extreme player  2/s  free 100%  finished   0%  undecided   0%  time  3.93 ± 0.41 s ( 3.35- 4.50)  presses player  8.0 / AI 10.0
+  hard    player  3/s  free   0%  finished 100%  undecided   0%  time 10.95 ± 3.80 s ( 7.34-25.01)  presses player 33.8 / AI 26.5
+  extreme player  3/s  free  20%  finished   0%  undecided  80%  time 29.08 ± 1.93 s (23.90-30.01)  presses player 88.1 / AI 72.3
+  hard    player  4/s  free   0%  finished 100%  undecided   0%  time  1.65 ± 0.15 s ( 1.51- 2.01)  presses player  7.6 / AI  3.6
+  extreme player  4/s  free   0%  finished 100%  undecided   0%  time  2.33 ± 0.28 s ( 2.01- 3.26)  presses player 10.3 / AI  5.2
+  hard    player  6/s  free   0%  finished 100%  undecided   0%  time  0.72 ± 0.08 s ( 0.67- 0.84)  presses player  5.3 / AI  1.3
+  extreme player  6/s  free   0%  finished 100%  undecided   0%  time  0.78 ± 0.16 s ( 0.67- 1.17)  presses player  5.6 / AI  1.3
+  hard    player  8/s  free   0%  finished 100%  undecided   0%  time  0.51 ± 0.00 s ( 0.51- 0.51)  presses player  5.0 / AI  1.0
+  extreme player  8/s  free   0%  finished 100%  undecided   0%  time  0.51 ± 0.00 s ( 0.51- 0.51)  presses player  5.0 / AI  1.0
+
+THE PLAYER FINISHES a thug, lateral, bat, start of the position
+  hard    player  2/s  free 100%  finished   0%  undecided   0%  time 12.45 ± 3.39 s ( 6.46-21.47)  presses player 25.0 / AI 31.3
+  extreme player  2/s  free 100%  finished   0%  undecided   0%  time  5.90 ± 0.58 s ( 4.48- 6.94)  presses player 11.9 / AI 14.9
+  hard    player  3/s  free   0%  finished 100%  undecided   0%  time  3.34 ± 0.00 s ( 3.34- 3.34)  presses player 11.0 / AI  8.0
+  extreme player  3/s  free   0%  finished 100%  undecided   0%  time  6.47 ± 0.57 s ( 5.67- 7.67)  presses player 20.4 / AI 15.4
+  hard    player  4/s  free   0%  finished 100%  undecided   0%  time  1.65 ± 0.15 s ( 1.51- 2.01)  presses player  7.6 / AI  3.6
+  extreme player  4/s  free   0%  finished 100%  undecided   0%  time  2.27 ± 0.10 s ( 2.01- 2.51)  presses player 10.1 / AI  5.1
+  hard    player  6/s  free   0%  finished 100%  undecided   0%  time  0.72 ± 0.08 s ( 0.67- 0.84)  presses player  5.3 / AI  1.3
+  extreme player  6/s  free   0%  finished 100%  undecided   0%  time  1.01 ± 0.03 s ( 1.01- 1.17)  presses player  7.0 / AI  2.0
+  hard    player  8/s  free   0%  finished 100%  undecided   0%  time  0.51 ± 0.00 s ( 0.51- 0.51)  presses player  5.0 / AI  1.0
+  extreme player  8/s  free   0%  finished 100%  undecided   0%  time  0.63 ± 0.00 s ( 0.63- 0.63)  presses player  6.0 / AI  1.0
+
+THE PLAYER FINISHES a thug, astride, knife, start of the position
+  hard    player  2/s  free   0%  finished  90%  undecided  10%  time 26.46 ± 2.02 s (23.01-30.01)  presses player 53.9 / AI 65.5
+  extreme player  2/s  free  70%  finished   0%  undecided  30%  time 21.50 ± 6.35 s (12.44-30.01)  presses player 43.4 / AI 53.7
+  hard    player  3/s  free   0%  finished 100%  undecided   0%  time  1.34 ± 0.00 s ( 1.34- 1.34)  presses player  5.0 / AI  3.0
+  extreme player  3/s  free   0%  finished 100%  undecided   0%  time  2.60 ± 0.32 s ( 2.01- 3.34)  presses player  8.8 / AI  5.8
+  hard    player  4/s  free   0%  finished 100%  undecided   0%  time  1.01 ± 0.00 s ( 1.01- 1.01)  presses player  5.0 / AI  2.0
+  extreme player  4/s  free   0%  finished 100%  undecided   0%  time  1.01 ± 0.04 s ( 1.01- 1.26)  presses player  5.0 / AI  2.0
+  hard    player  6/s  free   0%  finished 100%  undecided   0%  time  0.51 ± 0.00 s ( 0.51- 0.51)  presses player  4.0 / AI  1.0
+  extreme player  6/s  free   0%  finished 100%  undecided   0%  time  0.51 ± 0.00 s ( 0.51- 0.51)  presses player  4.0 / AI  1.0
+  hard    player  8/s  free   0%  finished 100%  undecided   0%  time  0.26 ± 0.00 s ( 0.26- 0.26)  presses player  3.0 / AI  0.0
+  extreme player  8/s  free   0%  finished 100%  undecided   0%  time  0.26 ± 0.00 s ( 0.26- 0.26)  presses player  3.0 / AI  0.0
+
+THE PLAYER DEFENDS against: unarmed thug, lateral (start 0.30)
+  hard    player  2/s  free   0%  finished 100%  undecided   0%  time  7.91 ± 0.62 s ( 6.46- 9.40)  presses player 15.9 / AI 19.9
+  extreme player  2/s  free   0%  finished 100%  undecided   0%  time  5.90 ± 0.58 s ( 4.48- 6.94)  presses player 11.9 / AI 14.9
+  hard    player  3/s  free 100%  finished   0%  undecided   0%  time  2.60 ± 0.32 s ( 2.01- 3.34)  presses player  8.8 / AI  5.8
+  extreme player  3/s  free   0%  finished   0%  undecided 100%  time 30.01 ± 0.00 s (30.01-30.01)  presses player 91.0 / AI 74.6
+  hard    player  4/s  free 100%  finished   0%  undecided   0%  time  1.01 ± 0.04 s ( 1.01- 1.26)  presses player  5.0 / AI  2.0
+  extreme player  4/s  free 100%  finished   0%  undecided   0%  time  1.01 ± 0.04 s ( 1.01- 1.26)  presses player  5.0 / AI  2.0
+  hard    player  6/s  free 100%  finished   0%  undecided   0%  time  0.51 ± 0.00 s ( 0.51- 0.51)  presses player  4.0 / AI  1.0
+  extreme player  6/s  free 100%  finished   0%  undecided   0%  time  0.51 ± 0.00 s ( 0.51- 0.51)  presses player  4.0 / AI  1.0
+  hard    player  8/s  free 100%  finished   0%  undecided   0%  time  0.26 ± 0.00 s ( 0.26- 0.26)  presses player  3.0 / AI  0.0
+  extreme player  8/s  free 100%  finished   0%  undecided   0%  time  0.26 ± 0.00 s ( 0.26- 0.26)  presses player  3.0 / AI  0.0
+
+THE PLAYER DEFENDS against: unarmed thug, astride (start 0.50)
+  hard    player  2/s  free   0%  finished 100%  undecided   0%  time  5.90 ± 0.58 s ( 4.48- 6.94)  presses player 11.9 / AI 14.9
+  extreme player  2/s  free   0%  finished 100%  undecided   0%  time  3.93 ± 0.41 s ( 3.35- 4.50)  presses player  8.0 / AI 10.0
+  hard    player  3/s  free  97%  finished   0%  undecided   0%  other 2%  time 10.89 ± 3.58 s ( 7.34-22.52)  presses player 33.6 / AI 26.4
+  extreme player  3/s  free   0%  finished  20%  undecided  80%  time 29.08 ± 1.93 s (23.90-30.01)  presses player 88.1 / AI 72.3
+  hard    player  4/s  free 100%  finished   0%  undecided   0%  time  1.65 ± 0.15 s ( 1.51- 2.01)  presses player  7.6 / AI  3.6
+  extreme player  4/s  free 100%  finished   0%  undecided   0%  time  2.33 ± 0.28 s ( 2.01- 3.26)  presses player 10.3 / AI  5.2
+  hard    player  6/s  free 100%  finished   0%  undecided   0%  time  0.72 ± 0.08 s ( 0.67- 0.84)  presses player  5.3 / AI  1.3
+  extreme player  6/s  free 100%  finished   0%  undecided   0%  time  0.78 ± 0.16 s ( 0.67- 1.17)  presses player  5.6 / AI  1.3
+  hard    player  8/s  free 100%  finished   0%  undecided   0%  time  0.51 ± 0.00 s ( 0.51- 0.51)  presses player  5.0 / AI  1.0
+  extreme player  8/s  free 100%  finished   0%  undecided   0%  time  0.51 ± 0.00 s ( 0.51- 0.51)  presses player  5.0 / AI  1.0
+
+THE PLAYER DEFENDS against: thug with a bat (force 2.5), lateral
+  hard    player  2/s  free   0%  finished 100%  undecided   0%  time  3.91 ± 0.45 s ( 2.96- 4.50)  presses player  7.9 / AI  9.9
+  extreme player  2/s  free   0%  finished 100%  undecided   0%  time  3.52 ± 0.15 s ( 2.96- 3.69)  presses player  7.6 / AI  9.0
+  hard    player  3/s  free   0%  finished 100%  undecided   0%  time 10.90 ± 0.71 s ( 9.32-12.57)  presses player 33.0 / AI 27.4
+  extreme player  3/s  free   0%  finished 100%  undecided   0%  time  6.81 ± 0.59 s ( 5.67- 8.19)  presses player 20.8 / AI 17.2
+  hard    player  4/s  free 100%  finished   0%  undecided   0%  time  1.05 ± 0.24 s ( 1.01- 2.51)  presses player  5.2 / AI  2.1
+  extreme player  4/s  free  95%  finished   0%  undecided   5%  time  3.42 ± 6.23 s ( 1.51-30.01)  presses player 14.7 / AI  7.9
+  hard    player  6/s  free 100%  finished   0%  undecided   0%  time  0.51 ± 0.00 s ( 0.51- 0.51)  presses player  4.0 / AI  1.0
+  extreme player  6/s  free 100%  finished   0%  undecided   0%  time  0.51 ± 0.00 s ( 0.51- 0.51)  presses player  4.0 / AI  1.0
+  hard    player  8/s  free 100%  finished   0%  undecided   0%  time  0.26 ± 0.00 s ( 0.26- 0.26)  presses player  3.0 / AI  0.0
+  extreme player  8/s  free 100%  finished   0%  undecided   0%  time  0.26 ± 0.00 s ( 0.26- 0.26)  presses player  3.0 / AI  0.0
+
+THE PLAYER DEFENDS against: thug with a knife (force 3), astride
+  hard    player  2/s  free   0%  finished 100%  undecided   0%  time  1.95 ± 0.20 s ( 1.74- 2.88)  presses player  4.1 / AI  5.1
+  extreme player  2/s  free   0%  finished 100%  undecided   0%  time  1.94 ± 0.16 s ( 1.74- 2.51)  presses player  4.1 / AI  5.1
+  hard    player  3/s  free   0%  finished 100%  undecided   0%  time  5.37 ± 0.55 s ( 4.48- 6.19)  presses player 16.5 / AI 13.6
+  extreme player  3/s  free   0%  finished 100%  undecided   0%  time  3.56 ± 0.26 s ( 2.96- 4.49)  presses player 11.1 / AI  9.1
+  hard    player  4/s  free  27%  finished   0%  undecided  42%  other 30%  time 22.92 ± 10.47 s ( 5.26-30.01)  presses player 92.6 / AI 56.6
+  extreme player  4/s  free   0%  finished 100%  undecided   0%  time 12.83 ± 1.07 s (10.45-14.22)  presses player 51.5 / AI 32.2
+  hard    player  6/s  free 100%  finished   0%  undecided   0%  time  0.78 ± 0.16 s ( 0.67- 1.17)  presses player  5.6 / AI  1.3
+  extreme player  6/s  free 100%  finished   0%  undecided   0%  time  1.34 ± 0.03 s ( 1.17- 1.34)  presses player  9.0 / AI  3.0
+  hard    player  8/s  free 100%  finished   0%  undecided   0%  time  0.51 ± 0.00 s ( 0.51- 0.51)  presses player  5.0 / AI  1.0
+  extreme player  8/s  free 100%  finished   0%  undecided   0%  time  0.63 ± 0.00 s ( 0.63- 0.63)  presses player  6.0 / AI  1.0
+
+THE PLAYER DEFENDS against: brute (strength and resistance 1.25), lateral
+  hard    player  2/s  free   0%  finished 100%  undecided   0%  time  1.72 ± 0.25 s ( 1.38- 2.08)  presses player  3.6 / AI  4.5
+  extreme player  2/s  free   0%  finished 100%  undecided   0%  time  1.72 ± 0.25 s ( 1.38- 2.08)  presses player  3.6 / AI  4.5
+  hard    player  3/s  free   0%  finished 100%  undecided   0%  time  2.55 ± 0.26 s ( 2.17- 2.88)  presses player  8.1 / AI  6.5
+  extreme player  3/s  free   0%  finished 100%  undecided   0%  time  2.34 ± 0.07 s ( 2.17- 2.51)  presses player  7.5 / AI  6.0
+  hard    player  4/s  free   0%  finished 100%  undecided   0%  time  3.91 ± 0.45 s ( 2.96- 4.50)  presses player 15.8 / AI  9.9
+  extreme player  4/s  free   0%  finished 100%  undecided   0%  time  3.17 ± 0.15 s ( 2.96- 3.65)  presses player 13.1 / AI  8.1
+  hard    player  6/s  free  95%  finished   5%  undecided   0%  time  1.61 ± 2.81 s ( 0.67-13.50)  presses player 10.6 / AI  3.4
+  extreme player  6/s  free   7%  finished  92%  undecided   0%  time  8.66 ± 2.08 s ( 1.17-10.57)  presses player 52.4 / AI 21.8
+  hard    player  8/s  free 100%  finished   0%  undecided   0%  time  0.26 ± 0.00 s ( 0.26- 0.26)  presses player  3.0 / AI  0.0
+  extreme player  8/s  free 100%  finished   0%  undecided   0%  time  0.26 ± 0.00 s ( 0.26- 0.26)  presses player  3.0 / AI  0.0
+
+THE PLAYER DEFENDS against a pair of unarmed thugs (lateralPair; Extreme WITHOUT the strict pair of E4)
+  hard    player  2/s  free   0%  finished 100%  undecided   0%  time  2.04 ± 0.20 s ( 1.85- 2.48)  presses player  4.2 / AI 10.4
+  extreme player  2/s  free   0%  finished 100%  undecided   0%  time  1.94 ± 0.26 s ( 1.44- 2.38)  presses player  4.0 / AI  9.9
+  hard    player  3/s  free   0%  finished 100%  undecided   0%  time  6.46 ± 0.63 s ( 5.81- 7.80)  presses player 19.6 / AI 32.4
+  extreme player  3/s  free   0%  finished 100%  undecided   0%  time  4.32 ± 0.42 s ( 3.83- 4.92)  presses player 13.3 / AI 21.7
+  hard    player  4/s  free 100%  finished   0%  undecided   0%  time  6.19 ± 0.90 s ( 4.76- 8.26)  presses player 25.7 / AI 29.8
+  extreme player  4/s  free   0%  finished  95%  undecided   5%  time 20.99 ± 2.51 s (17.22-30.01)  presses player 84.2 / AI 105.0
+  hard    player  6/s  free 100%  finished   0%  undecided   0%  time  1.02 ± 0.05 s ( 1.01- 1.34)  presses player  7.1 / AI  4.1
+  extreme player  6/s  free 100%  finished   0%  undecided   0%  time  1.54 ± 0.07 s ( 1.51- 1.67)  presses player 10.2 / AI  6.9
+  hard    player  8/s  free 100%  finished   0%  undecided   0%  time  0.63 ± 0.00 s ( 0.63- 0.63)  presses player  6.0 / AI  2.0
+  extreme player  8/s  free 100%  finished   0%  undecided   0%  time  0.88 ± 0.00 s ( 0.88- 0.88)  presses player  8.0 / AI  4.0
+  hard    player 10/s  free 100%  finished   0%  undecided   0%  time  0.51 ± 0.00 s ( 0.51- 0.51)  presses player  6.0 / AI  2.0
+  extreme player 10/s  free 100%  finished   0%  undecided   0%  time  0.61 ± 0.00 s ( 0.61- 0.61)  presses player  7.0 / AI  2.0
+
+A THUG LEFT ALONE on the floor, from the fall to standing (Normal: common rules, E3-1 keeps this at every level)
+  conscious fall   1.66 ± 0.06 s ( 1.55- 1.77)
+  wooden door      4.26 ± 0.06 s ( 4.15- 4.37)

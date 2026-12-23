@@ -276,6 +276,8 @@ La mutation M19, qui ajoute un tirage aléatoire quand un ennemi est réglé, n'
 
 ## 7 bis. Interactions à arbitrer avant E3 (consignées, rien n'est changé en E1)
 
+> **Tranché le 22 décembre 2026.** E3-1, temps de relèvement des ennemis : option A, « inchangé, coefficient limité à la lutte » (option B écartée : « varie selon la difficulté »). E3-2, conditions d'assommement : option A, « inchangées, force et résistance limitées à la lutte » (option B écartée : « varient selon la difficulté »). Traduction technique et arbitrage complémentaire E3-3 : [spécification R2](../action-04-proposition/README.md), § 3.7, 3.8 et 9.
+
 Ces interactions sont relevées par la contre-revue de `721ea45`. Elles sont **sans effet en E1** : Normal est neutre et aucun autre niveau n'est joignable. Elles décident en revanche de ce que voudront dire A2 (règles communes inchangées) et D8 (létalité et durées intactes) quand un niveau réglera ces clés.
 
 | Clé « ennemis » | Lue aussi par | Effet indirect sous un niveau non neutre | Arbitrage touché |
