@@ -1,0 +1,30 @@
+name: Anomaly 50 probe
+# Diagnostic of anomaly #50 only (experimental branch, never merged): one run per push on this branch, on the three systems.
+on:
+  push:
+    branches: [claude/anomalie-50-sonde]
+permissions:
+  contents: read
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - shell: bash
+        run: |
+          PY=$(command -v python3 || command -v python)
+          "$PY" tools/diag/anomalie50/instrument.py
+          dotnet build tools/diag/anomalie50 -c Release
+          D=tools/diag/anomalie50/bin/Release/net10.0/anomalie50.dll
+          dotnet $D table
+          dotnet $D runs a.tsv none atan2 sincos script & dotnet $D runs b.tsv sincos+script atan2+sincos+script all & wait
+          echo "== RESULTS"
+          cat a.tsv b.tsv
