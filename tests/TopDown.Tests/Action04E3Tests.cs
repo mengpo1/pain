@@ -200,6 +200,17 @@ public class Action04E3Tests
         Assert.Equal(settings.ValuesOf("player"), world.Ground.ValuesOf(world.Player));
         Assert.Equal(settings.ValuesOf("player"), world.Ground.OwnValuesOf(world.Player));
 
+        // Movement and weapon: the same walk, health and shots as without a difficulty (the enemies are far and dormant).
+        string Walk(string? with)
+        {
+            GameWorld alone = Create(Room("pistol"), with);
+            alone.Player.Health -= 1f;
+            for (int i = 0; i < 180; i++) alone.Step(Dt, new PlayerCommands { Move = new Vector2(MathF.Cos(i * 0.05f), MathF.Sin(i * 0.03f)), Run = i > 90, AttackPressed = i % 30 == 0, AttackHeld = true, AimTarget = new Vector2(400f, 40f) });
+            return $"{alone.Player.Position} {alone.Player.Velocity} {alone.Player.Health} {alone.Player.Weapon!.Ammo} {string.Join(';', alone.Events.OfType<ShotFired>().Select(s => s.ToString()))}";
+        }
+
+        Assert.Equal(Walk(null), Walk(level));
+
         int at = Array.IndexOf(AllLevels, level);
         void Check(int actor, float[] rate, float[] strength, float[] resistance)
         {
@@ -397,6 +408,45 @@ public class Action04E3Tests
     }
 
     [Fact]
+    public void A_level_with_the_rule_and_no_coefficient_still_gives_it()
+    {
+        // A mod may keep the rule alone. The struggle then runs on the enemy's own values.
+        GameWorld world = DifficultySelection.CreateWorld(Room("none", ("thug", Contact, "none")), Pack.Definitions, 1, null,
+            new DifficultyLevel("hard", new Dictionary<string, float>(), contestKnockedOut: true));
+        Actor thug = world.Actors[1];
+        KnockOut(world, thug, 2.6f);
+        Assert.Empty(thug.Tuning!.Values);
+        Assert.Null(thug.Tuning.Ground);
+        Assert.Equal(world.Ground!.OwnValuesOf(thug), world.Ground.ValuesOf(thug));
+        Assert.True(world.Ground.Contests(world.Player, thug));
+    }
+
+    [Theory]
+    [MemberData(nameof(Levels))]
+    public void An_empty_gun_serves_as_a_club_and_is_contested_by_the_rule(string level)
+    {
+        GameWorld world = Create(Room("pistol", ("thug", Contact, "none")), level);
+        while (world.Player.Weapon!.TryConsumeAmmo()) { }
+        Actor thug = world.Actors[1];
+        KnockOut(world, thug, 2.6f);
+        world.Step(Dt, new PlayerCommands { InteractPressed = true, AimTarget = thug.Position });
+        Assert.Equal(ActorState.Executing, world.Player.State);
+        Assert.NotEqual(ExecutionAnimation.Shoot, world.Player.ExecutionAnimation);
+        for (int i = 0; i < 60; i++) Step(world);
+        Assert.Equal(level is "hard" or "extreme", world.Events.OfType<StruggleStarted>().Any());
+    }
+
+    [Fact]
+    public void Any_other_faction_is_hostile_the_engine_has_no_neutral_character()
+    {
+        // A third faction (a rival here) is an enemy of the player: it gets the level like the others.
+        GameWorld world = Create(Room("none", ("a03e1_rival", Far, "none")), "hard");
+        Assert.NotEqual("enemies", world.Actors[1].Faction);
+        Assert.True(world.Actors[1].IsHostileTo(world.Player));
+        Assert.True(world.Actors[1].Tuning!.ContestsKnockedOut);
+    }
+
+    [Fact]
     public void An_ally_of_the_player_knocked_out_never_contests()
     {
         DefinitionSet definitions = Action03Support.Definitions();
@@ -585,6 +635,30 @@ public class Action04E3Tests
         Assert.Equal(StruggleOutcome.Interrupted, scene.Last<StruggleEnded>()!.Outcome);
         Assert.Equal(ActorState.KnockedDown, scene.Enemy.State);
         Assert.InRange(scene.State.KnockedOutLeft - (3f - scene.World.Time), -0.01f, 0.01f);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("hard")]
+    public void A_wound_that_neither_stuns_nor_floors_interrupts_nothing_whoever_is_hit(string? level)
+    {
+        // The rule of the engine at every level (here also without a difficulty, the enemy then conscious): a hit interrupts
+        // the struggle only when it stuns, floors or kills.
+        foreach (bool onPlayer in new[] { true, false })
+        {
+            var scene = new Scene("hard", knockedOut: 3f, third: ("a03e1_rival", Far, "none"));
+            if (level is null) scene = new Scene(null, knockedOut: 0.1f, third: ("a03e1_rival", Far, "none"));
+            Struggle struggle = scene.Begin();
+            float left = scene.State.KnockedOutLeft;
+            Actor hit = onPlayer ? scene.World.Player : scene.Enemy;
+            hit.Health = 50f;
+            scene.World.Combat.ApplyHit(hit, new Hit(20f, "bullet", false, 0f, Vector2.UnitX, 50f, scene.World.Actors[2], HitMethod.Firearm));
+            Step(scene.World);
+            Step(scene.World);
+            Assert.True(hit.Health < 50f && hit.IsAlive);
+            Assert.Same(struggle, scene.Struggle);
+            Assert.InRange(scene.State.KnockedOutLeft - MathF.Max(0f, left - 2f * Dt), -0.001f, 0.001f);
+        }
     }
 
     [Fact]
