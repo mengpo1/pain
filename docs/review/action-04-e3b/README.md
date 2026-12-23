@@ -68,7 +68,7 @@
 
 **Les autres niveaux aussi** : 240 parties en Facile, en Difficile et en Extrême **sans** `combat.balance` sont identiques à E3a, empreinte par empreinte (`mesures/autres_niveaux.txt`). E3b n'ajoute donc que cette règle.
 
-Trois tests existants sont adaptés : la liste des scènes et des clés connues, et T15 d'E3a, comparé **chute par chute** comme l'annonçait R3 § 3.11.5.
+Le contrôle d'E3a dans la CI (`action04_e3a_smoke.sh`) lit séparément deux mentions du journal, entre lesquelles la stabilité s'écrit désormais. Trois tests existants sont adaptés : la liste des scènes et des clés connues, et T15 d'E3a, comparé **chute par chute** comme l'annonçait R3 § 3.11.5.
 
 ## 5. Mesures (T26)
 
