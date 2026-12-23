@@ -363,7 +363,11 @@ public sealed class GameWorld
         var actor = new Actor(_nextActorId++, definition, isPlayer, position, facing);
         _actors.Add(actor);
         if (isPlayer) Player = actor;
-        else if (Difficulty is not null) actor.Tuning = TopDown.Core.Difficulty.DifficultyResolver.Resolve(Difficulty, actor, Player, Modifier, Ground?.Settings);
+        // Layers of D9: individual → style (nobody has one until ACTION-05) → difficulty (hostiles of the player only).
+        if (Definitions.StyleOf?.Invoke(actor) is { } style)
+            actor.StyledGround = TopDown.Core.Difficulty.DifficultyResolver.Styled(style, actor, Ground?.Settings);
+        if (!isPlayer && Difficulty is not null)
+            actor.Tuning = TopDown.Core.Difficulty.DifficultyResolver.Resolve(Difficulty, actor, Player, Modifier, Ground?.Settings, actor.StyledGround);
         return actor;
     }
 

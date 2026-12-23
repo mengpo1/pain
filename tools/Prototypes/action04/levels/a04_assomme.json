@@ -1,0 +1,95 @@
+{
+ "id": "a04_assomme",
+ "nameKey": "level.a04_assomme.name",
+ "introKey": "level.a04_assomme.intro",
+ "tileSize": 32,
+ "legend": {
+  "#": "wall_brick",
+  ".": "floor_wood"
+ },
+ "doorSymbols": {
+  "D": {
+   "tile": "floor_wood",
+   "door": "door_wood"
+  }
+ },
+ "map": [
+  "##########################",
+  "#.......#.......#........#",
+  "#.......#.......#........#",
+  "#.......#.......#........#",
+  "#.......D.......D........#",
+  "#.......#.......#........#",
+  "#.......#.......#........#",
+  "#.......#.......#........#",
+  "##########################"
+ ],
+ "player": {
+  "definition": "player",
+  "position": [
+   3,
+   4
+  ],
+  "facingDegrees": 0,
+  "weaponId": "none"
+ },
+ "actors": [
+  {
+   "id": "premier",
+   "definition": "thug",
+   "position": [
+    8.65,
+    4
+   ],
+   "facingDegrees": 180,
+   "behavior": "dormant",
+   "weaponId": "none"
+  },
+  {
+   "id": "second",
+   "definition": "thug",
+   "position": [
+    16.65,
+    4
+   ],
+   "facingDegrees": 180,
+   "behavior": "dormant",
+   "weaponId": "none"
+  }
+ ],
+ "weapons": [
+  {
+   "definition": "knife",
+   "position": [
+    3,
+    6
+   ],
+   "rotationDegrees": 0
+  },
+  {
+   "definition": "pistol",
+   "position": [
+    3,
+    2
+   ],
+   "rotationDegrees": 0,
+   "ammo": 2
+  }
+ ],
+ "objectives": [
+  {
+   "type": "reachZone",
+   "zone": "exit",
+   "textKey": "objective.reachExit"
+  }
+ ],
+ "zones": {
+  "exit": {
+   "x": 24,
+   "y": 7,
+   "width": 1,
+   "height": 1
+  }
+ },
+ "music": "music.action"
+}

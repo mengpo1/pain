@@ -1,0 +1,99 @@
+{
+ "id": "a04_perception",
+ "nameKey": "level.a04_perception.name",
+ "introKey": "level.a04_perception.intro",
+ "tileSize": 32,
+ "legend": {
+  "#": "wall_brick",
+  ".": "floor_wood"
+ },
+ "map": [
+  "##############################",
+  "#............................#",
+  "#............................#",
+  "#............................#",
+  "#............................#",
+  "#............................#",
+  "#............................#",
+  "#............................#",
+  "#............................#",
+  "#............................#",
+  "#............................#",
+  "#............................#",
+  "#............................#",
+  "#............................#",
+  "##############################"
+ ],
+ "player": {
+  "definition": "player",
+  "position": [
+   4,
+   7
+  ],
+  "facingDegrees": 0,
+  "weaponId": "none"
+ },
+ "actors": [
+  {
+   "id": "guetteur",
+   "definition": "thug",
+   "position": [
+    15.6,
+    7
+   ],
+   "facingDegrees": 180,
+   "behavior": "guard",
+   "weaponId": "none"
+  },
+  {
+   "id": "proche",
+   "definition": "thug",
+   "position": [
+    18.9,
+    7
+   ],
+   "facingDegrees": 0,
+   "behavior": "guard",
+   "weaponId": "none"
+  },
+  {
+   "id": "voisin",
+   "definition": "thug",
+   "position": [
+    15.6,
+    11.2
+   ],
+   "facingDegrees": 20,
+   "behavior": "guard",
+   "weaponId": "none"
+  },
+  {
+   "id": "eloigne",
+   "definition": "thug",
+   "position": [
+    15.6,
+    1.85
+   ],
+   "facingDegrees": 336,
+   "behavior": "guard",
+   "weaponId": "none"
+  }
+ ],
+ "weapons": [],
+ "objectives": [
+  {
+   "type": "reachZone",
+   "zone": "exit",
+   "textKey": "objective.reachExit"
+  }
+ ],
+ "zones": {
+  "exit": {
+   "x": 27,
+   "y": 1,
+   "width": 1,
+   "height": 1
+  }
+ },
+ "music": "music.action"
+}

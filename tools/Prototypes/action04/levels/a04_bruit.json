@@ -1,0 +1,193 @@
+{
+ "id": "a04_bruit",
+ "nameKey": "level.a04_bruit.name",
+ "introKey": "level.a04_bruit.intro",
+ "tileSize": 32,
+ "legend": {
+  "#": "wall_brick",
+  ".": "floor_wood",
+  "=": "glass",
+  "-": "glass_broken"
+ },
+ "map": [
+  "###############################",
+  "#.............................#",
+  "#.............................#",
+  "#.............................#",
+  "#.............................#",
+  "#.............................#",
+  "#.............-...............#",
+  "#.............=...............#",
+  "#.............-...............#",
+  "#.............................#",
+  "#.............................#",
+  "#.............................#",
+  "#.............................#",
+  "#.............................#",
+  "###############################"
+ ],
+ "player": {
+  "definition": "player",
+  "position": [
+   14.75,
+   7
+  ],
+  "facingDegrees": 180,
+  "weaponId": "none"
+ },
+ "actors": [
+  {
+   "id": "bruit_215",
+   "definition": "thug",
+   "position": [
+    8.38,
+    3.31
+   ],
+   "facingDegrees": 209.1,
+   "behavior": "patrol",
+   "patrol": [
+    [
+     8.38,
+     3.31
+    ]
+   ],
+   "weaponId": "none"
+  },
+  {
+   "id": "bruit_270",
+   "definition": "thug",
+   "position": [
+    20.72,
+    1.91
+   ],
+   "facingDegrees": 318.3,
+   "behavior": "patrol",
+   "patrol": [
+    [
+     20.72,
+     1.91
+    ]
+   ],
+   "weaponId": "none"
+  },
+  {
+   "id": "bruit_322",
+   "definition": "thug",
+   "position": [
+    5.09,
+    11.69
+   ],
+   "facingDegrees": 154.7,
+   "behavior": "patrol",
+   "patrol": [
+    [
+     5.09,
+     11.69
+    ]
+   ],
+   "weaponId": "none"
+  },
+  {
+   "id": "bruit_360",
+   "definition": "thug",
+   "position": [
+    24.0,
+    12.16
+   ],
+   "facingDegrees": 29.8,
+   "behavior": "patrol",
+   "patrol": [
+    [
+     24.0,
+     12.16
+    ]
+   ],
+   "weaponId": "none"
+  }
+ ],
+ "props": [
+  {
+   "sprite": "prop.crate",
+   "position": [
+    14.1,
+    6.1
+   ],
+   "size": [
+    1,
+    1
+   ]
+  },
+  {
+   "sprite": "prop.crate",
+   "position": [
+    15.0,
+    6.1
+   ],
+   "size": [
+    1,
+    1
+   ]
+  },
+  {
+   "sprite": "prop.crate",
+   "position": [
+    15.9,
+    6.1
+   ],
+   "size": [
+    1,
+    1
+   ]
+  },
+  {
+   "sprite": "prop.crate",
+   "position": [
+    15.65,
+    7.0
+   ],
+   "size": [
+    1,
+    1
+   ]
+  },
+  {
+   "sprite": "prop.crate",
+   "position": [
+    14.1,
+    7.9
+   ],
+   "size": [
+    1,
+    1
+   ]
+  },
+  {
+   "sprite": "prop.crate",
+   "position": [
+    15.0,
+    7.9
+   ],
+   "size": [
+    1,
+    1
+   ]
+  },
+  {
+   "sprite": "prop.crate",
+   "position": [
+    15.9,
+    7.9
+   ],
+   "size": [
+    1,
+    1
+   ]
+  }
+ ],
+ "objectives": [
+  {
+   "type": "eliminateAll",
+   "textKey": "objective.a04_count"
+  }
+ ]
+}

@@ -9,9 +9,9 @@ public enum GroundRole
     None,
     /// <summary>On the floor, nobody holds it: presses are the effort to get up (once conscious).</summary>
     Floor,
-    /// <summary>Held by an attacker and conscious: presses push the attacker back.</summary>
+    /// <summary>Held by an attacker and contesting (see <see cref="GroundSystem"/>): presses push the attacker back.</summary>
     Defending,
-    /// <summary>Finishing off a conscious victim: presses push towards the final blow.</summary>
+    /// <summary>Finishing off a victim that contests: presses push towards the final blow.</summary>
     Attacking,
 }
 

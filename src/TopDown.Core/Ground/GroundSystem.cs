@@ -35,11 +35,19 @@ public sealed class GroundSystem
     public GroundSettings Settings { get; }
 
     /// <summary>
-    /// ACTION-04/E1: the floor values of one character: those its difficulty tuning resolved when it appeared (a hostile
-    /// of the player under a non-neutral level), else those of its definition id completed by "default", as before.
-    /// Never the shared entry with a coefficient applied: the coefficient lives on the instance (R1, § 3.6).
+    /// ACTION-04/E1: the floor values of one character IN A STRUGGLE, every layer applied (D9): those its difficulty
+    /// tuning resolved when it appeared (a hostile of the player under a non-neutral level), else
+    /// <see cref="OwnValuesOf"/>. Never the shared entry with a coefficient applied: the coefficient lives on the
+    /// instance (R1, § 3.6).
     /// </summary>
-    public ActorGroundValues ValuesOf(Actor actor) => actor.Tuning?.Ground ?? Settings.ValuesOf(actor.Definition.Id);
+    public ActorGroundValues ValuesOf(Actor actor) => actor.Tuning?.Ground ?? OwnValuesOf(actor);
+
+    /// <summary>
+    /// ACTION-04/E3a (E3-1, E3-2): the floor values of one character WITHOUT the difficulty layer, for what the level must
+    /// not change: getting up and the knock-out condition. Those of its definition id completed by "default", with its
+    /// combat style if it has one (ACTION-05, none yet).
+    /// </summary>
+    public ActorGroundValues OwnValuesOf(Actor actor) => actor.StyledGround ?? Settings.ValuesOf(actor.Definition.Id);
 
     /// <summary>
     /// Position preferred from now on instead of the settings' <see cref="StruggleSettings.Prefer"/> (null = the
@@ -123,7 +131,7 @@ public sealed class GroundSystem
         float weapon = attacker.ExecutionWeapon is { } w ? Settings.ForceOf(w.Id) : 1f;
         float pair = struggle.Assistant is null ? 1f : (1f + Settings.Duo.CollectiveBonus) / 2f;
         return Settings.Struggle.AttackerStep * Settings.Position(struggle.Position).Attacker * weapon * pair
-            * values.Strength / MathF.Max(0.01f, defender.Resistance) * PressWeight(attacker);
+            * values.Attack / MathF.Max(0.01f, defender.Resistance) * PressWeight(attacker);
     }
 
     /// <summary>
@@ -141,7 +149,7 @@ public sealed class GroundSystem
             coefficient = Settings.Duo.Defender;
         }
 
-        return Settings.Struggle.DefenderStep * coefficient * defender.Strength / MathF.Max(0.01f, resistance) * PressWeight(struggle.Defender);
+        return Settings.Struggle.DefenderStep * coefficient * defender.Escape / MathF.Max(0.01f, resistance) * PressWeight(struggle.Defender);
     }
 
     /// <summary>
@@ -175,8 +183,9 @@ public sealed class GroundSystem
         float seconds = 0f;
         if (cause.KnockedOut)
         {
-            float strength = hit.Source is { } source ? ValuesOf(source).Strength : 1f;
-            float ratio = strength / MathF.Max(0.01f, ValuesOf(target).Resistance);
+            // E3-2: the difficulty never changes who is knocked out.
+            float strength = hit.Source is { } source ? OwnValuesOf(source).Strength : 1f;
+            float ratio = strength / MathF.Max(0.01f, OwnValuesOf(target).Resistance);
             if (ratio >= cause.MinForceRatio) seconds = MathF.Max(0f, (cause.Seconds ?? hit.KnockdownDuration) * cause.Scale);
         }
 
@@ -237,13 +246,17 @@ public sealed class GroundSystem
         return state.Conscious && state.ConsciousFor >= Settings.GetUp.Delay;
     }
 
-    /// <summary>A conscious victim resists this execution: the gauge decides, not the count of blows.</summary>
+    /// <summary>
+    /// The victim resists this execution: the gauge decides, not the count of blows. A conscious one, or (ACTION-04/E3a,
+    /// E3-3) a knocked-out enemy of the player in Hard and Extreme, which stays knocked out all along. The start, the
+    /// upkeep and the automatic blows all read this one answer.
+    /// </summary>
     internal bool Contests(Actor attacker, Actor victim)
     {
         if (!Settings.Enabled || !Settings.Struggle.Enabled) return false;
         if (attacker.ExecutionAnimation == ExecutionAnimation.Shoot && !Settings.Struggle.ContestShots) return false;
         if (victim.IsWounded && !Settings.Struggle.WoundedStruggle) return false;
-        return StateOf(victim).Conscious;
+        return StateOf(victim).Conscious || victim.Tuning is { ContestsKnockedOut: true };
     }
 
     /// <summary>An attacker that let go or was pushed away waits before engaging again.</summary>
@@ -762,7 +775,8 @@ public sealed class GroundSystem
         }
 
         if (actor.IsPlayer) return;
-        ActorGroundValues values = ValuesOf(actor);
+        // E3-1: getting up keeps the character's own rate at every level; only a struggle reads the tuned one.
+        ActorGroundValues values = role == GroundRole.Floor ? OwnValuesOf(actor) : ValuesOf(actor);
         if (changed)
         {
             state.NextAiPress = _world.Time + values.Reaction;

@@ -80,12 +80,15 @@ public sealed class GroundSettings
     {
         Actors.TryGetValue(actorId, out ActorGroundSettings? own);
         Actors.TryGetValue(DefaultKey, out ActorGroundSettings? shared);
+        float strength = own?.Strength ?? shared?.Strength ?? 1f;
         return new ActorGroundValues(
-            own?.Strength ?? shared?.Strength ?? 1f,
+            strength,
             own?.Resistance ?? shared?.Resistance ?? 1f,
             own?.Endurance ?? shared?.Endurance ?? 1f,
             own?.PressRate ?? shared?.PressRate ?? 3f,
-            own?.Reaction ?? shared?.Reaction ?? 0.3f);
+            own?.Reaction ?? shared?.Reaction ?? 0.3f,
+            Attack: strength,
+            Escape: strength);
     }
 
     private static readonly PositionSettings FallbackPosition = new();
@@ -244,7 +247,12 @@ public sealed class ActorGroundSettings
     public float? Reaction { get; set; }
 }
 
-public readonly record struct ActorGroundValues(float Strength, float Resistance, float Endurance, float PressRate, float Reaction);
+/// <summary>
+/// The floor values of one character. <paramref name="Attack"/> and <paramref name="Escape"/> (ACTION-04/E3a, § 3.12):
+/// the strength it puts in finishing somebody off and in breaking free, equal to <paramref name="Strength"/> as long as
+/// no style tells them apart. The strength itself decides the knock-out condition.
+/// </summary>
+public readonly record struct ActorGroundValues(float Strength, float Resistance, float Endurance, float PressRate, float Reaction, float Attack, float Escape);
 
 public sealed class FatigueSettings
 {

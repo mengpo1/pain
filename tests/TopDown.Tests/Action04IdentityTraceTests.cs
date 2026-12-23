@@ -87,6 +87,9 @@ public class Action04IdentityTraceTests
         foreach (string directory in Directory.GetDirectories(from)) Copy(directory, Path.Combine(to, Path.GetFileName(directory)));
     }
 
+    /// <summary>The scenes of tools/Prototypes/action04, listed one by one: any other new scene would make T1 fail.</summary>
+    private static readonly string[] AddedScenes = ["a04_assomme", "a04_perception", "a04_portee", "a04_angle", "a04_bruit", "a04_alerte"];
+
     private static readonly FieldInfo? StrugglePressed = typeof(PlayerCommands).GetField("StrugglePressed");
 
     /// <summary>One scripted run (the script of IntegrationTraceTests), its fingerprint and the draws of both generators.</summary>
@@ -167,13 +170,13 @@ public class Action04IdentityTraceTests
     }
 
     /// <summary>Every level of one configuration, natural and sturdy, under each modifier asked.</summary>
-    internal static void Play(ContentDatabase content, string name, bool modifiers, IDictionary<string, string> into)
+    internal static void Play(ContentDatabase content, string name, bool modifiers, IDictionary<string, string> into, Func<string, bool>? levels = null)
     {
         foreach ((string modifierKey, ModifierDefinition? modifier) in Modifiers(content, modifiers))
         {
             foreach (string level in content.Levels.Keys.Order(StringComparer.Ordinal))
             {
-                if (content.InvalidLevels.Contains(level)) continue;
+                if (content.InvalidLevels.Contains(level) || levels?.Invoke(level) == false) continue;
                 into[$"{name}/{modifierKey}/{level}"] = Trace(content, content.Levels[level], modifier, sturdy: false);
                 into[$"{name}/{modifierKey}/{level}/sturdy"] = Trace(content, content.Levels[level], modifier, sturdy: true);
             }
@@ -275,7 +278,8 @@ public class Action04IdentityTraceTests
         Assert.NotNull(level);
         Assert.Equal("normal", level!.GetType().GetProperty("Name")!.GetValue(level));
         var now = new SortedDictionary<string, string>(StringComparer.Ordinal);
-        Play(content, reference, modifiers: true, now);
+        // The scenes the pack action04 brings since E3a do not exist on the base: Action04E3Tests compares them on their own.
+        Play(content, reference, modifiers: true, now, level => !AddedScenes.Contains(level));
         Dictionary<string, string> expected = References().Where(p => p.Key.StartsWith(reference + "/", StringComparison.Ordinal)).ToDictionary();
         Assert.Equal(reference == "chain" ? 408 : 60, expected.Count);
         AssertSame(expected, now);

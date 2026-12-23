@@ -8,7 +8,7 @@ namespace TopDown.Content;
 /// <summary>
 /// ACTION-04/E1 (mengpo1/pain#54): reads, merges and validates the optional <c>difficulty.json</c> of the packs.
 /// <code>
-/// { "levels": { "normal": {}, "hard": { "enemies": { "ground.pressRate": 1.25 }, "rules": { "duo.escapable": true } } } }
+/// { "levels": { "normal": {}, "hard": { "enemies": { "ground.pressRate": 1.25 }, "rules": { "execution.contestKnockedOut": true } } } }
 /// </code>
 /// Merge, in pack load order (later wins, like every other file): a level is merged key by key; a later pack that gives
 /// another value to a key an earlier pack set wins, with a warning naming both packs (a conflict is never silent); a level
@@ -16,7 +16,7 @@ namespace TopDown.Content;
 /// Validation, after the merge: an unknown level, an unknown key, a frozen key (D3, A3: not configurable, even at 1), a
 /// value that is not a finite number in its range (<see cref="DifficultyKeys.Ranges"/>), a common rule (A2) or the strict
 /// duo switched on before E4 is an error, and that entry is dropped: the level is built without it. Normal is the
-/// identity: any coefficient other than 1 in it is an error and dropped, removing it is an error and ignored, so that no
+/// identity: any coefficient other than 1 or any rule switched on in it is an error and dropped, removing it is an error and ignored, so that no
 /// merge can make it non-neutral. Without any <c>difficulty.json</c>, nothing of this runs.
 /// </summary>
 internal sealed class DifficultyLoader
@@ -164,7 +164,7 @@ internal sealed class DifficultyLoader
             foreach ((string key, Entry entry) in entries.Enemies)
                 if (Coefficient(name, key, entry) is { } coefficient) coefficients[key] = coefficient;
 
-            bool escapable = true;
+            bool escapable = true, contests = false;
             foreach ((string key, Entry entry) in entries.Rules)
             {
                 string at = $"{entry.Pack}/{File}";
@@ -177,15 +177,50 @@ internal sealed class DifficultyLoader
                     continue;
                 }
 
+                if (key == DifficultyKeys.ContestKnockedOut)
+                {
+                    if (entry.Value is not JsonValue flag || !flag.TryGetValue(out bool value))
+                        _diagnostics.Error(at, $"Level '{name}': '{key}' must be true or false.");
+                    else if (value && !DifficultyKeys.MayContestKnockedOut(name))
+                        _diagnostics.Error(at, $"Level '{name}': '{key}' is refused, a knocked-out enemy only contests its execution in Hard and Extreme (E3-3); ignored.");
+                    else
+                        contests = value;
+                    continue;
+                }
+
                 _diagnostics.Error(at, CommonRules.Any(prefix => key.StartsWith(prefix, StringComparison.Ordinal))
                     ? $"Level '{name}': '{key}' is a common floor rule, the same for every level (A2); ignored."
-                    : $"Level '{name}': unknown rule '{key}' ignored (only '{DifficultyKeys.DuoEscapable}').");
+                    : $"Level '{name}': unknown rule '{key}' ignored (known: {DifficultyKeys.DuoEscapable}, {DifficultyKeys.ContestKnockedOut}).");
             }
 
-            levels[name] = new DifficultyLevel(name, coefficients, escapable);
+            levels[name] = new DifficultyLevel(name, coefficients, escapable, contests);
         }
 
+        CheckOrder(levels);
+
         return new DifficultyCatalog(levels);
+    }
+
+    /// <summary>
+    /// T3a (ACTION-04/E3a): each coefficient grows, or stays, from Easy to Extreme (each of them makes the enemies more
+    /// dangerous as it grows). A pack may do otherwise on purpose: a warning, nothing is dropped. A level that the
+    /// catalog does not have is skipped; Normal is always there, at 1.
+    /// </summary>
+    private void CheckOrder(Dictionary<string, DifficultyLevel> levels)
+    {
+        foreach (string key in DifficultyKeys.Ranges.Keys.Order(StringComparer.Ordinal))
+        {
+            (string Name, float Value)? previous = null;
+            foreach (string name in DifficultyKeys.Levels)
+            {
+                if (!levels.TryGetValue(name, out DifficultyLevel? level) && name != DifficultyKeys.Normal) continue;
+                float value = level?.Coefficient(key) ?? 1f;
+                if (previous is { } easier && value < easier.Value)
+                    _diagnostics.Warning(_levels.GetValueOrDefault(name)?.Pack is { } pack ? $"{pack}/{File}" : File,
+                        $"'{key}' goes down from '{easier.Name}' ({easier.Value.ToString(CultureInfo.InvariantCulture)}) to '{name}' ({value.ToString(CultureInfo.InvariantCulture)}): the harder level is easier on this point.");
+                previous = (name, value);
+            }
+        }
     }
 
     /// <summary>The coefficient of one entry, or null (with an error) when it must be dropped.</summary>

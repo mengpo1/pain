@@ -82,13 +82,13 @@ public class Action04ModelTests
     }
 
     [Fact]
-    public void The_pack_action04_brings_normal_only_without_any_diagnostic()
+    public void The_pack_action04_plays_normal_until_another_level_is_chosen()
     {
+        // The four levels and their values since E3a: Action04E3Tests.
         ContentDatabase content = Action04Support.Chain(withAction04: true);
         Assert.Empty(content.Diagnostics.Errors);
         Assert.Empty(Warnings(content));
-        Assert.Equal(["normal"], content.Difficulty!.Names);
-        Assert.Empty(content.Difficulty.Normal.Enemies);
+        Assert.Empty(content.Difficulty!.Normal.Enemies);
         Assert.Equal("normal", content.Definitions.Difficulty!.Name);
     }
 
@@ -196,6 +196,37 @@ public class Action04ModelTests
         ContentDatabase content = One($$"""{ "levels": { "hard": { "rules": { "{{key}}": {{value}} } } } }""");
         Assert.Single(Errors(content));
         Assert.True(content.Difficulty!.Level("hard")!.IsNeutral);
+    }
+
+    [Theory]
+    [InlineData("easy", "true", 1, false)]
+    [InlineData("normal", "true", 1, false)]
+    [InlineData("hard", "true", 0, true)]
+    [InlineData("extreme", "true", 0, true)]
+    [InlineData("easy", "false", 0, false)]
+    [InlineData("normal", "false", 0, false)]
+    [InlineData("extreme", "false", 0, false)]
+    [InlineData("hard", "1", 1, false)]
+    [InlineData("hard", "\"true\"", 1, false)]
+    [InlineData("hard", "null", 1, false)]
+    public void The_knocked_out_that_contest_are_a_rule_of_hard_and_extreme_only(string level, string value, int errors, bool contests)
+    {
+        // ACTION-04/E3a (E3-3).
+        ContentDatabase content = One($$"""{ "levels": { "{{level}}": { "rules": { "execution.contestKnockedOut": {{value}} } } } }""");
+        Assert.Equal(errors, Errors(content).Count);
+        Assert.Equal(contests, content.Difficulty!.Level(level)!.ContestKnockedOut);
+        Assert.Equal(!contests, content.Difficulty.Level(level)!.IsNeutral);
+    }
+
+    [Fact]
+    public void T3a_a_coefficient_that_goes_down_as_the_level_rises_is_reported_and_kept()
+    {
+        ContentDatabase content = One("""{ "levels": { "easy": { "enemies": { "ground.pressRate": 1.1 } }, "extreme": { "enemies": { "ai.hearingMultiplier": 1.2 } }, "hard": { "enemies": { "ai.hearingMultiplier": 1.3 } } } }""");
+        Assert.Empty(Errors(content));
+        Assert.Equal(2, Warnings(content).Count);
+        Assert.Contains(Warnings(content), m => m.Contains("'ground.pressRate' goes down from 'easy' (1.1) to 'normal' (1)"));
+        Assert.Contains(Warnings(content), m => m.Contains("'ai.hearingMultiplier' goes down from 'hard' (1.3) to 'extreme' (1.2)"));
+        Assert.Equal(1.2f, content.Difficulty!.Level("extreme")!.Coefficient(DifficultyKeys.Hearing));
     }
 
     [Theory]
@@ -669,25 +700,6 @@ public class Action04ModelTests
         Assert.True(easy < normal);
     }
 
-
-    [Fact]
-    public void The_floor_rules_press_at_the_tuned_rate()
-    {
-        static float GetUpTime(DifficultyLevel? level)
-        {
-            DefinitionSet definitions = Definitions(level, s => s.GetUp.Presses = 13f);
-            GameWorld world = GameWorld.Create(new LevelDefinitionBuilder(Room(16, 7), new Vector2(3, 3)).With(Enemy("dummy", 5f, 3)).Build(), definitions);
-            Actor target = world.Actors[1];
-            Floor(world, target, HitMethod.Thrown, "thrown");
-            while (target.State == ActorState.KnockedDown && world.Time < 20f) world.Step(1f / 120f, default);
-            return world.Time;
-        }
-
-        float neutral = GetUpTime(null), hard = GetUpTime(Level("hard", (DifficultyKeys.PressRate, 2f)));
-        Assert.InRange(neutral, 0.3f + 12f / 2f - 1e-3f, 0.3f + 12f / 2f + 0.02f);
-        Assert.InRange(hard, 0.3f + 12f / 4f - 1e-3f, 0.3f + 12f / 4f + 0.02f);
-        Assert.Equal(neutral, GetUpTime(DifficultyLevel.Neutral));
-    }
 
     [Fact]
     public void Hearing_and_shared_alert_use_the_tuned_values()

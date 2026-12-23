@@ -43,6 +43,12 @@ public sealed class DefinitionSet
     /// </summary>
     public TopDown.Core.Difficulty.DifficultyLevel? Difficulty { get; set; }
 
+    /// <summary>
+    /// ACTION-04/E3a: the combat style of a character that appears (the player included). Always null in the game: no file,
+    /// menu or option gives one. ACTION-05 will; until then only the tests plug a style here, to check the layer.
+    /// </summary>
+    internal Func<World.Actor, TopDown.Core.Difficulty.CombatStyle?>? StyleOf { get; set; }
+
     public WeaponDefinition Weapon(string id) => Find(Weapons, id, "weapon");
     public ActorDefinition Actor(string id) => Find(Actors, id, "actor");
     public TileDefinition Tile(string id) => Find(Tiles, id, "tile");

@@ -1,0 +1,235 @@
+ACTION-04/E3a: 40 mutations on 1d129b4 (M18 again after the added test), 40 killed, 0 survived.
+
+M01  KILLED  getting up reads the rate of the level (E3-1)
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     4, Passed:   219, Skipped:     0, Total:   223, Duration: 19 s - TopDown.Tests.dll (net10.0)
+    - Action04E3Tests.After_a_won_struggle_a_conscious_enemy_gets_up_as_in_Normal
+    - Action04E3Tests.An_enemy_left_alone_gets_up_in_the_same_time_at_every_level(method:
+M02  KILLED  the struggle reads the rate without the level
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     5, Passed:   218, Skipped:     0, Total:   223, Duration: 22 s - TopDown.Tests.dll (net10.0)
+    - Action04E3Tests.In_a_struggle_the_enemy_presses_at_the_rate_of_the_level(level:
+    - Action04E3Tests.The_struggle_neither_shortens_nor_lengthens_the_knock_out_and_waking_up_changes_nothing_in_it(level:
+M03  KILLED  the knock-out reads the strength of the level (E3-2)
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   222, Skipped:     0, Total:   223, Duration: 22 s - TopDown.Tests.dll (net10.0)
+    - Action04E3Tests.Every_fall_knocks_out_the_same_characters_for_the_same_time_at_every_level
+M04  KILLED  the knock-out reads the resistance of the level (E3-2)
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   222, Skipped:     0, Total:   223, Duration: 25 s - TopDown.Tests.dll (net10.0)
+    - Action04E3Tests.Every_fall_knocks_out_the_same_characters_for_the_same_time_at_every_level
+M05  KILLED  a knocked-out enemy contests at every level, Normal and Easy included
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:    12, Passed:   211, Skipped:     0, Total:   223, Duration: 22 s - TopDown.Tests.dll (net10.0)
+    - Action04E3Tests.A_knocked_out_enemy_contests_its_execution_in_hard_and_extreme_only(level:
+    - Action04E3Tests.A_rival_that_executes_a_knocked_out_enemy_meets_the_same_rule(level:
+    - Action04E3Tests.An_ally_of_the_player_knocked_out_never_contests
+    - Action04E3Tests.In_normal_an_enemy_that_wakes_up_before_the_last_blow_struggles_as_before
+    - Action04E3Tests.In_the_door_scene_the_enemy_behind_the_door_is_knocked_out_and_the_level_decides_the_rest(level:
+    - Action04E3Tests.Neither_the_player_nor_a_wounded_enemy_gains_the_exception_whoever_attacks(level:
+    ... and 2 more
+M06  KILLED  a knocked-out enemy contests in Easy too (loader and model)
+    src/TopDown.Core/Difficulty/DifficultyLevel.cs
+    Failed!  - Failed:     2, Passed:   221, Skipped:     0, Total:   223, Duration: 22 s - TopDown.Tests.dll (net10.0)
+    - Action04E3Tests.The_loader_and_the_model_refuse_the_exception_in_easy_and_normal(level:
+    - Action04ModelTests.The_knocked_out_that_contest_are_a_rule_of_hard_and_extreme_only(level:
+M07  KILLED  everybody contests in Hard and Extreme, the player and allies included
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     3, Passed:   220, Skipped:     0, Total:   223, Duration: 31 s - TopDown.Tests.dll (net10.0)
+    - Action04E3Tests.An_ally_of_the_player_knocked_out_never_contests
+    - Action04E3Tests.Neither_the_player_nor_a_wounded_enemy_gains_the_exception_whoever_attacks(level:
+M08  KILLED  the exception never applies
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:    20, Passed:   203, Skipped:     0, Total:   223, Duration: 32 s - TopDown.Tests.dll (net10.0)
+    - Action04E3Tests.A_knocked_out_enemy_contests_its_execution_in_hard_and_extreme_only(level:
+    - Action04E3Tests.A_player_taken_out_of_the_struggle_leaves_the_enemy_with_the_rest_of_its_knock_out(what:
+    - Action04E3Tests.A_rival_that_executes_a_knocked_out_enemy_meets_the_same_rule(level:
+    - Action04E3Tests.A_third_party_kills_the_knocked_out_enemy_in_the_struggle_by_the_usual_rules
+    - Action04E3Tests.After_its_victory_the_player_may_try_again_and_the_enemy_contests_again_from_a_new_gauge
+    - Action04E3Tests.An_ally_of_the_player_knocked_out_never_contests
+    ... and 5 more
+M09  KILLED  a knocked-out enemy contests a point-blank shot
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     4, Passed:   219, Skipped:     0, Total:   223, Duration: 24 s - TopDown.Tests.dll (net10.0)
+    - Action04E3Tests.A_point_blank_shot_kills_the_knocked_out_enemy_without_a_struggle(level:
+    - Action04E3Tests.Neither_the_player_nor_a_wounded_enemy_gains_the_exception_whoever_attacks(level:
+M10  KILLED  a knocked-out wounded enemy contests
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     2, Passed:   221, Skipped:     0, Total:   223, Duration: 34 s - TopDown.Tests.dll (net10.0)
+    - Action04E3Tests.Neither_the_player_nor_a_wounded_enemy_gains_the_exception_whoever_attacks(level:
+M11  KILLED  the rule is read at the start of the struggle, not in its upkeep
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:    16, Passed:   207, Skipped:     0, Total:   223, Duration: 36 s - TopDown.Tests.dll (net10.0)
+    - Action04E3Tests.A_knocked_out_enemy_contests_its_execution_in_hard_and_extreme_only(level:
+    - Action04E3Tests.A_player_taken_out_of_the_struggle_leaves_the_enemy_with_the_rest_of_its_knock_out(what:
+    - Action04E3Tests.A_third_party_kills_the_knocked_out_enemy_in_the_struggle_by_the_usual_rules
+    - Action04E3Tests.After_its_victory_the_player_may_try_again_and_the_enemy_contests_again_from_a_new_gauge
+    - Action04E3Tests.An_enemy_that_wins_knocked_out_counters_stays_knocked_out_to_the_end_then_gets_up_by_one_press(level:
+    - Action04E3Tests.In_the_door_scene_the_enemy_behind_the_door_is_knocked_out_and_the_level_decides_the_rest(level:
+    ... and 2 more
+M12  KILLED  the automatic blows go on against a knocked-out enemy that contests
+    src/TopDown.Core/World/Combat.cs
+    Failed!  - Failed:     4, Passed:   219, Skipped:     0, Total:   223, Duration: 28 s - TopDown.Tests.dll (net10.0)
+    - Action04E3Tests.An_enemy_that_wins_knocked_out_counters_stays_knocked_out_to_the_end_then_gets_up_by_one_press(level:
+    - Action04E3Tests.The_struggle_neither_shortens_nor_lengthens_the_knock_out_and_waking_up_changes_nothing_in_it(level:
+M13  KILLED  only the player's executions are contested by a knocked-out enemy
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     3, Passed:   220, Skipped:     0, Total:   223, Duration: 34 s - TopDown.Tests.dll (net10.0)
+    - Action04E3Tests.A_rival_that_executes_a_knocked_out_enemy_meets_the_same_rule(level:
+    - Action04E3Tests.Neither_the_player_nor_a_wounded_enemy_gains_the_exception_whoever_attacks(level:
+M14  KILLED  the struggle wakes the enemy up (the knock-out goes back to zero)
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:    14, Passed:   209, Skipped:     0, Total:   223, Duration: 27 s - TopDown.Tests.dll (net10.0)
+    - Action04E3Tests.A_knocked_out_enemy_contests_its_execution_in_hard_and_extreme_only(level:
+    - Action04E3Tests.A_player_taken_out_of_the_struggle_leaves_the_enemy_with_the_rest_of_its_knock_out(what:
+    - Action04E3Tests.After_its_victory_the_player_may_try_again_and_the_enemy_contests_again_from_a_new_gauge
+    - Action04E3Tests.An_enemy_that_wins_knocked_out_counters_stays_knocked_out_to_the_end_then_gets_up_by_one_press(level:
+    - Action04E3Tests.Letting_go_leaves_the_rest_of_the_knock_out_and_the_full_effort
+    - Action04E3Tests.The_struggle_neither_shortens_nor_lengthens_the_knock_out_and_waking_up_changes_nothing_in_it(level:
+M15  KILLED  the struggle stops the countdown of the knock-out
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     6, Passed:   217, Skipped:     0, Total:   223, Duration: 29 s - TopDown.Tests.dll (net10.0)
+    - Action04E3Tests.An_enemy_that_wins_knocked_out_counters_stays_knocked_out_to_the_end_then_gets_up_by_one_press(level:
+    - Action04E3Tests.The_struggle_neither_shortens_nor_lengthens_the_knock_out_and_waking_up_changes_nothing_in_it(level:
+M16  KILLED  a knocked-out enemy may reverse the struggle
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     2, Passed:   221, Skipped:     0, Total:   223, Duration: 26 s - TopDown.Tests.dll (net10.0)
+    - Action04E3Tests.An_enemy_that_wins_knocked_out_counters_stays_knocked_out_to_the_end_then_gets_up_by_one_press(level:
+M17  KILLED  E3-4: a knocked-out enemy starts with less gauge
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     3, Passed:   220, Skipped:     0, Total:   223, Duration: 22 s - TopDown.Tests.dll (net10.0)
+    - Action04E3Tests.A_knocked_out_enemy_contests_its_execution_in_hard_and_extreme_only(level:
+    - Action04E3Tests.After_its_victory_the_player_may_try_again_and_the_enemy_contests_again_from_a_new_gauge
+M18  KILLED  the rule alone gives no tuning (a level with the rule and no coefficient)
+    src/TopDown.Core/Difficulty/DifficultyResolver.cs
+    Failed!  - Failed:     1, Passed:   230, Skipped:     0, Total:   231, Duration: 16 s - TopDown.Tests.dll (net10.0)
+    - Action04E3Tests.A_level_with_the_rule_and_no_coefficient_still_gives_it
+    (survived the first run, 1d129b4: no test had a level with the rule alone; test added, then killed)
+M19  KILLED  a level with the rule alone counts as neutral
+    src/TopDown.Core/Difficulty/DifficultyLevel.cs
+    Failed!  - Failed:     4, Passed:   219, Skipped:     0, Total:   223, Duration: 33 s - TopDown.Tests.dll (net10.0)
+    - Action04E3Tests.The_loader_and_the_model_refuse_the_exception_in_easy_and_normal(level:
+    - Action04ModelTests.The_knocked_out_that_contest_are_a_rule_of_hard_and_extreme_only(level:
+M20  KILLED  the coefficients reach the non-hostile characters
+    src/TopDown.Core/Difficulty/DifficultyResolver.cs
+    Failed!  - Failed:     2, Passed:   221, Skipped:     0, Total:   223, Duration: 31 s - TopDown.Tests.dll (net10.0)
+    - Action04E3Tests.An_ally_of_the_player_knocked_out_never_contests
+    - Action04ModelTests.The_player_and_a_character_allied_to_it_are_never_tuned_and_keep_their_floor_values
+M21  KILLED  the player gets a tuning
+    src/TopDown.Core/Difficulty/DifficultyResolver.cs, src/TopDown.Core/World/GameWorld.cs
+    Failed!  - Failed:    11, Passed:   212, Skipped:     0, Total:   223, Duration: 30 s - TopDown.Tests.dll (net10.0)
+    - Action04ChoiceTests.Every_enemy_of_a_world_gets_the_level_it_was_created_with
+    - Action04E3Tests.A_style_acts_on_the_player_as_on_an_enemy_before_the_difficulty_and_on_what_it_names_only
+    - Action04E3Tests.Neither_the_player_nor_a_wounded_enemy_gains_the_exception_whoever_attacks(level:
+    - Action04E3Tests.The_log_says_what_the_level_changes_with_asked_and_used_when_a_bound_acts
+    - Action04E3Tests.The_player_is_never_changed_and_the_enemies_get_the_table_of_the_specification(level:
+    - Action04E3Tests.With_the_same_effective_values_the_player_and_the_enemy_break_free_alike
+    ... and 2 more
+M22  KILLED  the strength of the level does not reach the finishing side
+    src/TopDown.Core/Difficulty/DifficultyResolver.cs
+    Failed!  - Failed:     5, Passed:   218, Skipped:     0, Total:   223, Duration: 35 s - TopDown.Tests.dll (net10.0)
+    - Action04E3Tests.A_neutral_style_leaves_every_step_as_it_is
+    - Action04E3Tests.The_player_is_never_changed_and_the_enemies_get_the_table_of_the_specification(level:
+    - Action04E3Tests.With_the_same_effective_values_the_player_and_the_enemy_break_free_alike
+M23  KILLED  the strength of the level does not reach the escaping side
+    src/TopDown.Core/Difficulty/DifficultyResolver.cs
+    Failed!  - Failed:     4, Passed:   219, Skipped:     0, Total:   223, Duration: 30 s - TopDown.Tests.dll (net10.0)
+    - Action04E3Tests.A_style_acts_on_the_player_as_on_an_enemy_before_the_difficulty_and_on_what_it_names_only
+    - Action04E3Tests.The_player_is_never_changed_and_the_enemies_get_the_table_of_the_specification(level:
+M24  KILLED  the vision of the level is not read by the camera D
+    src/TopDown.Core/Fairness/ThreatFraming.cs
+    Failed!  - Failed:     2, Passed:   221, Skipped:     0, Total:   223, Duration: 22 s - TopDown.Tests.dll (net10.0)
+    - Action04E3Tests.D_admits_each_gunman_from_its_own_reach_at_every_level_and_under_every_modifier
+    - Action04ModelTests.The_camera_D_admits_threats_from_the_tuned_reach
+M25  KILLED  the difficulty ignores the style
+    src/TopDown.Core/Difficulty/DifficultyResolver.cs
+    Failed!  - Failed:     1, Passed:   222, Skipped:     0, Total:   223, Duration: 26 s - TopDown.Tests.dll (net10.0)
+    - Action04E3Tests.A_style_acts_on_the_player_as_on_an_enemy_before_the_difficulty_and_on_what_it_names_only
+M26  KILLED  the style is forgotten for the player
+    src/TopDown.Core/World/GameWorld.cs
+    Failed!  - Failed:     2, Passed:   221, Skipped:     0, Total:   223, Duration: 23 s - TopDown.Tests.dll (net10.0)
+    - Action04E3Tests.A_style_acts_on_the_player_as_on_an_enemy_before_the_difficulty_and_on_what_it_names_only
+    - Action04E3Tests.Attack_and_escape_are_read_by_their_own_side_of_the_struggle
+M27  KILLED  attack and escape are swapped
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   222, Skipped:     0, Total:   223, Duration: 35 s - TopDown.Tests.dll (net10.0)
+    - Action04E3Tests.Attack_and_escape_are_read_by_their_own_side_of_the_struggle
+M28  KILLED  the finishing side reads the plain strength
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   222, Skipped:     0, Total:   223, Duration: 36 s - TopDown.Tests.dll (net10.0)
+    - Action04E3Tests.Attack_and_escape_are_read_by_their_own_side_of_the_struggle
+M29  KILLED  the escaping side reads the plain strength
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   222, Skipped:     0, Total:   223, Duration: 26 s - TopDown.Tests.dll (net10.0)
+    - Action04E3Tests.Attack_and_escape_are_read_by_their_own_side_of_the_struggle
+M30  KILLED  a style is on by default in the game
+    src/TopDown.Core/Definitions/DefinitionSet.cs
+    Failed!  - Failed:     6, Passed:   217, Skipped:     0, Total:   223, Duration: 29 s - TopDown.Tests.dll (net10.0)
+    - Action04E3Tests.Nothing_in_the_game_gives_a_style
+    - Action04IdentityTraceTests.With_normal_every_run_is_the_base_one(configuration:
+    - Action04IdentityTraceTests.Without_a_difficulty_file_every_run_is_the_base_one
+    - Action04ModelTests.A_hostile_character_gets_its_values_scaled_from_its_own_entry_completed_by_default
+    - Action04ModelTests.The_player_and_a_character_allied_to_it_are_never_tuned_and_keep_their_floor_values
+M31  KILLED  the exception is accepted by the loader for Easy and Normal
+    src/TopDown.Content/DifficultyLoader.cs
+    Failed!  - Failed:     2, Passed:   221, Skipped:     0, Total:   223, Duration: 29 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.The_knocked_out_that_contest_are_a_rule_of_hard_and_extreme_only(level:
+M32  KILLED  the rule of the file is not read
+    src/TopDown.Content/DifficultyLoader.cs
+    Failed!  - Failed:    24, Passed:   199, Skipped:     0, Total:   223, Duration: 24 s - TopDown.Tests.dll (net10.0)
+    - Action04E3Tests.A_knocked_out_enemy_contests_its_execution_in_hard_and_extreme_only(level:
+    - Action04E3Tests.A_player_taken_out_of_the_struggle_leaves_the_enemy_with_the_rest_of_its_knock_out(what:
+    - Action04E3Tests.A_rival_that_executes_a_knocked_out_enemy_meets_the_same_rule(level:
+    - Action04E3Tests.A_third_party_kills_the_knocked_out_enemy_in_the_struggle_by_the_usual_rules
+    - Action04E3Tests.After_its_victory_the_player_may_try_again_and_the_enemy_contests_again_from_a_new_gauge
+    - Action04E3Tests.An_ally_of_the_player_knocked_out_never_contests
+    ... and 8 more
+M33  KILLED  the order of the levels is not checked
+    src/TopDown.Content/DifficultyLoader.cs
+    Failed!  - Failed:     1, Passed:   222, Skipped:     0, Total:   223, Duration: 34 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.T3a_a_coefficient_that_goes_down_as_the_level_rises_is_reported_and_kept
+M34  KILLED  the order of the levels is checked the wrong way
+    src/TopDown.Content/DifficultyLoader.cs
+    Failed!  - Failed:     4, Passed:   219, Skipped:     0, Total:   223, Duration: 33 s - TopDown.Tests.dll (net10.0)
+    - Action04E3Tests.The_pack_brings_the_four_levels_with_exactly_the_matrix_of_R3_and_no_diagnostic
+    - Action04ModelTests.Packs_merge_key_by_key_the_later_one_winning_with_a_warning_on_a_conflict
+    - Action04ModelTests.T3a_a_coefficient_that_goes_down_as_the_level_rises_is_reported_and_kept
+    - Action04ModelTests.The_pack_action04_plays_normal_until_another_level_is_chosen
+M35  KILLED  matrix: Extreme goes back to the rate of A7 (1.5)
+    tools/Prototypes/action04/difficulty.json
+    Failed!  - Failed:     5, Passed:   218, Skipped:     0, Total:   223, Duration: 36 s - TopDown.Tests.dll (net10.0)
+    - Action04E3Tests.A_neutral_style_leaves_every_step_as_it_is
+    - Action04E3Tests.In_a_struggle_the_enemy_presses_at_the_rate_of_the_level(level:
+    - Action04E3Tests.The_pack_brings_the_four_levels_with_exactly_the_matrix_of_R3_and_no_diagnostic
+    - Action04E3Tests.The_player_is_never_changed_and_the_enemies_get_the_table_of_the_specification(level:
+    - Action04E3Tests.The_struggle_neither_shortens_nor_lengthens_the_knock_out_and_waking_up_changes_nothing_in_it(level:
+M36  KILLED  matrix: Easy keeps the vision of Normal
+    tools/Prototypes/action04/difficulty.json
+    Failed!  - Failed:     3, Passed:   220, Skipped:     0, Total:   223, Duration: 40 s - TopDown.Tests.dll (net10.0)
+    - Action04E3Tests.D_admits_each_gunman_from_its_own_reach_at_every_level_and_under_every_modifier
+    - Action04E3Tests.In_the_perception_scene_the_level_decides_who_notices_and_who_is_told(level:
+    - Action04E3Tests.The_pack_brings_the_four_levels_with_exactly_the_matrix_of_R3_and_no_diagnostic
+M37  KILLED  matrix: Hard loses the exception
+    tools/Prototypes/action04/difficulty.json
+    Failed!  - Failed:    12, Passed:   211, Skipped:     0, Total:   223, Duration: 34 s - TopDown.Tests.dll (net10.0)
+    - Action04E3Tests.A_knocked_out_enemy_contests_its_execution_in_hard_and_extreme_only(level:
+    - Action04E3Tests.A_rival_that_executes_a_knocked_out_enemy_meets_the_same_rule(level:
+    - Action04E3Tests.A_third_party_kills_the_knocked_out_enemy_in_the_struggle_by_the_usual_rules
+    - Action04E3Tests.After_its_victory_the_player_may_try_again_and_the_enemy_contests_again_from_a_new_gauge
+    - Action04E3Tests.An_enemy_that_wins_knocked_out_counters_stays_knocked_out_to_the_end_then_gets_up_by_one_press(level:
+    - Action04E3Tests.In_the_door_scene_the_enemy_behind_the_door_is_knocked_out_and_the_level_decides_the_rest(level:
+    ... and 5 more
+M38  KILLED  matrix: Normal gets a coefficient
+    tools/Prototypes/action04/difficulty.json
+    Failed!  - Failed:     3, Passed:   220, Skipped:     0, Total:   223, Duration: 30 s - TopDown.Tests.dll (net10.0)
+    - Action04E3Tests.The_pack_brings_the_four_levels_with_exactly_the_matrix_of_R3_and_no_diagnostic
+    - Action04IdentityTraceTests.With_normal_every_run_is_the_base_one(configuration:
+    - Action04ModelTests.The_pack_action04_plays_normal_until_another_level_is_chosen
+M39  KILLED  the log hides the value asked when a bound acts
+    src/TopDown.Desktop/DifficultySelection.cs
+    Failed!  - Failed:     1, Passed:   222, Skipped:     0, Total:   223, Duration: 28 s - TopDown.Tests.dll (net10.0)
+    - Action04E3Tests.The_log_says_what_the_level_changes_with_asked_and_used_when_a_bound_acts
+M40  KILLED  the log hides the exception
+    src/TopDown.Desktop/DifficultySelection.cs
+    Failed!  - Failed:     1, Passed:   222, Skipped:     0, Total:   223, Duration: 28 s - TopDown.Tests.dll (net10.0)
+    - Action04E3Tests.The_log_says_what_the_level_changes_with_asked_and_used_when_a_bound_acts

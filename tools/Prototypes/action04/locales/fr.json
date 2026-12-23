@@ -1,4 +1,33 @@
 {
+  "level": {
+    "a04_assomme": {
+      "name": "ACTION-04 : ennemi assommé par une porte, puis exécution",
+      "intro": "Claquez la porte sur le voyou, puis achevez-le."
+    },
+    "a04_perception": {
+      "name": "ACTION-04 : portée de vue et alerte entre ennemis",
+      "intro": "Restez immobile : êtes-vous vu, et combien d'ennemis sont prévenus ?"
+    },
+    "a04_portee": {
+      "name": "ACTION-04 : portée de vue seule",
+      "intro": "Ne bougez pas : combien accourent ?"
+    },
+    "a04_angle": {
+      "name": "ACTION-04 : angle de vue seul",
+      "intro": "Ne bougez pas : combien accourent ?"
+    },
+    "a04_bruit": {
+      "name": "ACTION-04 : ouïe seule",
+      "intro": "Brisez la vitre à gauche : combien accourent ?"
+    },
+    "a04_alerte": {
+      "name": "ACTION-04 : alerte entre ennemis seule",
+      "intro": "Un seul vous voit : combien accourent ?"
+    }
+  },
+  "objective": {
+    "a04_count": "Comptez ceux qui accourent"
+  },
   "menu": {
     "difficulty": "Difficulté"
   },

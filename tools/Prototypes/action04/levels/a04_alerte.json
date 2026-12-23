@@ -1,0 +1,219 @@
+{
+ "id": "a04_alerte",
+ "nameKey": "level.a04_alerte.name",
+ "introKey": "level.a04_alerte.intro",
+ "tileSize": 32,
+ "legend": {
+  "#": "wall_brick",
+  ".": "floor_wood"
+ },
+ "map": [
+  "###############################",
+  "#.............................#",
+  "#.............................#",
+  "#.............................#",
+  "#.............................#",
+  "#.............................#",
+  "#.............................#",
+  "#.............................#",
+  "#.............................#",
+  "#.............................#",
+  "#.............................#",
+  "#.............................#",
+  "#.............................#",
+  "#.............................#",
+  "###############################"
+ ],
+ "player": {
+  "definition": "player",
+  "position": [
+   15,
+   7
+  ],
+  "facingDegrees": 0,
+  "weaponId": "none"
+ },
+ "actors": [
+  {
+   "id": "guetteur",
+   "definition": "thug",
+   "position": [
+    19.69,
+    7.0
+   ],
+   "facingDegrees": 180.0,
+   "behavior": "patrol",
+   "patrol": [
+    [
+     19.69,
+     7.0
+    ]
+   ],
+   "weaponId": "none"
+  },
+  {
+   "id": "allie_75",
+   "definition": "thug",
+   "position": [
+    19.69,
+    4.66
+   ],
+   "facingDegrees": 333.4,
+   "behavior": "patrol",
+   "patrol": [
+    [
+     19.69,
+     4.66
+    ]
+   ],
+   "weaponId": "none"
+  },
+  {
+   "id": "allie_105",
+   "definition": "thug",
+   "position": [
+    19.69,
+    10.28
+   ],
+   "facingDegrees": 35.0,
+   "behavior": "patrol",
+   "patrol": [
+    [
+     19.69,
+     10.28
+    ]
+   ],
+   "weaponId": "none"
+  },
+  {
+   "id": "allie_135",
+   "definition": "thug",
+   "position": [
+    22.66,
+    4.03
+   ],
+   "facingDegrees": 338.8,
+   "behavior": "patrol",
+   "patrol": [
+    [
+     22.66,
+     4.03
+    ]
+   ],
+   "weaponId": "none"
+  },
+  {
+   "id": "allie_165",
+   "definition": "thug",
+   "position": [
+    24.84,
+    7.0
+   ],
+   "facingDegrees": 0.0,
+   "behavior": "patrol",
+   "patrol": [
+    [
+     24.84,
+     7.0
+    ]
+   ],
+   "weaponId": "none"
+  }
+ ],
+ "props": [
+  {
+   "sprite": "prop.crate",
+   "position": [
+    14.1,
+    6.1
+   ],
+   "size": [
+    1,
+    1
+   ]
+  },
+  {
+   "sprite": "prop.crate",
+   "position": [
+    15.0,
+    6.1
+   ],
+   "size": [
+    1,
+    1
+   ]
+  },
+  {
+   "sprite": "prop.crate",
+   "position": [
+    15.9,
+    6.1
+   ],
+   "size": [
+    1,
+    1
+   ]
+  },
+  {
+   "sprite": "prop.crate",
+   "position": [
+    14.1,
+    7.0
+   ],
+   "size": [
+    1,
+    1
+   ]
+  },
+  {
+   "sprite": "prop.crate",
+   "position": [
+    15.9,
+    7.0
+   ],
+   "size": [
+    1,
+    1
+   ]
+  },
+  {
+   "sprite": "prop.crate",
+   "position": [
+    14.1,
+    7.9
+   ],
+   "size": [
+    1,
+    1
+   ]
+  },
+  {
+   "sprite": "prop.crate",
+   "position": [
+    15.0,
+    7.9
+   ],
+   "size": [
+    1,
+    1
+   ]
+  },
+  {
+   "sprite": "prop.crate",
+   "position": [
+    15.9,
+    7.9
+   ],
+   "size": [
+    1,
+    1
+   ]
+  }
+ ],
+ "objectives": [
+  {
+   "type": "eliminateAll",
+   "textKey": "objective.a04_count"
+  }
+ ]
+}

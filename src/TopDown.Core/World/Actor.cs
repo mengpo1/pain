@@ -70,6 +70,12 @@ public sealed class Actor
     /// the level is neutral or absent.
     /// </summary>
     public Difficulty.ActorTuning? Tuning { get; internal set; }
+
+    /// <summary>
+    /// ACTION-04/E3a: its floor values with its combat style, before any difficulty (<see cref="Difficulty.CombatStyle"/>).
+    /// Null without a style, which is every character until ACTION-05: the settings are read as they are.
+    /// </summary>
+    public Ground.ActorGroundValues? StyledGround { get; internal set; }
     public float Radius => Definition.Radius;
 
     /// <summary>Name given in the level file (for triggers), if any.</summary>

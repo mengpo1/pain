@@ -13,7 +13,10 @@ Negative witness: --self-test takes the same real frame and makes it fail on pur
 without tremor) and checks that every one of those is rejected, so that a check that passes everything cannot go
 unnoticed. Standard library only (PNG decoded with zlib).
 
-Usage: check_render.py FRAME.png LOG.txt [--self-test]
+--view-at-rest (ACTION-04/E3a, Easy: the gunman of the scene stands beyond the reach D admits): the same picture and the
+same struggle, but the view must NOT be widened.
+
+Usage: check_render.py FRAME.png LOG.txt [--self-test | --view-at-rest]
 """
 import struct
 import sys
@@ -82,7 +85,7 @@ def is_gauge(p):
     return r > 140 and g < 90 and r - g > 80
 
 
-def check_log(log):
+def check_log(log, at_rest=False):
     """The frame must show D widened (zoom not whole, sharp) during a struggle, drawn off screen (tremor)."""
     line = next((l for l in log.splitlines() if "Screenshot state:" in l), None)
     if line is None:
@@ -92,6 +95,10 @@ def check_log(log):
         errors.append("log: the frame was not drawn off screen (no tremor)")
     if "struggle yes" not in line:
         errors.append("log: no struggle on the frame")
+    if at_rest:
+        if "threat scale 1.000;" not in line:
+            errors.append("log: the view is widened, expected at rest")
+        return errors
     if " sharp" not in line:
         errors.append("log: pixel zoom mode is not 'sharp'")
     try:
@@ -130,7 +137,8 @@ def main(argv):
     width, height, rows = read_png(argv[1])
     with open(argv[2], encoding="utf-8", errors="replace") as f:
         log = f.read()
-    errors = check_log(log)
+    at_rest = "--view-at-rest" in argv
+    errors = check_log(log, at_rest)
     picture_errors, measures = check_picture(width, height, rows)
     errors += picture_errors
     print(f"{argv[1]}: {width}x{height}, {measures}")
@@ -138,7 +146,7 @@ def main(argv):
         print("FAIL " + e)
     if errors:
         return 1
-    print("OK: real frame, D widened, drawn off screen during a struggle, content and HUD present.")
+    print(f"OK: real frame, {'view at rest' if at_rest else 'D widened'}, drawn off screen during a struggle, content and HUD present.")
     if "--self-test" not in argv:
         return 0
 

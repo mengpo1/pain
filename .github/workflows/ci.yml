@@ -119,6 +119,11 @@ jobs:
         env:
           XDG_CONFIG_HOME: ${{ runner.temp }}/a04e2
         run: bash tools/ci/action04_e2_smoke.sh
+      # ACTION-04/E3a (#59, T13): the four levels in the real game, a frame of the combined scene and of the knocked-out enemy.
+      - name: The four difficulty levels, real frames (ACTION-04/E3a)
+        env:
+          XDG_CONFIG_HOME: ${{ runner.temp }}/a04e2
+        run: bash tools/ci/action04_e3a_smoke.sh
       - uses: actions/upload-artifact@v4
         with:
           name: screenshots-linux
@@ -150,6 +155,12 @@ jobs:
         env:
           XDG_CONFIG_HOME: ${{ runner.temp }}/a04e2
         run: bash tools/ci/action04_e2_smoke.sh
+      # ACTION-04/E3a (#59, T13): the four levels in the real game, a frame of the combined scene and of the knocked-out enemy.
+      - name: The four difficulty levels, real frames (ACTION-04/E3a)
+        if: always()
+        env:
+          XDG_CONFIG_HOME: ${{ runner.temp }}/a04e2
+        run: bash tools/ci/action04_e3a_smoke.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
