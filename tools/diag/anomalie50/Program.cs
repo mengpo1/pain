@@ -114,7 +114,7 @@ if (args[0] == "runs")
         int count = 0;
         foreach (var c in Cases(content))
         {
-            var r = Run(content, c.Level, c.Modifier, c.Sturdy, variant == "all" || variant.Contains("script"), false);
+            var r = Run(content, c.Level, c.Modifier, c.Sturdy, variant.StartsWith("all") || variant.Contains("script"), false);
             output.WriteLine($"{variant}\t{c.Key}\t{r.Fingerprint}\t{r.Exact}");
             count++;
         }
@@ -144,5 +144,58 @@ else if (args[0] == "first")
             Console.WriteLine("    " + first);
             foreach ((string x, string y) in a.Steps[step].Split('\t').Zip(b.Steps[step].Split('\t')).Where(p => p.First != p.Second).Take(6)) Console.WriteLine($"    {x}  |  {y[(y.IndexOf('=') + 1)..]}");
         }
+    }
+}
+
+else if (args[0] == "grow")
+{
+    // How the difference grows in some runs: largest gap of position and facing, step by step, and the first differing events.
+    ContentDatabase content = Load();
+    foreach (var c in Cases(content).Where(c => args[3..].Contains(c.Key)))
+    {
+        ProbeMath.Set(args[1]); var a = Run(content, c.Level, c.Modifier, c.Sturdy, false, true).Steps!;
+        ProbeMath.Set(args[2]); var b = Run(content, c.Level, c.Modifier, c.Sturdy, false, true).Steps!;
+        Console.WriteLine($"== {c.Key}: {a.Count} / {b.Count} steps");
+        double shown = 0;
+        for (int i = 0; i < Math.Min(a.Count, b.Count); i++)
+        {
+            string[] x = a[i].Split('\t'), y = b[i].Split('\t');
+            double gap = 0; string where = "";
+            for (int k = 1; k < Math.Min(x.Length, y.Length); k++)
+            {
+                if (x[k] == y[k] || !(x[k].Contains(".Position=") || x[k].Contains(".Facing="))) continue;
+                double[] V(string s) => s[(s.IndexOf('=') + 1)..].Split(',').Select(q => double.Parse(q.Split('/')[0], System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+                double g = V(x[k]).Zip(V(y[k])).Max(q => Math.Abs(q.First - q.Second));
+                if (g > gap) { gap = g; where = x[k] + " | " + y[k]; }
+            }
+            bool events = x[0] != y[0];
+            if (gap > 0.05 && shown < 0.05) { foreach (int j in new[] { i - 1, i }) { string[] x2 = a[j].Split((char)9), y2 = b[j].Split((char)9); Console.WriteLine($"   JUMP step {j} {x2[0]}"); foreach ((string q, string r) in x2.Zip(y2).Skip(1).Where(z => z.First != z.Second)) Console.WriteLine($"      {q} | {r[(r.IndexOf((char)61) + 1)..]}"); } Console.WriteLine("      STATE " + string.Join(" ", x.Where(q => q.Contains(".State=") || q.Contains(".Position=") || q.Contains("Execution")))); }
+            if (gap > shown * 10 || events) { Console.WriteLine($"step {i}: gap {gap:E1} {where}{(events ? "  EVENTS " + x[0] + " | " + y[0] : "")}"); shown = Math.Max(gap, shown); }
+            if (events)
+            {
+                foreach ((string q, string r) in x.Zip(y).Skip(1).Where(z => z.First != z.Second).Take(14)) Console.WriteLine($"      {q} | {r[(r.IndexOf('=') + 1)..]}");
+                break;
+            }
+        }
+    }
+}
+
+else if (args[0] == "sides")
+{
+    // Offset of every killer from the axis of the body when its side is chosen, and, for each run that ends differently,
+    // the first discrete state (state, side, side effect) that differs between two variants.
+    ContentDatabase content = Load();
+    foreach (var c in Cases(content))
+    {
+        ProbeMath.Set(args[1]); ProbeMath.Offsets.Clear(); var a = Run(content, c.Level, c.Modifier, c.Sturdy, false, true); float[] p = [.. ProbeMath.Offsets];
+        ProbeMath.Set(args[2]); ProbeMath.Offsets.Clear(); var b = Run(content, c.Level, c.Modifier, c.Sturdy, false, true); float[] q = [.. ProbeMath.Offsets];
+        foreach (float o in p) Console.WriteLine(FormattableString.Invariant($"OFFSET {o:R}"));
+        string found = "-";
+        for (int i = 0; i < Math.Min(a.Steps!.Count, b.Steps!.Count) && found == "-"; i++)
+            foreach ((string x, string y) in a.Steps[i].Split('\t').Zip(b.Steps[i].Split('\t')))
+                if (x != y && !x.Contains('/')) { found = $"step {i} {x} | {y[(y.IndexOf('=') + 1)..]}"; break; }
+        int k = 0; while (k < Math.Min(p.Length, q.Length) && (p[k] < 0) == (q[k] < 0)) k++;
+        if (a.Fingerprint != b.Fingerprint || found != "-")
+            Console.WriteLine(FormattableString.Invariant($"RUN {c.Key} {(a.Fingerprint == b.Fingerprint ? "same" : "DIFFERENT")} first discrete: {found}; first side flip: {(k < Math.Min(p.Length, q.Length) ? $"{p[k]:R} | {q[k]:R}" : "-")}"));
     }
 }

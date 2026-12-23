@@ -11,11 +11,23 @@ public static class ProbeMath
 
     public static void Set(string variant)
     {
-        bool all = variant == "all";
+        bool all = variant.StartsWith("all");
         WideAtan2 = all || variant.Contains("atan2");
         WideSinCos = all || variant.Contains("sincos");
+        StableSide = variant.Contains("side");
         WideExp = all || variant.Contains("exp");
         WideAsin = all || variant.Contains("asin");
+    }
+
+    /// <summary>ExecutionPose.SideOf: with StableSide, a killer on the axis of the body (within the slack, in pixels) takes the right side.</summary>
+    public static bool StableSide;
+    public const float SideSlack = 0.01f;
+    public static readonly List<float> Offsets = [];
+
+    public static int Side(float offset)
+    {
+        Offsets.Add(offset);
+        return offset < (StableSide ? -SideSlack : 0f) ? -1 : 1;
     }
 
     public static float Atan2(float y, float x)
