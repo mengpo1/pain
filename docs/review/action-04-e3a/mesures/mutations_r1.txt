@@ -1,0 +1,9 @@
+N1 sight range ignores the level: killed
+N2 field of view ignores the level: killed
+N3 shared alert ignores the level: killed
+N4 hearing ignores the level: killed
+N5 hearing reads the shared alert: killed
+N6 those who are told tell others: killed
+N7 no crates around the player: killed
+N8 the farthest ally one tile closer: killed
+8/8 killed

@@ -7,7 +7,26 @@
     "a04_perception": {
       "name": "ACTION-04: sight range and shared alert",
       "intro": "Stand still: are you seen, and how many enemies are told?"
+    },
+    "a04_portee": {
+      "name": "ACTION-04: sight range only",
+      "intro": "Stay still: how many come?"
+    },
+    "a04_angle": {
+      "name": "ACTION-04: field of view only",
+      "intro": "Stay still: how many come?"
+    },
+    "a04_bruit": {
+      "name": "ACTION-04: hearing only",
+      "intro": "Break the window on the left: how many come?"
+    },
+    "a04_alerte": {
+      "name": "ACTION-04: shared alert only",
+      "intro": "Only one sees you: how many come?"
     }
+  },
+  "objective": {
+    "a04_count": "Count those who come"
   },
   "menu": {
     "difficulty": "Difficulty"

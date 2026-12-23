@@ -160,17 +160,20 @@ public class Action04E3Tests
         Assert.True(Pack.Difficulty.Normal.IsNeutral);
     }
 
+    private static readonly string[] AddedScenes = ["a04_assomme", "a04_perception", "a04_portee", "a04_angle", "a04_bruit", "a04_alerte"];
+
     [Fact]
-    public void The_pack_adds_two_scenes_to_the_menu_of_the_chain()
+    public void The_pack_adds_six_scenes_to_the_menu_of_the_chain()
     {
         ContentDatabase chain = Action04Support.Chain(withAction04: false);
-        Assert.Equal([.. chain.Game.ExtraLevels, "a04_assomme", "a04_perception"], Pack.Game.ExtraLevels);
+        Assert.Equal([.. chain.Game.ExtraLevels, .. AddedScenes], Pack.Game.ExtraLevels);
         Assert.Equal(Pack.Game.ExtraLevels, Pack.PlayableExtraLevels.Select(l => l.Id));
         foreach (string language in new[] { "fr", "en" })
-            foreach (string scene in new[] { "a04_assomme", "a04_perception" })
+            foreach (string scene in AddedScenes)
             {
                 Assert.True(Pack.CreateLocalizer(language).Has($"level.{scene}.name"));
                 Assert.True(Pack.CreateLocalizer(language).Has($"level.{scene}.intro"));
+                Assert.All(Pack.Levels[scene].Objectives, o => Assert.True(Pack.CreateLocalizer(language).Has(o.TextKey!)));
             }
     }
 
@@ -179,7 +182,7 @@ public class Action04E3Tests
     [Fact]
     public void Normal_plays_the_new_scenes_exactly_as_without_a_difficulty()
     {
-        foreach (string scene in new[] { "a04_assomme", "a04_perception" })
+        foreach (string scene in AddedScenes)
             foreach (bool sturdy in new[] { false, true })
             {
                 string Run(string? level) => Action04IdentityTraceTests.Trace(Pack, Pack.Levels[scene], null, sturdy, (l, _, seed, _) => Create(l, level, seed));
@@ -769,6 +772,77 @@ public class Action04E3Tests
         GameWorld world = Create(Pack.Levels["a04_perception"], level);
         for (int i = 0; i < 12; i++) world.Step(Dt, default);
         Assert.Equal(alerted, world.Actors.Count(a => a.Brain?.State == AiState.Chase));
+    }
+
+    // ---------------- R1: why a04_perception does not show it, then one scene per perception lever ----------------
+
+    [Theory]
+    [InlineData("easy", 0f, 0, true)]
+    [InlineData("easy", 32f, 1, false)]
+    [InlineData("normal", 0f, 2, false)]
+    [InlineData("hard", 0f, 3, false)]
+    [InlineData("extreme", 0f, 4, false)]
+    public void In_the_first_perception_scene_one_step_is_enough_in_Easy_and_the_player_dies_at_every_level_that_sees(string level, float step, int alerted, bool survives)
+    {
+        // The reservation of the reception (R1): the counts are right, but the player is dead before they can be read, and the
+        // objective of the scene (reach the exit) makes the player walk, which is enough to be seen in Easy as well.
+        GameWorld world = Create(Pack.Levels["a04_perception"], level);
+        float start = world.Player.Position.X;
+        HashSet<Actor> chasing = [];
+        for (int i = 0; i < 120 * 8; i++)
+        {
+            world.Step(Dt, world.Player.Position.X < start + step ? new PlayerCommands { Move = Vector2.UnitX, AimTarget = world.Player.Position + Vector2.UnitX * 50f } : default);
+            chasing.UnionWith(world.Actors.Where(a => a.Brain?.State == AiState.Chase));
+        }
+
+        Assert.Equal(alerted, chasing.Count);
+        Assert.Equal(survives, world.Player.IsAlive);
+    }
+
+    /// <summary>The enemies that left their post, by their names in the scene, after five seconds of play.</summary>
+    private static string[] WhoComes(string scene, DifficultyLevel level)
+    {
+        GameWorld world = DifficultySelection.CreateWorld(Pack.Levels[scene], Pack.Definitions, 1, null, level);
+        Dictionary<Actor, Vector2> posts = world.Actors.Where(a => !a.IsPlayer).ToDictionary(a => a, a => a.Position);
+        for (int i = 0; i < 120 * 5; i++)
+        {
+            PlayerCommands commands = default;
+            if (scene == "a04_bruit" && i >= 60)
+            {
+                // Nobody notices the player as long as the window is whole; then it is punched, from where the player stands.
+                if (i == 60) Assert.All(posts, p => Assert.Equal(p.Value, p.Key.Position));
+                commands = new PlayerCommands { AimTarget = world.Player.Position - Vector2.UnitX * 20f, AttackPressed = i % 30 == 0 };
+            }
+
+            world.Step(Dt, commands);
+        }
+
+        // The crates keep everybody out of reach: the count can be read for as long as wanted.
+        Assert.True(world.Player is { IsAlive: true, IsDown: false, Health: >= 100f });
+        Assert.All(posts.Keys, a => Assert.True(Vector2.Distance(a.Position, world.Player.Position) > 40f));
+        // Whoever comes is hunting or looking at the place of the noise; whoever does not has seen and heard nothing.
+        bool Left(Actor a) => Vector2.Distance(a.Position, posts[a]) > 60f;
+        Assert.All(posts.Keys, a => Assert.Equal(Left(a) ? AiState.Chase : AiState.Patrol, a.Brain!.State));
+        return [.. posts.Keys.Where(Left).Select(a => a.LevelId!)];
+    }
+
+    [Theory]
+    [InlineData("a04_portee", DifficultyKeys.VisionRange, 1, 3, 3, 3)]
+    [InlineData("a04_angle", DifficultyKeys.VisionAngle, 1, 2, 3, 4)]
+    [InlineData("a04_bruit", DifficultyKeys.Hearing, 1, 2, 3, 4)]
+    [InlineData("a04_alerte", DifficultyKeys.AlertAllies, 2, 3, 4, 5)]
+    public void Each_perception_scene_shows_one_lever_and_only_that_one(string scene, string lever, params int[] expected)
+    {
+        string[] normal = WhoComes(scene, Pack.Difficulty!.Normal);
+        for (int i = 0; i < AllLevels.Length; i++)
+        {
+            DifficultyLevel level = Pack.Difficulty.Level(AllLevels[i])!;
+            string[] came = WhoComes(scene, level);
+            Assert.Equal(expected[i], came.Length);
+            // The lever alone gives the same enemies; the level without it plays as Normal.
+            Assert.Equal(came, WhoComes(scene, new DifficultyLevel(level.Name, level.Enemies.Where(e => e.Key == lever).ToDictionary())));
+            Assert.Equal(normal, WhoComes(scene, new DifficultyLevel(level.Name, level.Enemies.Where(e => e.Key != lever).ToDictionary())));
+        }
     }
 
     [Theory]

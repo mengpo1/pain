@@ -1,0 +1,202 @@
+{
+ "id": "a04_portee",
+ "nameKey": "level.a04_portee.name",
+ "introKey": "level.a04_portee.intro",
+ "tileSize": 32,
+ "legend": {
+  "#": "wall_brick",
+  ".": "floor_wood"
+ },
+ "map": [
+  "###############################",
+  "#.............................#",
+  "#.............................#",
+  "#.............................#",
+  "#.............................#",
+  "#.............................#",
+  "#.............................#",
+  "#.............................#",
+  "#.............................#",
+  "#.............................#",
+  "#.............................#",
+  "#.............................#",
+  "#.............................#",
+  "#.............................#",
+  "###############################"
+ ],
+ "player": {
+  "definition": "player",
+  "position": [
+   15,
+   7
+  ],
+  "facingDegrees": 0,
+  "weaponId": "none"
+ },
+ "actors": [
+  {
+   "id": "proche",
+   "definition": "thug",
+   "position": [
+    20.62,
+    7.0
+   ],
+   "facingDegrees": 180.0,
+   "behavior": "patrol",
+   "patrol": [
+    [
+     20.62,
+     7.0
+    ]
+   ],
+   "weaponId": "none"
+  },
+  {
+   "id": "loin_haut",
+   "definition": "thug",
+   "position": [
+    25.25,
+    2.19
+   ],
+   "facingDegrees": 154.8,
+   "behavior": "patrol",
+   "patrol": [
+    [
+     25.25,
+     2.19
+    ]
+   ],
+   "weaponId": "none"
+  },
+  {
+   "id": "loin_bas",
+   "definition": "thug",
+   "position": [
+    25.25,
+    11.81
+   ],
+   "facingDegrees": 205.2,
+   "behavior": "patrol",
+   "patrol": [
+    [
+     25.25,
+     11.81
+    ]
+   ],
+   "weaponId": "none"
+  },
+  {
+   "id": "hors_de_vue",
+   "definition": "thug",
+   "position": [
+    28.59,
+    7.0
+   ],
+   "facingDegrees": 180.0,
+   "behavior": "patrol",
+   "patrol": [
+    [
+     28.59,
+     7.0
+    ]
+   ],
+   "weaponId": "none"
+  }
+ ],
+ "props": [
+  {
+   "sprite": "prop.crate",
+   "position": [
+    14.1,
+    6.1
+   ],
+   "size": [
+    1,
+    1
+   ]
+  },
+  {
+   "sprite": "prop.crate",
+   "position": [
+    15.0,
+    6.1
+   ],
+   "size": [
+    1,
+    1
+   ]
+  },
+  {
+   "sprite": "prop.crate",
+   "position": [
+    15.9,
+    6.1
+   ],
+   "size": [
+    1,
+    1
+   ]
+  },
+  {
+   "sprite": "prop.crate",
+   "position": [
+    14.1,
+    7.0
+   ],
+   "size": [
+    1,
+    1
+   ]
+  },
+  {
+   "sprite": "prop.crate",
+   "position": [
+    15.9,
+    7.0
+   ],
+   "size": [
+    1,
+    1
+   ]
+  },
+  {
+   "sprite": "prop.crate",
+   "position": [
+    14.1,
+    7.9
+   ],
+   "size": [
+    1,
+    1
+   ]
+  },
+  {
+   "sprite": "prop.crate",
+   "position": [
+    15.0,
+    7.9
+   ],
+   "size": [
+    1,
+    1
+   ]
+  },
+  {
+   "sprite": "prop.crate",
+   "position": [
+    15.9,
+    7.9
+   ],
+   "size": [
+    1,
+    1
+   ]
+  }
+ ],
+ "objectives": [
+  {
+   "type": "eliminateAll",
+   "textKey": "objective.a04_count"
+  }
+ ]
+}

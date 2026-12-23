@@ -1,6 +1,8 @@
 # ACTION-04/E3a — Leviers de lutte et de perception, ennemi assommé qui conteste (issue #59)
 
 > Toutes les valeurs sont des **valeurs d'essai** (A7, E3-10). Aucune fusion, et ni E3b, ni E4, ni E5, ni ACTION-05 ne sont commencés.
+>
+> **R1 (23 décembre 2026)** : réception du porteur à `1dbdf6d`, 13 critères sur 14 validés. La réserve sur la perception est traitée au **§ 12** : pas d'anomalie du moteur, quatre scènes de test ajoutées.
 
 ## 1. Mandat et base
 
@@ -202,7 +204,7 @@ Commandes en jeu : **Espace** près d'un ennemi à terre pour l'achever, puis **
 | R7 | `jeu --level i01_combinee --difficulty normal`, puis `hard`, `extreme` | Normal : caméra, lutte, rouge et sons inchangés. Au-dessus : lutte plus dure, caméra lisible, aucun tir venu de hors de l'écran |
 | R8 | `jeu --level i01_combinee --difficulty easy` | Lutte plus facile. La vue **ne s'élargit pas** tant que vous restez à votre place : normal (§ 5.3) |
 | R9 | `jeu --level a03e2_duo`, aux quatre niveaux | Duo plus ou moins dur à quitter. Pas encore de duo strict |
-| R10 | `jeu --level a04_perception`, aux quatre niveaux, sans bouger | 0, 2, 3 puis 4 ennemis arrivent |
+| R10 | remplacé par les essais P1 à P4 du § 12.5 | les effets de perception se lisent un par un |
 | R11 | `jeu --level a02_hall`, aux quatre niveaux | Caméra lisible, tireurs visibles avant leur premier tir |
 | R12 | `jeu` | Menu : Difficulté propose Facile, Normal, Difficile, Extrême. Le choix est conservé après avoir quitté. En jeu, **R** garde la difficulté |
 | R13 | `jeu --level a02_hall --modifier shadow --difficulty easy`, puis `--modifier armored --difficulty hard` | Les effets propres des modificateurs restent |
@@ -214,7 +216,7 @@ Commandes en jeu : **Espace** près d'un ennemi à terre pour l'achever, puis **
 - Une cadence régulière simulée n'est pas une main humaine : seul l'essai dira si 4/s est confortable.
 - À 3/s et à mains nues, en Difficile, une exécution latérale peut durer plus de 30 s sans vainqueur. Lâcher prise reste possible.
 - `fatigue-forte` : temps de relèvement légèrement différents selon le niveau (§ 7).
-- Aucune scène ne montre isolément l'ouïe et l'angle de vue ; ils sont couverts par les tests.
+- Le menu « Choisissez un niveau » ne défile pas : les scènes d'essai, en fin de liste, sont hors de l'écran. Antérieur à ce lot et hors périmètre ; utiliser `--level`.
 - Sons non écoutés : aucun son n'a changé.
 - **#50** (empreintes de traces) reste ouverte : l'identité est vérifiée à machine égale, avec des références recalculées en CI. Sur cette machine, 0 référence sur 496 diffère du fichier versionné.
 - **#51** (segfault du rendu macOS, informatif) reste ouverte ; l'étape E3a s'ajoute à ce travail informatif.
@@ -228,6 +230,8 @@ Commandes en jeu : **Espace** près d'un ennemi à terre pour l'achever, puis **
 | `quatre_niveaux_assomme.png` | même instant, même pilote automatique. En haut, Facile et Normal : les deux ennemis déjà achevés. En bas, Difficile et Extrême : la première lutte est en cours |
 | `quatre_niveaux_perception.png` | même instant : 0, 2, 3, 4 ennemis en route |
 | `quatre_niveaux_combinee.png` | caméra D, lutte et rouge. En Facile, le joueur presse 1 fois/s (2 ailleurs) pour que la lutte dure jusqu'à l'image |
+| `r1_quatre_scenes.png` | R1, jeu réel en 1280 × 720. Lignes : portée, angle, bruit, alerte. Colonnes : Facile, Normal, Difficile, Extrême |
+| `r1_ancienne_scene.png` | R1, `a04_perception` en jeu réel. Lignes : Facile, Normal, Difficile, Extrême. À gauche après 1 s, à droite après 8 s |
 | `menu_extreme.png` | menu avec « Difficulté : Extrême » |
 
 Dans les images à quatre vues : Facile et Normal en haut, Difficile et Extrême en bas.
@@ -235,3 +239,80 @@ Dans les images à quatre vues : Facile et Normal en haut, Difficile et Extrême
 ## 11. Arbitrages ouverts
 
 Aucun n'est nécessaire avant la réception. Après l'essai, le porteur pourra dire si les valeurs d'E3-10 et l'intérêt de l'assommement en Difficile et en Extrême lui conviennent.
+
+## 12. Révision R1 : contre-vérification de la perception
+
+### 12.1 Conclusion
+
+**La difficulté est bien appliquée aux ennemis dans le jeu réel. Le défaut venait de la scène de test `a04_perception`, qui ne permettait pas de le voir.** Aucun code du jeu et aucun coefficient ne changent en R1. La portée de vue reste ×1 en Normal, Difficile et Extrême.
+
+| Hypothèse | Verdict | Preuve |
+|---|---|---|
+| Anomalie d'implémentation | **non** | valeurs correctes dans le journal du jeu réel, chaque levier vérifié seul (§ 12.3) |
+| Écart entre simulations et jeu réel | **non** | mêmes nombres dans les tests et sur les captures du jeu réel |
+| Manque de lisibilité de la scène | **oui** | § 12.2 |
+
+### 12.2 Ce qui rendait `a04_perception` illisible
+
+Les nombres annoncés (0, 2, 3 et 4) se reproduisent dans le jeu réel. Mais, sur les mêmes images (`captures/r1_ancienne_scene.png`) :
+
+1. **Le joueur meurt à chaque fois qu'il est vu.** En Normal, Difficile et Extrême, l'image finale est la même : « Vous êtes mort », avec un groupe d'ennemis autour du corps.
+2. **L'objectif affiché demandait de rejoindre la sortie.** Un seul pas dans sa direction (une case) suffit pour être vu en Facile aussi. L'écart entre Facile et Normal n'est que de 60 unités, moins de deux cases.
+3. **Les ennemis partaient du bord de l'écran**, et ceux qui restaient à leur poste en sortaient. Rien ne permettait donc de compter ceux qui n'étaient **pas** alertés.
+4. **Deux leviers étaient mêlés** (portée et alerte), et ni l'angle ni l'ouïe n'étaient montrés.
+
+Le point 2 et la mort du joueur sont maintenant décrits par un test (`In_the_first_perception_scene_one_step…`). La scène reste dans le pack, inchangée.
+
+### 12.3 Contrôles dans le jeu réel
+
+| Chemin | Résultat |
+|---|---|
+| `--difficulty` | le journal donne les valeurs de chaque niveau, appliquées aux ennemis de la scène |
+| Choix au **menu** (clavier), puis lancement d'un niveau | Facile, Difficile et Extrême enregistrés, puis appliqués |
+| **R**, recommencer | l'essai n° 2 garde le niveau et montre le même nombre d'ennemis |
+
+Valeurs lues dans le journal pour un voyou, vision Normal 400, angle 130°, ouïe 1, alerte 120 :
+
+| | Facile | **Normal** | Difficile | Extrême |
+|---|---|---|---|---|
+| Portée de vue | 340 | **400** | 400 | 400 |
+| Angle de vue | 117° | **130°** | 143° | 156° |
+| Ouïe | 0,8 | **1** | 1,15 | 1,3 |
+| Rayon d'alerte | 90 | **120** | 150 | 180 |
+
+### 12.4 Quatre scènes, un levier chacune
+
+Le joueur est entouré de caisses basses : il voit tout, est vu, mais **personne ne peut l'atteindre**. Les ennemis ne balaient pas du regard. Ceux qui le repèrent viennent se ranger contre les caisses et y restent, les autres ne quittent pas leur poste. On compte aussi longtemps qu'on veut.
+
+| Scène | Levier | Facile | **Normal** | Difficile | Extrême |
+|---|---|---|---|---|---|
+| `a04_portee` | portée de vue | 1 | **3** | 3 | 3 |
+| `a04_angle` | angle de vue | 1 | **2** | 3 | 4 |
+| `a04_bruit` | ouïe (briser la vitre) | 1 | **2** | 3 | 4 |
+| `a04_alerte` | alerte entre ennemis | 2 | **3** | 4 | 5 |
+
+**`a04_portee` donne le même résultat en Normal, Difficile et Extrême : c'est la décision A5, pas un défaut.** Au-dessus de Normal, la perception change seulement par l'angle, l'ouïe et l'alerte.
+
+Chaque scène est vérifiée ainsi, à chaque niveau : le levier **seul** donne exactement les mêmes ennemis que le niveau complet, et le niveau **sans ce levier** donne exactement ceux de Normal. Mutations : 8 sur 8 tuées (`mesures/mutations_r1.py`, `mesures/mutations_r1.txt`). Suite complète : **1 937 tests verts** (9 de plus).
+
+Dans `a04_bruit`, un ennemi qui a entendu se retourne, puis voit le joueur : c'est son comportement normal. L'ouïe décide seule de **qui** se retourne.
+
+**À attendre en jeu ordinaire** : ces écarts restent discrets, puisqu'ils se jouent à quelques dizaines d'unités ou quelques degrés. S'ils doivent se sentir davantage, ce sera un choix de réglage (E5), à la main du porteur. R1 n'y touche pas.
+
+### 12.5 Nouvelle réception sur macOS
+
+Préparation : § 8.1 et § 8.2, inchangés. Chaque ligne ouvre les quatre niveaux l'un après l'autre : comptez, puis fermez la fenêtre pour passer au suivant.
+
+```zsh
+quatre() { for d in easy normal hard extreme; do print "== $d"; jeu --level "$1" --difficulty $d; done; }
+```
+
+| # | Commande | Geste | Ennemis contre les caisses : Facile / Normal / Difficile / Extrême |
+|---|---|---|---|
+| P1 | `quatre a04_portee` | ne pas bouger, souris vers la droite | 1 / 3 / 3 / 3 |
+| P2 | `quatre a04_angle` | ne pas bouger | 1 / 2 / 3 / 4 |
+| P3 | `quatre a04_bruit` | souris sur la vitre, à gauche, puis un clic gauche | 1 / 2 / 3 / 4 |
+| P4 | `quatre a04_alerte` | ne pas bouger, souris vers la droite | 2 / 3 / 4 / 5 |
+| P5 | `jeu --level a04_alerte --difficulty extreme`, puis **R** | recommencer | toujours 5 |
+
+Pour voir les cônes de vision (vert : calme, rouge : en poursuite), ajouter `--debug ai` à la commande `jeu`.
