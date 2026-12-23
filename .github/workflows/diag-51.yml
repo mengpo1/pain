@@ -1,0 +1,25 @@
+# Anomaly #51, experiment (never to be merged): native crash reports of the game on macOS. One job, a bounded number of launches.
+name: Diagnostic 51 (macOS)
+on:
+  push:
+    branches: [claude/project-thread-qog9tv]
+    paths: [.github/workflows/diag-51.yml]
+jobs:
+  collect:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: |
+          sw_vers; sysctl hw.model hw.ncpu hw.memsize machdep.cpu.brand_string; system_profiler SPDisplaysDataType; dotnet --info | head -20
+          git apply docs/review/anomalie-51/mesures/trace51.patch
+          dotnet build src/TopDown.Desktop -c Release
+      - run: bash docs/review/anomalie-51/mesures/collect.sh out 20 3 600 base
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: diag-51
+          path: out
