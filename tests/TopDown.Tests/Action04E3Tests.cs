@@ -799,6 +799,19 @@ public class Action04E3Tests
         Assert.Equal(survives, world.Player.IsAlive);
     }
 
+    [Fact]
+    public void With_the_modifier_Shadow_the_first_perception_scene_is_the_same_at_every_level()
+    {
+        // A modifier saved from the menu also applies to --level: sight x0.6 = 240 at most, and the lookout is 371 away.
+        ModifierDefinition shadow = Pack.Definitions.Modifiers["shadow"];
+        foreach (string level in AllLevels)
+        {
+            GameWorld world = Create(Pack.Levels["a04_perception"], level, modifier: shadow);
+            for (int i = 0; i < 120 * 8; i++) world.Step(Dt, default);
+            Assert.All(world.Actors.Where(a => !a.IsPlayer), a => Assert.NotEqual(AiState.Chase, a.Brain!.State));
+        }
+    }
+
     /// <summary>The enemies that left their post, by their names in the scene, after five seconds of play.</summary>
     private static string[] WhoComes(string scene, DifficultyLevel level)
     {

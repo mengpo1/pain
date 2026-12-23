@@ -232,6 +232,7 @@ Commandes en jeu : **Espace** près d'un ennemi à terre pour l'achever, puis **
 | `quatre_niveaux_combinee.png` | caméra D, lutte et rouge. En Facile, le joueur presse 1 fois/s (2 ailleurs) pour que la lutte dure jusqu'à l'image |
 | `r1_quatre_scenes.png` | R1, jeu réel en 1280 × 720. Lignes : portée, angle, bruit, alerte. Colonnes : Facile, Normal, Difficile, Extrême |
 | `r1_ancienne_scene.png` | R1, `a04_perception` en jeu réel. Lignes : Facile, Normal, Difficile, Extrême. À gauche après 1 s, à droite après 8 s |
+| `r1_modificateur_ombre.png` | R1, `a04_perception` avec « Ombre » enregistré : Facile, Normal, Difficile ; puis Extrême, et Extrême avec `--modifier none` |
 | `menu_extreme.png` | menu avec « Difficulté : Extrême » |
 
 Dans les images à quatre vues : Facile et Normal en haut, Difficile et Extrême en bas.
@@ -244,13 +245,14 @@ Aucun n'est nécessaire avant la réception. Après l'essai, le porteur pourra d
 
 ### 12.1 Conclusion
 
-**La difficulté est bien appliquée aux ennemis dans le jeu réel. Le défaut venait de la scène de test `a04_perception`, qui ne permettait pas de le voir.** Aucun code du jeu et aucun coefficient ne changent en R1. La portée de vue reste ×1 en Normal, Difficile et Extrême.
+**La difficulté est bien appliquée aux ennemis dans le jeu réel. La scène de test `a04_perception` ne permettait pas de le voir.** Aucun code du jeu et aucun coefficient ne changent en R1. La portée de vue reste ×1 en Normal, Difficile et Extrême.
 
 | Hypothèse | Verdict | Preuve |
 |---|---|---|
 | Anomalie d'implémentation | **non** | valeurs correctes dans le journal du jeu réel, chaque levier vérifié seul (§ 12.3) |
 | Écart entre simulations et jeu réel | **non** | mêmes nombres dans les tests et sur les captures du jeu réel |
 | Manque de lisibilité de la scène | **oui** | § 12.2 |
+| Modificateur « Ombre » enregistré dans les réglages | **possible, à vérifier sur le Mac** | § 12.2, point 5 |
 
 ### 12.2 Ce qui rendait `a04_perception` illisible
 
@@ -260,6 +262,7 @@ Les nombres annoncés (0, 2, 3 et 4) se reproduisent dans le jeu réel. Mais, su
 2. **L'objectif affiché demandait de rejoindre la sortie.** Un seul pas dans sa direction (une case) suffit pour être vu en Facile aussi. L'écart entre Facile et Normal n'est que de 60 unités, moins de deux cases.
 3. **Les ennemis partaient du bord de l'écran**, et ceux qui restaient à leur poste en sortaient. Rien ne permettait donc de compter ceux qui n'étaient **pas** alertés.
 4. **Deux leviers étaient mêlés** (portée et alerte), et ni l'angle ni l'ouïe n'étaient montrés.
+5. **Un modificateur choisi un jour dans le menu reste enregistré et s'applique aussi avec `--level`**, sans être nommé dans le journal. Avec « Ombre » (vision ×0,6), la scène donne **0 ennemi aux quatre niveaux** (`captures/r1_modificateur_ombre.png`). C'est un comportement antérieur, non modifié ; les commandes du § 12.5 l'écartent avec `--modifier none`. Rien ne dit que ce soit arrivé pendant la réception : la commande du § 12.5 permet de le savoir.
 
 Le point 2 et la mort du joueur sont maintenant décrits par un test (`In_the_first_perception_scene_one_step…`). La scène reste dans le pack, inchangée.
 
@@ -293,7 +296,9 @@ Le joueur est entouré de caisses basses : il voit tout, est vu, mais **personne
 
 **`a04_portee` donne le même résultat en Normal, Difficile et Extrême : c'est la décision A5, pas un défaut.** Au-dessus de Normal, la perception change seulement par l'angle, l'ouïe et l'alerte.
 
-Chaque scène est vérifiée ainsi, à chaque niveau : le levier **seul** donne exactement les mêmes ennemis que le niveau complet, et le niveau **sans ce levier** donne exactement ceux de Normal. Mutations : 8 sur 8 tuées (`mesures/mutations_r1.py`, `mesures/mutations_r1.txt`). Suite complète : **1 937 tests verts** (9 de plus).
+Tous les ennemis sont visibles dès le départ, même dans une fenêtre de 1280 × 720.
+
+Chaque scène est vérifiée ainsi, à chaque niveau : le levier **seul** donne exactement les mêmes ennemis que le niveau complet, et le niveau **sans ce levier** donne exactement ceux de Normal. Mutations : 8 sur 8 tuées (`mesures/mutations_r1.py`, `mesures/mutations_r1.txt`). Suite complète : **1 938 tests verts** (10 de plus).
 
 Dans `a04_bruit`, un ennemi qui a entendu se retourne, puis voit le joueur : c'est son comportement normal. L'ouïe décide seule de **qui** se retourne.
 
@@ -304,15 +309,27 @@ Dans `a04_bruit`, un ennemi qui a entendu se retourne, puis voit le joueur : c'e
 Préparation : § 8.1 et § 8.2, inchangés. Chaque ligne ouvre les quatre niveaux l'un après l'autre : comptez, puis fermez la fenêtre pour passer au suivant.
 
 ```zsh
-quatre() { for d in easy normal hard extreme; do print "== $d"; jeu --level "$1" --difficulty $d; done; }
+quatre() { for d in easy normal hard extreme; do print "== $d"; jeu --modifier none --level "$1" --difficulty $d; done; }
+grep '"modifier"' "$SETTINGS"   # réglage enregistré : null = aucun, "shadow" = Ombre
 ```
 
 | # | Commande | Geste | Ennemis contre les caisses : Facile / Normal / Difficile / Extrême |
 |---|---|---|---|
 | P1 | `quatre a04_portee` | ne pas bouger, souris vers la droite | 1 / 3 / 3 / 3 |
 | P2 | `quatre a04_angle` | ne pas bouger | 1 / 2 / 3 / 4 |
-| P3 | `quatre a04_bruit` | souris sur la vitre, à gauche, puis un clic gauche | 1 / 2 / 3 / 4 |
+| P3 | `quatre a04_bruit` | ne pas bouger, souris sur la vitre, à gauche, puis un clic gauche | 1 / 2 / 3 / 4 |
 | P4 | `quatre a04_alerte` | ne pas bouger, souris vers la droite | 2 / 3 / 4 / 5 |
-| P5 | `jeu --level a04_alerte --difficulty extreme`, puis **R** | recommencer | toujours 5 |
+| P5 | `jeu --modifier none --level a04_alerte --difficulty extreme`, puis **R** | recommencer | toujours 5 |
 
 Pour voir les cônes de vision (vert : calme, rouge : en poursuite), ajouter `--debug ai` à la commande `jeu`.
+
+### 12.6 Contre-revue indépendante de R1
+
+Relecture par un agent distinct, avec essais dans le jeu réel et douze comportements de joueur par scène et par niveau (coins, déplacements au hasard, toutes les touches, 60 s d'attente). **Aucun point bloquant** ; le joueur ne sort jamais des caisses et n'est jamais blessé.
+
+| Constat | Suite |
+|---|---|
+| Un modificateur enregistré fausse les essais | `--modifier none` dans les commandes, cause possible ajoutée au § 12.2, test ajouté |
+| Deux ennemis restés à leur poste étaient hors de l'écran | scènes ajustées : tous visibles |
+| `a04_bruit` : en reculant, la vitre était hors de portée du poing | case resserrée, le recul n'est plus possible |
+| `a04_portee` : en Difficile et Extrême, « levier seul » revient à Normal, puisque la portée y est ×1 | exact, voulu (A5) ; seul le nombre attendu y est vérifié |

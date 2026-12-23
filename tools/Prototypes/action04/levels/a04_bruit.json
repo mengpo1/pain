@@ -74,32 +74,32 @@
    "id": "bruit_322",
    "definition": "thug",
    "position": [
-    24.06,
-    7.0
+    5.09,
+    11.69
    ],
-   "facingDegrees": 0.0,
+   "facingDegrees": 154.7,
    "behavior": "patrol",
    "patrol": [
     [
-     24.06,
-     7.0
+     5.09,
+     11.69
     ]
    ],
    "weaponId": "none"
   },
   {
-   "id": "bruit_367",
+   "id": "bruit_360",
    "definition": "thug",
    "position": [
-    3.53,
-    11.69
+    24.0,
+    12.16
    ],
-   "facingDegrees": 157.8,
+   "facingDegrees": 29.8,
    "behavior": "patrol",
    "patrol": [
     [
-     3.53,
-     11.69
+     24.0,
+     12.16
     ]
    ],
    "weaponId": "none"
@@ -142,7 +142,7 @@
   {
    "sprite": "prop.crate",
    "position": [
-    15.9,
+    15.65,
     7.0
    ],
    "size": [

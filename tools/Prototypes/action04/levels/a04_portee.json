@@ -84,23 +84,6 @@
     ]
    ],
    "weaponId": "none"
-  },
-  {
-   "id": "hors_de_vue",
-   "definition": "thug",
-   "position": [
-    28.59,
-    7.0
-   ],
-   "facingDegrees": 180.0,
-   "behavior": "patrol",
-   "patrol": [
-    [
-     28.59,
-     7.0
-    ]
-   ],
-   "weaponId": "none"
   }
  ],
  "props": [
