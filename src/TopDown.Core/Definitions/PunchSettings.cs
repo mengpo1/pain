@@ -94,7 +94,8 @@ public sealed class ActorPunchSettings
 
     /// <summary>
     /// R3: whoever punches this character without flooring it does not strike again before this long (seconds), so that it has the
-    /// time to answer. The pace of the weapon stays the shortest. Nobody else is held back.
+    /// time to answer. The pace of the weapon stays the shortest. Nobody else is held back. Under "default" it would hold the player's
+    /// own punches back too; it delays blows and shots, not an execution.
     /// </summary>
     public float? Respite { get; set; }
 }

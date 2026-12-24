@@ -176,6 +176,8 @@ internal static class ContentValidator
                 if (!(float.IsFinite(at) && at > 0f)) d.Error(source, $"'actors.{actor}.balanceAt.{level}' must be > 0.");
             }
 
+            if (actor == "player" && values.BalanceAt is { Count: > 0 })
+                d.Warning(source, $"'actors.{actor}.balanceAt' is never read: the levels do not change the balance of the player ('balance' does).");
             if (values.Stagger is { } stagger) Staggers("stagger", stagger);
             foreach ((string level, float at) in values.StaggerAt ?? [])
             {
@@ -184,7 +186,7 @@ internal static class ContentValidator
                 Staggers($"staggerAt.{level}", at);
             }
 
-            // Longer than the recovery, one enemy alone would never floor it.
+            // From the recovery on, one enemy alone could never floor it. A little below, the swing itself can still be too late.
             if (values.Respite is { } respite && !(respite >= 0f && respite < punches.Recovery)) d.Error(source, $"'actors.{actor}.respite' must be 0 or more, and shorter than 'recovery'.");
 
             void Staggers(string key, float seconds)

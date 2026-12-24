@@ -693,6 +693,16 @@ public class Action04ModelTests
     }
 
     [Fact]
+    public void A_balance_per_level_on_the_player_is_reported_since_no_level_changes_it()
+    {
+        ContentDatabase content = PunchesOnly("""{ "actors": { "player": { "balance": 2, "balanceAt": { "hard": 5 } } } }""");
+        Assert.Empty(content.Diagnostics.Errors);
+        Assert.Contains(content.Diagnostics.Items, i => i.Message.Contains("'actors.player.balanceAt' is never read", StringComparison.Ordinal));
+        content = PunchesOnly("""{ "actors": { "player": { "balance": 2 }, "dog": { "balanceAt": { "hard": 5 } } } }""");
+        Assert.DoesNotContain(content.Diagnostics.Items, i => i.Message.Contains("is never read", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void A_character_listed_with_one_value_keeps_the_default_of_the_other_and_a_missing_default_is_one()
     {
         PunchSettings punches = PunchesOnly("""{ "actors": { "default": { "impact": 3, "balance": 2 }, "dog": { "balance": 0.5 }, "thug": { "impact": 4 } } }""").Definitions.Punches!;

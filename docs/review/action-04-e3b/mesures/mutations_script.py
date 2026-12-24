@@ -23,7 +23,7 @@ STANDING = "balance <= 1f || !(TakesPunchesStanding || IsStaggered)"
 M = [
 # who resists
 ("the balance is active in Normal (every enemy starts with 4)", [(N, '"default": { "impact": 1, "balance": 1,', '"default": { "impact": 1, "balance": 4,')]),
-("the balance of Extreme reaches the player", [(W, "        if (actor.Tuning is { } tuning)\n", "        if (isPlayer && Difficulty is { } level) actor.Strike = actor.Strike with { Balance = level.Coefficient(TopDown.Core.Difficulty.DifficultyKeys.Balance) };\n        if (actor.Tuning is { } tuning)\n")]),
+("the balance of Extreme reaches the player", [(W, "        if (actor.Tuning is { } tuning)\n", "        if (isPlayer && Difficulty is { } own) actor.Strike = actor.Strike with { Balance = own.Coefficient(TopDown.Core.Difficulty.DifficultyKeys.Balance) };\n        if (actor.Tuning is { } tuning)\n")]),
 ("the loader accepts the balance outside Extreme", [(C, "asDouble != 1.0 && !DifficultyKeys.MayChange(level, key)", "asDouble != 1.0 && string.Empty.Length > 0")]),
 ("the balance is allowed in Hard (loader and model)", [(L, "key != Balance || level == Extreme;", "key != Balance || level is Extreme or Hard;")]),
 ("the model accepts the balance outside Extreme", [(L, "if (coefficient != 1f && !DifficultyKeys.MayChange(name, key))", "if (coefficient != 1f && !DifficultyKeys.MayChange(name, key) && string.Empty.Length > 0)")]),
@@ -117,6 +117,7 @@ M = [
 ("R3: without a difficulty, the staggers are those of Extreme", [(W, "Difficulty?.Name ?? TopDown.Core.Difficulty.DifficultyKeys.Normal;", "Difficulty?.Name ?? \"extreme\";")]),
 ("R3: a stagger as long as the recovery is accepted", [(X, "else if (seconds >= punches.Recovery)", "else if (seconds > punches.Recovery)")]),
 ("R3: a respite as long as the recovery is accepted", [(X, "respite < punches.Recovery)", "respite <= punches.Recovery)")]),
+("R3: a balance per level on the player goes unnoticed", [(X, "if (actor == \"player\" && values.BalanceAt", "if (actor == \"nobody\" && values.BalanceAt")]),
 ("R3: the run is not stopped dead in Extreme", [(N, '"hard": 0, "extreme": 0 }', '"hard": 0, "extreme": 0.2 }')]),
 ]
 
