@@ -235,7 +235,7 @@ public sealed class CombatSystem
             float distance = toTarget.Length();
             if (distance > weapon.Range + target.Radius) continue;
 
-            float tolerance = distance > target.Radius ? MathF.Asin(target.Radius / distance) : MathF.PI;
+            float tolerance = distance > target.Radius ? Geo.Asin(target.Radius / distance) : MathF.PI;
             if (MathF.Abs(Geo.AngleDifference(attacker.Facing, Geo.ToAngle(toTarget))) > halfArc + tolerance) continue;
             if (!ReachableInMelee(attacker.Position, target.Position, distance - target.Radius)) continue;
             targets.Add((target, distance));
@@ -505,14 +505,14 @@ public sealed class CombatSystem
             float speed = weapon.Velocity.Length();
             if (weapon.IsFlying)
             {
-                weapon.Velocity *= MathF.Exp(-0.6f * dt);
+                weapon.Velocity *= Geo.Exp(-0.6f * dt);
                 if (speed < Rules.ThrownHarmSpeed) weapon.Thrower = null;
             }
             else
             {
                 float slowed = MathF.Max(0f, speed - 900f * dt);
                 weapon.Velocity = speed > Geo.Epsilon ? weapon.Velocity / speed * slowed : Vector2.Zero;
-                weapon.Spin *= MathF.Exp(-4f * dt);
+                weapon.Spin *= Geo.Exp(-4f * dt);
             }
 
             weapon.Rotation += weapon.Spin * dt;

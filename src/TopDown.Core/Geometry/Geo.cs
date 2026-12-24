@@ -7,9 +7,16 @@ public static class Geo
 {
     public const float Epsilon = 1e-5f;
 
-    public static Vector2 FromAngle(float radians) => new(MathF.Cos(radians), MathF.Sin(radians));
+    public static Vector2 FromAngle(float radians) => new(Cos(radians), Sin(radians));
 
-    public static float ToAngle(Vector2 direction) => MathF.Atan2(direction.Y, direction.X);
+    public static float ToAngle(Vector2 direction) => (float)Math.Atan2(direction.Y, direction.X);
+
+    // Portable functions (#50): MathF gives another last bit from one system's maths library to the next, and one bit is
+    // enough to change a fight. The double function rounded to float gives the same value on all of them.
+    public static float Sin(float x) => (float)Math.Sin(x);
+    public static float Cos(float x) => (float)Math.Cos(x);
+    public static float Asin(float x) => (float)Math.Asin(x);
+    public static float Exp(float x) => (float)Math.Exp(x);
 
     public static float DegToRad(float degrees) => degrees * (MathF.PI / 180f);
 
