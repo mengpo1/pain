@@ -1,19 +1,25 @@
 // ACTION-04/E3b (R3 § 3.11, docs/review/action-04-e3b): the resistance to punches. EVERY NUMBER IS A TRIAL VALUE. A punch takes
 // the "impact" of who throws it from the "balance" of who takes it standing; the target falls when it is used up. Everybody
-// is at 1 against 1, so one punch floors, as always: only "combat.balance" in Extreme (difficulty.json) and "balanceAt" change it.
+// is at 1 against 1, so one punch floors, as always: "balance" and "balanceAt" here, "combat.balance" in Extreme (difficulty.json) change it.
 {
-  // Taken without falling: a stagger, in seconds.
+  // Taken without falling: a stagger, in seconds, for whoever has none of its own below.
   "stagger": 0.3,
   // Whole again after this long without a punch, in seconds, and after a fall.
   "recovery": 1.5,
-  // R1: the share of its own speed an enemy keeps when a punch reaches it on its feet, by level (0 = stopped dead), whether it
-  // then staggers or falls. The shove of the punch comes on top. A level not listed: not braked, as before R1.
-  "speedKept": { "easy": 0, "normal": 0, "hard": 0.1, "extreme": 0.2 },
+  // R1, R3: the share of its own speed the player or an enemy keeps when a punch reaches it on its feet, by level (0 = stopped
+  // dead), whether it then staggers or falls. The shove of the punch comes on top. A level not listed: not braked.
+  "speedKept": { "easy": 0, "normal": 0, "hard": 0, "extreme": 0 },
   // Shove of a punch taken standing, as a share of the knockback of the fists (260 units/s). A fall takes it whole.
   "recoil": 0.5,
   "actors": {
-    "default": { "impact": 1, "balance": 1 },
+    // "...At": by level, "easy", "hard" or "extreme"; the value without "At" is the one of Normal and of the levels not listed.
+    // R3: an ordinary enemy takes two punches in Hard; four in Extreme, from "combat.balance".
+    "default": { "impact": 1, "balance": 1, "balanceAt": { "hard": 2 }, "staggerAt": { "hard": 0.5, "extreme": 0.45 } },
+    // R3: two punches at every level. The coefficients and "balanceAt" of the enemies never reach the player.
+    // "respite": the enemy whose punch leaves the player standing does not strike again before this long (owner's choice, 24
+    // December 2026). Without it the next punch lands 0.225 s after the first, before anybody can answer.
+    "player": { "balance": 2, "stagger": 0.2, "staggerAt": { "easy": 0.15, "hard": 0.25, "extreme": 0.25 }, "respite": 0.6 },
     // R2: two punches in Hard and Extreme, whatever "combat.balance" says there; one below. The brute never falls (knockdownImmune).
-    "dog": { "balanceAt": { "hard": 2, "extreme": 2 } }
+    "dog": { "balanceAt": { "hard": 2, "extreme": 2 }, "stagger": 0.3 }
   }
 }

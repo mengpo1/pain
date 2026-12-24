@@ -87,9 +87,18 @@ public sealed class Actor
     /// <summary>
     /// ACTION-04/E3b R1: the share of its own speed it keeps when a punch reaches it on its feet
     /// (<see cref="PunchSettings.SpeedKept"/>), resolved once when it appeared. 1: not braked, which is everybody without
-    /// that setting, the player, whoever is not hostile to it, and the characters no blow floors.
+    /// that setting, whoever is neither the player nor hostile to it, and the characters no blow floors.
     /// </summary>
     public float PunchSpeedKept { get; internal set; } = 1f;
+
+    /// <summary>
+    /// ACTION-04/E3b R3: how long it staggers under a punch it takes standing (<see cref="PunchSettings.StaggerOf"/>), before the
+    /// style of who throws it. Never read without a <c>punches.json</c>.
+    /// </summary>
+    public float PunchStagger { get; internal set; }
+
+    /// <summary>ACTION-04/E3b R3: how long whoever punches it without flooring it holds its next blow (<see cref="PunchSettings.RespiteOf"/>).</summary>
+    public float PunchRespite { get; internal set; }
 
     public float Radius => Definition.Radius;
 

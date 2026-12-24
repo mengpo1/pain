@@ -378,9 +378,12 @@ public sealed class GameWorld
                 Definitions.Punches is null ? null : actor.Strike, balanceAt);
         if (actor.Tuning is { } tuning)
             actor.Strike = actor.Strike with { Balance = tuning.Get(TopDown.Core.Difficulty.DifficultyKeys.Balance, actor.Strike.Balance) };
-        // R1: like the coefficients, for the enemies of the player only; without a difficulty file, the values of Normal.
-        if (Definitions.Punches?.SpeedKept is { } kept && !definition.KnockdownImmune && TopDown.Core.Difficulty.DifficultyResolver.Concerns(actor, Player))
-            actor.PunchSpeedKept = kept.GetValueOrDefault(Difficulty?.Name ?? TopDown.Core.Difficulty.DifficultyKeys.Normal, 1f);
+        // R1, R3: durations and brake, the player's included; without a difficulty file, the values of Normal.
+        string level = Difficulty?.Name ?? TopDown.Core.Difficulty.DifficultyKeys.Normal;
+        if (Definitions.Punches is { } settings) (actor.PunchStagger, actor.PunchRespite) = (settings.StaggerOf(definition.Id, level), settings.RespiteOf(definition.Id));
+        if (Definitions.Punches?.SpeedKept is { } kept && !definition.KnockdownImmune
+            && (isPlayer || TopDown.Core.Difficulty.DifficultyResolver.Concerns(actor, Player)))
+            actor.PunchSpeedKept = kept.GetValueOrDefault(level, 1f);
         return actor;
     }
 

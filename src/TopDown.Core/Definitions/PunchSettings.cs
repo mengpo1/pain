@@ -12,7 +12,10 @@ public sealed class PunchSettings
     /// <summary>Key of <see cref="Actors"/> for the characters not listed.</summary>
     public const string DefaultKey = "default";
 
-    /// <summary>A standing character that takes a punch without falling staggers this long (seconds).</summary>
+    /// <summary>
+    /// A standing character that takes a punch without falling staggers this long (seconds), unless <see cref="Actors"/> says
+    /// otherwise (<see cref="StaggerOf"/>).
+    /// </summary>
     public float Stagger { get; set; } = 0.3f;
 
     /// <summary>Without a punch for longer than this, the balance is whole again (seconds).</summary>
@@ -24,8 +27,8 @@ public sealed class PunchSettings
     public float Recoil { get; set; } = 0.5f;
 
     /// <summary>
-    /// R1: per difficulty level, the share of its own speed an enemy of the player keeps when a punch reaches it on its feet
-    /// (0 = stopped dead), before the shove is added. Null or a level not listed: the speed is not touched.
+    /// R1: per difficulty level, the share of its own speed the player or an enemy of the player keeps when a punch reaches it on
+    /// its feet (0 = stopped dead), before the shove is added. Null or a level not listed: the speed is not touched.
     /// </summary>
     public Dictionary<string, float>? SpeedKept { get; set; }
 
@@ -39,6 +42,26 @@ public sealed class PunchSettings
             if (Actors.GetValueOrDefault(key)?.BalanceAt is { } levels && levels.TryGetValue(level, out float balance)) return balance;
         return null;
     }
+
+    /// <summary>
+    /// R3: how long this character staggers at this level (Normal without one): its own entry first, then "default", then
+    /// <see cref="Stagger"/>. In an entry, <see cref="ActorPunchSettings.StaggerAt"/> goes before its stagger.
+    /// </summary>
+    public float StaggerOf(string actorId, string level)
+    {
+        foreach (string key in new[] { actorId, DefaultKey })
+        {
+            if (Actors.GetValueOrDefault(key) is not { } values) continue;
+            if (values.StaggerAt is { } levels && levels.TryGetValue(level, out float at)) return at;
+            if (values.Stagger is { } own) return own;
+        }
+
+        return Stagger;
+    }
+
+    /// <summary>R3: <see cref="ActorPunchSettings.Respite"/> of this character: its own entry, then "default", then none (0).</summary>
+    public float RespiteOf(string actorId) =>
+        Actors.GetValueOrDefault(actorId)?.Respite ?? Actors.GetValueOrDefault(DefaultKey)?.Respite ?? 0f;
 
     /// <summary>The individual values of one character, before its style and the difficulty.</summary>
     public StrikeValues ValuesOf(string actorId)
@@ -62,4 +85,16 @@ public sealed class ActorPunchSettings
     /// <see cref="Balance"/> × the coefficient of the level. Its style still multiplies it.
     /// </summary>
     public Dictionary<string, float>? BalanceAt { get; set; }
+
+    /// <summary>R3: how long it staggers under a punch it takes standing, in seconds.</summary>
+    public float? Stagger { get; set; }
+
+    /// <summary>R3: the same at some difficulty levels, in place of <see cref="Stagger"/>. The player's too: a duration, not a coefficient.</summary>
+    public Dictionary<string, float>? StaggerAt { get; set; }
+
+    /// <summary>
+    /// R3: whoever punches this character without flooring it does not strike again before this long (seconds), so that it has the
+    /// time to answer. The pace of the weapon stays the shortest. Nobody else is held back.
+    /// </summary>
+    public float? Respite { get; set; }
 }

@@ -323,8 +323,8 @@ public class Action04E3Tests
                         GameWorld world = Create(Room("none", ("thug", Contact, "none")), level,
                             floor: s => s.Actors["thug"] = new ActorGroundSettings { Strength = strength, Resistance = resistance });
                         Actor thug = world.Actors[1], victim = author ? world.Player : thug, source = author ? thug : world.Player;
-                        // Fall by fall, not blow by blow: in Extreme an enemy takes four punches first (E3b, R3 § 3.11.5).
-                        int blows = level == "extreme" && type == "unarmed" && !author ? 4 : 1;
+                        // Fall by fall, not blow by blow: whoever is punched takes some first (E3b, R3 § 3.11.5 and 3.14).
+                        int blows = type == "unarmed" && method == HitMethod.Melee ? (int)victim.Strike.Balance : 1;
                         for (int n = 0; n < blows; n++) world.Combat.ApplyHit(victim, new Hit(0f, type, true, 1.7f, Vector2.UnitX, 0f, source, method));
                         Assert.Equal(ActorState.KnockedDown, victim.State);
                         return world.Ground!.StateOf(victim).KnockedOutLeft;
@@ -421,7 +421,7 @@ public class Action04E3Tests
             new DifficultyLevel("hard", new Dictionary<string, float>(), contestKnockedOut: true));
         Actor thug = world.Actors[1];
         KnockOut(world, thug, 2.6f);
-        Assert.Empty(thug.Tuning!.Values);
+        Assert.Equal([DifficultyKeys.Balance], thug.Tuning!.Values.Select(v => v.Key)); // from punches.json, not from the level
         Assert.Null(thug.Tuning.Ground);
         Assert.Equal(world.Ground!.OwnValuesOf(thug), world.Ground.ValuesOf(thug));
         Assert.True(world.Ground.Contests(world.Player, thug));
@@ -1013,14 +1013,20 @@ public class Action04E3Tests
     [Fact]
     public void A_neutral_style_leaves_every_step_as_it_is()
     {
-        foreach (string scene in new[] { "i01_combinee", "a03e1_lateral" })
-            foreach (string level in new[] { "normal", "extreme" })
+        foreach (string level in new[] { "normal", "extreme" })
+        {
+            int changed = 0;
+            foreach (string scene in new[] { "i01_combinee", "a03e1_lateral" })
             {
                 string Run(Func<Actor, CombatStyle?>? styles) =>
                     Action04IdentityTraceTests.Trace(Pack, Pack.Levels[scene], null, true, (l, _, seed, _) => Create(l, level, seed, styles: styles));
                 Assert.Equal(Run(null), Run(_ => Neutral));
-                Assert.NotEqual(Run(null), Run(_ => Wrestler));
+                if (Run(null) != Run(_ => Wrestler)) changed++;
             }
+
+            // The scripted player may end a run without any struggle (it takes two punches to floor it).
+            Assert.True(changed > 0, level);
+        }
     }
 
     [Fact]

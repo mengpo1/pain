@@ -58,10 +58,10 @@ public class Action04E3bReceptionTests
     // ---------------- R1: the brake ----------------
 
     [Fact]
-    public void R1_the_trial_values_are_those_of_the_mandate_and_the_shove_is_unchanged()
+    public void R1_the_run_is_stopped_dead_at_every_level_and_the_shove_is_unchanged()
     {
         PunchSettings punches = Pack.Definitions.Punches!;
-        Assert.Equal(new Dictionary<string, float> { ["easy"] = 0f, ["normal"] = 0f, ["hard"] = 0.1f, ["extreme"] = 0.2f }, punches.SpeedKept);
+        Assert.Equal(new Dictionary<string, float> { ["easy"] = 0f, ["normal"] = 0f, ["hard"] = 0f, ["extreme"] = 0f }, punches.SpeedKept);
         Assert.Equal((0.5f, 0.3f), (punches.Recoil, punches.Stagger));
         Assert.Null(new PunchSettings().SpeedKept);
     }
@@ -70,14 +70,18 @@ public class Action04E3bReceptionTests
     [InlineData(null, 0f, false)] // no difficulty chosen: Normal
     [InlineData("easy", 0f, false)]
     [InlineData("normal", 0f, false)]
-    [InlineData("hard", 0.1f, false)]
+    [InlineData("hard", 0f, true)]
+    [InlineData("extreme", 0f, true)]
+    [InlineData("hard", 0.1f, true)]
     [InlineData("extreme", 0.2f, true)]
     public void R1_a_punch_leaves_a_share_of_the_speed_then_adds_its_shove(string? level, float kept, bool standing)
     {
+        ContentDatabase pack = kept == 0f ? Pack : Action04Support.Chain(withAction04: true);
+        if (kept != 0f) pack.Definitions.Punches!.SpeedKept![level!] = kept; // the setting stays open
         // Facing the punch, across it, away from it, at rest.
         foreach (Vector2 run in new[] { new Vector2(-195f, 0f), new Vector2(0f, 195f), new Vector2(100f, -60f), Vector2.Zero })
         {
-            GameWorld world = Create(Room(("thug", Front)), level);
+            GameWorld world = Create(Room(("thug", Front)), level, pack);
             Actor thug = world.Actors[1];
             thug.Velocity = run;
             Punch(world, thug, world.Player);
@@ -94,24 +98,28 @@ public class Action04E3bReceptionTests
         thug.Velocity = new Vector2(-195f, 0f);
         Punch(world, thug, world.Player);
         Punch(world, thug, world.Actors[2], Vector2.UnitY);
-        AssertVelocity(new Vector2(-195f * 0.2f + 130f, 130f), thug);
+        AssertVelocity(new Vector2(130f, 130f), thug);
     }
 
     [Fact]
-    public void R1_only_the_enemies_that_can_fall_are_braked_and_only_by_a_punch()
+    public void R1_whoever_can_fall_is_braked_and_only_by_a_punch()
     {
         GameWorld world = Create(Room(("brute", Front), ("thug", new Vector2(-3f, 0f)), ("dog", new Vector2(-3f, 2f))), "extreme");
-        Assert.Equal([1f, 1f, 0.2f, 0.2f], world.Actors.Select(a => a.PunchSpeedKept));
+        Assert.Equal([0f, 1f, 0f, 0f], world.Actors.Select(a => a.PunchSpeedKept));
         var run = new Vector2(-100f, 0f);
 
-        // The brute, never floored, is shoved as before; the player falls as before.
+        // The brute, never floored, is shoved as before; the player is stopped too (R3), standing then falling.
         world.Actors[1].Velocity = run;
         Punch(world, world.Actors[1], world.Player);
         AssertVelocity(run + new Vector2(130f, 0f), world.Actors[1]);
         world.Player.Velocity = run;
         Punch(world, world.Player, world.Actors[2]);
+        Assert.True(world.Player.IsStaggered);
+        AssertVelocity(new Vector2(130f, 0f), world.Player);
+        world.Player.Velocity = Vector2.Zero;
+        Punch(world, world.Player, world.Actors[2]);
         Assert.Equal(ActorState.KnockedDown, world.Player.State);
-        AssertVelocity(run + new Vector2(260f, 0f), world.Player);
+        AssertVelocity(new Vector2(260f, 0f), world.Player);
 
         foreach ((HitMethod method, string type, bool knockdown) in new[] { (HitMethod.Melee, "blunt", true), (HitMethod.Thrown, "unarmed", true), (HitMethod.Door, "door", true), (HitMethod.Firearm, "bullet", false) })
         {
@@ -206,7 +214,7 @@ public class Action04E3bReceptionTests
                 world.Player.Position = thug.Position - new Vector2(21f, 0f);
                 thug.Velocity = run;
                 Punch(world, thug, world.Player);
-                for (int i = 0; i < 35; i++) // the stagger
+                for (int i = 0; i < 35; i++) // within the stagger
                 {
                     world.Step(Dt, default);
                     Assert.True(thug.Position.X <= limit + 0.01f, $"{run} {gap}: {thug.Position.X}");
@@ -272,11 +280,11 @@ public class Action04E3bReceptionTests
     {
         var pack = Action04Support.Chain(withAction04: true);
         pack.Definitions.StyleOf = a => a.Definition.Id == "dog" ? new CombatStyle("test", new Dictionary<string, float> { [CombatStyle.Balance] = 1.5f }) : null;
-        foreach ((string level, float dog, float thug) in new[] { ("normal", 1.5f, 1f), ("easy", 1.5f, 1f), ("hard", 3f, 1f), ("extreme", 3f, 4f) })
+        foreach ((string level, float dog, float thug) in new[] { ("normal", 1.5f, 1f), ("easy", 1.5f, 1f), ("hard", 3f, 2f), ("extreme", 3f, 4f) })
         {
             GameWorld world = Create(Room(("dog", Front), ("thug", new Vector2(3f, 0f))), level, pack);
             Assert.Equal((dog, thug), (world.Actors[1].Strike.Balance, world.Actors[2].Strike.Balance));
-            Assert.Equal(1f, world.Player.Strike.Balance);
+            Assert.Equal(2f, world.Player.Strike.Balance); // its own, at every level
         }
 
         // "default" serves whoever has no value of its own, the immune and the player never; also where the level changes nothing else.
@@ -285,7 +293,7 @@ public class Action04E3bReceptionTests
         var easy = new DifficultyLevel("easy", new Dictionary<string, float>());
         Assert.True(easy.IsNeutral);
         GameWorld plain = DifficultySelection.CreateWorld(Room(("dog", Front), ("thug", new Vector2(3f, 0f)), ("brute", new Vector2(-4f, 0f))), pack.Definitions, 1, null, easy);
-        Assert.Equal([1f, 3f, 3f, 1f], plain.Actors.Select(a => a.Strike.Balance));
+        Assert.Equal([2f, 3f, 3f, 1f], plain.Actors.Select(a => a.Strike.Balance));
     }
 
     /// <summary>No dog of the pack leaps: one that does, with the leap of the NOCT prototype.</summary>
@@ -485,7 +493,7 @@ public class Action04E3bReceptionTests
                 thug.Position = world.Player.Position - new Vector2(21f, 0f);
                 thug.Facing = 0f;
                 Assert.True(thug.BeginMeleeAttack(Pack.Definitions.Weapon("unarmed"), world.Time));
-                while (!world.Player.IsDown) { Assert.True(dog.IsAlive); Assert.True(world.Player.ExecutionElapsed < 0.2f); world.Step(Dt, default); }
+                while (!world.Player.IsStaggered) { Assert.True(dog.IsAlive); Assert.True(world.Player.ExecutionElapsed < 0.2f); world.Step(Dt, default); }
             }
             else
             {
@@ -493,7 +501,10 @@ public class Action04E3bReceptionTests
                 Punch(world, world.Player, thug);
             }
 
-            Assert.Equal((ActorState.KnockedDown, ActorState.KnockedDown), (world.Player.State, dog.State));
+            // R3: one punch is enough to make the player let go, without flooring it.
+            Assert.True(world.Player.IsStaggered);
+            Assert.Null(world.Player.ExecutionTarget);
+            Assert.Equal(ActorState.KnockedDown, dog.State);
             Assert.Null(dog.Executioner);
             float health = dog.Health;
             thug.Position = new Vector2(64f, 64f);
@@ -583,7 +594,7 @@ public class Action04E3bReceptionTests
         Actor dog = world.Actors[1];
         float downAt = float.NaN;
         bool mounted = false;
-        while (world.Time < 8f && dog.IsAlive && world.Player.IsAlive && !world.Player.IsDown)
+        while (world.Time < 8f && dog.IsAlive && world.Player.IsAlive && !world.Player.IsDown && world.Player.BalanceLost == 0f)
         {
             if (dog.State == ActorState.KnockedDown) { if (float.IsNaN(downAt)) downAt = world.Time; }
             else downAt = float.NaN;

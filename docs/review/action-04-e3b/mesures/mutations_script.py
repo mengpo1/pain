@@ -1,6 +1,6 @@
 """ACTION-04/E3b mutations (docs/review/action-04-e3b): applies each mutation to a COPY of the branch, rebuilds, runs the
 ACTION-04 tests, then the whole suite when they do not see it, restores. The copies (one per worker) are made in /tmp.
-Usage: python3 mutations_script.py [M01 M02 ...]   (result in /tmp/mutA4E3b/mutations.txt). M01 to M40: first delivery; M41 on: R1 and R2."""
+Usage: python3 mutations_script.py [M01 M02 ...]   (result in /tmp/mutA4E3b/mutations.txt). M01 to M40: first delivery; M41 to M70: R1 and R2; M71 on: R3."""
 import os, re, shutil, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 from queue import Queue
@@ -14,6 +14,7 @@ V = 'src/TopDown.Core/Difficulty/DifficultyResolver.cs'
 L = 'src/TopDown.Core/Difficulty/DifficultyLevel.cs'
 S = 'src/TopDown.Core/Definitions/PunchSettings.cs'
 C = 'src/TopDown.Content/DifficultyLoader.cs'
+X = 'src/TopDown.Content/ContentValidator.cs'
 K = 'src/TopDown.Content/ContentLoader.cs'
 P = 'tools/Prototypes/action04/difficulty.json'
 N = 'tools/Prototypes/action04/punches.json'
@@ -21,12 +22,12 @@ TAKEN = "            if (target.TakePunch(striker.Impact, punches.Recovery, _wor
 STANDING = "balance <= 1f || !(TakesPunchesStanding || IsStaggered)"
 M = [
 # who resists
-("the balance is active in Normal (every enemy starts with 4)", [(N, '"default": { "impact": 1, "balance": 1 }', '"default": { "impact": 1, "balance": 4 }')]),
+("the balance is active in Normal (every enemy starts with 4)", [(N, '"default": { "impact": 1, "balance": 1,', '"default": { "impact": 1, "balance": 4,')]),
 ("the balance of Extreme reaches the player", [(W, "        if (actor.Tuning is { } tuning)\n", "        if (isPlayer && Difficulty is { } level) actor.Strike = actor.Strike with { Balance = level.Coefficient(TopDown.Core.Difficulty.DifficultyKeys.Balance) };\n        if (actor.Tuning is { } tuning)\n")]),
 ("the loader accepts the balance outside Extreme", [(C, "asDouble != 1.0 && !DifficultyKeys.MayChange(level, key)", "asDouble != 1.0 && string.Empty.Length > 0")]),
 ("the balance is allowed in Hard (loader and model)", [(L, "key != Balance || level == Extreme;", "key != Balance || level is Extreme or Hard;")]),
 ("the model accepts the balance outside Extreme", [(L, "if (coefficient != 1f && !DifficultyKeys.MayChange(name, key))", "if (coefficient != 1f && !DifficultyKeys.MayChange(name, key) && string.Empty.Length > 0)")]),
-("the dog resists like the others", [(N, '"dog": { "balanceAt": { "hard": 2, "extreme": 2 } }', '"dog": { "balance": 1 }')]),
+("the dog resists like the others", [(N, '"dog": { "balanceAt": { "hard": 2, "extreme": 2 },', '"dog": { "balance": 1,')]),
 ("the brute resists on its balance instead of its immunity", [(B, "is { } punches && !immune\n", "is { } punches\n"), (V, "strike is { } punches && !actor.Definition.KnockdownImmune", "strike is { } punches")]),
 # number of punches
 ("Extreme asks for three punches", [(P, '"combat.balance": 4', '"combat.balance": 3')]),
@@ -42,10 +43,10 @@ M = [
 # the stagger
 ("the stagger opens the enemy to the next hit", [(B, "!target.IsStaggered && Rules.Combat", "Rules.Combat")]),
 ("the stagger is not recognised: the second punch floors", [(A, "_staggered = State == ActorState.Stunned;", "_staggered = false;")]),
-("no stagger at all", [(B, "                target.Stagger(MathF.Max(hit.StunDuration, punches.Stagger * striker.Stagger));\n", "")]),
-("the stagger lasts twice as long", [(N, '"stagger": 0.3', '"stagger": 0.6')]),
+("no stagger at all", [(B, "                target.Stagger(MathF.Max(hit.StunDuration, target.PunchStagger * striker.Stagger));\n", "")]),
+("the stagger lasts twice as long", [(N, '"hard": 0.5, "extreme": 0.45', '"hard": 1.0, "extreme": 0.9')]),
 ("another daze during the stagger keeps the exemption", [(A, "        if (duration <= 0f) return;\n        _staggered = false;\n", "        if (duration <= 0f) return;\n")]),
-("the stagger ignores the style of the striker", [(B, "punches.Stagger * striker.Stagger", "punches.Stagger")]),
+("the stagger ignores the style of the striker", [(B, "target.PunchStagger * striker.Stagger", "target.PunchStagger")]),
 # the recovery
 ("the balance never recovers", [(A, "if (time - _lastPunchTime > recovery + TimerTolerance) BalanceLost = 0f;", "if (time - _lastPunchTime > recovery + 1e9f) BalanceLost = 0f;")]),
 ("the balance recovers after one second", [(N, '"recovery": 1.5', '"recovery": 1')]),
@@ -74,10 +75,10 @@ M = [
 ("R1: only a punch taken standing brakes, not the one that floors", [(B, "            target.BrakeUnderPunch();\n", ""), (B, "                target.Velocity += hit.Direction * hit.Knockback * punches.Recoil;\n", "                target.Velocity = target.Velocity * target.PunchSpeedKept + hit.Direction * hit.Knockback * punches.Recoil;\n")]),
 ("R1: the second punch brakes the shove of the first", [(A, "PunchSpeedKept < 1f && TakesPunchesStanding", "PunchSpeedKept < 1f && (TakesPunchesStanding || IsStaggered)")]),
 ("R1: a body on the floor is braked", [(A, "PunchSpeedKept < 1f && TakesPunchesStanding", "PunchSpeedKept < 1f")]),
-("R1: the brake reaches the player", [(W, "&& TopDown.Core.Difficulty.DifficultyResolver.Concerns(actor, Player))", "&& string.Empty.Length == 0)")]),
+("R1: the brake reaches whoever is neither the player nor its enemy", [(W, "&& (isPlayer || TopDown.Core.Difficulty.DifficultyResolver.Concerns(actor, Player)))", "&& string.Empty.Length == 0)")]),
 ("R1: the brake reaches the brute", [(W, "is { } kept && !definition.KnockdownImmune", "is { } kept"), (B, "is { } punches && !immune\n", "is { } punches\n")]),
-("R1: the brake of Extreme serves every level", [(W, "Difficulty?.Name ?? TopDown.Core.Difficulty.DifficultyKeys.Normal, 1f)", '"extreme", 1f)')]),
-("R1: a level not listed is stopped dead", [(W, "DifficultyKeys.Normal, 1f);", "DifficultyKeys.Normal, 0f);")]),
+("R1: the brake of Extreme serves every level", [(W, "kept.GetValueOrDefault(level, 1f)", 'kept.GetValueOrDefault("extreme", 1f)')]),
+("R1: a level not listed is stopped dead", [(W, "kept.GetValueOrDefault(level, 1f)", "kept.GetValueOrDefault(level, 0f)")]),
 ("R1: Normal keeps some speed", [(N, '"normal": 0,', '"normal": 0.1,')]),
 ("R1: the recoil is not read", [(B, "hit.Knockback * punches.Recoil", "hit.Knockback * 0.5f")]),
 ("R1: a share above 1 is accepted", [('src/TopDown.Content/ContentValidator.cs', "kept >= 0f && kept <= 1f", "kept >= 0f")]),
@@ -100,6 +101,23 @@ M = [
 ("R2: the rule stays with the floor rules off", [(G, "Settings.Enabled && Settings.DiesWhenMounted", "Settings.DiesWhenMounted")]),
 ("R2: the default entry is not read", [('src/TopDown.Core/Ground/GroundSettings.cs', " ?? Actors.GetValueOrDefault(DefaultKey)?.DiesWhenMounted ?? false", " ?? false")]),
 ("R2: the fall alone kills", [(B, "            _world.Ground?.OnKnockedDown(target, hit);\n", "            _world.Ground?.OnKnockedDown(target, hit);\n            if (_world.Ground?.Settings.DiesWhenMounted(target.Definition.Id) == true) Kill(target, hit);\n")]),
+# R3 (section 13)
+("R3: the player falls at the first punch", [(N, '"player": { "balance": 2, ', '"player": { "balance": 1, ')]),
+("R3: two punches in Hard are lost for the ordinary enemies", [(N, '"balanceAt": { "hard": 2 }, "staggerAt"', '"staggerAt"')]),
+("R3: the dog takes the stagger of the humans", [(N, '"extreme": 2 }, "stagger": 0.3 }', '"extreme": 2 } }')]),
+("R3: the stagger of the level is not read", [(S, "if (values.StaggerAt is { } levels && levels.TryGetValue(level, out float at)) return at;\n", "")]),
+("R3: the stagger of the character is not read", [(S, "if (values.Stagger is { } own) return own;", "")]),
+("R3: the stagger is the one of the file again", [(B, "target.PunchStagger * striker.Stagger", "punches.Stagger * striker.Stagger")]),
+("R3: the daze of the weapon is lost", [(B, "MathF.Max(hit.StunDuration, target.PunchStagger * striker.Stagger)", "target.PunchStagger * striker.Stagger")]),
+("R3: no respite", [(B, "MathF.Max(source.AttackCooldown, target.PunchRespite)", "source.AttackCooldown")]),
+("R3: the respite shortens a longer cooldown", [(B, "MathF.Max(source.AttackCooldown, target.PunchRespite)", "target.PunchRespite")]),
+("R3: the respite holds the player back too", [(S, "Actors.GetValueOrDefault(actorId)?.Respite ??", "Actors.GetValueOrDefault(\"player\")?.Respite ??")]),
+("R3: the player is not braked", [(W, "(isPlayer || TopDown.Core.Difficulty.DifficultyResolver.Concerns(actor, Player))", "TopDown.Core.Difficulty.DifficultyResolver.Concerns(actor, Player)")]),
+("R3: the coefficients of the enemies reach the player", [(W, "if (!isPlayer && Difficulty is not null)", "if (Difficulty is not null)"), (V, " || !Concerns(actor, player)) return null;", ") return null;")]),
+("R3: without a difficulty, the staggers are those of Extreme", [(W, "Difficulty?.Name ?? TopDown.Core.Difficulty.DifficultyKeys.Normal;", "Difficulty?.Name ?? \"extreme\";")]),
+("R3: a stagger as long as the recovery is accepted", [(X, "else if (seconds >= punches.Recovery)", "else if (seconds > punches.Recovery)")]),
+("R3: a respite as long as the recovery is accepted", [(X, "respite < punches.Recovery)", "respite <= punches.Recovery)")]),
+("R3: the run is not stopped dead in Extreme", [(N, '"hard": 0, "extreme": 0 }', '"hard": 0, "extreme": 0.2 }')]),
 ]
 
 

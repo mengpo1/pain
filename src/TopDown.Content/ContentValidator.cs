@@ -175,6 +175,23 @@ internal static class ContentValidator
                     d.Error(source, $"'actors.{actor}.balanceAt.{level}': known levels are easy, hard and extreme ('balance' is the value of Normal).");
                 if (!(float.IsFinite(at) && at > 0f)) d.Error(source, $"'actors.{actor}.balanceAt.{level}' must be > 0.");
             }
+
+            if (values.Stagger is { } stagger) Staggers("stagger", stagger);
+            foreach ((string level, float at) in values.StaggerAt ?? [])
+            {
+                if (level == TopDown.Core.Difficulty.DifficultyKeys.Normal || !TopDown.Core.Difficulty.DifficultyKeys.Levels.Contains(level))
+                    d.Error(source, $"'actors.{actor}.staggerAt.{level}': known levels are easy, hard and extreme ('stagger' is the value of Normal).");
+                Staggers($"staggerAt.{level}", at);
+            }
+
+            // Longer than the recovery, one enemy alone would never floor it.
+            if (values.Respite is { } respite && !(respite >= 0f && respite < punches.Recovery)) d.Error(source, $"'actors.{actor}.respite' must be 0 or more, and shorter than 'recovery'.");
+
+            void Staggers(string key, float seconds)
+            {
+                if (!(float.IsFinite(seconds) && seconds > 0f)) d.Error(source, $"'actors.{actor}.{key}' must be > 0.");
+                else if (seconds >= punches.Recovery) d.Error(source, $"'recovery' must be longer than 'actors.{actor}.{key}'.");
+            }
         }
     }
 

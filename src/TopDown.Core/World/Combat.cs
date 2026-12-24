@@ -317,8 +317,9 @@ public sealed class CombatSystem
             StrikeValues striker = hit.Source?.Strike ?? StrikeValues.Standard;
             if (target.TakePunch(striker.Impact, punches.Recovery, _world.Time))
             {
-                target.Stagger(MathF.Max(hit.StunDuration, punches.Stagger * striker.Stagger));
+                target.Stagger(MathF.Max(hit.StunDuration, target.PunchStagger * striker.Stagger));
                 target.Velocity += hit.Direction * hit.Knockback * punches.Recoil;
+                if (hit.Source is { } source) source.AttackCooldown = MathF.Max(source.AttackCooldown, target.PunchRespite);
                 return;
             }
         }

@@ -89,7 +89,7 @@ public class Action04E3bTests
     // ---------------- The pack ----------------
 
     [Fact]
-    public void Extreme_alone_asks_for_four_punches_and_the_trial_values_are_those_of_R3()
+    public void The_coefficient_is_in_Extreme_alone_and_only_the_player_has_a_balance_of_its_own()
     {
         foreach (string level in AllLevels)
             Assert.Equal(level == "extreme" ? 4f : 1f, Pack.Difficulty!.Level(level)!.Coefficient(DifficultyKeys.Balance));
@@ -97,7 +97,7 @@ public class Action04E3bTests
         PunchSettings punches = Pack.Definitions.Punches!;
         Assert.Equal((0.3f, 1.5f), (punches.Stagger, punches.Recovery));
         foreach (ActorDefinition actor in Pack.Definitions.Actors.Values)
-            Assert.Equal(StrikeValues.Standard, punches.ValuesOf(actor.Id));
+            Assert.Equal(StrikeValues.Standard with { Balance = actor.Id == "player" ? 2f : 1f }, punches.ValuesOf(actor.Id));
 
         // Opt-in: neither the shipped profiles nor the chain without the pack have the file.
         Assert.Null(Action04Support.Shipped().Definitions.Punches);
@@ -143,16 +143,16 @@ public class Action04E3bTests
     }
 
     [Theory]
-    [InlineData("thug", 4)]
-    [InlineData("guard", 4)]
-    [InlineData("a03e1_rival", 4)]
-    [InlineData("a03e2_rival", 4)]
-    public void Four_punches_in_Extreme_one_everywhere_else(string enemy, int extreme)
+    [InlineData("thug")]
+    [InlineData("guard")]
+    [InlineData("a03e1_rival")]
+    [InlineData("a03e2_rival")]
+    public void Four_punches_in_Extreme_two_in_Hard_one_below(string enemy)
     {
         foreach (string? level in new[] { null, "easy", "normal", "hard", "extreme" })
         {
             GameWorld world = Duel(level, enemy);
-            Assert.Equal(level == "extreme" ? extreme : 1, PunchesToFloor(world, world.Actors[1], world.Player));
+            Assert.Equal(level switch { "extreme" => 4, "hard" => 2, _ => 1 }, PunchesToFloor(world, world.Actors[1], world.Player));
         }
     }
 
@@ -241,7 +241,8 @@ public class Action04E3bTests
             if (press) budget -= 1f;
             budget += rate * Dt;
             world.ClearEvents();
-            world.Step(Dt, new PlayerCommands { AttackPressed = press, AimTarget = enemy.Position });
+            Vector2 to = enemy.Position - world.Player.Position; // a step in when the shove leaves it out of reach
+            world.Step(Dt, new PlayerCommands { AttackPressed = press, AimTarget = enemy.Position, Move = punches > 0 && to.Length() > 21f ? Vector2.Normalize(to) : Vector2.Zero });
             punches += world.Events.OfType<ActorHit>().Count(h => h.Target == enemy);
             fell |= world.Player.IsDown || !world.Player.IsAlive;
         }
@@ -268,8 +269,9 @@ public class Action04E3bTests
         Punch(world, world.Actors[1], world.Player);
         float down = 0f;
         while (!world.Player.IsDown && world.Time < 3f) { world.Step(Dt, default); down = world.Time; }
-        Assert.Equal(0.3f + 0.125f + 0.04f, down, 0.02f); // stagger, half its reaction, swing
-        Assert.Equal(ActorState.KnockedDown, world.Player.State); // one punch, as at every level
+        // Its stagger, half its reaction, its swing: the player staggers; then the respite and a swing: it falls (R3).
+        Assert.Equal(0.45f + 0.125f + 0.04f + 0.6f + 0.04f, down, 0.02f);
+        Assert.Equal(2, world.Events.OfType<ActorHit>().Count(h => h.Target == world.Player));
     }
 
     [Fact]
@@ -297,14 +299,14 @@ public class Action04E3bTests
     }
 
     [Fact]
-    public void The_stagger_lasts_three_tenths_stops_the_swing_and_keeps_the_weapon()
+    public void The_stagger_lasts_its_time_stops_the_swing_and_keeps_the_weapon()
     {
         GameWorld world = Duel("extreme", "thug", "bat");
         Actor thug = world.Actors[1];
         Punch(world, thug, world.Player);
         int steps = 0;
         while (thug.State == ActorState.Stunned) { world.Step(Dt, default); steps++; Assert.True(steps < 100); }
-        Assert.InRange(steps, 36, 37);
+        Assert.InRange(steps, 54, 55); // 0.45 s
         Assert.False(thug.IsStaggered);
         while (thug.State != ActorState.Attacking) { world.Step(Dt, default); Assert.True(++steps < 200); }
         Punch(world, thug, world.Player);
@@ -505,14 +507,13 @@ public class Action04E3bTests
     [Theory]
     [InlineData("normal")]
     [InlineData("extreme")]
-    public void The_player_falls_at_the_first_punch_and_the_brute_never(string level)
+    public void The_player_falls_at_the_second_punch_and_the_brute_never(string level)
     {
         GameWorld world = Create(Room(("thug", Front, "none"), ("brute", new Vector2(-4f, 0f), "none")), Level(level));
         Actor brute = world.Actors[2];
-        Assert.Equal(StrikeValues.Standard, world.Player.Strike);
+        Assert.Equal(StrikeValues.Standard with { Balance = 2f }, world.Player.Strike);
         Assert.Equal(StrikeValues.Standard, brute.Strike);
-        Punch(world, world.Player, world.Actors[1]);
-        Assert.Equal(ActorState.KnockedDown, world.Player.State);
+        Assert.Equal(2, PunchesToFloor(world, world.Player, world.Actors[1]));
         for (int n = 0; n < 10; n++) Punch(world, brute, world.Player);
         Assert.Equal(ActorState.Stunned, brute.State);
         Assert.False(brute.IsStaggered);
@@ -537,18 +538,15 @@ public class Action04E3bTests
     {
         CombatStyle style = Style((CombatStyle.Impact, 2f), (CombatStyle.Balance, 1.5f), (CombatStyle.Stagger, 2f));
         GameWorld world = Duel("extreme", styles: _ => style);
-        Assert.Equal(new StrikeValues(2f, 1.5f, 2f), world.Player.Strike);
+        Assert.Equal(new StrikeValues(2f, 3f, 2f), world.Player.Strike);
         Assert.Equal(new StrikeValues(2f, 6f, 2f), world.Actors[1].Strike);
         Assert.Equal(world.Ground!.Settings.ValuesOf("player"), world.Ground.ValuesOf(world.Player));
         Punch(world, world.Actors[1], world.Player);
-        Assert.Equal(0.6f, world.Actors[1].StateTimer, 4);
+        Assert.Equal(0.9f, world.Actors[1].StateTimer, 4);
 
-        // The same rule serves the player as soon as a style gives it some balance, in Normal too.
+        // A style multiplies the balance of the player too: a future class, in Normal too.
         world = Duel("normal", styles: a => a.IsPlayer ? Style((CombatStyle.Balance, 2f)) : null);
-        Punch(world, world.Player, world.Actors[1]);
-        Assert.True(world.Player.IsStaggered);
-        Punch(world, world.Player, world.Actors[1]);
-        Assert.Equal(ActorState.KnockedDown, world.Player.State);
+        Assert.Equal(4, PunchesToFloor(world, world.Player, world.Actors[1]));
         Assert.Equal(1, PunchesToFloor(world, world.Actors[1], world.Player));
     }
 
@@ -587,7 +585,7 @@ public class Action04E3bTests
 
     [Theory]
     [InlineData("normal", 1)]
-    [InlineData("hard", 1)]
+    [InlineData("hard", 2)]
     [InlineData("extreme", 4)]
     public void In_the_first_scene_the_thug_comes_and_falls_at_the_expected_punch(string level, int punches)
     {
