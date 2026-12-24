@@ -306,7 +306,7 @@ Les références ne sont **pas régénérées**. Trois comparaisons séparent le
 
 Intégration temporaire locale, jamais poussée : cette branche, #63 (`daed40d`) et #67 (`5dfcb2b`).
 
-- Aucun conflit. Une méthode de test a été déplacée ici pour cela. **2 082 tests verts**, sans préparer de références.
+- Aucun conflit. Une méthode de test a été déplacée ici pour cela. **2 084 tests verts**, sans préparer de références.
 - `action04_e3b_smoke.sh` lit `SMOKE_SIZE`, avec repli sur 1280x720 ; il passe sur cette intégration en 1024x640.
 - #67 retire le script de références cité par le guide : le § 8.3 distingue les deux bases.
 - Ni #63 ni #67 ne sont modifiées.
