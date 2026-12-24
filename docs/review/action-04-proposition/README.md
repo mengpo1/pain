@@ -6,6 +6,7 @@ Révision **R1** (21 décembre 2026) : validation de principe du porteur, arbitr
 Révision **R2** (22 décembre 2026) : réception d'E2, énoncés complets de T-2, T-3, T-5, E3-1 et E3-2, nouvel arbitrage **E3-3** (un ennemi assommé peut contester son exécution en Difficile et en Extrême), recensement des différences entre les quatre niveaux. Base de lecture : `main` @ `d41fbe6b061f03f8165077e9be9a4f7be496519d` (fusion de #57 ; `src/`, `tests/` et `tools/` identiques à la tête réceptionnée `7484016`). Ajouts : § 3.7 à 3.10, § 9.2 à 9.4, § 12. 
 Révision **R3** (22 décembre 2026) : orientation du porteur pour Extrême, **E3-6** (plusieurs coups de poing avant la chute) et **E3-7** (préparer les classes d'ACTION-05). Ajouts : § 3.11, 3.12, 9.5, 9.6 et 13. **La révision la plus récente l'emporte.** **L'implémentation d'E3 attend la validation de R3 par le porteur.** *(Validée ensuite ; E3a est fusionné, E3b est en réception.)*
 Mise à jour du **24 décembre 2026** (mandat E3b R1/R2) : freinage au coup de poing, chien, décisions pour E3c-E0 et ACTION-05. Ajout : **§ 3.13**, qui l'emporte sur le § 3.11 et sur les tableaux en cas d'écart.
+Mise à jour du **24 décembre 2026, 13:03 UTC** (mandat E3b-R3) : joueur à deux coups, Difficile à deux coups, chancellements par niveau, arrêt complet, attente de l'ennemi. Ajout : **§ 3.14**, qui liste les décisions remplacées et **l'emporte sur les § 3.11 et 3.13**.
 Statut : **proposition seule.** Aucune ligne du moteur, des packs, des profils, des tests ni de la garde thermique n'est modifiée.
 
 Documents repris :
@@ -334,7 +335,8 @@ Conséquences :
 | Un ennemi donne l'alerte | moins d'alliés prévenus | référence | plus d'alliés | encore plus |
 | Une fois repéré : réaction, précision, visée | identiques | référence | identiques | identiques |
 | Dégâts, points de vie, armes | identiques | référence | identiques | identiques |
-| Faire tomber un voyou à coups de poing | un coup | **un coup** | un coup | **quatre coups** (E3-6) |
+| Faire tomber un voyou à coups de poing | un coup | **un coup** | **deux coups** (§ 3.14) | **quatre coups** (E3-6) |
+| Être renversé à coups de poing | deux coups | **deux coups** | deux coups | deux coups (§ 3.14) |
 | Faire tomber un chien à coups de poing | un coup | **un coup** | deux coups | deux coups (§ 3.13) |
 | Achever un chien à terre | mort dès la prise | **mort dès la prise** | mort dès la prise | mort dès la prise (§ 3.13) |
 | Exécuter un ennemi **conscient** | lutte plus facile | lutte | lutte plus dure | proche de Difficile, l'ennemi résiste un peu mieux |
@@ -413,6 +415,8 @@ Lecture :
 
 ### 3.11 Résistance aux coups de poing en Extrême (E3-6)
 
+*Remplacé en partie par le § 3.14 : le joueur à un coup, Difficile à un coup, le chancellement unique de 0,3 s.*
+
 #### 3.11.1 Ce que fait le code aujourd'hui [V]
 
 - Le poing (`unarmed`) fait **0 dégât** et porte un drapeau `knockdown` : le premier coup qui touche fait tomber tout personnage qui n'est pas `knockdownImmune`. Une touche toutes les 0,22 s au plus vite.
@@ -437,7 +441,7 @@ Lecture :
 
 - **Nombre de coups** = stabilité / puissance, arrondi au-dessus. Avec la stabilité de 4 retenue en Extrême (E3-8) : personnage standard (puissance 1) **4 coups**, futur boxeur (puissance 2) **2 coups**. Un seul réglage par personnage et par niveau.
 - **Niveaux** : la stabilité vaut 1 partout, multipliée par un coefficient `combat.balance`, qui n'existe qu'en Extrême. En Facile, Normal et Difficile, le coefficient est absent : **le code actuel s'exécute tel quel**, un coup suffit.
-- **Qui** : les ennemis humains hostiles au joueur, donc voyou, garde et rival. Le chien reste à un coup (valeur d'essai modifiable ; **remplacé par le § 3.13** : deux coups en Difficile et Extrême), la brute reste immunisée. **Le joueur garde sa règle actuelle à tous les niveaux** : un coup le fait tomber. Lui donner de la stabilité serait un avantage joueur (D6) ; ce sera possible par une classe.
+- **Qui** : les ennemis humains hostiles au joueur, donc voyou, garde et rival. Le chien reste à un coup (valeur d'essai modifiable ; **remplacé par le § 3.13** : deux coups en Difficile et Extrême), la brute reste immunisée. **Le joueur garde sa règle actuelle à tous les niveaux** : un coup le fait tomber (**remplacé par le § 3.14** : deux coups). Lui donner de la stabilité serait un avantage joueur (D6) ; ce sera possible par une classe.
 - **Quels coups** : ceux de type `unarmed`. Portes, objets lancés, armes, tirs, contre-attaques et projections font tomber ou tuent comme aujourd'hui.
 - **Oubli** : après 1,5 s sans coup reçu, la stabilité redevient entière. Elle l'est aussi quand le personnage se relève.
 - **Cible à genoux ou étourdie par autre chose** : un coup de poing la fait tomber, comme aujourd'hui. Seul le chancellement causé par un poing est exempté de `hitOnStunnedKnocksDown`.
@@ -531,7 +535,7 @@ Ordre des coefficients : cadence, force, résistance. La dernière variante gard
 #### 3.13.1 Livrées dans E3b (R1 et R2)
 
 - **Décidé.** Un coup de poing encaissé debout interrompt l'action et freine la course de l'ennemi avant le recul, aux quatre niveaux. Le chien tombe en un coup en Facile et Normal, en deux en Difficile et Extrême. Il meurt dès que la prise à califourchon est acquise, sans lutte, aux quatre niveaux ; interrompue avant, il survit. Les prises latérales et les humains gardent leur lutte.
-- **À l'essai.** Vitesse conservée de 0, 0, 10 et 20 % ; chancellement de 0,3 s ; recul actuel.
+- **À l'essai.** Vitesse conservée de 0, 0, 10 et 20 % ; chancellement de 0,3 s ; recul actuel. *(Remplacés par le § 3.14, sauf le recul.)*
 - **Conséquence.** Normal n'est plus strictement identique à la base **sur ces deux points**. Tout le reste l'est toujours, et chaque écart est rattaché à l'un d'eux.
 - Mesures, recommandation et guide : `docs/review/action-04-e3b/README.md`, § 8 et 12.
 
@@ -547,6 +551,24 @@ Ordre des coefficients : cadence, force, résistance. La dernière variante gard
 - Joueur : à toutes les difficultés. IA : **en Extrême uniquement**.
 - Boxeur : amorce courte de coup de poing. Karatéka : amorce d'une frappe ou d'un mouvement du corps, à plus grande distance.
 - Une feinte ne fait **aucun dégât** et ne traverse pas automatiquement une garde maintenue.
+
+### 3.14 Mandat E3b-R3 (porteur, 24 décembre 2026)
+
+**Décisions antérieures explicitement remplacées :**
+
+| Avant | Où | **Maintenant** |
+|---|---|---|
+| Un coup de poing fait tomber **le joueur**, à tous les niveaux ; lui donner de la stabilité serait un avantage joueur (D6) réservé aux classes | § 3.11.1, 3.11.3 | **Deux coups, aux quatre niveaux.** Stabilité de base 2, modifiable plus tard par une classe, jamais par les coefficients des ennemis. Exception à D6, décidée par le porteur |
+| Un humain ennemi tombe en **un coup en Difficile** ; la stabilité n'existe qu'en Extrême | § 3.9.1, 3.11.3 | **Deux coups en Difficile.** Facile et Normal : un ; Extrême : quatre |
+| Chancellement **unique de 0,3 s** (E3-9) | § 3.11.4, 3.13.1, 9.6 | À l'essai : humains 0,50 s en Difficile et 0,45 s en Extrême ; joueur 0,15 / 0,20 / 0,25 / 0,25 s ; chien 0,3 s, inchangé |
+| Vitesse conservée de 0, 0, 10 et 20 %, ennemis seulement | § 3.13.1 | **Arrêt complet partout**, joueur compris. Recul inchangé |
+| L'ennemi peut refrapper dès que son arme le permet | § 3.11.1 | Après un coup de poing qui laisse le joueur debout, **cet** ennemi attend **0,6 s** avant de refrapper (décision de 13:08 UTC) |
+
+**Inchangé** : puissance de frappe, dégâts, assommement et force de lutte restent quatre notions séparées de la stabilité ; récupération après plus de 1,5 s ou après une chute ; règles du chien (§ 3.13.1) ; colosse ; armes, portes, objets lancés ; cadences, portée et IA.
+
+**Conséquence.** Normal diffère de la base aussi quand **le joueur** reçoit un coup de poing. Mesures, limites et guide : `docs/review/action-04-e3b/README.md`, § 8 et 13.
+
+E3c-E0, E4, E5 et ACTION-05 ne sont pas commencés ; aucune garde, parade, feinte ou classe n'est ajoutée.
 
 ---
 
@@ -655,7 +677,7 @@ Harnais existant : scènes déterministes, graines fixes, sondes inertes hors `P
 | T18 | E3-3, victoire de l'ennemi : contre-attaque existante, retournement refusé tant qu'il est assommé, relèvement seulement après l'assommement et un appui, nouvelle tentative possible | durées exactes ; jauge de départ de la position (E3-4) |
 | T19 | E3-3, interruptions : le joueur lâche, est touché, est tué ; un tiers touche ou tue l'ennemi ; un rival exécute | tableau du § 3.8.3 |
 | T20 | E3-3, mesures : 40 graines, cadences 2 à 10/s, par arme et position, assommement de 2 à 3 s | taux et temps consignés, comparés au § 3.9.3 |
-| T21 | E3-6, nombre de coups : Extrême, puissance 1, 1,5 et 2, stabilité 2, 3 et 4 ; Facile, Normal, Difficile | stabilité / puissance arrondi au-dessus ; un seul coup hors Extrême |
+| T21 | E3-6, nombre de coups : Extrême, puissance 1, 1,5 et 2, stabilité 2, 3 et 4 ; Facile, Normal, Difficile | stabilité / puissance arrondi au-dessus ; un seul coup hors Extrême (deux en Difficile et pour le joueur depuis le § 3.14) |
 | T22 | E3-6, séparation : points de vie intacts ; à chaque chute, même assommement et même durée qu'en Normal ; changer la force ne change pas le nombre de coups | égalité |
 | T23 | E3-6, enchaînement : cadence maximale, contre un mur, deux attaquants | chute au nombre de coups prévu, aucune boucle |
 | T24 | E3-6, oubli : pause juste sous et juste au-dessus de 1,5 s ; après un relèvement | reprise, puis remise à zéro |
@@ -757,7 +779,7 @@ Principe : toute la finesse du jeu s'exprime en Extrême, où les classes devien
 | # | Question | Option A | Option B |
 |---|---|---|---|
 | **E3-8** | Combien de coups de poing font tomber un voyou ou un garde en Extrême ? | 3, et 2 pour un futur boxeur (puissance 1,5) | **Retenue : 4**, et 2 pour un futur boxeur (puissance 2) : l'écart entre classes est plus fort, mais le combat à mains nues plus risqué |
-| **E3-9** | Que fait l'ennemi qui encaisse un coup sans tomber ? | **Retenue : il chancelle 0,3 s** : un enchaînement régulier le tient jusqu'à la chute, une pause le laisse riposter | Il est seulement repoussé : il peut riposter entre deux coups |
+| **E3-9** | Que fait l'ennemi qui encaisse un coup sans tomber ? | **Retenue : il chancelle 0,3 s** (durée remplacée, § 3.14) : un enchaînement régulier le tient jusqu'à la chute, une pause le laisse riposter | Il est seulement repoussé : il peut riposter entre deux coups |
 | **E3-10** | Quels coefficients de lutte en Extrême ? | **Retenue : adoucis** : cadence ×1,25, force ×1,1, résistance ×1,1. La difficulté vient des règles | Ceux d'A7 : ×1,5, ×1,2, ×1,1. Il faut presser nettement plus vite qu'en Normal |
 
 E3-10 remplace, pour la cadence et la force en Extrême, les valeurs initiales acceptées en A7. **Aucun arbitrage ne reste ouvert avant E3 ; il manque la validation de la spécification.**

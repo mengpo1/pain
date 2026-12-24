@@ -51,6 +51,15 @@ public class Action04E3bPlayerTests
         return steps;
     }
 
+    [Fact]
+    public void The_brake_is_for_the_player_and_its_enemies_not_for_an_ally()
+    {
+        ContentDatabase pack = Action04Support.Chain(withAction04: true);
+        ((Dictionary<string, ActorDefinition>)pack.Definitions.Actors)["ally"] = new ActorDefinition { Id = "ally", Faction = "player", Health = 100, Radius = 10, Ai = new AiDefinition { Behavior = AiBehavior.Dormant } };
+        GameWorld world = Create(Room(("thug", Front), ("ally", new Vector2(3f, 0f))), "extreme", pack);
+        Assert.Equal([0f, 0f, 1f], world.Actors.Select(a => a.PunchSpeedKept));
+    }
+
     // ---------------- Two punches ----------------
 
     [Theory]

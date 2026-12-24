@@ -2,7 +2,7 @@
 
 > Toutes les valeurs sont des **valeurs d'essai**. Aucune fusion, et ni E3c-E0, ni E4, ni E5, ni ACTION-05 ne sont commencés.
 >
-> **Deux livraisons.** Les § 2 à 7 décrivent la première (`5a275f2`, 23 décembre 2026) et gardent ses résultats pour comparaison. Les corrections **R1** (freinage) et **R2** (chien) du 24 décembre sont au [§ 12](#12-corrections-r1-et-r2-24-décembre-2026), qui **l'emporte** en cas d'écart. Le guide macOS du § 8 vaut pour l'ensemble.
+> **Trois livraisons.** Les § 2 à 7 décrivent la première (`5a275f2`, 23 décembre 2026) et gardent ses résultats pour comparaison. Les corrections **R1** (freinage) et **R2** (chien) du 24 décembre sont au [§ 12](#12-corrections-r1-et-r2-24-décembre-2026). Les réglages **R3** du même jour (joueur à deux coups, cadence, Difficile) sont au [§ 13](#13-réglages-r3-24-décembre-2026), **qui l'emporte sur tout ce qui précède**. Le guide macOS du § 8 vaut pour l'ensemble.
 
 ## 1. Mandat et base
 
@@ -12,7 +12,7 @@
 
 ## 2. Ce qui change en jeu (première livraison)
 
-*Remplacé par R1 et R2 : le chien, et « comme avant » en Facile, Normal et Difficile (§ 12.1).*
+*Remplacé : le chien (§ 12.1) ; le joueur, Difficile et les chancellements (§ 13.1).*
 
 **Seulement en Extrême, avec le pack d'essai `action04`.** En Facile, Normal et Difficile, un coup de poing fait tomber, comme avant.
 
@@ -141,44 +141,58 @@ jeu() { dotnet "$GAME" --profile action "${CHAIN[@]}" --modifier none "$@"; }
 
 ### 8.2 Essais
 
-Clic gauche pour frapper, **Espace** pour monter sur un ennemi à terre et l'achever, **R** pour recommencer.
+Clic gauche pour frapper, **Espace** pour monter sur un ennemi à terre et l'achever, **R** pour recommencer. Les étapes A et B portent sur les réglages R3 (§ 13) ; C et D vérifient ce qui ne doit pas avoir bougé.
 
-**A. Le freinage (R1)**
-
-| # | Commande | À vérifier |
-|---|---|---|
-| A1 | `jeu --level a04_poing --difficulty normal` | Laissez courir le voyou vers vous, frappez : il est **arrêté net**, repart un peu en arrière et tombe au premier coup |
-| A2 | idem avec `extreme`, **un seul coup** puis attendre | sa course est cassée : il chancelle sur place au lieu de glisser vers vous, puis il repart et vous frappe |
-| A3 | idem, en frappant régulièrement | il tombe toujours **au quatrième** coup, sans sortir de portée |
-| A4 | `jeu --level a04_poings_deux --difficulty extreme` | deux voyous : le second peut frapper pendant votre enchaînement |
-
-**B. Le chien (R2)**
+**A. Vous encaissez un coup**
 
 | # | Commande | À vérifier |
 |---|---|---|
-| B1 | `jeu --level a04_chien --difficulty hard` | premier coup : le chien est freiné et chancelle ; **deuxième coup** : il tombe. Il est encore vivant |
-| B2 | puis **Espace** contre lui | il meurt **dès que vous êtes en place à califourchon** : aucun appui à répéter, aucun retournement |
-| B3 | **témoin humain** : même scène, allez en haut, frappez le voyou endormi puis **Espace** | la lutte est toujours là |
-| B4 | B1 à B3 avec `extreme` | même chose pour le chien ; le voyou demande quatre coups |
-| B5 | `jeu --level a04_chien --difficulty normal` | le chien tombe au **premier** coup ; même mort dès la prise |
-| B6 | `jeu --level a04_chien_interrompu --difficulty hard` | un voyou arrive. Montez sur le chien juste avant qu'il ne vous frappe : s'il vous touche **avant** que vous soyez en place, le chien **survit** et se relèvera. Le bon moment est court, recommencez avec **R** |
+| A1 | `jeu --level a04_poing --difficulty normal`, sans rien faire | Le premier coup de poing vous **arrête et vous fait chanceler, vous restez debout**. L'ennemi attend un peu, puis le deuxième vous renverse |
+| A2 | idem, puis **reculez** dès le premier coup reçu | vous avez le temps de sortir de portée |
+| A3 | idem, puis **frappez** dès le premier coup reçu | votre coup part avant le sien |
+| A4 | idem, prenez un coup, reculez **plus de 1,5 s**, reprenez un coup | vous restez encore debout : votre stabilité est revenue |
+| A5 | A1 à A3 avec `easy`, `hard`, `extreme` | toujours deux coups pour vous renverser ; réaction un peu plus pressée en Difficile et Extrême |
+| A6 | `jeu --level a04_poings_deux --difficulty normal`, laissez-les venir tous les deux sans rien faire | l'attente ne retient que l'ennemi qui vous a touché : le second peut vous renverser tout de suite après |
 
-**C. Ce qui ne doit pas avoir bougé**
+**B. Vous frappez un ennemi humain**
 
 | # | Commande | À vérifier |
 |---|---|---|
-| C1 | `jeu --level a04_poing --difficulty extreme` : trois coups, reculez environ 2 s, recommencez | il faut de nouveau quatre coups |
-| C2 | `jeu --level a04_poings_temoins --difficulty extreme` | garde en haut : 4 coups ; chien en bas : 2 coups ; colosse à droite, hors de l'écran au départ : ni freiné ni renversé, ses coups tuent |
-| C3 | `jeu --level a04_assomme --difficulty extreme` | la porte assomme toujours d'un coup, puis l'ennemi lutte comme en E3a |
+| B1 | `jeu --level a04_poing --difficulty easy`, puis `normal` | il s'arrête net et tombe au **premier** coup, sans attente |
+| B2 | idem avec `hard` | il tombe au **deuxième** coup |
+| B3 | idem avec `extreme`, **deux coups par seconde**, sans vous presser (un clic, « et », un clic) | il tombe au **quatrième** coup, sans riposter, en un peu plus de 1,5 s |
+| B4 | B3 en restant sur place, puis en avançant un peu à chaque coup | rester sur place peut lui faire quitter votre portée : avancer règle le problème |
+| B5 | B3, un seul coup puis attendre | il chancelle nettement, puis repart et vous frappe |
+| B6 | `jeu --level a04_poings_deux --difficulty extreme` | deux voyous : le second peut frapper pendant votre enchaînement |
 
-**Comparer avec un arrêt complet** (facultatif) : le réglage d'essai laisse 10 % de la vitesse en Difficile et 20 % en Extrême. La première ligne essaie 0 % partout, la seconde remet le réglage livré.
+**C. Le chien (inchangé, sauf l'arrêt complet)**
+
+| # | Commande | À vérifier |
+|---|---|---|
+| C1 | `jeu --level a04_chien --difficulty hard` | premier coup : le chien s'arrête et chancelle ; **deuxième** : il tombe, encore vivant |
+| C2 | puis **Espace** contre lui | il meurt **dès que vous êtes en place à califourchon**, sans appui à répéter |
+| C3 | **témoin humain** : même scène, en haut, renversez le voyou endormi (deux coups) puis **Espace** | la lutte est toujours là |
+| C4 | `jeu --level a04_chien --difficulty normal` | le chien tombe au **premier** coup |
+| C5 | `jeu --level a04_chien_interrompu --difficulty hard` | montez sur le chien juste avant que le voyou ne vous frappe : touché **avant** d'être en place, vous lâchez, **vous restez debout** et le chien survit. Le moment est court, recommencez avec **R** |
+
+**D. Ce qui ne doit pas avoir bougé**
+
+| # | Commande | À vérifier |
+|---|---|---|
+| D1 | `jeu --level a04_poing --difficulty extreme` : trois coups, reculez environ 2 s, recommencez | il faut de nouveau quatre coups |
+| D2 | `jeu --level a04_poings_temoins --difficulty extreme` | garde en haut : 4 coups ; chien en bas : 2 coups ; colosse à droite, hors de l'écran au départ : ni freiné ni renversé, **ses coups vous tuent** toujours |
+| D3 | `jeu --level a04_assomme --difficulty extreme` | la porte assomme toujours d'un coup, puis l'ennemi lutte comme en E3a |
+
+**Changer un réglage** (facultatif) : tout est dans `tools/Prototypes/action04/punches.json`. Par exemple, pour comparer 0,40 s et 0,45 s de chancellement en Extrême, puis revenir au réglage livré :
 
 ```zsh
-sed -i '' 's/"hard": 0.1, "extreme": 0.2/"hard": 0, "extreme": 0/' tools/Prototypes/action04/punches.json
+sed -i '' 's/"extreme": 0.45/"extreme": 0.4/' tools/Prototypes/action04/punches.json
 git checkout -- tools/Prototypes/action04/punches.json
 ```
 
-**Questions pour vous** : sentez-vous que le coup casse la course ? 20 % ou arrêt complet en Extrême ? Deux coups pour le chien, est-ce le bon nombre ? Sa mort immédiate se lit-elle ?
+De même, `"respite": 0.6` est l'attente de l'ennemi après vous avoir touché, et `"balance": 2` de `player` votre nombre de coups.
+
+**Questions pour vous** : deux coups par seconde en Extrême, est-ce naturel ? Après un coup reçu, avez-vous le sentiment de pouvoir répondre ? L'attente de l'ennemi paraît-elle artificielle ? Le chancellement se lit-il, le vôtre comme le sien ?
 
 ### 8.3 Tests (facultatif)
 
@@ -199,7 +213,7 @@ dotnet test tests/TopDown.Tests -c Release --filter "FullyQualifiedName~Action04
 
 ## 9. Limites et anomalies
 
-- Une cadence simulée n'est pas une main humaine : l'essai dira si 2,5 coups/s sont confortables.
+- Une cadence simulée n'est pas une main humaine : l'essai dira si 2 coups/s sont confortables en Extrême.
 - Le chancellement utilise la pose d'étourdissement, l'éclair et le son de poing existants. Aucun compteur n'est affiché. Sons non écoutés.
 - Le menu des niveaux ne défile pas (antérieur) : utiliser `--level`.
 - **#50** (empreintes), **#51** (segfault du rendu macOS, informatif) et **#52** (`check_render`) restent ouvertes, sans changement.
@@ -211,12 +225,15 @@ dotnet test tests/TopDown.Tests -c Release --filter "FullyQualifiedName~Action04
 | `enchainement_extreme.png` | jeu réel, pilote automatique : Extrême, le voyou encaisse debout puis tombe au quatrième coup ; en bas à droite, Normal, déjà au sol |
 | `scenes.png` | départ de `a04_poings_deux` et de `a04_poings_temoins` |
 | `chien_r2.png` | R2, jeu réel, pilote automatique, aucun appui de lutte : le chien est mort à la prise, en Normal (haut) et en Extrême (bas) |
+| `joueur_r3.png` | R3, jeu réel, Normal, une image toutes les 10 : le premier coup laisse le joueur debout, l'ennemi attend, le deuxième le renverse |
 
 ## 11. Arbitrages ouverts
 
-Première livraison : aucun. Après R1 et R2 : § 12.8.
+Première livraison : aucun. Après R1 et R2 : § 12.8, tranchés par le mandat R3. Après R3 : § 13.8.
 
 ## 12. Corrections R1 et R2 (24 décembre 2026)
+
+*État à `2a8d286`, conservé pour comparaison. Remplacé par le § 13 : vitesse conservée, joueur à un coup, voyou à un coup en Difficile, chancellement unique de 0,3 s.*
 
 Mandat du porteur, lancé le 24 décembre à 09:54 UTC, sur la même PR brouillon. R1 et R2 sont deux commits distincts (`5a2e167` et `74682e9`), suivis des corrections de la contre-revue.
 
@@ -290,7 +307,7 @@ Les références ne sont **pas régénérées**. Trois comparaisons séparent le
 ### 12.6 Tests, mutations et contre-revue
 
 - **2 076 tests verts** en local sur le code final.
-- **Mutations** : 70 jouées, **70 tuées** (`mesures/mutations.txt`). Elles reprennent les 40 de la première livraison, adaptées, et en ajoutent 30 pour R1 et R2. Au premier passage, quatre survivaient : des tests ont été ajoutés (recul réglable, niveau non listé, chien contre un mur, règles du sol coupées).
+- **Mutations** : 70 jouées, **70 tuées** (`mesures/mutations_r2.txt`). Elles reprennent les 40 de la première livraison, adaptées, et en ajoutent 30 pour R1 et R2. Au premier passage, quatre survivaient : des tests ont été ajoutés (recul réglable, niveau non listé, chien contre un mur, règles du sol coupées).
 - Rendu réel : `tools/ci/action04_e3b_smoke.sh` joue aussi le chien, en Normal et en Extrême.
 - **Contre-revue par un agent distinct : aucun point bloquant.**
 
@@ -324,3 +341,162 @@ Intégration temporaire locale, jamais poussée : cette branche, #63 (`daed40d`)
 ### 12.9 Décisions consignées pour la suite, sans implémentation
 
 Énoncé complet dans la spécification (`docs/review/action-04-proposition/README.md`, § 3.13) : étude **E3c-E0** sur la garde et la parade, et feinte d'**ACTION-05** réservée au boxeur et au karatéka.
+
+## 13. Réglages R3 (24 décembre 2026)
+
+Mandat du porteur du 24 décembre, 13:03 UTC, après son essai macOS de `2a8d286` : le chien est accepté ; deux retours, **A2** (cadence trop exigeante pour quatre coups) et **A6** (à terre au premier coup, sans pouvoir réagir). Décision complémentaire de 13:08 UTC : **l'ennemi attend 0,6 s** après un coup qui laisse le joueur debout.
+
+### 13.1 Décisions et réglages d'essai
+
+| Coups de poing pour faire tomber | Facile | Normal | Difficile | Extrême | Avant (R2) |
+|---|---|---|---|---|---|
+| **Joueur** | 2 | 2 | 2 | 2 | 1 partout |
+| **Voyou, garde, rival** | 1 | 1 | **2** | 4 | 1 / 1 / 1 / 4 |
+| Chien | 1 | 1 | 2 | 2 | identique |
+| Colosse | jamais | jamais | jamais | jamais | identique |
+
+| Réglage d'essai | Facile | Normal | Difficile | Extrême | Avant (R2) |
+|---|---|---|---|---|---|
+| Chancellement du joueur | 0,15 s | 0,20 s | 0,25 s | 0,25 s | il tombait |
+| Chancellement d'un humain ennemi | il tombe | il tombe | **0,50 s** | **0,45 s** | 0,30 s |
+| Chancellement du chien | il tombe | il tombe | 0,30 s | 0,30 s | identique |
+| Vitesse conservée au coup reçu | 0 % | 0 % | **0 %** | **0 %** | 0 / 0 / 10 / 20 % |
+| Attente de l'ennemi qui a touché le joueur debout | 0,6 s | 0,6 s | 0,6 s | 0,6 s | aucune |
+
+- **Premier coup reçu par le joueur** : sa frappe en préparation est rompue, sa course s'arrête, il recule un peu et chancelle. Le deuxième le renverse. Après **plus de 1,5 s** sans coup, ou après une chute, il faut de nouveau deux coups.
+- La stabilité du joueur est une valeur **de base**, propre à lui. Les coefficients des ennemis et `balanceAt` ne l'atteignent jamais ; une future classe pourra la modifier par la couche « style » existante.
+- **L'attente** ne retient que l'ennemi qui a porté le coup. Elle retarde aussi une arme qu'il ramasserait, mais **pas une exécution** : si un autre renverse le joueur, il peut l'achever. Elle ne s'applique pas aux coups du joueur.
+- Une chute immédiate (humain en Facile et Normal) n'est précédée d'aucune attente.
+- Le recul reste inchangé : moitié debout, entier à la chute, une seule fois. Les frottements globaux, les cadences des armes, la portée et l'IA ne sont pas modifiés.
+- Armes, portes, objets lancés, morsures, contre-attaques et packs sans `punches.json` : inchangés.
+
+Décisions antérieures remplacées : spécification, § 3.14.
+
+### 13.2 Où sont les réglages
+
+```jsonc
+// tools/Prototypes/action04/punches.json
+"speedKept": { "easy": 0, "normal": 0, "hard": 0, "extreme": 0 },
+"default": { "impact": 1, "balance": 1, "balanceAt": { "hard": 2 }, "staggerAt": { "hard": 0.5, "extreme": 0.45 } },
+"player": { "balance": 2, "stagger": 0.2, "staggerAt": { "easy": 0.15, "hard": 0.25, "extreme": 0.25 }, "respite": 0.6 },
+"dog": { "balanceAt": { "hard": 2, "extreme": 2 }, "stagger": 0.3 }
+```
+
+Les quatre coups d'Extrême viennent toujours de `combat.balance` (`difficulty.json`). Nouvelles clés facultatives : `stagger`, `staggerAt`, `respite`. Sans elles, le comportement précédent est conservé (§ 13.5).
+
+**Durées réelles** : le poing n'étourdit pas par lui-même (`stunDuration` 0), donc rien n'allonge ces valeurs. Au pas de simulation près : 18, 24 et 30 pas de 1/120 s pour le joueur, 54 et 60 pour les humains. Ce sont des tests permanents.
+
+### 13.3 A2 : quatre coups à deux par seconde
+
+`a04_poing`, 40 mêmes graines, vrais clics réguliers à ±10 %. « Propre » : gagné sans avoir reçu un seul coup. Détail et autres cadences : `mesures/r3_a2_enchainement.txt`.
+
+| Un voyou, **Extrême**, joueur qui suit sa cible | R2 | **R3** |
+|---|---|---|
+| 1,5 coup/s | 0 % | 2,5 % |
+| **2 coups/s** | **0 %** | **100 %, tous propres** ; 4 clics, 4 impacts, chute à 1,57 s |
+| 2,5 coups/s | 100 % propres, 1,27 s | identique |
+
+| Un voyou, Extrême, joueur **immobile** | 1,5/s | 2/s | 2,5/s |
+|---|---|---|---|
+| premier clic à 28 unités | 2,5 % | 100 % propres | 100 % propres |
+| premier clic dès 34 unités | 2,5 % | 100 % gagnés, 95 % propres | 100 % gagnés, **mais toujours après un coup reçu** |
+
+Le dernier cas est une vraie limite : arrêté net puis repoussé, l'ennemi sort de la portée d'un joueur qui ne bouge pas, et un clic tombe dans le vide. Avancer un peu suffit. Avant R3, ce coup reçu aurait mis le joueur à terre.
+
+| **Difficile** | 1,5/s | 2/s | 2,5/s |
+|---|---|---|---|
+| un voyou | 55 %, 50 % propres | **100 % propres, 0,56 s** | 100 % propres |
+| un garde, joueur qui suit | 80 % propres | 100 % propres | 100 % propres |
+| un garde, joueur immobile, clic dès 34 unités | 80 % propres | 100 %, 40 % propres | 100 %, 0 % propre |
+
+**Autres chancellements en Extrême** (part propre) :
+
+| Chancellement | 2/s, en suivant | 2/s, immobile dès 34 u | 2,5/s, immobile dès 34 u | 1,5/s |
+|---|---|---|---|---|
+| 0,35 s | 27,5 % | 27,5 % | 100 % | 0 % |
+| 0,40 s | 100 % | 100 % | 32,5 % | 0 % |
+| **0,45 s (livré)** | **100 %** | **95 %** | **0 %** | **2,5 %** |
+| 0,50 s | 100 % | 42,5 % | 0 % | 17,5 % |
+| 0,55 s | 100 % | 0 % | 0 % | 80 % |
+
+L'ennemi riposte environ 0,16 s après la fin de son chancellement. **0,40 s suffit déjà à 2 coups/s** et pénalise moins un joueur immobile ; 0,45 s laisse plus de marge à une main irrégulière. Le pack garde la valeur du mandat.
+
+### 13.4 A6 : pouvoir répondre après un coup
+
+Le voyou arrive et touche un joueur qui ne fait rien. 40 graines, médianes, secondes depuis ce premier impact (`mesures/r3_a6_reaction.txt`). Avec R2, le joueur était à terre dans tous les cas.
+
+| R3 | Facile | Normal | Difficile | Extrême |
+|---|---|---|---|---|
+| Debout après le premier coup | 100 % | 100 % | 100 % | 100 % |
+| Commandes rendues | 0,15 s | 0,20 s | 0,25 s | 0,25 s |
+| Prochain impact sur un joueur passif (il tombe) | 0,642 s | 0,642 s | 0,642 s | 0,642 s |
+| **Temps pour répondre** | 0,49 s | 0,44 s | 0,39 s | 0,39 s |
+| **Reculer** réussit à 100 % jusqu'à un retard de | 0,40 s ou plus | 0,35 s | 0,30 s | 0,30 s |
+| **Riposter** réussit à 100 % jusqu'à un retard de | 0,40 s ou plus | 0,35 s | 0,30 s | 0,30 s |
+
+Le « retard » compte à partir du retour des commandes. Mêmes résultats contre un garde.
+
+**Pourquoi l'attente de 0,6 s.** Sans elle, le deuxième impact arrive 0,225 s après le premier : le joueur reste debout, mais ne peut rien faire, **quelle que soit** la durée de son chancellement. Autres attentes en Extrême : 0,4 s laisse 0,10 s de retard, 0,5 s en laisse 0,20, 0,7 s en laisse 0,40 ou plus.
+
+**Deux adversaires** (`thug x2` dans les mesures) :
+
+| Combats gagnés, joueur qui suit | 2/s | 2,5/s | 3,5/s | 4,5/s |
+|---|---|---|---|---|
+| L'un après l'autre, Difficile | 100 %, 37,5 % propres | 100 % propres | 100 % propres | 100 % propres |
+| L'un après l'autre, Extrême | 0 % | 10 % | 100 %, après un coup reçu | 100 % propres |
+| Ensemble, Normal | 100 % | 100 % | 100 % | 100 % |
+| Ensemble, Difficile | 0 % | 0 % | 100 % | 100 % |
+| Ensemble, Extrême | 0 % | 0 % | 0 % | 0 % |
+
+« Ensemble » : les deux arrivent en même temps. Toutes ces victoires viennent **après un coup reçu** ; R2 donnait 0 % à tous les niveaux. En Extrême, seul un joueur immobile s'en sort, à 3,5 coups/s environ (85 à 90 %) : c'est un hasard de rythme, pas une méthode. **Face à deux, un joueur qui ne fait rien tombe aussitôt** : leurs deux premiers coups arrivent presque au même instant.
+
+### 13.5 Identité : ce qui diffère, et pourquoi
+
+Références historiques **non régénérées**. Tout est comparé sur une même machine ; #50 reste à part.
+
+1. **Réglages R2 remis dans le moteur R3** : 360 parties sur 360 identiques à `2a8d286`, quatre niveaux, tous les niveaux de jeu de la chaîne, deux variantes (`mesures/r3_reglages_r2_traces.txt`).
+2. **Tous les changements demandés mis de côté** : Normal reste identique à la base sur ses 496 parties (test existant).
+3. **R3 actif contre R2**, première divergence de chaque partie, 540 par niveau :
+
+| | Parties différentes | Joueur frappé | Ennemi frappé | Cause inconnue |
+|---|---|---|---|---|
+| Facile | 266 | 266 | 0 | **0** |
+| Normal | 265 | 265 | 0 | **0** |
+| Difficile | 299 | 224 | 75 | **0** |
+| Extrême | 298 | 223 | 75 | **0** |
+
+4. **Normal contre la base**, changements demandés actifs : 228 parties sur 408 diffèrent (R2 : 76). 187 fois le joueur frappé, 40 fois un ennemi frappé, 1 fois le chien monté ; aucune autre cause. L'effet sur Normal est donc plus large qu'avec R2, parce que le joueur y reçoit souvent un coup de poing.
+
+Le test permanent rejoue une partie de ces 540 ; `PAIN_PROBE_OUT` les rejoue toutes. Les entrées de `Action04E3bNormalTests` utilisent maintenant les mêmes calculs portables que #67.
+
+### 13.6 Tests, mutations et contre-revue
+
+- **2 118 tests verts** en local sur le code final.
+- **Mutations** : 87 jouées, **87 tuées** (`mesures/mutations.txt`). Les 70 de R2 sont reprises et adaptées ; 17 sont nouvelles. Au premier passage, deux survivaient : un test a été ajouté (un allié du joueur n'est pas freiné) et une mutation devenue sans effet a été réécrite (chien en Difficile). Résultats R2 conservés dans `mutations_r2.txt`.
+- **Rendu réel** : `tools/ci/action04_e3b_smoke.sh` attend maintenant deux coups en Difficile. Capture `captures/joueur_r3.png`.
+- **Contre-revue par un agent distinct : aucun point bloquant.**
+
+| Constat | Suite |
+|---|---|
+| Un `balanceAt` donné au joueur était ignoré sans rien dire | alerte au chargement, testée |
+| Une attente presque égale à 1,5 s empêcherait un ennemi seul de renverser le joueur | commentaire corrigé ; sans effet à 0,6 s |
+| L'attente ne retient pas une exécution, et suit l'ennemi, pas la cible | accepté et documenté (§ 13.1) |
+| Placée sous `default`, l'attente ralentirait aussi le joueur | documenté dans le code ; le pack ne le fait pas |
+| Guide macOS et rapport encore à l'état R2 | mis à jour ici |
+
+### 13.7 Compatibilité avec #63 et #67
+
+Intégration temporaire locale, jamais poussée, avec #63 (`daed40d`) et #67 (`5dfcb2b`) : **aucun conflit, 2 125 tests verts** sans préparer de références (un test ajouté depuis ne change pas le moteur), et `action04_e3b_smoke.sh` passe en `SMOKE_SIZE=1024x640`. Ni #63 ni #67 ne sont modifiées.
+
+### 13.8 Limites et arbitrages proposés
+
+**Constaté automatiquement** : nombre de coups, durées, distances, réussite du recul et de la riposte. **À juger à la main** : le confort du rythme, la lisibilité des deux chancellements, le caractère naturel de l'attente. Le joueur simulé clique régulièrement et ne se trompe pas ; les sons n'ont pas été écoutés.
+
+- À **1,5 coup/s**, Extrême reste perdu presque à coup sûr.
+- **Deux ennemis au même instant** renversent aussitôt un joueur passif, à tous les niveaux ; en Extrême, frapper sans les isoler reste perdant.
+- Un joueur qui frappe de très loin sans bouger peut voir l'ennemi repoussé hors de portée (§ 13.3).
+
+| # | Question | Recommandation |
+|---|---|---|
+| R3-a | Chancellement en Extrême : 0,45 ou 0,40 s ? | **garder 0,45 s** ; essayer 0,40 s seulement si l'ennemi vous semble sortir trop souvent de portée |
+| R3-b | Attente de 0,6 s : la garder identique aux quatre niveaux ? | **oui**, à confirmer à l'essai |

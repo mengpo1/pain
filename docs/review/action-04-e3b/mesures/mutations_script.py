@@ -1,5 +1,5 @@
 """ACTION-04/E3b mutations (docs/review/action-04-e3b): applies each mutation to a COPY of the branch, rebuilds, runs the
-ACTION-04 tests, then the whole suite when they do not see it, restores. The copies (one per worker) are made in /tmp.
+E3b tests, then those of ACTION-04, then the whole suite as long as none sees it, restores. The copies (one per worker) are made in /tmp.
 Usage: python3 mutations_script.py [M01 M02 ...]   (result in /tmp/mutA4E3b/mutations.txt). M01 to M40: first delivery; M41 to M70: R1 and R2; M71 on: R3."""
 import os, re, shutil, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -83,7 +83,7 @@ M = [
 ("R1: the recoil is not read", [(B, "hit.Knockback * punches.Recoil", "hit.Knockback * 0.5f")]),
 ("R1: a share above 1 is accepted", [('src/TopDown.Content/ContentValidator.cs', "kept >= 0f && kept <= 1f", "kept >= 0f")]),
 # R2: the dog
-("R2: the dog falls at the first punch in Hard", [(N, '"hard": 2, "extreme": 2', '"extreme": 2')]),
+("R2: the dog falls at the first punch in Hard", [(N, '"hard": 2, "extreme": 2', '"hard": 1, "extreme": 2')]),
 ("R2: the balance of the level is multiplied by the coefficient too", [(V, "values.Add(new TunedValue(DifficultyKeys.Balance, punches.Balance, own, own));", "Add(values, level, DifficultyKeys.Balance, own, 1f, float.PositiveInfinity);")]),
 ("R2: the balance of the level forgets the style", [(W, "            balanceAt *= style.Coefficient(TopDown.Core.Difficulty.CombatStyle.Balance);\n", "")]),
 ("R2: the balance of the level is lost where the level is neutral", [(V, "(level.IsNeutral && balanceAt is null)", "level.IsNeutral")]),
@@ -127,7 +127,7 @@ def run(at, command):
 
 
 def tests(at, only):
-    out = run(at, "dotnet test tests/TopDown.Tests -c Release --no-build" + (" --filter FullyQualifiedName~Action04" if only else "") + " 2>&1")
+    out = run(at, "dotnet test tests/TopDown.Tests -c Release --no-build" + (f" --filter FullyQualifiedName~{only}" if only else "") + " 2>&1")
     summary = [l.strip() for l in out.splitlines() if "Passed!" in l or "Failed!" in l]
     return sorted(set(re.findall(r"^\s+Failed (\S+)", out, re.M))), summary[-1] if summary else "?"
 
@@ -144,8 +144,9 @@ def mutate(at, mid, desc, edits):
         built = run(at, "dotnet build tests/TopDown.Tests -c Release --nodeReuse:false 2>&1")
         if " 0 Error(s)" not in built:
             return f"{mid}  COMPILE  {desc}\n" + "\n".join(sorted(set(re.findall(r"error \w+: [^\[]*", built))))[:600] + "\n"
-        fails, summary = tests(at, True)
-        if not fails: fails, summary = tests(at, False)
+        for only in ("Action04E3b", "Action04", None):
+            fails, summary = tests(at, only)
+            if fails: break
         text = f"{mid}  {'KILLED' if fails else 'SURVIVED'}  {desc}\n    {', '.join(sorted({f for f, _, _ in edits}))}\n    {summary}\n"
         for f in fails[:6]: text += f"    - {f.replace('TopDown.Tests.', '')}\n"
         return text + (f"    ... and {len(fails) - 6} more\n" if len(fails) > 6 else "")
