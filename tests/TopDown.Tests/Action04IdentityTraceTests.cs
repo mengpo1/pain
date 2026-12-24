@@ -87,6 +87,18 @@ public class Action04IdentityTraceTests
         foreach (string directory in Directory.GetDirectories(from)) Copy(directory, Path.Combine(to, Path.GetFileName(directory)));
     }
 
+    /// <summary>
+    /// ACTION-04/E3b R1 and R2: the changes the owner asked in Normal too, switched off here so that everything else is still held to
+    /// the base, run by run. What they change, and nothing else: Action04E3bNormalTests. By reflection: absent on the base.
+    /// </summary>
+    private static void SetAsideTheAskedChanges(ContentDatabase content)
+    {
+        object? punches = typeof(DefinitionSet).GetProperty("Punches")?.GetValue(content.Definitions);
+        punches?.GetType().GetProperty("SpeedKept")!.SetValue(punches, null);
+        if (content.Definitions.Ground is { } ground)
+            foreach (var actor in ground.Actors.Values) actor.GetType().GetProperty("DiesWhenMounted")?.SetValue(actor, null);
+    }
+
     /// <summary>The scenes of tools/Prototypes/action04, listed one by one: any other new scene would make T1 fail.</summary>
     private static readonly string[] AddedScenes = ["a04_assomme", "a04_perception", "a04_portee", "a04_angle", "a04_bruit", "a04_alerte", "a04_poing", "a04_poings_deux", "a04_poings_temoins", "a04_chien", "a04_chien_interrompu"];
 
@@ -261,18 +273,6 @@ public class Action04IdentityTraceTests
         DefinitionSet shipped = LoadFrom(Path.Combine(Root, "Mods"), []).Definitions;
         Assert.Null(typeof(DefinitionSet).GetProperty("Difficulty")!.GetValue(shipped));
         AssertSame(references, NoFile.Value);
-    }
-
-    /// <summary>
-    /// ACTION-04/E3b R1 and R2: the changes the owner asked in Normal too, switched off here so that everything else is still held to
-    /// the base, run by run. What they change, and nothing else: Action04E3bNormalTests. By reflection: absent on the base.
-    /// </summary>
-    private static void SetAsideTheAskedChanges(ContentDatabase content)
-    {
-        object? punches = typeof(DefinitionSet).GetProperty("Punches")?.GetValue(content.Definitions);
-        punches?.GetType().GetProperty("SpeedKept")!.SetValue(punches, null);
-        if (content.Definitions.Ground is { } ground)
-            foreach (var actor in ground.Actors.Values) actor.GetType().GetProperty("DiesWhenMounted")?.SetValue(actor, null);
     }
 
     /// <summary>(c) = (a): E1 with Normal (pack action04, explicit fixture), every level and modifier, fingerprints and draws.</summary>
