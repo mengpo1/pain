@@ -6,6 +6,11 @@
   "stagger": 0.3,
   // Whole again after this long without a punch, in seconds, and after a fall.
   "recovery": 1.5,
+  // R1: the share of its own speed an enemy keeps when a punch reaches it on its feet, by level (0 = stopped dead), whether it
+  // then staggers or falls. The shove of the punch comes on top. A level not listed: not braked, as before R1.
+  "speedKept": { "easy": 0, "normal": 0, "hard": 0.1, "extreme": 0.2 },
+  // Shove of a punch taken standing, as a share of the knockback of the fists (260 units/s). A fall takes it whole.
+  "recoil": 0.5,
   "actors": {
     "default": { "impact": 1, "balance": 1 },
     // x4 in Extreme gives 1: the dog falls at the first punch at every level. The brute never falls (knockdownImmune).

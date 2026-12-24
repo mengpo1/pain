@@ -155,6 +155,13 @@ internal static class ContentValidator
         if (!float.IsFinite(punches.Stagger) || punches.Stagger <= 0f) d.Error(source, "'stagger' must be > 0.");
         // Otherwise punches just slow enough for the balance to come back could hold a character for ever without a fall.
         if (!float.IsFinite(punches.Recovery) || punches.Recovery <= punches.Stagger) d.Error(source, "'recovery' must be longer than 'stagger'.");
+        if (!float.IsFinite(punches.Recoil) || punches.Recoil < 0f) d.Error(source, "'recoil' must be 0 or more.");
+        foreach ((string level, float kept) in punches.SpeedKept ?? [])
+        {
+            if (!TopDown.Core.Difficulty.DifficultyKeys.Levels.Contains(level)) d.Error(source, $"'speedKept.{level}': unknown level. Known: {string.Join(", ", TopDown.Core.Difficulty.DifficultyKeys.Levels)}.");
+            if (!(kept >= 0f && kept <= 1f)) d.Error(source, $"'speedKept.{level}' must be between 0 and 1.");
+        }
+
         if (punches.Actors is null) { punches.Actors = new(); d.Error(source, "'actors' must be an object."); }
         foreach ((string actor, ActorPunchSettings? values) in punches.Actors)
         {

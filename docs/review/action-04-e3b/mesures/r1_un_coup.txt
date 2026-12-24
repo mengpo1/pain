@@ -1,0 +1,99 @@
+R1. One real punch on an enemy that runs at the player (a04_poing), 40 seeds, medians. Units and units/s along the line of the punch.
+before, after: speed towards the player just before the punch and at the end of the step of the punch. advance: how much closer it still comes.
+recoil: how far it goes back. resumes, replies: seconds until it moves again, until its own blow starts (nan: not within 1.5 s).
+
+thug, easy
+  before R1        40 hits  before    195  after    -23  advance  0.00  recoil  0.19  resumes NaN  replies NaN
+  R1 trial values  40 hits  before    195  after   -218  advance  0.00  recoil  5.71  resumes NaN  replies NaN
+  full stop        40 hits  before    195  after   -218  advance  0.00  recoil  5.71  resumes NaN  replies NaN
+  stop, recoil x2  40 hits  before    195  after   -218  advance  0.00  recoil  5.71  resumes NaN  replies NaN
+
+thug, normal
+  before R1        40 hits  before    195  after    -23  advance  0.00  recoil  0.19  resumes NaN  replies NaN
+  R1 trial values  40 hits  before    195  after   -218  advance  0.00  recoil  5.71  resumes NaN  replies NaN
+  full stop        40 hits  before    195  after   -218  advance  0.00  recoil  5.71  resumes NaN  replies NaN
+  stop, recoil x2  40 hits  before    195  after   -218  advance  0.00  recoil  5.71  resumes NaN  replies NaN
+
+thug, hard
+  before R1        40 hits  before    195  after    -23  advance  0.00  recoil  0.19  resumes NaN  replies NaN
+  R1 trial values  40 hits  before    195  after   -199  advance  0.00  recoil  4.81  resumes NaN  replies NaN
+  full stop        40 hits  before    195  after   -218  advance  0.00  recoil  5.71  resumes NaN  replies NaN
+  stop, recoil x2  40 hits  before    195  after   -218  advance  0.00  recoil  5.71  resumes NaN  replies NaN
+
+thug, extreme
+  before R1        40 hits  before    195  after     23  advance  0.54  recoil  0.00  resumes 0.300  replies 0.417
+  R1 trial values  40 hits  before    195  after    -49  advance  0.00  recoil  0.48  resumes 0.300  replies 0.417
+  full stop        40 hits  before    195  after    -88  advance  0.00  recoil  1.17  resumes 0.300  replies 0.417
+  stop, recoil x2  40 hits  before    195  after   -218  advance  0.00  recoil  5.71  resumes 0.300  replies 0.417
+
+guard, easy
+  before R1        34 hits  before    180  after    -38  advance  0.00  recoil  0.32  resumes NaN  replies NaN
+  R1 trial values  34 hits  before    180  after   -218  advance  0.00  recoil  5.71  resumes NaN  replies NaN
+  full stop        34 hits  before    180  after   -218  advance  0.00  recoil  5.71  resumes NaN  replies NaN
+  stop, recoil x2  34 hits  before    180  after   -218  advance  0.00  recoil  5.71  resumes NaN  replies NaN
+
+guard, normal
+  before R1        34 hits  before    180  after    -38  advance  0.00  recoil  0.32  resumes NaN  replies NaN
+  R1 trial values  34 hits  before    180  after   -218  advance  0.00  recoil  5.71  resumes NaN  replies NaN
+  full stop        34 hits  before    180  after   -218  advance  0.00  recoil  5.71  resumes NaN  replies NaN
+  stop, recoil x2  34 hits  before    180  after   -218  advance  0.00  recoil  5.71  resumes NaN  replies NaN
+
+guard, hard
+  before R1        34 hits  before    180  after    -38  advance  0.00  recoil  0.32  resumes NaN  replies NaN
+  R1 trial values  34 hits  before    180  after   -200  advance  0.00  recoil  4.88  resumes NaN  replies NaN
+  full stop        34 hits  before    180  after   -218  advance  0.00  recoil  5.71  resumes NaN  replies NaN
+  stop, recoil x2  34 hits  before    180  after   -218  advance  0.00  recoil  5.71  resumes NaN  replies NaN
+
+guard, extreme
+  before R1        34 hits  before    180  after      8  advance  0.42  recoil  0.00  resumes 0.300  replies 0.458
+  R1 trial values  34 hits  before    180  after    -52  advance  0.00  recoil  0.52  resumes 0.300  replies 0.458
+  full stop        34 hits  before    180  after    -88  advance  0.00  recoil  1.17  resumes 0.300  replies 0.458
+  stop, recoil x2  34 hits  before    180  after   -218  advance  0.00  recoil  5.71  resumes 0.300  replies 0.458
+
+dog, easy
+  before R1        34 hits  before    290  after     12  advance  0.10  recoil  0.00  resumes 1.483  replies NaN
+  R1 trial values  34 hits  before    290  after   -242  advance  0.00  recoil 14.29  resumes 1.483  replies NaN
+  full stop        34 hits  before    290  after   -242  advance  0.00  recoil 14.29  resumes 1.483  replies NaN
+  stop, recoil x2  34 hits  before    290  after   -242  advance  0.00  recoil 14.29  resumes 1.483  replies NaN
+
+dog, normal
+  before R1        34 hits  before    290  after     12  advance  0.10  recoil  0.00  resumes 1.483  replies NaN
+  R1 trial values  34 hits  before    290  after   -242  advance  0.00  recoil 14.29  resumes 1.483  replies NaN
+  full stop        34 hits  before    290  after   -242  advance  0.00  recoil 14.29  resumes 1.483  replies NaN
+  stop, recoil x2  34 hits  before    290  after   -242  advance  0.00  recoil 14.29  resumes 1.483  replies NaN
+
+dog, hard
+  before R1        34 hits  before    290  after     12  advance  0.10  recoil  0.00  resumes 1.483  replies NaN
+  R1 trial values  34 hits  before    290  after   -213  advance  0.00  recoil 11.18  resumes 1.483  replies NaN
+  full stop        34 hits  before    290  after   -242  advance  0.00  recoil 14.29  resumes 1.483  replies NaN
+  stop, recoil x2  34 hits  before    290  after   -242  advance  0.00  recoil 14.29  resumes 1.483  replies NaN
+
+dog, extreme
+  before R1        34 hits  before    290  after     12  advance  0.10  recoil  0.00  resumes 1.483  replies NaN
+  R1 trial values  34 hits  before    290  after   -184  advance  0.00  recoil  8.43  resumes 1.483  replies NaN
+  full stop        34 hits  before    290  after   -242  advance  0.00  recoil 14.29  resumes 1.483  replies NaN
+  stop, recoil x2  34 hits  before    290  after   -242  advance  0.00  recoil 14.29  resumes 1.483  replies NaN
+
+brute, easy
+  before R1        40 hits  before    125  after      0  advance  0.21  recoil  0.00  resumes 0.350  replies 0.733
+  R1 trial values  40 hits  before    125  after      0  advance  0.21  recoil  0.00  resumes 0.350  replies 0.733
+  full stop        40 hits  before    125  after      0  advance  0.21  recoil  0.00  resumes 0.350  replies 0.733
+  stop, recoil x2  40 hits  before    125  after      0  advance  0.21  recoil  0.00  resumes 0.350  replies 0.733
+
+brute, normal
+  before R1        40 hits  before    125  after      0  advance  0.21  recoil  0.00  resumes 0.350  replies 0.733
+  R1 trial values  40 hits  before    125  after      0  advance  0.21  recoil  0.00  resumes 0.350  replies 0.733
+  full stop        40 hits  before    125  after      0  advance  0.21  recoil  0.00  resumes 0.350  replies 0.733
+  stop, recoil x2  40 hits  before    125  after      0  advance  0.21  recoil  0.00  resumes 0.350  replies 0.733
+
+brute, hard
+  before R1        40 hits  before    125  after      0  advance  0.21  recoil  0.00  resumes 0.350  replies 0.733
+  R1 trial values  40 hits  before    125  after      0  advance  0.21  recoil  0.00  resumes 0.350  replies 0.733
+  full stop        40 hits  before    125  after      0  advance  0.21  recoil  0.00  resumes 0.350  replies 0.733
+  stop, recoil x2  40 hits  before    125  after      0  advance  0.21  recoil  0.00  resumes 0.350  replies 0.733
+
+brute, extreme
+  before R1        40 hits  before    125  after      0  advance  0.21  recoil  0.00  resumes 0.350  replies 0.733
+  R1 trial values  40 hits  before    125  after      0  advance  0.21  recoil  0.00  resumes 0.350  replies 0.733
+  full stop        40 hits  before    125  after      0  advance  0.21  recoil  0.00  resumes 0.350  replies 0.733
+  stop, recoil x2  40 hits  before    125  after      0  advance  0.21  recoil  0.00  resumes 0.350  replies 0.733

@@ -84,6 +84,13 @@ public sealed class Actor
     /// </summary>
     public StrikeValues Strike { get; internal set; } = StrikeValues.Standard;
 
+    /// <summary>
+    /// ACTION-04/E3b R1: the share of its own speed it keeps when a punch reaches it on its feet
+    /// (<see cref="PunchSettings.SpeedKept"/>), resolved once when it appeared. 1: not braked, which is everybody without
+    /// that setting, the player, whoever is not hostile to it, and the characters no blow floors.
+    /// </summary>
+    public float PunchSpeedKept { get; internal set; } = 1f;
+
     public float Radius => Definition.Radius;
 
     /// <summary>Name given in the level file (for triggers), if any.</summary>
@@ -245,6 +252,16 @@ public sealed class Actor
         StateTimer = MathF.Max(weapon.AttackDuration, weapon.HitDelay);
         LastAttackTime = time;
         return true;
+    }
+
+    /// <summary>
+    /// ACTION-04/E3b R1: a punch breaks the run of a character on its feet; what it keeps of its own speed is not the shove of
+    /// the punch, added after. Dazed already, all it has left is a shove: that one stays whole. On the floor or in the air,
+    /// nothing changes.
+    /// </summary>
+    internal void BrakeUnderPunch()
+    {
+        if (PunchSpeedKept < 1f && (CanAct || State == ActorState.Executing)) Velocity *= PunchSpeedKept;
     }
 
     /// <summary>

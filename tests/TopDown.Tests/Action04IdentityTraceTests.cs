@@ -263,6 +263,16 @@ public class Action04IdentityTraceTests
         AssertSame(references, NoFile.Value);
     }
 
+    /// <summary>
+    /// ACTION-04/E3b R1: the changes the owner asked in Normal too, switched off here so that everything else is still held to
+    /// the base, run by run. What they change, and nothing else: Action04E3bNormalTests. By reflection: absent on the base.
+    /// </summary>
+    private static void SetAsideTheAskedChanges(ContentDatabase content)
+    {
+        object? punches = typeof(DefinitionSet).GetProperty("Punches")?.GetValue(content.Definitions);
+        punches?.GetType().GetProperty("SpeedKept")!.SetValue(punches, null);
+    }
+
     /// <summary>(c) = (a): E1 with Normal (pack action04, explicit fixture), every level and modifier, fingerprints and draws.</summary>
     [Theory]
     [InlineData("chain+action04")]
@@ -274,6 +284,7 @@ public class Action04IdentityTraceTests
         (string name, string reference, Func<ContentDatabase> load) = NormalConfigurations().Single(c => c.Name == configuration);
         ContentDatabase content = load();
         Assert.Empty(content.Diagnostics.Errors);
+        SetAsideTheAskedChanges(content);
         object? level = content.Definitions.GetType().GetProperty("Difficulty")!.GetValue(content.Definitions);
         Assert.NotNull(level);
         Assert.Equal("normal", level!.GetType().GetProperty("Name")!.GetValue(level));

@@ -114,6 +114,43 @@ public class Action04E3bProbes
         Save("e3b_1_mains_nues", text);
     }
 
+    /// <summary>R1: the same fights in Extreme (standard player), without the brake, with the trial values, with a full stop, and with a longer recoil.</summary>
+    [Fact]
+    public void R1_cadences()
+    {
+        if (Out is null) return;
+        PunchSettings punches = Pack.Definitions.Punches!;
+        (Dictionary<string, float>? kept, float recoil) = (punches.SpeedKept, punches.Recoil);
+        var stop = new Dictionary<string, float> { ["extreme"] = 0f };
+        var text = new StringBuilder("R1. The fights of T26 in Extreme, 40 seeds: won %, then medians of the fights won (seconds, punches landed).\n");
+        try
+        {
+            foreach ((string scene, bool together) in new[] { ("a04_poing", false), ("a04_poings_deux", false), ("a04_poings_deux", true) })
+            {
+                LevelDefinition level = Scene(scene, "thug");
+                if (together) for (int i = 0; i < 2; i++) level.Actors[i].Position = new Vector2(13f, 3.5f + 3f * i);
+                text.AppendLine(I($"\nthug x{level.Actors.Count}{(together ? " arriving together" : "")}"));
+                foreach ((string name, Dictionary<string, float>? speed, float shove) in new[] { ("before R1", null, 0.5f), ("trial, 20 %", kept, 0.5f), ("full stop", stop, 0.5f), ("stop, recoil x2", stop, 1f) })
+                {
+                    (punches.SpeedKept, punches.Recoil) = (speed, shove);
+                    foreach (float rate in new[] { 2f, 2.5f, 3f, 4f, 4.5f })
+                    {
+                        var fights = Enumerable.Range(1, Seeds).Select(seed => Fight(level, "extreme", seed, rate, 1f)).ToList();
+                        var won = fights.Where(f => f.Won).ToList();
+                        string detail = won.Count == 0 ? "-" : I($"{won.Select(f => f.Seconds).Order().ElementAt(won.Count / 2):0.00} s, {won.Select(f => f.Punches).Order().ElementAt(won.Count / 2)} punches");
+                        text.AppendLine(I($"  {name,-16} {rate:0.0}/s  won {100f * won.Count / Seeds,5:0.0} %  {detail}"));
+                    }
+                }
+            }
+        }
+        finally
+        {
+            (punches.SpeedKept, punches.Recoil) = (kept, recoil);
+        }
+
+        Save("r1_cadences", text);
+    }
+
     [Fact]
     public void The_reply_after_a_pause()
     {

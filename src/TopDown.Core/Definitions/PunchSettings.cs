@@ -18,6 +18,17 @@ public sealed class PunchSettings
     /// <summary>Without a punch for longer than this, the balance is whole again (seconds).</summary>
     public float Recovery { get; set; } = 1.5f;
 
+    /// <summary>
+    /// R1: the shove of a punch taken standing, as a share of the knockback of the weapon. A fall keeps the whole knockback.
+    /// </summary>
+    public float Recoil { get; set; } = 0.5f;
+
+    /// <summary>
+    /// R1: per difficulty level, the share of its own speed an enemy of the player keeps when a punch reaches it on its feet
+    /// (0 = stopped dead), before the shove is added. Null or a level not listed: the speed is not touched.
+    /// </summary>
+    public Dictionary<string, float>? SpeedKept { get; set; }
+
     /// <summary>Per character definition id; "default" for the others. Missing values fall back to it, then to 1.</summary>
     public Dictionary<string, ActorPunchSettings> Actors { get; set; } = new();
 

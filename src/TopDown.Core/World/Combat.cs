@@ -313,11 +313,12 @@ public sealed class CombatSystem
         if (_world.Definitions.Punches is { } punches && !immune
             && hit is { Knockdown: true, Method: HitMethod.Melee, DamageType: StrikeValues.PunchType })
         {
+            target.BrakeUnderPunch();
             StrikeValues striker = hit.Source?.Strike ?? StrikeValues.Standard;
             if (target.TakePunch(striker.Impact, punches.Recovery, _world.Time))
             {
                 target.Stagger(MathF.Max(hit.StunDuration, punches.Stagger * striker.Stagger));
-                target.Velocity += hit.Direction * hit.Knockback * 0.5f;
+                target.Velocity += hit.Direction * hit.Knockback * punches.Recoil;
                 return;
             }
         }
