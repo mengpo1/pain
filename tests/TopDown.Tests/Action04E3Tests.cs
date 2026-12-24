@@ -272,7 +272,7 @@ public class Action04E3Tests
         Actor thug = world.Actors[1];
         world.Combat.ApplyHit(thug, new Hit(0f, "thrown", true, 2f, Vector2.UnitX, 0f, null, HitMethod.Thrown));
         world.Step(Dt, new PlayerCommands { InteractPressed = true, AimTarget = thug.Position });
-        while (world.Ground!.StruggleOf(thug) is null) Step(world);
+        while (world.Ground!.StruggleOf(thug) is null) { Step(world); Assert.True(world.Time < 60f); }
         int before = thug.Ground!.Counted;
         for (int i = 0; i < 120 * 12; i++) Step(world);
         float rate = 2f * level switch { "easy" => 0.75f, "normal" => 1f, _ => 1.25f };
@@ -289,10 +289,10 @@ public class Action04E3Tests
             Actor thug = world.Actors[1];
             world.Combat.ApplyHit(thug, new Hit(0f, "thrown", true, 2f, Vector2.UnitX, 0f, null, HitMethod.Thrown));
             world.Step(Dt, new PlayerCommands { InteractPressed = true, AimTarget = thug.Position });
-            while (!world.Events.OfType<StruggleEnded>().Any()) Step(world);
+            while (!world.Events.OfType<StruggleEnded>().Any()) { Step(world); Assert.True(world.Time < 60f); }
             Assert.Equal(StruggleOutcome.DefenderBrokeFree, world.Events.OfType<StruggleEnded>().Last().Outcome);
             float won = world.Time;
-            while (!world.Events.OfType<ActorRose>().Any(r => r.Actor == thug)) Step(world);
+            while (!world.Events.OfType<ActorRose>().Any(r => r.Actor == thug)) { Step(world); Assert.True(world.Time < 60f); }
             return world.Time - won;
         }
 
@@ -918,7 +918,7 @@ public class Action04E3Tests
             world.Combat.ApplyHit(defender, new Hit(0f, "thrown", true, 2f, Vector2.UnitX, 0f, null, HitMethod.Thrown));
             if (playerDefends) Assert.True(world.Combat.TryExecute(thug));
             else world.Step(Dt, new PlayerCommands { InteractPressed = true, AimTarget = thug.Position });
-            while (ground.StruggleOf(defender) is null) world.Step(Dt, default);
+            while (ground.StruggleOf(defender) is null) { world.Step(Dt, default); Assert.True(world.Time < 60f); }
             float start = world.Time, d = 1f, a = 1f;
             while (ground.StruggleOf(defender) is not null && world.Time - start < 30f)
             {
@@ -999,7 +999,7 @@ public class Action04E3Tests
                 Actor thug = world.Actors[1];
                 world.Combat.ApplyHit(thug, new Hit(0f, "thrown", true, 2f, Vector2.UnitX, 0f, null, HitMethod.Thrown));
                 world.Step(Dt, new PlayerCommands { InteractPressed = true, AimTarget = thug.Position });
-                while (world.Ground!.StruggleOf(thug) is null) world.Step(Dt, default);
+                while (world.Ground!.StruggleOf(thug) is null) { world.Step(Dt, default); Assert.True(world.Time < 60f); }
                 Struggle struggle = world.Ground.StruggleOf(thug)!;
                 return (world.Ground.AttackerStep(struggle), world.Ground.DefenderStep(struggle));
             }

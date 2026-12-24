@@ -152,6 +152,20 @@ public class Action04E3bReceptionTests
         }
     }
 
+    [Fact]
+    public void R1_the_pack_sets_the_shove_and_a_level_it_does_not_list_is_not_braked()
+    {
+        ContentDatabase pack = Action04Support.Chain(withAction04: true);
+        pack.Definitions.Punches!.Recoil = 1.5f;
+        pack.Definitions.Punches.SpeedKept!.Remove("extreme");
+        GameWorld world = Create(Room(("thug", Front)), "extreme", pack);
+        Actor thug = world.Actors[1];
+        thug.Velocity = new Vector2(-195f, 0f);
+        Punch(world, thug, world.Player);
+        Assert.True(thug.IsStaggered);
+        AssertVelocity(new Vector2(-195f + Knockback * 1.5f, 0f), thug);
+    }
+
     [Theory]
     [InlineData("thug")]
     [InlineData("dog")]
@@ -362,7 +376,7 @@ public class Action04E3bReceptionTests
     /// <summary>Steps until the end of the wind-up, not included: the next one is the transition.</summary>
     private static void ToTheLastStepBefore(GameWorld world, float windUp)
     {
-        while (world.Player.ExecutionElapsed + Dt < windUp) world.Step(Dt, default);
+        while (world.Player.ExecutionElapsed + Dt < windUp) { world.Step(Dt, default); Assert.True(world.Player.State == ActorState.Executing && world.Time < 9f); }
     }
 
     [Theory]
@@ -393,7 +407,7 @@ public class Action04E3bReceptionTests
 
         // The next steps: nothing more happens to the body, and the player is free after the usual recovery.
         int steps = 0;
-        while (!player.CanAct) { world.Step(Dt, new PlayerCommands { StrugglePressed = true }); steps++; }
+        while (!player.CanAct) { world.Step(Dt, new PlayerCommands { StrugglePressed = true }); Assert.True(++steps < 600); }
         Assert.InRange(steps, 14, 15); // 0.12 s
         Vector2 from = player.Position;
         for (int i = 0; i < 12; i++) world.Step(Dt, new PlayerCommands { Move = -Vector2.UnitX, AttackPressed = i == 0 });
@@ -416,10 +430,10 @@ public class Action04E3bReceptionTests
                     LevelDefinition room = Room(("dog", Front), ("guard", new Vector2(9f, 4f)));
                     GameWorld world = DifficultySelection.CreateWorld(room, Pack.Definitions, 1, brawler ? Pack.Definitions.Modifiers["brawler"] : null, Pack.Difficulty!.Level("normal"));
                     Actor player = world.Player, dog = world.Actors[1];
-                    // Against the wall, the dog lies along it: the place astride is partly out of reach.
+                    // Its tail to the wall, the place astride is out of reach.
                     if (wall) dog.Position = new Vector2(19f * 32f + 12f - dog.Radius, 160f);
                     dog.KnockDown(5f);
-                    dog.Facing = 0f;
+                    dog.Facing = wall ? MathF.PI : 0f;
                     Vector2 from = Geo.FromAngle(side * MathF.PI / 4f) * 38f;
                     if (wall && from.X > 1f) continue;
                     player.Position = dog.Position + from;
@@ -434,8 +448,22 @@ public class Action04E3bReceptionTests
                     }
 
                     // There, or no longer getting any closer.
-                    Assert.True(gap <= 0.5f || (wall && gap > previous - 0.1f), $"{brawler} {wall} {side}: {gap}");
+                    Assert.True(wall ? gap > 0.5f && gap > previous - 0.1f : gap <= 0.5f, $"{brawler} {wall} {side}: {gap}");
                 }
+    }
+
+    [Fact]
+    public void R2_with_the_floor_rules_switched_off_the_dog_takes_the_usual_blows()
+    {
+        ContentDatabase pack = Action04Support.Chain(withAction04: true);
+        GameWorld world = Create(Room(("dog", Front)), "normal", pack);
+        world.Ground!.Settings.Enabled = false;
+        Actor dog = world.Actors[1];
+        dog.KnockDown(5f);
+        world.Step(Dt, new PlayerCommands { InteractPressed = true, AimTarget = dog.Position });
+        while (dog.IsAlive && world.Time < 3f) world.Step(Dt, default);
+        Assert.False(dog.IsAlive);
+        Assert.InRange(world.Time, 0.5f, 1.5f); // 0.21 s with the rule
     }
 
     [Theory]
@@ -453,7 +481,7 @@ public class Action04E3bReceptionTests
             if (same)
             {
                 // Its swing (0.04 s) started so as to land on that very step.
-                while (world.Player.ExecutionElapsed + Dt < 0.2f - 0.04f + Dt * 0.5f) world.Step(Dt, default);
+                while (world.Player.ExecutionElapsed + Dt < 0.2f - 0.04f + Dt * 0.5f) { world.Step(Dt, default); Assert.True(dog.IsAlive && world.Time < 9f); }
                 thug.Position = world.Player.Position - new Vector2(21f, 0f);
                 thug.Facing = 0f;
                 Assert.True(thug.BeginMeleeAttack(Pack.Definitions.Weapon("unarmed"), world.Time));

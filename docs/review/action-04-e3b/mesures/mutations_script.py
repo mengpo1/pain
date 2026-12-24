@@ -58,7 +58,7 @@ M = [
 ("dazed by something else, it resists", [(A, "|| IsStaggered)", "|| State == ActorState.Stunned)")]),
 ("an enemy finishing somebody off does not resist", [(A, "=> CanAct || State == ActorState.Executing || (", "=> CanAct || (")]),
 # the layers
-("the difficulty ignores the style of the target", [(V, "DifficultyKeys.Balance, punches.Balance,", "DifficultyKeys.Balance, 1f,")]),
+("the difficulty ignores the style of the target", [(V, "DifficultyKeys.Balance, punches.Balance, 1f,", "DifficultyKeys.Balance, 1f, 1f,")]),
 ("the style is forgotten for the player", [(W, "if (Definitions.Punches is not null) actor.Strike", "if (Definitions.Punches is not null && !isPlayer) actor.Strike")]),
 ("a character listed with one value loses the default of the other", [(S, "own?.Impact ?? shared?.Impact ?? 1f", "own is not null ? own.Impact ?? 1f : shared?.Impact ?? 1f")]),
 ("the file is not read", [(K, "Punches = punches is null ? null : TryDeserialize", "Punches = punches is null || string.Empty.Length == 0 ? null : TryDeserialize")]),

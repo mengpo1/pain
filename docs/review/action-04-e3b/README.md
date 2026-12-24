@@ -289,8 +289,8 @@ Les références ne sont **pas régénérées**. Trois comparaisons séparent le
 
 ### 12.6 Tests, mutations et contre-revue
 
-- **2 074 tests verts** en local sur le code final.
-- **Mutations** : @@MUT@@ (`mesures/mutations.txt`). Elles reprennent les 40 de la première livraison, adaptées, et en ajoutent pour R1 et R2.
+- **2 076 tests verts** en local sur le code final.
+- **Mutations** : 70 jouées, **70 tuées** (`mesures/mutations.txt`). Elles reprennent les 40 de la première livraison, adaptées, et en ajoutent 30 pour R1 et R2. Au premier passage, quatre survivaient : des tests ont été ajoutés (recul réglable, niveau non listé, chien contre un mur, règles du sol coupées).
 - Rendu réel : `tools/ci/action04_e3b_smoke.sh` joue aussi le chien, en Normal et en Extrême.
 - **Contre-revue par un agent distinct : aucun point bloquant.**
 
