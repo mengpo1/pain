@@ -1,6 +1,6 @@
 """ACTION-04/E3b mutations (docs/review/action-04-e3b): applies each mutation to a COPY of the branch, rebuilds, runs the
 ACTION-04 tests, then the whole suite when they do not see it, restores. The copies (one per worker) are made in /tmp.
-Usage: python3 mutations_script.py [M01 M02 ...]   (result in /tmp/mutA4E3b/mutations.txt)"""
+Usage: python3 mutations_script.py [M01 M02 ...]   (result in /tmp/mutA4E3b/mutations.txt). M01 to M40: first delivery; M41 on: R1 and R2."""
 import os, re, shutil, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 from queue import Queue
@@ -9,6 +9,7 @@ OUT, WORKERS = "/tmp/mutA4E3b", 3
 A = 'src/TopDown.Core/World/Actor.cs'
 B = 'src/TopDown.Core/World/Combat.cs'
 W = 'src/TopDown.Core/World/GameWorld.cs'
+G = 'src/TopDown.Core/Ground/GroundSystem.cs'
 V = 'src/TopDown.Core/Difficulty/DifficultyResolver.cs'
 L = 'src/TopDown.Core/Difficulty/DifficultyLevel.cs'
 S = 'src/TopDown.Core/Definitions/PunchSettings.cs'
@@ -17,7 +18,7 @@ K = 'src/TopDown.Content/ContentLoader.cs'
 P = 'tools/Prototypes/action04/difficulty.json'
 N = 'tools/Prototypes/action04/punches.json'
 TAKEN = "            if (target.TakePunch(striker.Impact, punches.Recovery, _world.Time))\n            {\n"
-STANDING = "balance <= 1f || !(CanAct || State == ActorState.Executing || IsStaggered)"
+STANDING = "balance <= 1f || !(TakesPunchesStanding || IsStaggered)"
 M = [
 # who resists
 ("the balance is active in Normal (every enemy starts with 4)", [(N, '"default": { "impact": 1, "balance": 1 }', '"default": { "impact": 1, "balance": 4 }')]),
@@ -25,7 +26,7 @@ M = [
 ("the loader accepts the balance outside Extreme", [(C, "asDouble != 1.0 && !DifficultyKeys.MayChange(level, key)", "asDouble != 1.0 && string.Empty.Length > 0")]),
 ("the balance is allowed in Hard (loader and model)", [(L, "key != Balance || level == Extreme;", "key != Balance || level is Extreme or Hard;")]),
 ("the model accepts the balance outside Extreme", [(L, "if (coefficient != 1f && !DifficultyKeys.MayChange(name, key))", "if (coefficient != 1f && !DifficultyKeys.MayChange(name, key) && string.Empty.Length > 0)")]),
-("the dog resists like the others", [(N, '"dog": { "balance": 0.25 }', '"dog": { "balance": 1 }')]),
+("the dog resists like the others", [(N, '"dog": { "balanceAt": { "hard": 2, "extreme": 2 } }', '"dog": { "balance": 1 }')]),
 ("the brute resists on its balance instead of its immunity", [(B, "is { } punches && !immune\n", "is { } punches\n"), (V, "strike is { } punches && !actor.Definition.KnockdownImmune", "strike is { } punches")]),
 # number of punches
 ("Extreme asks for three punches", [(P, '"combat.balance": 4', '"combat.balance": 3')]),
@@ -55,7 +56,7 @@ M = [
 ("thrown things are taken on the balance too", [(B, "Knockdown: true, Method: HitMethod.Melee, DamageType", "Knockdown: true, DamageType")]),
 ("a character on the floor or getting up resists", [(A, STANDING, "balance <= 1f")]),
 ("dazed by something else, it resists", [(A, "|| IsStaggered)", "|| State == ActorState.Stunned)")]),
-("an enemy finishing somebody off does not resist", [(A, "CanAct || State == ActorState.Executing || IsStaggered", "CanAct || IsStaggered")]),
+("an enemy finishing somebody off does not resist", [(A, "=> CanAct || State == ActorState.Executing || (", "=> CanAct || (")]),
 # the layers
 ("the difficulty ignores the style of the target", [(V, "DifficultyKeys.Balance, punches.Balance,", "DifficultyKeys.Balance, 1f,")]),
 ("the style is forgotten for the player", [(W, "if (Definitions.Punches is not null) actor.Strike", "if (Definitions.Punches is not null && !isPlayer) actor.Strike")]),
@@ -67,6 +68,38 @@ M = [
 ("a staggering enemy can be finished off standing", [(B, "target.State == ActorState.Stunned && !target.IsStaggered && Rules.Execution", "target.State == ActorState.Stunned && Rules.Execution")]),
 ("a recovery shorter than the stagger is accepted", [('src/TopDown.Content/ContentValidator.cs', "punches.Recovery <= punches.Stagger)", "punches.Recovery < 0f)")]),
 ("a resistance without its file is silent", [('src/TopDown.Content/ContentValidator.cs', "l.Coefficient(TopDown.Core.Difficulty.DifficultyKeys.Balance) != 1f)", "l.Coefficient(TopDown.Core.Difficulty.DifficultyKeys.Balance) > 99f)")]),
+# R1: the brake
+("R1: no brake at all", [(B, "            target.BrakeUnderPunch();\n", "")]),
+("R1: the brake comes after the shove", [(B, "            target.BrakeUnderPunch();\n", ""), (B, "                target.Velocity += hit.Direction * hit.Knockback * punches.Recoil;\n", "                target.Velocity += hit.Direction * hit.Knockback * punches.Recoil;\n                target.Velocity *= target.PunchSpeedKept;\n")]),
+("R1: only a punch taken standing brakes, not the one that floors", [(B, "            target.BrakeUnderPunch();\n", ""), (B, "                target.Velocity += hit.Direction * hit.Knockback * punches.Recoil;\n", "                target.Velocity = target.Velocity * target.PunchSpeedKept + hit.Direction * hit.Knockback * punches.Recoil;\n")]),
+("R1: the second punch brakes the shove of the first", [(A, "PunchSpeedKept < 1f && TakesPunchesStanding", "PunchSpeedKept < 1f && (TakesPunchesStanding || IsStaggered)")]),
+("R1: a body on the floor is braked", [(A, "PunchSpeedKept < 1f && TakesPunchesStanding", "PunchSpeedKept < 1f")]),
+("R1: the brake reaches the player", [(W, "&& TopDown.Core.Difficulty.DifficultyResolver.Concerns(actor, Player))", "&& string.Empty.Length == 0)")]),
+("R1: the brake reaches the brute", [(W, "is { } kept && !definition.KnockdownImmune", "is { } kept"), (B, "is { } punches && !immune\n", "is { } punches\n")]),
+("R1: the brake of Extreme serves every level", [(W, "Difficulty?.Name ?? TopDown.Core.Difficulty.DifficultyKeys.Normal, 1f)", '"extreme", 1f)')]),
+("R1: a level not listed is stopped dead", [(W, "DifficultyKeys.Normal, 1f);", "DifficultyKeys.Normal, 0f);")]),
+("R1: Normal keeps some speed", [(N, '"normal": 0,', '"normal": 0.1,')]),
+("R1: the recoil is not read", [(B, "hit.Knockback * punches.Recoil", "hit.Knockback * 0.5f")]),
+("R1: a share above 1 is accepted", [('src/TopDown.Content/ContentValidator.cs', "kept >= 0f && kept <= 1f", "kept >= 0f")]),
+# R2: the dog
+("R2: the dog falls at the first punch in Hard", [(N, '"hard": 2, "extreme": 2', '"extreme": 2')]),
+("R2: the balance of the level is multiplied by the coefficient too", [(V, "values.Add(new TunedValue(DifficultyKeys.Balance, punches.Balance, own, own));", "Add(values, level, DifficultyKeys.Balance, own, 1f, float.PositiveInfinity);")]),
+("R2: the balance of the level forgets the style", [(W, "            balanceAt *= style.Coefficient(TopDown.Core.Difficulty.CombatStyle.Balance);\n", "")]),
+("R2: the balance of the level is lost where the level is neutral", [(V, "(level.IsNeutral && balanceAt is null)", "level.IsNeutral")]),
+("R2: a crouching dog falls at the first punch", [(A, " || (State == ActorState.Leaping && LeapPhase != LeapPhase.Airborne);", ";")]),
+("R2: a dog in the air takes the punch standing", [(A, " && LeapPhase != LeapPhase.Airborne);", ");")]),
+("R2: the punch does not end the leap", [(A, "        if (State == ActorState.Leaping) EndLeap(Definition.Ai.Leap?.Cooldown ?? 0f);\n", "")]),
+("R2: a punch lets the dog leap again at once", [(A, "EndLeap(Definition.Ai.Leap?.Cooldown ?? 0f)", "EndLeap(0f)")]),
+("R2: the dog struggles", [(G, "|| DiesUnder(attacker, victim)) return false;", ") return false;"), (B, "if (_world.Ground?.DiesUnder(actor, victim) == true)", "if (_world.Ground?.DiesUnder(actor, victim) == true && !_world.Ground.Contests(actor, victim))")]),
+("R2: it dies before the end of the wind-up", [(B, "            if (actor.ExecutionElapsed < actor.NextStrikeAt) continue;\n", "            if (actor.ExecutionElapsed < actor.NextStrikeAt && _world.Ground?.DiesUnder(actor, victim) != true) continue;\n")]),
+("R2: it dies before the player is there", [(B, "if (inPlace) FinishContested(actor);", "FinishContested(actor);")]),
+("R2: a wall keeps the player from ever being there", [(B, "return left <= 0.5f || left > distance - 0.1f;", "return left <= 0.5f;")]),
+("R2: it takes the usual blows", [(B, "if (inPlace) FinishContested(actor);", "if (inPlace) Strike(actor, victim, weapon, Geo.NormalizeOrZero(toVictim), scale);")]),
+("R2: it dies from beside too", [(G, " && PositionOf(attacker.ExecutionAnimation) == GroundSettings.Mounted;", ";")]),
+("R2: the rule is for everybody", [(G, "Settings.Enabled && Settings.DiesWhenMounted(victim.Definition.Id) && ", "Settings.Enabled && ")]),
+("R2: the rule stays with the floor rules off", [(G, "Settings.Enabled && Settings.DiesWhenMounted", "Settings.DiesWhenMounted")]),
+("R2: the default entry is not read", [('src/TopDown.Core/Ground/GroundSettings.cs', " ?? Actors.GetValueOrDefault(DefaultKey)?.DiesWhenMounted ?? false", " ?? false")]),
+("R2: the fall alone kills", [(B, "            _world.Ground?.OnKnockedDown(target, hit);\n", "            _world.Ground?.OnKnockedDown(target, hit);\n            if (_world.Ground?.Settings.DiesWhenMounted(target.Definition.Id) == true) Kill(target, hit);\n")]),
 ]
 
 

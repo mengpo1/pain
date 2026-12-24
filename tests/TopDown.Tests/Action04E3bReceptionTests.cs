@@ -303,6 +303,7 @@ public class Action04E3bReceptionTests
             Punch(world, dog, world.Player);
             Assert.True(dog.IsStaggered);
             Assert.Equal((LeapPhase.None, (Actor?)null), (dog.LeapPhase, dog.LeapTarget));
+            Assert.Equal(1.6f, dog.LeapCooldown); // as after any leap: the punch does not let it leap again sooner
             world.ClearEvents();
             for (int i = 0; i < 30; i++) world.Step(Dt, default);
             Assert.Empty(world.Events.OfType<LeapLaunched>());
@@ -403,6 +404,38 @@ public class Action04E3bReceptionTests
         Assert.Empty(world.Events.OfType<StruggleStarted>());
         Assert.Empty(world.Ground!.Struggles);
         Assert.False(world.Ground.StateOf(player).Pending);
+    }
+
+    [Fact]
+    public void R2_the_dog_dies_only_once_the_player_is_there_even_with_a_shorter_wind_up_or_against_a_wall()
+    {
+        foreach (bool brawler in new[] { false, true })
+            foreach (bool wall in new[] { false, true })
+                for (int side = 0; side < 8; side++)
+                {
+                    LevelDefinition room = Room(("dog", Front), ("guard", new Vector2(9f, 4f)));
+                    GameWorld world = DifficultySelection.CreateWorld(room, Pack.Definitions, 1, brawler ? Pack.Definitions.Modifiers["brawler"] : null, Pack.Difficulty!.Level("normal"));
+                    Actor player = world.Player, dog = world.Actors[1];
+                    // Against the wall, the dog lies along it: the place astride is partly out of reach.
+                    if (wall) dog.Position = new Vector2(19f * 32f + 12f - dog.Radius, 160f);
+                    dog.KnockDown(5f);
+                    dog.Facing = 0f;
+                    Vector2 from = Geo.FromAngle(side * MathF.PI / 4f) * 38f;
+                    if (wall && from.X > 1f) continue;
+                    player.Position = dog.Position + from;
+                    world.Step(Dt, new PlayerCommands { InteractPressed = true, AimTarget = dog.Position });
+                    Assert.Equal(ActorState.Executing, player.State);
+                    float gap = 0f, previous = 0f;
+                    while (dog.IsAlive)
+                    {
+                        Assert.True(world.Time < 1f, "never dies");
+                        world.Step(Dt, default);
+                        (previous, gap) = (gap, Vector2.Distance(player.Position, ExecutionPose.For(player, dog, player.ExecutionAnimation, player.ExecutionSide).Position));
+                    }
+
+                    // There, or no longer getting any closer.
+                    Assert.True(gap <= 0.5f || (wall && gap > previous - 0.1f), $"{brawler} {wall} {side}: {gap}");
+                }
     }
 
     [Theory]
@@ -556,14 +589,17 @@ public class Action04E3bReceptionTests
     [Fact]
     public void R2_in_the_second_scene_the_thug_can_interrupt_the_mount()
     {
-        var ends = new List<(float Delay, bool Mounted, bool DogAlive)>();
-        for (float delay = 0f; delay < 0.8f; delay += 0.05f)
+        foreach (string level in Levels)
         {
-            (GameWorld world, bool mounted) = Hunt(Pack.Levels["a04_chien_interrompu"], "normal", Pack, 1, delay);
-            ends.Add((delay, mounted, world.Actors[1].IsAlive));
-        }
+            var ends = new List<(float Delay, bool Mounted, bool DogAlive)>();
+            for (float delay = 0f; delay < 0.8f; delay += 0.05f)
+            {
+                (GameWorld world, bool mounted) = Hunt(Pack.Levels["a04_chien_interrompu"], level, Pack, 1, delay);
+                ends.Add((delay, mounted, world.Actors[1].IsAlive));
+            }
 
-        Assert.Contains(ends, e => !e.DogAlive); // quick enough, the dog dies
-        Assert.True(ends.Count(e => e is { Mounted: true, DogAlive: true }) >= 3, string.Join("\n", ends)); // a window of 0.15 s at least
+            Assert.Contains(ends, e => !e.DogAlive); // quick enough, the dog dies
+            Assert.True(ends.Count(e => e is { Mounted: true, DogAlive: true }) >= 3, level + "\n" + string.Join("\n", ends)); // a window of 0.15 s at least
+        }
     }
 }

@@ -876,7 +876,7 @@ public sealed class CombatSystem
                 continue;
             }
 
-            TakePose(actor, victim, dt);
+            bool inPlace = TakePose(actor, victim, dt);
             // ACTION-03/E1: the second of a pair holds or strikes on the struggle's presses, never on its own.
             if (victim.Executioner != actor) continue;
             Vector2 toVictim = ExecutionPose.HeadOf(victim) - actor.Position;
@@ -885,9 +885,10 @@ public sealed class CombatSystem
             float scale = ExecutionTimeScale(actor);
             if (actor.ExecutionElapsed < actor.NextStrikeAt) continue;
             // ACTION-04/E3b R2: in place astride a victim that does not survive it: the final blow, now.
+            // (A wind-up shortened by a modifier may end before it got there.)
             if (_world.Ground?.DiesUnder(actor, victim) == true)
             {
-                FinishContested(actor);
+                if (inPlace) FinishContested(actor);
                 continue;
             }
 
@@ -974,15 +975,18 @@ public sealed class CombatSystem
     /// <summary>
     /// The executioner gets into position (astride the body or beside the head, see
     /// <see cref="ExecutionPose"/>) and turns the right way. Walls stop it like any movement.
+    /// True once it is there, or as close as the walls let it.
     /// </summary>
-    private void TakePose(Actor actor, Actor victim, float dt)
+    private bool TakePose(Actor actor, Actor victim, float dt)
     {
         var (position, facing) = _world.Ground?.PlaceOf(actor, victim) ?? ExecutionPose.For(actor, victim, actor.ExecutionAnimation, actor.ExecutionSide);
         actor.Facing = Geo.RotateTowards(actor.Facing, facing, PoseTurnSpeed * dt);
         Vector2 offset = position - actor.Position;
         float distance = offset.Length();
-        if (distance <= 0.5f) return;
+        if (distance <= 0.5f) return true;
         actor.Position += offset / distance * MathF.Min(distance, MountSpeed * dt);
         actor.Velocity = _world.Physics.ResolveStatic(actor, Vector2.Zero);
+        float left = Vector2.Distance(position, actor.Position);
+        return left <= 0.5f || left > distance - 0.1f;
     }
 }

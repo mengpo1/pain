@@ -164,7 +164,7 @@ public class Action04E3Tests
     private static readonly string[] AddedScenes = ["a04_assomme", "a04_perception", "a04_portee", "a04_angle", "a04_bruit", "a04_alerte", "a04_poing", "a04_poings_deux", "a04_poings_temoins", "a04_chien", "a04_chien_interrompu"];
 
     [Fact]
-    public void The_pack_adds_nine_scenes_to_the_menu_of_the_chain()
+    public void The_pack_adds_eleven_scenes_to_the_menu_of_the_chain()
     {
         ContentDatabase chain = Action04Support.Chain(withAction04: false);
         Assert.Equal([.. chain.Game.ExtraLevels, .. AddedScenes], Pack.Game.ExtraLevels);

@@ -262,8 +262,8 @@ public sealed class Actor
 
     /// <summary>
     /// ACTION-04/E3b R1: a punch breaks the run of a character on its feet; what it keeps of its own speed is not the shove of
-    /// the punch, added after. Dazed already, all it has left is a shove: that one stays whole. On the floor or in the air,
-    /// nothing changes.
+    /// the punch, added after. Dazed already, it no longer runs: what is left of its speed, mostly the shove of the last hit, stays
+    /// whole. On the floor or in the air, nothing changes.
     /// </summary>
     internal void BrakeUnderPunch()
     {
@@ -291,7 +291,7 @@ public sealed class Actor
     internal void Stagger(float duration)
     {
         // A leap on the ground is given up like any other action. Any other daze leaves it alone, as always.
-        if (State == ActorState.Leaping) EndLeap(LeapCooldown);
+        if (State == ActorState.Leaping) EndLeap(Definition.Ai.Leap?.Cooldown ?? 0f);
         Stun(duration);
         _staggered = State == ActorState.Stunned;
     }
