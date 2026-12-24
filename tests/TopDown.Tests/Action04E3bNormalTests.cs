@@ -7,7 +7,7 @@ using TopDown.Core.World;
 namespace TopDown.Tests;
 
 /// <summary>
-/// ACTION-04/E3b R1: Normal is no longer the base in every run, because the owner asked for it. Each run of T1 (chain and
+/// ACTION-04/E3b R1 and R2: Normal is no longer the base in every run, because the owner asked for it. Each run of T1 (chain and
 /// pack action04, every level and modifier) is played twice side by side, with the asked changes and without. The first step where
 /// anything differs must be one where a change acted. Without them, Action04IdentityTraceTests holds every run to the base.
 /// </summary>
@@ -57,6 +57,8 @@ public class Action04E3bNormalTests
             b.Step(Dt, Script(b, i));
             if (Same(a, b)) continue;
             if (a.Events.OfType<ActorHit>().Any(h => h is { Method: HitMethod.Melee, DamageType: StrikeValues.PunchType } && h.Target.PunchSpeedKept < 1f)) return "punch";
+            if (a.Events.OfType<ActorKilled>().Any(k => k.Method == HitMethod.Execution && a.Ground!.Settings.DiesWhenMounted(k.Victim.Definition.Id)
+                && k.Killer is { } by && ExecutionPose.IsAstride(by.ExecutionAnimation))) return "mount";
             return "?";
         }
 
@@ -68,6 +70,7 @@ public class Action04E3bNormalTests
     {
         ContentDatabase with = Action04Support.Chain(withAction04: true), without = Action04Support.Chain(withAction04: true);
         without.Definitions.Punches!.SpeedKept = null;
+        without.Definitions.Ground!.Actors["dog"].DiesWhenMounted = null;
         var modifiers = with.Definitions.Modifiers.Values.Select(m => (m.Id, (ModifierDefinition?)m)).Prepend(("none", null));
         string[] levels = [.. Action04Support.Chain(withAction04: false).Levels.Keys.Order(StringComparer.Ordinal)];
         var runs = (from m in modifiers from l in levels from sturdy in new[] { false, true } select (Modifier: m, Level: l, Sturdy: sturdy)).ToList();

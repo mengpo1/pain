@@ -365,15 +365,17 @@ public sealed class GameWorld
         if (isPlayer) Player = actor;
         // Layers of D9: individual → style (nobody has one until ACTION-05) → difficulty (hostiles of the player only).
         if (Definitions.Punches is { } punches) actor.Strike = punches.ValuesOf(definition.Id);
+        float? balanceAt = Difficulty is null ? null : Definitions.Punches?.BalanceAt(definition.Id, Difficulty.Name);
         if (Definitions.StyleOf?.Invoke(actor) is { } style)
         {
+            balanceAt *= style.Coefficient(TopDown.Core.Difficulty.CombatStyle.Balance);
             actor.StyledGround = TopDown.Core.Difficulty.DifficultyResolver.Styled(style, actor, Ground?.Settings);
             if (Definitions.Punches is not null) actor.Strike = TopDown.Core.Difficulty.DifficultyResolver.Styled(style, actor.Strike);
         }
 
         if (!isPlayer && Difficulty is not null)
             actor.Tuning = TopDown.Core.Difficulty.DifficultyResolver.Resolve(Difficulty, actor, Player, Modifier, Ground?.Settings, actor.StyledGround,
-                Definitions.Punches is null ? null : actor.Strike);
+                Definitions.Punches is null ? null : actor.Strike, balanceAt);
         if (actor.Tuning is { } tuning)
             actor.Strike = actor.Strike with { Balance = tuning.Get(TopDown.Core.Difficulty.DifficultyKeys.Balance, actor.Strike.Balance) };
         // R1: like the coefficients, for the enemies of the player only; without a difficulty file, the values of Normal.

@@ -1,6 +1,6 @@
 // ACTION-04/E3b (R3 § 3.11, docs/review/action-04-e3b): the resistance to punches. EVERY NUMBER IS A TRIAL VALUE. A punch takes
 // the "impact" of who throws it from the "balance" of who takes it standing; the target falls when it is used up. Everybody
-// is at 1 against 1, so one punch floors, as always: only "combat.balance" in Extreme (difficulty.json) changes it.
+// is at 1 against 1, so one punch floors, as always: only "combat.balance" in Extreme (difficulty.json) and "balanceAt" change it.
 {
   // Taken without falling: a stagger, in seconds.
   "stagger": 0.3,
@@ -13,7 +13,7 @@
   "recoil": 0.5,
   "actors": {
     "default": { "impact": 1, "balance": 1 },
-    // x4 in Extreme gives 1: the dog falls at the first punch at every level. The brute never falls (knockdownImmune).
-    "dog": { "balance": 0.25 }
+    // R2: two punches in Hard and Extreme, whatever "combat.balance" says there; one below. The brute never falls (knockdownImmune).
+    "dog": { "balanceAt": { "hard": 2, "extreme": 2 } }
   }
 }

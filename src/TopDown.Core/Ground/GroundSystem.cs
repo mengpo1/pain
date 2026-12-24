@@ -253,11 +253,19 @@ public sealed class GroundSystem
     /// </summary>
     internal bool Contests(Actor attacker, Actor victim)
     {
-        if (!Settings.Enabled || !Settings.Struggle.Enabled) return false;
+        if (!Settings.Enabled || !Settings.Struggle.Enabled || DiesUnder(attacker, victim)) return false;
         if (attacker.ExecutionAnimation == ExecutionAnimation.Shoot && !Settings.Struggle.ContestShots) return false;
         if (victim.IsWounded && !Settings.Struggle.WoundedStruggle) return false;
         return StateOf(victim).Conscious || victim.Tuning is { ContestsKnockedOut: true };
     }
+
+    /// <summary>
+    /// ACTION-04/E3b R2: this victim dies the moment this attacker is in place on it
+    /// (<see cref="ActorGroundSettings.DiesWhenMounted"/>): astride only. The execution code asks it at the end of the
+    /// wind-up, where a struggle would start.
+    /// </summary>
+    public bool DiesUnder(Actor attacker, Actor victim) =>
+        Settings.Enabled && Settings.DiesWhenMounted(victim.Definition.Id) && PositionOf(attacker.ExecutionAnimation) == GroundSettings.Mounted;
 
     /// <summary>An attacker that let go or was pushed away waits before engaging again.</summary>
     internal bool MayExecute(Actor actor) =>

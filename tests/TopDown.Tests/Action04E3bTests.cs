@@ -97,7 +97,7 @@ public class Action04E3bTests
         PunchSettings punches = Pack.Definitions.Punches!;
         Assert.Equal((0.3f, 1.5f), (punches.Stagger, punches.Recovery));
         foreach (ActorDefinition actor in Pack.Definitions.Actors.Values)
-            Assert.Equal(new StrikeValues(1f, actor.Id == "dog" ? 0.25f : 1f, 1f), punches.ValuesOf(actor.Id));
+            Assert.Equal(StrikeValues.Standard, punches.ValuesOf(actor.Id));
 
         // Opt-in: neither the shipped profiles nor the chain without the pack have the file.
         Assert.Null(Action04Support.Shipped().Definitions.Punches);
@@ -119,7 +119,7 @@ public class Action04E3bTests
     {
         IReadOnlyList<string> lines = DifficultySelection.Describe(Create(Room(("thug", Front, "none"), ("dog", new(-4f, 0f), "none"), ("brute", new(-6f, 3f), "none")), Level("extreme")));
         Assert.Contains("combat.balance 1 -> 4", lines.Single(l => l.StartsWith("thug", StringComparison.Ordinal)));
-        Assert.Contains("combat.balance 0.25 -> 1", lines.Single(l => l.StartsWith("dog", StringComparison.Ordinal)));
+        Assert.Contains("combat.balance 1 -> 2", lines.Single(l => l.StartsWith("dog", StringComparison.Ordinal)));
         Assert.DoesNotContain("combat.balance", lines.Single(l => l.StartsWith("brute", StringComparison.Ordinal)));
     }
 
@@ -147,7 +147,6 @@ public class Action04E3bTests
     [InlineData("guard", 4)]
     [InlineData("a03e1_rival", 4)]
     [InlineData("a03e2_rival", 4)]
-    [InlineData("dog", 1)]
     public void Four_punches_in_Extreme_one_everywhere_else(string enemy, int extreme)
     {
         foreach (string? level in new[] { null, "easy", "normal", "hard", "extreme" })

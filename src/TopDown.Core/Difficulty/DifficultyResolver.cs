@@ -95,12 +95,13 @@ public static class DifficultyResolver
     /// <summary>
     /// The tuning of <paramref name="actor"/>, or null when the level changes nothing for it. <paramref name="styled"/>: its
     /// floor values with its style (<see cref="Styled(CombatStyle, Actor, GroundSettings)"/>), the ones the difficulty multiplies.
-    /// <paramref name="strike"/>: its punch values, style included.
+    /// <paramref name="strike"/>: its punch values, style included. <paramref name="balanceAt"/>: the balance its definition sets
+    /// for this level, style included, in place of the coefficient (<see cref="PunchSettings.BalanceAt"/>).
     /// </summary>
     public static ActorTuning? Resolve(DifficultyLevel? level, Actor actor, Actor? player, ModifierDefinition modifier, GroundSettings? ground,
-        ActorGroundValues? styled = null, StrikeValues? strike = null)
+        ActorGroundValues? styled = null, StrikeValues? strike = null, float? balanceAt = null)
     {
-        if (level is null || level.IsNeutral || !Concerns(actor, player)) return null;
+        if (level is null || (level.IsNeutral && balanceAt is null) || !Concerns(actor, player)) return null;
         AiDefinition ai = actor.Definition.Ai;
         var values = new List<TunedValue>();
 
@@ -138,7 +139,10 @@ public static class DifficultyResolver
         // Punches: the balance only (the impact has no coefficient: the punches of the enemies are the same at every level),
         // and never of a character that no blow floors anyway.
         if (strike is { } punches && !actor.Definition.KnockdownImmune)
-            Add(values, level, DifficultyKeys.Balance, punches.Balance, 1f, float.PositiveInfinity);
+        {
+            if (balanceAt is not { } own) Add(values, level, DifficultyKeys.Balance, punches.Balance, 1f, float.PositiveInfinity);
+            else if (own != punches.Balance) values.Add(new TunedValue(DifficultyKeys.Balance, punches.Balance, own, own));
+        }
 
         // The floor rules alone read the switch: without them the character stays untuned.
         bool contests = level.ContestKnockedOut && ground is not null;

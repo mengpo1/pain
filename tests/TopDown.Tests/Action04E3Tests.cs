@@ -161,7 +161,7 @@ public class Action04E3Tests
         Assert.True(Pack.Difficulty.Normal.IsNeutral);
     }
 
-    private static readonly string[] AddedScenes = ["a04_assomme", "a04_perception", "a04_portee", "a04_angle", "a04_bruit", "a04_alerte", "a04_poing", "a04_poings_deux", "a04_poings_temoins"];
+    private static readonly string[] AddedScenes = ["a04_assomme", "a04_perception", "a04_portee", "a04_angle", "a04_bruit", "a04_alerte", "a04_poing", "a04_poings_deux", "a04_poings_temoins", "a04_chien", "a04_chien_interrompu"];
 
     [Fact]
     public void The_pack_adds_nine_scenes_to_the_menu_of_the_chain()

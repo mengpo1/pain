@@ -255,23 +255,29 @@ public sealed class Actor
     }
 
     /// <summary>
+    /// On its feet and in command of itself, the preparation and the landing of a leap included (R2). In the air, the leap
+    /// goes by the usual rules: a punch floors, and its speed is not a run to break.
+    /// </summary>
+    private bool TakesPunchesStanding => CanAct || State == ActorState.Executing || (State == ActorState.Leaping && LeapPhase != LeapPhase.Airborne);
+
+    /// <summary>
     /// ACTION-04/E3b R1: a punch breaks the run of a character on its feet; what it keeps of its own speed is not the shove of
     /// the punch, added after. Dazed already, all it has left is a shove: that one stays whole. On the floor or in the air,
     /// nothing changes.
     /// </summary>
     internal void BrakeUnderPunch()
     {
-        if (PunchSpeedKept < 1f && (CanAct || State == ActorState.Executing)) Velocity *= PunchSpeedKept;
+        if (PunchSpeedKept < 1f && TakesPunchesStanding) Velocity *= PunchSpeedKept;
     }
 
     /// <summary>
     /// ACTION-04/E3b: takes a punch on its balance. False when it falls by the usual rules: a balance of 1 or less, a balance
-    /// used up, or a character that is not standing free (on the floor, getting up, dazed by something else, leaping).
+    /// used up, or a character that is not standing free (on the floor, getting up, dazed by something else, in the air).
     /// </summary>
     internal bool TakePunch(float impact, float recovery, float time)
     {
         float balance = Strike.Balance;
-        if (balance <= 1f || !(CanAct || State == ActorState.Executing || IsStaggered)) return false;
+        if (balance <= 1f || !(TakesPunchesStanding || IsStaggered)) return false;
         if (time - _lastPunchTime > recovery + TimerTolerance) BalanceLost = 0f;
         _lastPunchTime = time;
         BalanceLost += impact;
@@ -284,6 +290,8 @@ public sealed class Actor
     /// <summary>The daze of a punch <see cref="TakePunch"/> let it take standing. Anything else that dazes it ends the exemption.</summary>
     internal void Stagger(float duration)
     {
+        // A leap on the ground is given up like any other action. Any other daze leaves it alone, as always.
+        if (State == ActorState.Leaping) EndLeap(LeapCooldown);
         Stun(duration);
         _staggered = State == ActorState.Stunned;
     }

@@ -35,6 +35,14 @@
     "a04_poings_temoins": {
       "name": "ACTION-04 : coups de poing, garde, chien et colosse",
       "intro": "Frappez chacun à mains nues et comparez."
+    },
+    "a04_chien": {
+      "name": "ACTION-04 : chien, chute puis mise à mort",
+      "intro": "Faites tomber le chien, montez dessus, puis comparez avec le voyou en haut."
+    },
+    "a04_chien_interrompu": {
+      "name": "ACTION-04 : chien, prise interrompue par un voyou",
+      "intro": "Montez sur le chien quand le voyou arrive : s'il vous frappe à temps, le chien survit."
     }
   },
   "objective": {

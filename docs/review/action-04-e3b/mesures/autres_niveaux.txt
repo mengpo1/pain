@@ -1,2 +1,7 @@
 Traces de 240 parties par version : Facile, Difficile et Extreme sans combat.balance, tous les niveaux de la chaine (scenes a04_poing* exclues), deux variantes.
 Base 0555ba1 et branche E3b, meme machine : empreintes identiques (cmp). SHA-256 du fichier commun : 60e9d4be5a28d16bdb4472053ddce8957914767762c5fec4263931d7c36502ec
+
+Apres R1 et R2 (24 decembre 2026) : 258 parties (Facile, Difficile, Extreme, combat.balance compris, tous les niveaux sauf les deux
+scenes a04_chien*), jouees sur 5a275f2 et sur la version R2 ou les changements demandes sont mis de cote (speedKept absent,
+diesWhenMounted absent, stabilite du chien a 0,25). Meme machine : empreintes identiques (cmp).
+SHA-256 du fichier commun : cf43e9f8ae0fd9822c5690f01883096a1d04bd6fa207616bea470dd91923879d

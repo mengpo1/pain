@@ -63,16 +63,16 @@ dog, normal
   stop, recoil x2  34 hits  before    290  after   -242  advance  0.00  recoil 14.29  resumes 1.483  replies NaN
 
 dog, hard
-  before R1        34 hits  before    290  after     12  advance  0.10  recoil  0.00  resumes 1.483  replies NaN
-  R1 trial values  34 hits  before    290  after   -213  advance  0.00  recoil 11.18  resumes 1.483  replies NaN
-  full stop        34 hits  before    290  after   -242  advance  0.00  recoil 14.29  resumes 1.483  replies NaN
-  stop, recoil x2  34 hits  before    290  after   -242  advance  0.00  recoil 14.29  resumes 1.483  replies NaN
+  before R1        34 hits  before    290  after    142  advance  5.33  recoil  0.00  resumes 0.300  replies 0.367
+  R1 trial values  34 hits  before    290  after    -83  advance  0.00  recoil  1.92  resumes 0.300  replies 0.367
+  full stop        34 hits  before    290  after   -112  advance  0.00  recoil  3.31  resumes 0.300  replies 0.367
+  stop, recoil x2  34 hits  before    290  after   -242  advance  0.00  recoil 14.29  resumes 0.300  replies 0.417
 
 dog, extreme
-  before R1        34 hits  before    290  after     12  advance  0.10  recoil  0.00  resumes 1.483  replies NaN
-  R1 trial values  34 hits  before    290  after   -184  advance  0.00  recoil  8.43  resumes 1.483  replies NaN
-  full stop        34 hits  before    290  after   -242  advance  0.00  recoil 14.29  resumes 1.483  replies NaN
-  stop, recoil x2  34 hits  before    290  after   -242  advance  0.00  recoil 14.29  resumes 1.483  replies NaN
+  before R1        34 hits  before    290  after    142  advance  5.33  recoil  0.00  resumes 0.300  replies 0.367
+  R1 trial values  34 hits  before    290  after    -54  advance  0.00  recoil  0.88  resumes 0.300  replies 0.367
+  full stop        34 hits  before    290  after   -112  advance  0.00  recoil  3.31  resumes 0.300  replies 0.367
+  stop, recoil x2  34 hits  before    290  after   -242  advance  0.00  recoil 14.29  resumes 0.300  replies 0.417
 
 brute, easy
   before R1        40 hits  before    125  after      0  advance  0.21  recoil  0.00  resumes 0.350  replies 0.733

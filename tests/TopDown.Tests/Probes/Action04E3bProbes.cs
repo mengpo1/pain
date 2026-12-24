@@ -93,7 +93,7 @@ public class Action04E3bProbes
     public void T26_bare_hands()
     {
         if (Out is null) return;
-        var text = new StringBuilder("T26. Bare hands, 40 seeds. won %: each enemy floored once before the player is. time and punches landed: medians of the fights won, from the first press.\n");
+        var text = new StringBuilder("T26 after R1 and R2. Bare hands, 40 seeds. won %: each enemy floored once before the player is. time and punches landed: medians of the fights won, from the first press.\n");
         foreach ((string scene, string enemy, bool together) in new[] { ("a04_poing", "thug", false), ("a04_poing", "guard", false), ("a04_poing", "dog", false), ("a04_poings_deux", "thug", false), ("a04_poings_deux", "guard", false), ("a04_poings_deux", "thug", true) })
         {
             LevelDefinition level = Scene(scene, enemy);
@@ -111,7 +111,7 @@ public class Action04E3bProbes
             }
         }
 
-        Save("e3b_1_mains_nues", text);
+        Save("r2_mains_nues", text); // the first delivery (e3b_1_mains_nues.txt) is kept for comparison
     }
 
     /// <summary>R1: the same fights in Extreme (standard player), without the brake, with the trial values, with a full stop, and with a longer recoil.</summary>

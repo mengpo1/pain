@@ -32,6 +32,14 @@ public sealed class PunchSettings
     /// <summary>Per character definition id; "default" for the others. Missing values fall back to it, then to 1.</summary>
     public Dictionary<string, ActorPunchSettings> Actors { get; set; } = new();
 
+    /// <summary>R2: the balance set for this character at this level (<see cref="ActorPunchSettings.BalanceAt"/>), if any.</summary>
+    public float? BalanceAt(string actorId, string level)
+    {
+        foreach (string key in new[] { actorId, DefaultKey })
+            if (Actors.GetValueOrDefault(key)?.BalanceAt is { } levels && levels.TryGetValue(level, out float balance)) return balance;
+        return null;
+    }
+
     /// <summary>The individual values of one character, before its style and the difficulty.</summary>
     public StrikeValues ValuesOf(string actorId)
     {
@@ -48,4 +56,10 @@ public sealed class ActorPunchSettings
 
     /// <summary>What it takes to floor it. Up to 1: any punch does.</summary>
     public float? Balance { get; set; }
+
+    /// <summary>
+    /// R2: its balance at some difficulty levels, when it is an enemy of the player: this value takes the place of
+    /// <see cref="Balance"/> × the coefficient of the level. Its style still multiplies it.
+    /// </summary>
+    public Dictionary<string, float>? BalanceAt { get; set; }
 }

@@ -169,6 +169,12 @@ internal static class ContentValidator
             if (actor != PunchSettings.DefaultKey && !defs.Actors.ContainsKey(actor)) d.Warning(source, $"'actors.{actor}': no such character.");
             if (values.Impact is { } impact && !(float.IsFinite(impact) && impact > 0f)) d.Error(source, $"'actors.{actor}': 'impact' must be > 0.");
             if (values.Balance is { } balance && !(float.IsFinite(balance) && balance > 0f)) d.Error(source, $"'actors.{actor}': 'balance' must be > 0.");
+            foreach ((string level, float at) in values.BalanceAt ?? [])
+            {
+                if (level == TopDown.Core.Difficulty.DifficultyKeys.Normal || !TopDown.Core.Difficulty.DifficultyKeys.Levels.Contains(level))
+                    d.Error(source, $"'actors.{actor}.balanceAt.{level}': known levels are easy, hard and extreme ('balance' is the value of Normal).");
+                if (!(float.IsFinite(at) && at > 0f)) d.Error(source, $"'actors.{actor}.balanceAt.{level}' must be > 0.");
+            }
         }
     }
 

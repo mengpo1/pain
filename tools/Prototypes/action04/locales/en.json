@@ -35,6 +35,14 @@
     "a04_poings_temoins": {
       "name": "ACTION-04: punches, guard, dog and brute",
       "intro": "Punch each of them bare-handed and compare."
+    },
+    "a04_chien": {
+      "name": "ACTION-04: dog, fall then kill",
+      "intro": "Floor the dog, get astride it, then compare with the thug at the top."
+    },
+    "a04_chien_interrompu": {
+      "name": "ACTION-04: dog, mount interrupted by a thug",
+      "intro": "Get astride the dog as the thug arrives: hit in time, you let go and the dog lives."
     }
   },
   "objective": {

@@ -884,6 +884,13 @@ public sealed class CombatSystem
             ExecutionDefinition execution = weapon.Execution;
             float scale = ExecutionTimeScale(actor);
             if (actor.ExecutionElapsed < actor.NextStrikeAt) continue;
+            // ACTION-04/E3b R2: in place astride a victim that does not survive it: the final blow, now.
+            if (_world.Ground?.DiesUnder(actor, victim) == true)
+            {
+                FinishContested(actor);
+                continue;
+            }
+
             // ACTION-03 rules: a conscious victim resists, the struggle's gauge decides (see GroundSystem).
             if (_world.Ground is { } ground && ground.Contests(actor, victim)) continue;
 
@@ -954,7 +961,7 @@ public sealed class CombatSystem
         actor.LastAttackTime = _world.Time;
     }
 
-    /// <summary>The attacker won the struggle: the final blow, by the usual rules of its weapon (ACTION-03 rules).</summary>
+    /// <summary>The attacker won the struggle, or needs none: the final blow, by the usual rules of its weapon (ACTION-03 rules).</summary>
     internal void FinishContested(Actor actor)
     {
         if (actor.State != ActorState.Executing || actor.ExecutionFinished) return;

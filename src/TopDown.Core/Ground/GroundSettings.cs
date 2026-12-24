@@ -91,6 +91,10 @@ public sealed class GroundSettings
             Escape: strength);
     }
 
+    /// <summary><see cref="ActorGroundSettings.DiesWhenMounted"/> of one character, completed by "default".</summary>
+    public bool DiesWhenMounted(string actorId) =>
+        Actors.GetValueOrDefault(actorId)?.DiesWhenMounted ?? Actors.GetValueOrDefault(DefaultKey)?.DiesWhenMounted ?? false;
+
     private static readonly PositionSettings FallbackPosition = new();
 }
 
@@ -245,6 +249,12 @@ public sealed class ActorGroundSettings
 
     /// <summary>Seconds before the first press of the AI (after coming to, or when a struggle begins).</summary>
     public float? Reaction { get; set; }
+
+    /// <summary>
+    /// ACTION-04/E3b R2: dies as soon as an attacker is in place astride it: no struggle, no further blow, at every
+    /// difficulty. The other positions are not concerned. Null: the "default" entry's, else false.
+    /// </summary>
+    public bool? DiesWhenMounted { get; set; }
 }
 
 /// <summary>
