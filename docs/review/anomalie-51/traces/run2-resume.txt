@@ -1,0 +1,73 @@
+temoin 1 exit=0 dotnet_report=0 last: T51 33860 readback done
+temoin 2 exit=0 dotnet_report=1 last: T51 31894 readback done
+temoin 3 exit=0 dotnet_report=0 last: T51 25442 readback done
+temoin 4 exit=0 dotnet_report=1 last: T51 25886 readback done
+temoin 5 exit=0 dotnet_report=0 last: T51 27224 readback done
+temoin 6 exit=0 dotnet_report=1 last: T51 24412 readback done
+temoin 7 exit=0 dotnet_report=0 last: T51 26458 readback done
+temoin 8 exit=0 dotnet_report=1 last: T51 31053 readback done
+temoin 9 exit=0 dotnet_report=0 last: T51 22129 readback done
+temoin 10 exit=0 dotnet_report=1 last: T51 23803 readback done
+temoin 11 exit=139 dotnet_report=0 last: T51 18923 window
+temoin 12 exit=139 dotnet_report=1 last: T51 23077 window
+temoin 13 exit=139 dotnet_report=0 last: T51 15978 window
+temoin 14 exit=0 dotnet_report=1 last: T51 21664 readback done
+temoin 15 exit=139 dotnet_report=0 last: T51 17701 window
+temoin 16 exit=139 dotnet_report=1 last: T51 19214 window
+temoin 17 exit=0 dotnet_report=0 last: T51 26034 readback done
+temoin 18 exit=139 dotnet_report=1 last: T51 13654 window
+temoin 19 exit=139 dotnet_report=0 last: T51 18456 window
+temoin 20 exit=139 dotnet_report=1 last: T51 17542 window
+temoin: 8 stop(s) in 20 launch(es), 621 s
+correctif 1 exit=0 dotnet_report=0 last: T51 30341 readback done
+correctif 2 exit=0 dotnet_report=1 last: T51 29633 readback done
+correctif 3 exit=0 dotnet_report=0 last: T51 27421 readback done
+correctif 4 exit=0 dotnet_report=1 last: T51 25575 readback done
+correctif 5 exit=0 dotnet_report=0 last: T51 26073 readback done
+correctif 6 exit=0 dotnet_report=1 last: T51 25297 readback done
+correctif 7 exit=0 dotnet_report=0 last: T51 26595 readback done
+correctif 8 exit=0 dotnet_report=1 last: T51 23689 readback done
+correctif 9 exit=0 dotnet_report=0 last: T51 25967 readback done
+correctif 10 exit=0 dotnet_report=1 last: T51 25640 readback done
+correctif 11 exit=139 dotnet_report=0 last: T51 18999 draw 203
+correctif: 1 stop(s) in 11 launch(es), 318 s
+sans-tremblement 1 exit=0 dotnet_report=0 last: T51 26814 readback done
+sans-tremblement 2 exit=0 dotnet_report=1 last: T51 24175 readback done
+sans-tremblement 3 exit=0 dotnet_report=0 last: T51 24384 readback done
+sans-tremblement 4 exit=0 dotnet_report=1 last: T51 23038 readback done
+sans-tremblement 5 exit=0 dotnet_report=0 last: T51 23102 readback done
+sans-tremblement 6 exit=0 dotnet_report=1 last: T51 26876 readback done
+sans-tremblement 7 exit=0 dotnet_report=0 last: T51 21948 readback done
+sans-tremblement 8 exit=0 dotnet_report=1 last: T51 22311 readback done
+sans-tremblement 9 exit=0 dotnet_report=0 last: T51 23429 readback done
+sans-tremblement 10 exit=0 dotnet_report=1 last: T51 24695 readback done
+sans-tremblement 11 exit=139 dotnet_report=0 last: T51 21677 draw 236
+sans-tremblement: 1 stop(s) in 11 launch(es), 301 s
+fenetre-1024x640 1 exit=0 dotnet_report=0 last: T51 27135 readback done
+fenetre-1024x640 2 exit=0 dotnet_report=1 last: T51 25022 readback done
+fenetre-1024x640 3 exit=0 dotnet_report=0 last: T51 24384 readback done
+fenetre-1024x640 4 exit=0 dotnet_report=1 last: T51 25965 readback done
+fenetre-1024x640 5 exit=0 dotnet_report=0 last: T51 22366 readback done
+fenetre-1024x640 6 exit=0 dotnet_report=1 last: T51 22874 readback done
+fenetre-1024x640 7 exit=0 dotnet_report=0 last: T51 20774 readback done
+fenetre-1024x640 8 exit=0 dotnet_report=1 last: T51 24073 readback done
+fenetre-1024x640 9 exit=0 dotnet_report=0 last: T51 25581 readback done
+fenetre-1024x640 10 exit=0 dotnet_report=1 last: T51 21675 readback done
+fenetre-1024x640 11 exit=0 dotnet_report=0 last: T51 21459 readback done
+fenetre-1024x640 12 exit=0 dotnet_report=1 last: T51 22768 readback done
+fenetre-1024x640 13 exit=0 dotnet_report=0 last: T51 21273 readback done
+fenetre-1024x640 14 exit=0 dotnet_report=1 last: T51 21406 readback done
+fenetre-1024x640 15 exit=0 dotnet_report=0 last: T51 20809 readback done
+fenetre-1024x640 16 exit=0 dotnet_report=1 last: T51 21952 readback done
+fenetre-1024x640 17 exit=0 dotnet_report=0 last: T51 21135 readback done
+fenetre-1024x640 18 exit=0 dotnet_report=1 last: T51 20429 readback done
+fenetre-1024x640 19 exit=0 dotnet_report=0 last: T51 20283 readback done
+fenetre-1024x640 20 exit=0 dotnet_report=1 last: T51 20780 readback done
+fenetre-1024x640: 0 stop(s) in 20 launch(es), 484 s
+lldb 1 exit=0 stopped=0 last: T51 24044 readback done
+lldb 2 exit=0 stopped=0 last: T51 25793 readback done
+lldb 3 exit=0 stopped=0 last: T51 21195 readback done
+lldb 4 exit=0 stopped=0 last: T51 23474 readback done
+lldb 5 exit=0 stopped=0 last: T51 20982 readback done
+lldb 6 exit=0 stopped=0 last: T51 20879 readback done
+lldb 7 exit=0 stopped=0 last: T51 21662 readback done

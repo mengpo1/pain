@@ -13,7 +13,7 @@ packs=(--mods tools/Prototypes --mod action02 --mod action03 --mod action03e1 --
 launcher=()
 command -v xvfb-run > /dev/null && launcher=(xvfb-run -a -s "-screen 0 1280x720x24")
 PY=$(command -v python3 || command -v python)
-run() { local name=$1; shift; ${launcher[@]+"${launcher[@]}"} dotnet "$game" --profile action "${packs[@]}" --mute --size 1280x720 --screenshot "a04e3a_$name.png" "$@" > "a04e3a_$name.log" 2>&1 || { cat "a04e3a_$name.log"; exit 1; }; grep -E "attempt|Difficulty values|Screenshot state|WARN|ERROR" "a04e3a_$name.log" || true; }
+run() { local name=$1; shift; ${launcher[@]+"${launcher[@]}"} dotnet "$game" --profile action "${packs[@]}" --mute --size "${SMOKE_SIZE:-1280x720}" --screenshot "a04e3a_$name.png" "$@" > "a04e3a_$name.log" 2>&1 || { cat "a04e3a_$name.log"; exit 1; }; grep -E "attempt|Difficulty values|Screenshot state|WARN|ERROR" "a04e3a_$name.log" || true; }
 expect() { grep -qF -- "$2" "a04e3a_$1.log" || { echo "::error::$1: expected '$2'"; exit 1; }; }
 reject() { if grep -qF -- "$2" "a04e3a_$1.log"; then echo "::error::$1: unexpected '$2'"; exit 1; fi; }
 
