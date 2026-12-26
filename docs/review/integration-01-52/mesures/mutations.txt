@@ -1,0 +1,27 @@
+== avant (main 0555ba1)
+unchanged: exit codes [0, 0] (widened, at rest)
+noticed     "log: the frame was not drawn off screen (no tremor)"
+NOT NOTICED "log: no struggle on the frame"
+NOT NOTICED "log: the view is widened, expected at rest"
+NOT NOTICED "log: pixel zoom mode is not 'sharp'"
+noticed     f"log: zoom x{zoom} is a whole number, not the widened view of D"
+noticed     f"picture: black or nearly ({measures})"
+NOT NOTICED f"picture: the floor of the scene is missing ({measures})"
+NOT NOTICED f"picture: no status banner at the top ({measures})"
+NOT NOTICED f"picture: no struggle gauge ({measures})"
+3/9 checks have a witness
+== après (proposé)
+unchanged: exit codes [0, 0] (widened, at rest)
+noticed     f"log: the level is not {LEVEL}"
+noticed     "log: the frame was not drawn off screen (no tremor)"
+noticed     "log: no struggle on the frame"
+noticed     f"log: threat scale {scale}, D widens the view, expected at rest"
+noticed     f"log: zoom x{zoom} {mode}, the view is not at rest"
+noticed     f"log: threat scale {scale}, D does not widen the view"
+noticed     "log: pixel zoom mode is not 'sharp'"
+noticed     f"log: zoom x{zoom} is a whole number, not the widened view of D"
+noticed     f"picture: black or nearly ({measures})"
+noticed     f"picture: the floor of the scene is missing ({measures})"
+noticed     f"picture: no status banner at the top ({measures})"
+noticed     f"picture: no struggle gauge ({measures})"
+12/12 checks have a witness
