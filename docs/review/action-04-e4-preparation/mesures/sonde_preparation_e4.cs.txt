@@ -1,0 +1,328 @@
+// ACTION-04, preparation of E4: the throwaway probe behind mesures/p1 to p7. NOT compiled, not part of any test run: kept so
+// that the figures can be reproduced. In a scratch worktree at 5a275f2 (PR #62), save it as
+// tests/TopDown.Tests/Probes/PrepProbes.cs, then:
+//   PAIN_PROBE_OUT=/tmp/out dotnet test tests/TopDown.Tests -c Release --filter PrepProbes
+// It changes no engine code and holds no trial of the strict pair: "strict" is played by a player who does not press while a pair holds it.
+
+using System.Globalization;
+using System.Numerics;
+using System.Text;
+using TopDown.Content;
+using TopDown.Core.Ai;
+using TopDown.Core.Definitions;
+using TopDown.Core.Difficulty;
+using TopDown.Core.Ground;
+using TopDown.Core.World;
+using TopDown.Desktop;
+
+namespace TopDown.Tests.Probes;
+
+public class PrepProbes
+{
+    private const float Dt = 1f / 120f;
+    private const int Seeds = 40;
+    private static readonly Lazy<ContentDatabase> Loaded = new(() => Action04Support.Chain(withAction04: true));
+    private static ContentDatabase Pack => Loaded.Value;
+    private static string? Out => Environment.GetEnvironmentVariable("PAIN_PROBE_OUT") is { Length: > 0 } o ? o : null;
+    private static string I(FormattableString s) => s.ToString(CultureInfo.InvariantCulture);
+    private static void Save(string name, StringBuilder text) { Directory.CreateDirectory(Out!); File.WriteAllText(Path.Combine(Out!, name + ".txt"), text.ToString()); }
+
+    private static GameWorld Create(LevelDefinition scene, string level, int seed, Dictionary<string, float>? playerStyle = null, Dictionary<string, float>? enemyStyle = null)
+    {
+        Pack.Definitions.StyleOf = playerStyle is null && enemyStyle is null ? null
+            : a => (a.IsPlayer ? playerStyle : enemyStyle) is { } s ? new CombatStyle("probe", s) : null;
+        try { return DifficultySelection.CreateWorld(scene, Pack.Definitions, seed, null, Pack.Difficulty!.Level(level)); }
+        finally { Pack.Definitions.StyleOf = null; }
+    }
+
+    private static LevelDefinition Room(params (string Definition, Vector2 Offset, string Weapon)[] others)
+    {
+        LevelDefinition room = BodyWidthTests.Copy(Pack.Levels["a03e1_lateral"]);
+        room.Weapons.Clear();
+        room.Actors.Clear();
+        room.Player.Position = new Vector2(8f, 5f);
+        room.Player.WeaponId = "none";
+        foreach ((string definition, Vector2 offset, string weapon) in others)
+            room.Actors.Add(new LevelActor { Id = $"a{room.Actors.Count}", Definition = definition, Behavior = AiBehavior.Dormant, WeaponId = weapon, Position = room.Player.Position + offset });
+        return room;
+    }
+
+    private static void Fall(GameWorld w, Actor a)
+    {
+        w.Combat.ApplyHit(a, new Hit(0f, "thrown", true, 2f, Vector2.UnitX, 0f, null, HitMethod.Thrown));
+        a.Velocity = Vector2.Zero;
+    }
+
+    private static string Stats(IEnumerable<float> v)
+    {
+        var l = v.Order().ToList();
+        return l.Count == 0 ? "-" : I($"median {l[l.Count / 2]:0.00} s (min {l[0]:0.00}, max {l[^1]:0.00})");
+    }
+
+    /// <summary>A pair (or one) already on the player; presses at a rate; optional removal of a member.</summary>
+    private static (char End, float Seconds, float AtRupture) Hold(string level, int seed, string config, string weapon, float rate, int enemies = 2,
+        string enemy = "thug", Dictionary<string, float>? style = null, float ruptureAt = -1f, bool ruptureLeader = false, bool pressBefore = true, Dictionary<string, float>? enemyStyle = null, bool kill = true)
+    {
+        var o = new List<(string, Vector2, string)> { (enemy, new Vector2(0.7f, -0.3f), weapon) };
+        if (enemies == 2) o.Add((enemy, new Vector2(0.2f, 0.95f), weapon));
+        GameWorld w = Create(Room([.. o]), level, seed, style, enemyStyle);
+        GroundSystem g = w.Ground!;
+        g.PreferOverride = config == DuoSettings.HoldAndStrike || config == "mounted" ? GroundSettings.Mounted : GroundSettings.Lateral;
+        if (enemies == 2) g.PreferDuoOverride = config;
+        Fall(w, w.Player);
+        Assert.True(w.Combat.TryExecute(w.Actors[1]));
+        if (enemies == 2) Assert.True(w.Combat.TryExecute(w.Actors[2]));
+        bool seen = false, broken = false;
+        float start = 0f, budget = 1f, gauge = float.NaN;
+        while (w.Time - start < 30f)
+        {
+            var c = new PlayerCommands { AimTarget = w.Actors[1].Position };
+            bool may = seen && (pressBefore || broken) && rate > 0f;
+            if (may && budget >= 1f - 1e-4f) { c.StrugglePressed = true; budget -= 1f; }
+            w.ClearEvents();
+            w.Step(Dt, c);
+            if (may) budget += rate * Dt;
+            if (!seen && w.Events.OfType<StruggleStarted>().Any()) { seen = true; start = w.Time; }
+            if (w.Events.OfType<StruggleEnded>().LastOrDefault() is { } end && g.StruggleOf(w.Player) is null)
+                return (end.Outcome switch { StruggleOutcome.AttackerWon => 'w', StruggleOutcome.DefenderBrokeFree => 'f', _ => 'l' }, w.Time - start, gauge);
+            if (!w.Player.IsAlive) return ('k', w.Time - start, gauge);
+            if (seen && !broken && ruptureAt >= 0f && w.Time - start >= ruptureAt - 1e-4f)
+            {
+                Struggle s = g.StruggleOf(w.Player)!;
+                gauge = s.Gauge;
+                Actor gone = ruptureLeader ? s.Attacker : s.Assistant!;
+                w.Combat.ApplyHit(gone, kill ? new Hit(1000f, "bullet", false, 0f, Vector2.UnitX, 0f, null, HitMethod.Firearm)
+                    : new Hit(0f, "unarmed", true, 2.2f, Vector2.UnitX, 0f, null, HitMethod.Melee));
+                broken = true;
+            }
+        }
+        return ('u', 30f, gauge);
+    }
+
+    private static string Ends(IReadOnlyList<(char End, float Seconds, float AtRupture)> all) =>
+        string.Join(" ", all.GroupBy(f => f.End).OrderByDescending(x => x.Count()).Select(x => I($"{x.Key}{x.Count() * 100f / all.Count:0.#}%"))) + "  " + Stats(all.Select(f => f.Seconds));
+
+    private static List<(char, float, float)> Many(Func<int, (char, float, float)> f) => [.. Enumerable.Range(1, Seeds).Select(f)];
+
+    [Fact]
+    public void P1_strict_equivalent()
+    {
+        if (Out is null) return;
+        var t = new StringBuilder("P1. A pair holds the player, who presses NOTHING: under the strict pair of E4 the presses move nothing, so this is the time it leaves.\nTimed from the start of the struggle. w = the player is finished off. 40 seeds, engine of 5a275f2 unchanged.\n\n");
+        foreach (string config in new[] { DuoSettings.LateralPair, DuoSettings.HoldAndStrike })
+            foreach (string weapon in new[] { "none", "bat", "knife" })
+                foreach (string level in new[] { "normal", "hard", "extreme" })
+                    t.AppendLine(I($"{config,-14} {weapon,-6} {level,-8} {Ends(Many(s => Hold(level, s, config, weapon, 0f)))}"));
+        t.AppendLine("\nOne attacker only, player passive (reference)");
+        foreach (string p in new[] { "lateral", "mounted" })
+            foreach (string level in new[] { "normal", "hard", "extreme" })
+                t.AppendLine(I($"{p,-14} none   {level,-8} {Ends(Many(s => Hold(level, s, p, "none", 0f, 1)))}"));
+        t.AppendLine("\nStrict pair, Extreme, unarmed, the player's style (test hook) on its resistance");
+        foreach (float k in new[] { 1f, 1.1f, 1.25f, 1.5f, 2f })
+            t.AppendLine(I($"lateralPair resistance x{k:0.00}  {Ends(Many(s => Hold("extreme", s, DuoSettings.LateralPair, "none", 0f, style: new() { ["resistance"] = k })))}"));
+        t.AppendLine("\nStrict pair, Extreme, unarmed, the ENEMIES' style on their attack in a struggle (difficulty multiplied on top)");
+        foreach (float k in new[] { 1f, 1.1f, 1.25f, 1.5f })
+            t.AppendLine(I($"lateralPair struggle.attack x{k:0.00}  {Ends(Many(s => Hold("extreme", s, DuoSettings.LateralPair, "none", 0f, enemyStyle: new() { ["struggle.attack"] = k })))}"));
+        Save("p1_duo_strict_equivalent", t);
+    }
+
+    [Fact]
+    public void P2_real_scene()
+    {
+        if (Out is null) return;
+        var t = new StringBuilder("P2. Real scene a03e2_duo and a variant (second thug 3 tiles behind), real AI, the player waits standing, is floored, presses at a rate from the floor.\nstrict = presses stop having any effect once the pair is formed (played by not pressing while it lasts). today = presses go on (engine as it is).\n\n");
+        foreach (bool late in new[] { false, true })
+            foreach (string level in new[] { "normal", "extreme" })
+                foreach (float rate in new[] { 3f, 4f, 6f, 8f, 10f })
+                    foreach (bool strict in level == "extreme" ? new[] { false, true } : new[] { false })
+                    {
+                        int free = 0, dead = 0, other = 0, pairs = 0;
+                        var toPair = new List<float>(); var pairToDeath = new List<float>(); var holdToPair = new List<float>();
+                        for (int seed = 1; seed <= Seeds; seed++)
+                        {
+                            LevelDefinition scene = BodyWidthTests.Copy(Pack.Levels["a03e2_duo"]);
+                            if (late) scene.Actors[1].Position = new Vector2(16f, 6f);
+                            GameWorld w = Create(scene, level, seed);
+                            float fell = float.NaN, paired = float.NaN, held = float.NaN, budget = 1f;
+                            string end = "";
+                            while (w.Time < 40f && end == "")
+                            {
+                                var c = new PlayerCommands { AimTarget = w.Player.Position + Vector2.UnitX * 30f };
+                                bool pair = w.Ground!.DuoOf(w.Player) is not null;
+                                if (!float.IsNaN(fell) && !(strict && pair) && budget >= 1f - 1e-4f) { c.StrugglePressed = true; budget -= 1f; }
+                                w.ClearEvents();
+                                w.Step(Dt, c);
+                                if (!float.IsNaN(fell)) budget = MathF.Min(1f, budget + rate * Dt);
+                                if (float.IsNaN(fell) && w.Player.IsDown) fell = w.Time;
+                                if (float.IsNaN(held) && w.Player.State == ActorState.BeingExecuted) held = w.Time;
+                                if (float.IsNaN(paired) && w.Ground!.DuoOf(w.Player) is not null) { paired = w.Time; pairs++; toPair.Add(paired - fell); holdToPair.Add(paired - held); }
+                                if (!w.Player.IsAlive) { end = "d"; dead++; if (!float.IsNaN(paired)) pairToDeath.Add(w.Time - paired); }
+                                else if (!float.IsNaN(fell) && w.Player.CanAct) { end = "f"; free++; }
+                            }
+                            if (end == "") other++;
+                        }
+                        t.AppendLine(I($"{(late ? "second late " : "together    ")} {level,-8} {rate,4:0}/s {(strict ? "strict" : "today "),-6}  dead {dead * 100f / Seeds,5:0.0}%  up again {free * 100f / Seeds,5:0.0}%  other {other}  pair formed {pairs * 100f / Seeds,5:0.0}%  fall->pair {Stats(toPair)}; hold->pair {Stats(holdToPair)}; pair->death {Stats(pairToDeath)}"));
+                    }
+        Save("p2_scene_reelle", t);
+    }
+
+    [Fact]
+    public void P3_rupture()
+    {
+        if (Out is null) return;
+        var t = new StringBuilder("P3. Extreme, pair of unarmed thugs (lateralPair), one member killed t seconds after the start of the struggle; the player's presses count only afterwards (strict).\ngauge = attacker's share when the member leaves. f = the player breaks free, w = finished off.\n\n");
+        foreach (bool leader in new[] { false, true })
+            foreach (float at in new[] { 0f, 0.2f, 0.4f, 0.5f, 0.6f, 0.7f, 0.8f, 1f })
+                foreach (float rate in new[] { 3f, 4f, 6f, 8f })
+                {
+                    var all = Many(s => Hold("extreme", s, DuoSettings.LateralPair, "none", rate, ruptureAt: at, ruptureLeader: leader, pressBefore: false));
+                    var live = all.Where(a => !float.IsNaN(a.Item3)).ToList();
+                    t.AppendLine(I($"{(leader ? "leader" : "second"),-7} at {at:0.0} s  {rate:0}/s  still alive at the rupture {live.Count * 100f / Seeds,5:0.0}%  gauge {(live.Count > 0 ? live.Average(a => a.Item3) : 0f):0.00}  then {(live.Count > 0 ? Ends(live) : "-")}"));
+                }
+        Save("p3_rupture", t);
+    }
+
+    private static string MinRate(string level, string position, string enemy, string weapon, Dictionary<string, float> style, Func<string, int, float, (char, float, float)> run, char win)
+    {
+        for (float r = 1f; r <= 10.01f; r += 0.5f)
+        {
+            float rr = r;
+            if (Enumerable.Range(1, Seeds).Count(s => run(level, s, rr).Item1 == win) >= 36) return I($"{r:0.0}");
+        }
+        return ">10";
+    }
+
+    [Fact]
+    public void P4_wrestling_class()
+    {
+        if (Out is null) return;
+        var t = new StringBuilder("P4. Lowest rate (by 0.5/s) at which the player breaks free 9 times out of 10, by coefficient of a test style on the player. Steady simulated rate, 40 seeds, 30 s at most.\nescape = struggle.escape alone; both = struggle.escape and resistance.\n\n");
+        t.AppendLine(I($"{"",-34}{"normal",-9}{"hard",-9}{"extreme",-9}"));
+        foreach ((string name, string pos, string enemy, string weapon, int n) in new[] { ("thug, unarmed, lateral", "lateral", "thug", "none", 1), ("thug, knife, astride", "mounted", "thug", "knife", 1), ("brute, lateral", "lateral", "brute", "none", 1), ("pair, unarmed (E3 rule)", DuoSettings.LateralPair, "thug", "none", 2) })
+            foreach ((string what, Dictionary<string, float> style) in new (string, Dictionary<string, float>)[]
+                     {
+                         ("none", new()), ("escape 1.10", new() { ["struggle.escape"] = 1.1f }), ("escape 1.25", new() { ["struggle.escape"] = 1.25f }), ("escape 1.50", new() { ["struggle.escape"] = 1.5f }),
+                         ("both 1.10", new() { ["struggle.escape"] = 1.1f, ["resistance"] = 1.1f }), ("both 1.25", new() { ["struggle.escape"] = 1.25f, ["resistance"] = 1.25f }), ("both 1.50", new() { ["struggle.escape"] = 1.5f, ["resistance"] = 1.5f }),
+                     })
+                t.AppendLine(I($"{name,-24}{what,-12}") + string.Concat(new[] { "normal", "hard", "extreme" }.Select(l => $"{MinRate(l, pos, enemy, weapon, style, (lv, s, r) => Hold(lv, s, pos, weapon, r, n, enemy, style), 'f'),-9}")));
+        Save("p4_classe_lutte", t);
+    }
+
+    [Fact]
+    public void P5_seams()
+    {
+        if (Out is null) return;
+        var t = new StringBuilder("P5. Seams between Extreme (E3b) and techniques or classes to come. Extreme unless said. Direct hits on a standing dormant thug, engine unchanged.\n\n");
+        Actor Target(string level, out GameWorld w, Dictionary<string, float>? style = null) { w = Create(Room(("thug", new Vector2(0.7f, 0f), "none")), level, 1, style); return w.Actors[1]; }
+        int Count(string level, Func<int, Hit> hit, Dictionary<string, float>? style, float gap, out GameWorld w)
+        {
+            Actor a = Target(level, out w, style);
+            for (int i = 1; i <= 40; i++)
+            {
+                Hit h = hit(i) with { Source = w.Player };
+                w.Combat.ApplyHit(a, h);
+                if (a.State == ActorState.KnockedDown) return i;
+                for (int k = 0; k < (int)MathF.Round(gap * 120f); k++) { a.Velocity = Vector2.Zero; w.Player.Position = new Vector2(64f, 64f); w.Step(Dt, default); }
+            }
+            return -1;
+        }
+        Hit H(string type, bool kd, float stun = 0f) => new(0f, type, kd, 2.2f, Vector2.UnitX, 0f, null, HitMethod.Melee) { StunDuration = stun };
+        t.AppendLine(I($"plain punches (type unarmed, knockdown): falls at hit {Count("extreme", _ => H("unarmed", true), null, 0.25f, out _)}"));
+        t.AppendLine(I($"technique of type unarmed.kick, knockdown: falls at hit {Count("extreme", _ => H("unarmed.kick", true), null, 0.25f, out _)}"));
+        t.AppendLine(I($"jab that only stuns 0.12 s (no knockdown), then a punch: falls at hit {Count("extreme", i => i == 1 ? H("unarmed", false, 0.12f) : H("unarmed", true), null, 0.1f, out _)}"));
+        t.AppendLine(I($"jabs that only stun 0.12 s, every 0.1 s: falls at hit {Count("extreme", _ => H("unarmed", false, 0.12f), null, 0.1f, out _)}"));
+        t.AppendLine(I($"punches every 1.6 s, attacker's style combat.stagger x6 (1.8 s): falls at hit {Count("extreme", _ => H("unarmed", true), new() { ["combat.stagger"] = 6f }, 1.6f, out _)} (-1 = never in 40)"));
+        foreach (string level in new[] { "normal", "extreme" })
+            foreach ((string key, float k) in new[] { ("strength", 1f), ("strength", 1.5f), ("struggle.attack", 1.5f) })
+            {
+                int n = Count(level, _ => H("unarmed", true), new() { [key] = k }, 0.25f, out GameWorld w);
+                t.AppendLine(I($"{level}: attacker's style {key} x{k}: falls at hit {n}, knocked out {w.Ground!.StateOf(w.Actors[1]).KnockedOutLeft:0.00} s"));
+            }
+        foreach (float k in new[] { 1f, 2f, 4f })
+        {
+            GameWorld w = Create(Room(("thug", new Vector2(0.7f, 0f), "none")), "normal", 1, new() { ["combat.balance"] = k });
+            int n = 0;
+            while (!w.Player.IsDown && n < 20) { n++; w.Combat.ApplyHit(w.Player, H("unarmed", true) with { Source = w.Actors[1] }); }
+            t.AppendLine(I($"normal: PLAYER's style combat.balance x{k}: the player falls at punch {n}"));
+        }
+        Save("p5_coutures", t);
+    }
+
+    [Fact]
+    public void P6_slower_pair_and_sources()
+    {
+        if (Out is null) return;
+        var t = new StringBuilder("P6. (a) Time a passive player has against an unarmed pair in Extreme if each press of the pair weighed less (duo.collectiveBonus, 0.25 today: weight (1+bonus)/2). (b) What breaks a pair.\n\n");
+        DuoSettings duo = Pack.Definitions.Ground!.Duo;
+        float was = duo.CollectiveBonus;
+        try
+        {
+            foreach (float weight in new[] { 0.625f, 0.5f, 0.4f, 0.3f, 0.25f, 0.2f, 0.15f })
+            {
+                duo.CollectiveBonus = weight * 2f - 1f;
+                t.AppendLine(I($"(a) weight {weight:0.000}  {Ends(Many(s => Hold("extreme", s, DuoSettings.LateralPair, "none", 0f)))}"));
+            }
+        }
+        finally { duo.CollectiveBonus = was; }
+        foreach ((string name, Hit hit) in new[]
+                 {
+                     ("bullet of another enemy", new Hit(100f, "bullet", false, 0f, Vector2.UnitX, 0f, null, HitMethod.Firearm)),
+                     ("thrown object", new Hit(0f, "thrown", true, 2f, Vector2.UnitX, 0f, null, HitMethod.Thrown)),
+                     ("punch of a third party (Extreme: staggers)", new Hit(0f, "unarmed", true, 2.2f, Vector2.UnitX, 0f, null, HitMethod.Melee)),
+                 })
+        {
+            GameWorld w = Create(Room(("thug", new Vector2(0.7f, -0.3f), "none"), ("thug", new Vector2(0.2f, 0.95f), "none")), "extreme", 1);
+            w.Ground!.PreferDuoOverride = DuoSettings.LateralPair;
+            Fall(w, w.Player);
+            Assert.True(w.Combat.TryExecute(w.Actors[1]));
+            Assert.True(w.Combat.TryExecute(w.Actors[2]));
+            while (w.Ground.StruggleOf(w.Player) is null) w.Step(Dt, default);
+            w.Combat.ApplyHit(w.Actors[2], hit);
+            w.Step(Dt, default);
+            t.AppendLine(I($"(b) {name}: member now {w.Actors[2].State}, pair whole {w.Ground.DuoOf(w.Player) is not null}"));
+        }
+        t.AppendLine("(b) a member while it holds: CanAct = " + Member().CanAct + " (DoorSystem only floors a character that CanAct or staggers)");
+        Save("p6_duree_et_sources", t);
+    }
+
+    private static Actor Member()
+    {
+        GameWorld w = Create(Room(("thug", new Vector2(0.7f, -0.3f), "none")), "extreme", 1);
+        Fall(w, w.Player);
+        Assert.True(w.Combat.TryExecute(w.Actors[1]));
+        return w.Actors[1];
+    }
+
+    [Fact]
+    public void P7_scene_with_a_rival_gunman()
+    {
+        if (Out is null) return;
+        var t = new StringBuilder("P7. Scene a03e3_interruptions (two thugs, a rival gunman at the back), real AI. The player waits, is floored, and presses nothing while a pair holds it (strict), 6/s otherwise.\n\n");
+        foreach (string level in new[] { "normal", "extreme" })
+        {
+            int broken = 0, dead = 0, up = 0, pairs = 0;
+            var life = new List<float>();
+            for (int seed = 1; seed <= Seeds; seed++)
+            {
+                GameWorld w = Create(BodyWidthTests.Copy(Pack.Levels["a03e3_interruptions"]), level, seed);
+                float budget = 1f, paired = float.NaN;
+                bool fell = false, cut = false;
+                while (w.Time < 40f && w.Player.IsAlive && !(fell && w.Player.CanAct))
+                {
+                    bool pair = w.Ground!.DuoOf(w.Player) is not null;
+                    var c = new PlayerCommands { AimTarget = w.Player.Position + Vector2.UnitX * 30f };
+                    if (fell && !pair && budget >= 1f - 1e-4f) { c.StrugglePressed = true; budget = 0f; }
+                    w.ClearEvents();
+                    w.Step(Dt, c);
+                    budget = MathF.Min(1f, budget + 6f * Dt);
+                    fell |= w.Player.IsDown;
+                    if (float.IsNaN(paired) && w.Ground!.DuoOf(w.Player) is not null) { paired = w.Time; pairs++; }
+                    if (!cut && w.Events.OfType<DuoBroken>().Any() && w.Player.IsAlive) { cut = true; broken++; life.Add(w.Time - paired); }
+                }
+                if (!w.Player.IsAlive) dead++; else if (fell) up++;
+            }
+            t.AppendLine(I($"{level,-8} pair formed {pairs}/{Seeds}, broken while the player lives {broken}/{Seeds} ({Stats(life)} after it formed), dead {dead}/{Seeds}, up again {up}/{Seeds}"));
+        }
+        Save("p7_tireur_rival", t);
+    }
+}

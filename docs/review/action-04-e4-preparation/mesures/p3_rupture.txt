@@ -1,0 +1,67 @@
+P3. Extreme, pair of unarmed thugs (lateralPair), one member killed t seconds after the start of the struggle; the player's presses count only afterwards (strict).
+gauge = attacker's share when the member leaves. f = the player breaks free, w = finished off.
+
+second  at 0.0 s  3/s  still alive at the rupture 100.0%  gauge 0.60  then w77.5% u22.5%  median 23.95 s (min 19.99, max 30.00)
+second  at 0.0 s  4/s  still alive at the rupture 100.0%  gauge 0.60  then f100%  median 3.51 s (min 2.76, max 3.76)
+second  at 0.0 s  6/s  still alive at the rupture 100.0%  gauge 0.60  then f100%  median 1.01 s (min 1.01, max 1.34)
+second  at 0.0 s  8/s  still alive at the rupture 100.0%  gauge 0.60  then f100%  median 0.63 s (min 0.63, max 0.63)
+second  at 0.2 s  3/s  still alive at the rupture 100.0%  gauge 0.60  then w100%  median 22.77 s (min 19.99, max 27.52)
+second  at 0.2 s  4/s  still alive at the rupture 100.0%  gauge 0.60  then f100%  median 4.21 s (min 3.96, max 5.21)
+second  at 0.2 s  6/s  still alive at the rupture 100.0%  gauge 0.60  then f100%  median 1.71 s (min 1.54, max 1.71)
+second  at 0.2 s  8/s  still alive at the rupture 100.0%  gauge 0.60  then f100%  median 0.96 s (min 0.96, max 0.96)
+second  at 0.4 s  3/s  still alive at the rupture 100.0%  gauge 0.81  then w100%  median 18.37 s (min 11.99, max 22.25)
+second  at 0.4 s  4/s  still alive at the rupture 100.0%  gauge 0.81  then f100%  median 5.91 s (min 4.91, max 6.41)
+second  at 0.4 s  6/s  still alive at the rupture 100.0%  gauge 0.81  then f100%  median 1.91 s (min 1.91, max 2.41)
+second  at 0.4 s  8/s  still alive at the rupture 100.0%  gauge 0.81  then f100%  median 1.41 s (min 1.41, max 1.53)
+second  at 0.5 s  3/s  still alive at the rupture 100.0%  gauge 0.81  then w100%  median 17.15 s (min 10.42, max 21.08)
+second  at 0.5 s  4/s  still alive at the rupture 100.0%  gauge 0.81  then f100%  median 6.26 s (min 5.26, max 7.26)
+second  at 0.5 s  6/s  still alive at the rupture 100.0%  gauge 0.81  then f100%  median 2.34 s (min 2.01, max 2.51)
+second  at 0.5 s  8/s  still alive at the rupture 100.0%  gauge 0.81  then f100%  median 1.63 s (min 1.51, max 1.63)
+second  at 0.6 s  3/s  still alive at the rupture 100.0%  gauge 0.81  then w100%  median 15.56 s (min 4.90, max 19.92)
+second  at 0.6 s  4/s  still alive at the rupture 100.0%  gauge 0.81  then f100%  median 6.61 s (min 5.36, max 7.61)
+second  at 0.6 s  6/s  still alive at the rupture 100.0%  gauge 0.81  then f100%  median 2.61 s (min 2.44, max 2.78)
+second  at 0.6 s  8/s  still alive at the rupture 100.0%  gauge 0.81  then f100%  median 1.73 s (min 1.61, max 1.73)
+second  at 0.7 s  3/s  still alive at the rupture  72.5%  gauge 0.87  then w100%  median 12.22 s (min 1.90, max 21.02)
+second  at 0.7 s  4/s  still alive at the rupture  72.5%  gauge 0.87  then f100%  median 6.96 s (min 5.96, max 8.96)
+second  at 0.7 s  6/s  still alive at the rupture  72.5%  gauge 0.87  then f100%  median 2.71 s (min 2.38, max 3.21)
+second  at 0.7 s  8/s  still alive at the rupture  72.5%  gauge 0.87  then f100%  median 1.83 s (min 1.83, max 2.08)
+second  at 0.8 s  3/s  still alive at the rupture   0.0%  gauge 0.00  then -
+second  at 0.8 s  4/s  still alive at the rupture   0.0%  gauge 0.00  then -
+second  at 0.8 s  6/s  still alive at the rupture   0.0%  gauge 0.00  then -
+second  at 0.8 s  8/s  still alive at the rupture   0.0%  gauge 0.00  then -
+second  at 1.0 s  3/s  still alive at the rupture   0.0%  gauge 0.00  then -
+second  at 1.0 s  4/s  still alive at the rupture   0.0%  gauge 0.00  then -
+second  at 1.0 s  6/s  still alive at the rupture   0.0%  gauge 0.00  then -
+second  at 1.0 s  8/s  still alive at the rupture   0.0%  gauge 0.00  then -
+leader  at 0.0 s  3/s  still alive at the rupture 100.0%  gauge 0.60  then w77.5% u22.5%  median 23.95 s (min 19.99, max 30.00)
+leader  at 0.0 s  4/s  still alive at the rupture 100.0%  gauge 0.60  then f100%  median 3.51 s (min 2.76, max 3.76)
+leader  at 0.0 s  6/s  still alive at the rupture 100.0%  gauge 0.60  then f100%  median 1.01 s (min 1.01, max 1.34)
+leader  at 0.0 s  8/s  still alive at the rupture 100.0%  gauge 0.60  then f100%  median 0.63 s (min 0.63, max 0.63)
+leader  at 0.2 s  3/s  still alive at the rupture 100.0%  gauge 0.60  then w100%  median 22.77 s (min 19.99, max 27.52)
+leader  at 0.2 s  4/s  still alive at the rupture 100.0%  gauge 0.60  then f100%  median 4.21 s (min 3.96, max 5.21)
+leader  at 0.2 s  6/s  still alive at the rupture 100.0%  gauge 0.60  then f100%  median 1.71 s (min 1.54, max 1.71)
+leader  at 0.2 s  8/s  still alive at the rupture 100.0%  gauge 0.60  then f100%  median 0.96 s (min 0.96, max 0.96)
+leader  at 0.4 s  3/s  still alive at the rupture 100.0%  gauge 0.81  then w100%  median 18.33 s (min 12.02, max 22.25)
+leader  at 0.4 s  4/s  still alive at the rupture 100.0%  gauge 0.81  then f100%  median 5.16 s (min 4.91, max 6.41)
+leader  at 0.4 s  6/s  still alive at the rupture 100.0%  gauge 0.81  then f100%  median 1.91 s (min 1.91, max 2.41)
+leader  at 0.4 s  8/s  still alive at the rupture 100.0%  gauge 0.81  then f100%  median 1.41 s (min 1.41, max 1.53)
+leader  at 0.5 s  3/s  still alive at the rupture 100.0%  gauge 0.81  then w100%  median 17.12 s (min 10.41, max 21.09)
+leader  at 0.5 s  4/s  still alive at the rupture 100.0%  gauge 0.81  then f100%  median 6.26 s (min 5.26, max 7.26)
+leader  at 0.5 s  6/s  still alive at the rupture 100.0%  gauge 0.81  then f100%  median 2.51 s (min 2.01, max 2.51)
+leader  at 0.5 s  8/s  still alive at the rupture 100.0%  gauge 0.81  then f100%  median 1.63 s (min 1.51, max 1.63)
+leader  at 0.6 s  3/s  still alive at the rupture 100.0%  gauge 0.81  then w100%  median 15.56 s (min 4.92, max 21.09)
+leader  at 0.6 s  4/s  still alive at the rupture 100.0%  gauge 0.81  then f100%  median 6.61 s (min 5.36, max 7.61)
+leader  at 0.6 s  6/s  still alive at the rupture 100.0%  gauge 0.81  then f100%  median 2.61 s (min 2.44, max 2.78)
+leader  at 0.6 s  8/s  still alive at the rupture 100.0%  gauge 0.81  then f100%  median 1.73 s (min 1.61, max 1.73)
+leader  at 0.7 s  3/s  still alive at the rupture  72.5%  gauge 0.87  then w100%  median 12.21 s (min 1.90, max 19.36)
+leader  at 0.7 s  4/s  still alive at the rupture  72.5%  gauge 0.87  then f100%  median 6.96 s (min 5.96, max 9.71)
+leader  at 0.7 s  6/s  still alive at the rupture  72.5%  gauge 0.87  then f100%  median 2.71 s (min 2.54, max 3.04)
+leader  at 0.7 s  8/s  still alive at the rupture  72.5%  gauge 0.87  then f100%  median 1.83 s (min 1.83, max 2.08)
+leader  at 0.8 s  3/s  still alive at the rupture   0.0%  gauge 0.00  then -
+leader  at 0.8 s  4/s  still alive at the rupture   0.0%  gauge 0.00  then -
+leader  at 0.8 s  6/s  still alive at the rupture   0.0%  gauge 0.00  then -
+leader  at 0.8 s  8/s  still alive at the rupture   0.0%  gauge 0.00  then -
+leader  at 1.0 s  3/s  still alive at the rupture   0.0%  gauge 0.00  then -
+leader  at 1.0 s  4/s  still alive at the rupture   0.0%  gauge 0.00  then -
+leader  at 1.0 s  6/s  still alive at the rupture   0.0%  gauge 0.00  then -
+leader  at 1.0 s  8/s  still alive at the rupture   0.0%  gauge 0.00  then -
