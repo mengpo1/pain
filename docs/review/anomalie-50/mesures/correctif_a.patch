@@ -1,0 +1,99 @@
+diff --git a/src/TopDown.Core/Ai/EnemyBrain.cs b/src/TopDown.Core/Ai/EnemyBrain.cs
+index 5e21914..16ca79b 100644
+--- a/src/TopDown.Core/Ai/EnemyBrain.cs
++++ b/src/TopDown.Core/Ai/EnemyBrain.cs
+@@ -278,7 +278,7 @@ public sealed class EnemyBrain
+         Vector2 away = _self.Position - _world.Player.Position;
+         float wanted = away.LengthSquared() > 1f && away.Length() < CrawlFleeDistance ? Geo.ToAngle(away) : _self.Facing;
+ 
+-        float pull = MathF.Max(0f, MathF.Sin(_crawlTime * MathF.Tau / CrawlCycle));
++        float pull = MathF.Max(0f, Geo.Sin(_crawlTime * MathF.Tau / CrawlCycle));
+         bool pulling = pull > 0.3f;
+         if (_detourTime > 0f)
+         {
+diff --git a/src/TopDown.Core/Fairness/ThreatFraming.cs b/src/TopDown.Core/Fairness/ThreatFraming.cs
+index 39c2897..96d12b2 100644
+--- a/src/TopDown.Core/Fairness/ThreatFraming.cs
++++ b/src/TopDown.Core/Fairness/ThreatFraming.cs
+@@ -1,5 +1,6 @@
+ using System.Numerics;
+ using TopDown.Core.Definitions;
++using TopDown.Core.Geometry;
+ using TopDown.Core.World;
+ 
+ namespace TopDown.Core.Fairness;
+@@ -247,7 +248,7 @@ public sealed class ThreatFraming
+         // A goal that changed under a moving view: the view never carries on away from it (a hidden threat must not
+         // widen it a little further), it starts again from rest toward the new goal.
+         if (_velocity * offset >= 0f) _velocity = 0f;
+-        float decay = MathF.Exp(-omega * dt);
++        float decay = Geo.Exp(-omega * dt);
+         float temp = (_velocity + omega * offset) * dt;
+         _velocity = (_velocity - omega * temp) * decay;
+         float next = (offset + temp) * decay;
+diff --git a/src/TopDown.Core/Geometry/Geo.cs b/src/TopDown.Core/Geometry/Geo.cs
+index 0a63143..071c5ae 100644
+--- a/src/TopDown.Core/Geometry/Geo.cs
++++ b/src/TopDown.Core/Geometry/Geo.cs
+@@ -7,9 +7,16 @@ public static class Geo
+ {
+     public const float Epsilon = 1e-5f;
+ 
+-    public static Vector2 FromAngle(float radians) => new(MathF.Cos(radians), MathF.Sin(radians));
++    public static Vector2 FromAngle(float radians) => new(Cos(radians), Sin(radians));
+ 
+-    public static float ToAngle(Vector2 direction) => MathF.Atan2(direction.Y, direction.X);
++    public static float ToAngle(Vector2 direction) => (float)Math.Atan2(direction.Y, direction.X);
++
++    // Portable functions (#50): MathF gives another last bit from one system's maths library to the next, and one bit is
++    // enough to change a fight. The double function rounded to float gives the same value on all of them.
++    public static float Sin(float x) => (float)Math.Sin(x);
++    public static float Cos(float x) => (float)Math.Cos(x);
++    public static float Asin(float x) => (float)Math.Asin(x);
++    public static float Exp(float x) => (float)Math.Exp(x);
+ 
+     public static float DegToRad(float degrees) => degrees * (MathF.PI / 180f);
+ 
+diff --git a/src/TopDown.Core/World/Combat.cs b/src/TopDown.Core/World/Combat.cs
+index bc35eee..be15c51 100644
+--- a/src/TopDown.Core/World/Combat.cs
++++ b/src/TopDown.Core/World/Combat.cs
+@@ -235,7 +235,7 @@ public sealed class CombatSystem
+             float distance = toTarget.Length();
+             if (distance > weapon.Range + target.Radius) continue;
+ 
+-            float tolerance = distance > target.Radius ? MathF.Asin(target.Radius / distance) : MathF.PI;
++            float tolerance = distance > target.Radius ? Geo.Asin(target.Radius / distance) : MathF.PI;
+             if (MathF.Abs(Geo.AngleDifference(attacker.Facing, Geo.ToAngle(toTarget))) > halfArc + tolerance) continue;
+             if (!ReachableInMelee(attacker.Position, target.Position, distance - target.Radius)) continue;
+             targets.Add((target, distance));
+@@ -505,14 +505,14 @@ public sealed class CombatSystem
+             float speed = weapon.Velocity.Length();
+             if (weapon.IsFlying)
+             {
+-                weapon.Velocity *= MathF.Exp(-0.6f * dt);
++                weapon.Velocity *= Geo.Exp(-0.6f * dt);
+                 if (speed < Rules.ThrownHarmSpeed) weapon.Thrower = null;
+             }
+             else
+             {
+                 float slowed = MathF.Max(0f, speed - 900f * dt);
+                 weapon.Velocity = speed > Geo.Epsilon ? weapon.Velocity / speed * slowed : Vector2.Zero;
+-                weapon.Spin *= MathF.Exp(-4f * dt);
++                weapon.Spin *= Geo.Exp(-4f * dt);
+             }
+ 
+             weapon.Rotation += weapon.Spin * dt;
+diff --git a/src/TopDown.Core/World/Door.cs b/src/TopDown.Core/World/Door.cs
+index e2ee069..5a2cc9d 100644
+--- a/src/TopDown.Core/World/Door.cs
++++ b/src/TopDown.Core/World/Door.cs
+@@ -61,7 +61,7 @@ public sealed class Door
+         }
+ 
+         if (Definition.CloseSpring > 0f) AngularVelocity -= Angle * Definition.CloseSpring * dt;
+-        AngularVelocity *= MathF.Exp(-Definition.Damping * dt);
++        AngularVelocity *= Geo.Exp(-Definition.Damping * dt);
+         if (MathF.Abs(AngularVelocity) < 0.02f) AngularVelocity = 0f;
+ 
+         Angle += AngularVelocity * dt;
