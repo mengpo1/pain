@@ -1,0 +1,8 @@
+# Banc IA-02A complet (sonde NavigationProbes.Bench, 60 poursuites par niveau proposé et par rayon), main bdfffd0 et branche 2265fe9.
+# Sur bdfffd0, le fichier produit est identique octet pour octet à docs/review/ia-02a/mesures/banc_ia02a.tsv (non recopié ici) ; branche : banc_ia02a_2265fe9.tsv.
+
+Lignes hors offices : 1621 sur bdfffd0, 1621 sur 2265fe9, identiques : True
+
+offices (les paires de ce banc sont tirées parmi les tuiles praticables : elles changent, car 12 tuiles de la rangée 10 sortent de la grille) :
+  bdfffd0 : r=9 navigation 51/60 ; r=9 real 3/3 ; r=10 navigation 56/60 ; r=10 real 7/7 ; r=14 navigation 53/60 ; r=14 real 10/10
+  2265fe9 : r=9 navigation 60/60 ; r=9 real 2/2 ; r=10 navigation 60/60 ; r=10 real 4/4 ; r=14 navigation 60/60 ; r=14 real 10/10

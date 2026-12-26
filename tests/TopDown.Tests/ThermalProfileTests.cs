@@ -152,6 +152,23 @@ public class ThermalProfileTests
     ];
 
     /// <summary>
+    /// The six tables of row 11 of <c>offices</c> moved half a tile higher, out of reach of the open leaves of the doors
+    /// below them (LEVEL-04, mengpo1/pain#21, IA-02/E0 decision D3): their place before and the approved place after.
+    /// Neither thermal profile offers <c>offices</c>: the moves go through the same rule as <see cref="MovedActionProps"/>.
+    /// </summary>
+    private static readonly MovedProp[] MovedOfficesTables =
+    [
+        new("offices", "prop.table", new(13.5f, 11f), new(13.5f, 10.5f)),
+        new("offices", "prop.table", new(18.5f, 11f), new(18.5f, 10.5f)),
+        new("offices", "prop.table", new(23.5f, 11f), new(23.5f, 10.5f)),
+        new("offices", "prop.table", new(28.5f, 11f), new(28.5f, 10.5f)),
+        new("offices", "prop.table", new(33.5f, 11f), new(33.5f, 10.5f)),
+        new("offices", "prop.table", new(38.5f, 11f), new(38.5f, 10.5f)),
+    ];
+
+    private static IEnumerable<MovedProp> AllMoves => MovedActionProps.Concat(MovedDemoProps).Concat(MovedOfficesTables);
+
+    /// <summary>
     /// The only change allowed in a profile's "game" entry (SIGNAL-01B, mengpo1/pain#18): Signal offers only its own
     /// levels. Its game.json declares "extraLevels": [], where in the reference (2285c08) it inherited the action
     /// pack's ["arena", "demo"]. The value must be exactly the approved one; with the reference value put back (and
@@ -168,7 +185,7 @@ public class ThermalProfileTests
     /// </summary>
     private static MovedProp[]? DeclaredMoves(string profile, ContentDatabase content, string level)
     {
-        MovedProp[] moves = MovedActionProps.Concat(MovedDemoProps).Where(p => p.Level == level).ToArray();
+        MovedProp[] moves = AllMoves.Where(p => p.Level == level).ToArray();
         if (moves.Length == 0) return null;
         return Offered(content, level) ? null : moves;
     }
@@ -233,7 +250,7 @@ public class ThermalProfileTests
         Assert.Empty(signal.Game.ExtraLevels);
         Assert.Equal(["installation"], noct.Game.Campaign);
         Assert.Equal(["noct_demo"], noct.Game.ExtraLevels);
-        Assert.All(MovedActionProps.Concat(MovedDemoProps).Select(p => p.Level).Distinct(), level =>
+        Assert.All(AllMoves.Select(p => p.Level).Distinct(), level =>
         {
             Assert.False(Offered(signal, level), $"signal offers {level}");
             Assert.False(Offered(noct, level), $"noct offers {level}");
@@ -339,6 +356,9 @@ public class ThermalProfileTests
     [InlineData("signal", "a rule changes", "game", "rules")]
     [InlineData("signal", "the menu music changes", "game")]
     [InlineData("signal", "the camera changes", "game")]
+    [InlineData("signal", "another offices table moves", "level:offices")]
+    [InlineData("signal", "a moved offices table is resized", "level:offices")]
+    [InlineData("signal", "a table is added at a moved table's place", "level:offices")]
     [InlineData("noct", "a moved prop drifts", "level:demo")]
     [InlineData("noct", "a size changes", "level:demo")]
     [InlineData("noct", "a prop of another loaded level moves", "level:arena")]
@@ -346,10 +366,14 @@ public class ThermalProfileTests
     [InlineData("noct", "arena becomes offered", "game")]
     [InlineData("noct", "an action level joins the campaign", "game", "level:first_night")]
     [InlineData("noct", "extraLevels emptied like Signal's", "game")]
+    [InlineData("noct", "another offices table moves", "level:offices")]
+    [InlineData("noct", "a moved offices table is resized", "level:offices")]
+    [InlineData("noct", "a table is added at a moved table's place", "level:offices")]
     public void The_guard_catches_any_other_change(string profile, string change, params string[] entries)
     {
         ContentDatabase content = Load(RepositoryRoot, Profiles.Single(p => p.Profile == profile).Mod);
         LevelDefinition demo = content.Levels["demo"];
+        LevelDefinition offices = content.Levels["offices"];
         switch (change)
         {
             case "a moved prop drifts": demo.Props.Single(p => p.Sprite == "prop.dumpster").Position += new System.Numerics.Vector2(0.05f, 0f); break;
@@ -371,6 +395,9 @@ public class ThermalProfileTests
             case "a rule changes": content.Definitions.Rules.EnemiesHaveInfiniteAmmo = !content.Definitions.Rules.EnemiesHaveInfiniteAmmo; break;
             case "the menu music changes": content.Game.MenuMusic = "music.action"; break;
             case "the camera changes": content.Game.Camera.ViewHeight += 10f; break;
+            case "another offices table moves": offices.Props.Single(p => p.Sprite == "prop.table" && p.Position == new System.Numerics.Vector2(23.5f, 7f)).Position += new System.Numerics.Vector2(0f, 0.05f); break;
+            case "a moved offices table is resized": offices.Props.Single(p => p.Sprite == "prop.table" && p.Position == new System.Numerics.Vector2(23.5f, 10.5f)).Size = new(2f, 0.9f); break;
+            case "a table is added at a moved table's place": offices.Props.Add(new LevelProp { Sprite = "prop.table", Position = new(23.5f, 10.5f), Size = new(2f, 1f) }); break;
             default: throw new ArgumentException(change);
         }
 
@@ -401,6 +428,29 @@ public class ThermalProfileTests
         List<string> differences = Differences(profile, content, Snapshot()[profile]!.AsObject());
 
         Assert.Equal([$"{profile}: level:demo: 0 {move.Sprite} at its approved place {move.After}"], differences);
+    }
+
+    public static TheoryData<string, int> EachOfficesTable()
+    {
+        var data = new TheoryData<string, int>();
+        foreach ((string profile, _) in Profiles)
+            for (int i = 0; i < MovedOfficesTables.Length; i++) data.Add(profile, i);
+        return data;
+    }
+
+    /// <summary>Each of the 6 moved offices tables is checked at its approved place, in both profiles: shifting any one is caught.</summary>
+    [Theory]
+    [MemberData(nameof(EachOfficesTable))]
+    public void The_guard_catches_any_of_the_6_offices_tables_shifted(string profile, int index)
+    {
+        Assert.Equal(6, MovedOfficesTables.Length);
+        MovedProp move = MovedOfficesTables[index];
+        ContentDatabase content = Load(RepositoryRoot, Profiles.Single(p => p.Profile == profile).Mod);
+        content.Levels["offices"].Props.Single(p => p.Sprite == move.Sprite && p.Position == move.After).Position += new System.Numerics.Vector2(0f, 0.05f);
+
+        List<string> differences = Differences(profile, content, Snapshot()[profile]!.AsObject());
+
+        Assert.Equal([$"{profile}: level:offices: 0 {move.Sprite} at its approved place {move.After}"], differences);
     }
 
     /// <summary>
