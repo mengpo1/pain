@@ -31,7 +31,8 @@ internal sealed class DoorSystem
         {
             float speed = MathF.Abs(door.AngularVelocity);
             if (_world.Rules.DoorsKnockDown && speed >= Geo.DegToRad(door.Definition.KnockdownSpeedDegrees)
-                && actor.CanAct && !actor.Definition.KnockdownImmune
+                // ACTION-04/E3b: a stagger does not shelter from a door (R3 § 3.11.3); nobody staggers without a punches.json.
+                && (actor.CanAct || actor.IsStaggered) && !actor.Definition.KnockdownImmune
                 && _world.Combat.CanDamage(door.LastPusher, actor, DamageKind.Door))
             {
                 Vector2 direction = Geo.Perpendicular(door.Direction) * side;

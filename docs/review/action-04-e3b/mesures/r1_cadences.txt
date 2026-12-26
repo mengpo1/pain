@@ -1,0 +1,67 @@
+R1. The fights of T26 in Extreme, 40 seeds: won %, then medians of the fights won (seconds, punches landed).
+
+thug x1
+  before R1        2.0/s  won   0.0 %  -
+  before R1        2.5/s  won 100.0 %  1.27 s, 4 punches
+  before R1        3.0/s  won 100.0 %  1.07 s, 4 punches
+  before R1        4.0/s  won 100.0 %  0.81 s, 4 punches
+  before R1        4.5/s  won 100.0 %  0.73 s, 4 punches
+  trial, 20 %      2.0/s  won   0.0 %  -
+  trial, 20 %      2.5/s  won 100.0 %  1.27 s, 4 punches
+  trial, 20 %      3.0/s  won 100.0 %  1.07 s, 4 punches
+  trial, 20 %      4.0/s  won 100.0 %  0.81 s, 4 punches
+  trial, 20 %      4.5/s  won 100.0 %  0.73 s, 4 punches
+  full stop        2.0/s  won   0.0 %  -
+  full stop        2.5/s  won 100.0 %  1.27 s, 4 punches
+  full stop        3.0/s  won 100.0 %  1.07 s, 4 punches
+  full stop        4.0/s  won 100.0 %  0.81 s, 4 punches
+  full stop        4.5/s  won 100.0 %  0.73 s, 4 punches
+  stop, recoil x2  2.0/s  won   0.0 %  -
+  stop, recoil x2  2.5/s  won 100.0 %  1.27 s, 4 punches
+  stop, recoil x2  3.0/s  won 100.0 %  1.07 s, 4 punches
+  stop, recoil x2  4.0/s  won 100.0 %  0.81 s, 4 punches
+  stop, recoil x2  4.5/s  won 100.0 %  0.73 s, 4 punches
+
+thug x2
+  before R1        2.0/s  won   0.0 %  -
+  before R1        2.5/s  won   0.0 %  -
+  before R1        3.0/s  won   0.0 %  -
+  before R1        4.0/s  won  20.0 %  1.77 s, 8 punches
+  before R1        4.5/s  won 100.0 %  1.69 s, 8 punches
+  trial, 20 %      2.0/s  won   0.0 %  -
+  trial, 20 %      2.5/s  won   0.0 %  -
+  trial, 20 %      3.0/s  won   0.0 %  -
+  trial, 20 %      4.0/s  won  20.0 %  1.77 s, 8 punches
+  trial, 20 %      4.5/s  won 100.0 %  1.69 s, 8 punches
+  full stop        2.0/s  won   0.0 %  -
+  full stop        2.5/s  won   0.0 %  -
+  full stop        3.0/s  won   0.0 %  -
+  full stop        4.0/s  won  12.5 %  1.77 s, 8 punches
+  full stop        4.5/s  won 100.0 %  1.69 s, 8 punches
+  stop, recoil x2  2.0/s  won   0.0 %  -
+  stop, recoil x2  2.5/s  won   0.0 %  -
+  stop, recoil x2  3.0/s  won   0.0 %  -
+  stop, recoil x2  4.0/s  won   0.0 %  -
+  stop, recoil x2  4.5/s  won  47.5 %  1.63 s, 8 punches
+
+thug x2 arriving together
+  before R1        2.0/s  won   0.0 %  -
+  before R1        2.5/s  won   0.0 %  -
+  before R1        3.0/s  won   0.0 %  -
+  before R1        4.0/s  won   0.0 %  -
+  before R1        4.5/s  won   0.0 %  -
+  trial, 20 %      2.0/s  won   0.0 %  -
+  trial, 20 %      2.5/s  won   0.0 %  -
+  trial, 20 %      3.0/s  won   0.0 %  -
+  trial, 20 %      4.0/s  won   0.0 %  -
+  trial, 20 %      4.5/s  won   0.0 %  -
+  full stop        2.0/s  won   0.0 %  -
+  full stop        2.5/s  won   0.0 %  -
+  full stop        3.0/s  won   0.0 %  -
+  full stop        4.0/s  won   0.0 %  -
+  full stop        4.5/s  won   0.0 %  -
+  stop, recoil x2  2.0/s  won   0.0 %  -
+  stop, recoil x2  2.5/s  won   0.0 %  -
+  stop, recoil x2  3.0/s  won   0.0 %  -
+  stop, recoil x2  4.0/s  won   0.0 %  -
+  stop, recoil x2  4.5/s  won   0.0 %  -

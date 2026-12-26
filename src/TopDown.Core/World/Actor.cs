@@ -76,6 +76,30 @@ public sealed class Actor
     /// Null without a style, which is every character until ACTION-05: the settings are read as they are.
     /// </summary>
     public Ground.ActorGroundValues? StyledGround { get; internal set; }
+
+    /// <summary>
+    /// ACTION-04/E3b: the effective punch values, individual → style → difficulty (D9), resolved once when it appeared. The
+    /// only place the rule reads them from, for every character: it never asks who or what one is. Standard, and never read,
+    /// without a <c>punches.json</c>.
+    /// </summary>
+    public StrikeValues Strike { get; internal set; } = StrikeValues.Standard;
+
+    /// <summary>
+    /// ACTION-04/E3b R1: the share of its own speed it keeps when a punch reaches it on its feet
+    /// (<see cref="PunchSettings.SpeedKept"/>), resolved once when it appeared. 1: not braked, which is everybody without
+    /// that setting, whoever is neither the player nor hostile to it, and the characters no blow floors.
+    /// </summary>
+    public float PunchSpeedKept { get; internal set; } = 1f;
+
+    /// <summary>
+    /// ACTION-04/E3b R3: how long it staggers under a punch it takes standing (<see cref="PunchSettings.StaggerOf"/>), before the
+    /// style of who throws it. Never read without a <c>punches.json</c>.
+    /// </summary>
+    public float PunchStagger { get; internal set; }
+
+    /// <summary>ACTION-04/E3b R3: how long whoever punches it without flooring it holds its next blow (<see cref="PunchSettings.RespiteOf"/>).</summary>
+    public float PunchRespite { get; internal set; }
+
     public float Radius => Definition.Radius;
 
     /// <summary>Name given in the level file (for triggers), if any.</summary>
@@ -111,6 +135,18 @@ public sealed class Actor
     public WeaponDefinition? CurrentAttack { get; private set; }
     public float AttackElapsed { get; private set; }
     public bool AttackResolved { get; internal set; }
+
+    /// <summary>ACTION-04/E3b: what the last punches took from its balance (0 = whole; see <see cref="TakePunch"/>).</summary>
+    public float BalanceLost { get; private set; }
+    private float _lastPunchTime = float.NegativeInfinity;
+
+    /// <summary>
+    /// Dazed by a punch it took standing, and by nothing else: this daze is the reaction to the punch, not an opening: the next
+    /// hit does not floor it for that (<see cref="CombatRules.HitOnStunnedKnocksDown"/>), nobody finishes it off standing
+    /// (<see cref="ExecutionRules.AllowOnStunned"/>), and a door still floors it.
+    /// </summary>
+    public bool IsStaggered => State == ActorState.Stunned && _staggered;
+    private bool _staggered;
 
     /// <summary>World time of the last hit that did damage, and its damage type (for animations).</summary>
     public float LastHurtTime { get; internal set; } = float.NegativeInfinity;
@@ -227,6 +263,48 @@ public sealed class Actor
         return true;
     }
 
+    /// <summary>
+    /// On its feet and in command of itself, the preparation and the landing of a leap included (R2). In the air, the leap
+    /// goes by the usual rules: a punch floors, and its speed is not a run to break.
+    /// </summary>
+    private bool TakesPunchesStanding => CanAct || State == ActorState.Executing || (State == ActorState.Leaping && LeapPhase != LeapPhase.Airborne);
+
+    /// <summary>
+    /// ACTION-04/E3b R1: a punch breaks the run of a character on its feet; what it keeps of its own speed is not the shove of
+    /// the punch, added after. Dazed already, it no longer runs: what is left of its speed, mostly the shove of the last hit, stays
+    /// whole. On the floor or in the air, nothing changes.
+    /// </summary>
+    internal void BrakeUnderPunch()
+    {
+        if (PunchSpeedKept < 1f && TakesPunchesStanding) Velocity *= PunchSpeedKept;
+    }
+
+    /// <summary>
+    /// ACTION-04/E3b: takes a punch on its balance. False when it falls by the usual rules: a balance of 1 or less, a balance
+    /// used up, or a character that is not standing free (on the floor, getting up, dazed by something else, in the air).
+    /// </summary>
+    internal bool TakePunch(float impact, float recovery, float time)
+    {
+        float balance = Strike.Balance;
+        if (balance <= 1f || !(TakesPunchesStanding || IsStaggered)) return false;
+        if (time - _lastPunchTime > recovery + TimerTolerance) BalanceLost = 0f;
+        _lastPunchTime = time;
+        BalanceLost += impact;
+        return BalanceLost < balance - BalanceTolerance;
+    }
+
+    /// <summary>A sum of impacts that misses the balance by float noise (ten times 0.1 against 1) reaches it.</summary>
+    private const float BalanceTolerance = 1e-4f;
+
+    /// <summary>The daze of a punch <see cref="TakePunch"/> let it take standing. Anything else that dazes it ends the exemption.</summary>
+    internal void Stagger(float duration)
+    {
+        // A leap on the ground is given up like any other action. Any other daze leaves it alone, as always.
+        if (State == ActorState.Leaping) EndLeap(Definition.Ai.Leap?.Cooldown ?? 0f);
+        Stun(duration);
+        _staggered = State == ActorState.Stunned;
+    }
+
     internal void KnockDown(float duration)
     {
         if (!IsAlive || IsWounded) return;
@@ -245,6 +323,7 @@ public sealed class Actor
     internal void Stun(float duration)
     {
         if (duration <= 0f) return;
+        _staggered = false;
         if (State == ActorState.Stunned)
         {
             StateTimer = MathF.Max(StateTimer, duration);
@@ -531,6 +610,8 @@ public sealed class Actor
     {
         State = state;
         StateElapsed = 0f;
+        // Whoever gets up again does so with its whole balance.
+        if (state == ActorState.KnockedDown) BalanceLost = 0f;
     }
 
     private void CancelActions()

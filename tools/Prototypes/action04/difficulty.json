@@ -30,8 +30,7 @@
       // E3-3: a knocked-out enemy contests its execution. It stays knocked out, even if it wins (E3-5).
       "rules": { "execution.contestKnockedOut": true }
     },
-    // E3-10: the struggle stays close to Hard; Extreme differs by its rules. Those of E3b (punches) and E4 (strict duo) are
-    // not there yet.
+    // E3-10: the struggle stays close to Hard; Extreme differs by its rules. The strict duo (E4) is not there yet.
     "extreme": {
       "enemies": {
         "ground.pressRate": 1.25,
@@ -39,7 +38,9 @@
         "ground.resistance": 1.1,
         "ai.alertAlliesRadius": 1.5,
         "ai.hearingMultiplier": 1.3,
-        "ai.visionAngleDegrees": 1.2
+        "ai.visionAngleDegrees": 1.2,
+        // E3-6, E3-8: four punches of a standard character (impact 1) floor an enemy. Exists in Extreme only.
+        "combat.balance": 4
       },
       "rules": { "execution.contestKnockedOut": true }
     }

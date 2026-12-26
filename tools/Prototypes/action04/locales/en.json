@@ -23,6 +23,26 @@
     "a04_alerte": {
       "name": "ACTION-04: shared alert only",
       "intro": "Only one sees you: how many come?"
+    },
+    "a04_poing": {
+      "name": "ACTION-04: punches against one thug",
+      "intro": "Bare hands: how many punches before he falls?"
+    },
+    "a04_poings_deux": {
+      "name": "ACTION-04: punches against two thugs",
+      "intro": "Bare hands against two: isolate one."
+    },
+    "a04_poings_temoins": {
+      "name": "ACTION-04: punches, guard, dog and brute",
+      "intro": "Punch each of them bare-handed and compare."
+    },
+    "a04_chien": {
+      "name": "ACTION-04: dog, fall then kill",
+      "intro": "Floor the dog, get astride it, then compare with the thug at the top."
+    },
+    "a04_chien_interrompu": {
+      "name": "ACTION-04: dog, mount interrupted by a thug",
+      "intro": "Get astride the dog as the thug arrives: hit in time, you let go and the dog lives."
     }
   },
   "objective": {

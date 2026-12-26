@@ -133,6 +133,11 @@ jobs:
         env:
           XDG_CONFIG_HOME: ${{ runner.temp }}/a04e2
         run: bash tools/ci/action04_e3a_smoke.sh
+      # ACTION-04/E3b: four punches in Extreme, one elsewhere, in the real game.
+      - name: The resistance to punches, real frames (ACTION-04/E3b)
+        env:
+          XDG_CONFIG_HOME: ${{ runner.temp }}/a04e2
+        run: bash tools/ci/action04_e3b_smoke.sh
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: screenshots-linux
@@ -176,6 +181,12 @@ jobs:
         env:
           XDG_CONFIG_HOME: ${{ runner.temp }}/a04e2
         run: bash tools/ci/action04_e3a_smoke.sh
+      # ACTION-04/E3b: four punches in Extreme, one elsewhere, in the real game.
+      - name: The resistance to punches, real frames (ACTION-04/E3b)
+        if: always()
+        env:
+          XDG_CONFIG_HOME: ${{ runner.temp }}/a04e2
+        run: bash tools/ci/action04_e3b_smoke.sh
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:

@@ -87,8 +87,21 @@ public class Action04IdentityTraceTests
         foreach (string directory in Directory.GetDirectories(from)) Copy(directory, Path.Combine(to, Path.GetFileName(directory)));
     }
 
+    /// <summary>
+    /// ACTION-04/E3b R1, R2 and R3 (the player takes two punches): the changes the owner asked in Normal too, switched off here so that everything else is still held to
+    /// the base, run by run. What they change, and nothing else: Action04E3bNormalTests. By reflection: absent on the base.
+    /// </summary>
+    internal static void SetAsideTheAskedChanges(ContentDatabase content)
+    {
+        object? punches = typeof(DefinitionSet).GetProperty("Punches")?.GetValue(content.Definitions);
+        punches?.GetType().GetProperty("SpeedKept")!.SetValue(punches, null);
+        ((System.Collections.IDictionary?)punches?.GetType().GetProperty("Actors")!.GetValue(punches))?.Remove("player");
+        if (content.Definitions.Ground is { } ground)
+            foreach (var actor in ground.Actors.Values) actor.GetType().GetProperty("DiesWhenMounted")?.SetValue(actor, null);
+    }
+
     /// <summary>The scenes of tools/Prototypes/action04, listed one by one: any other new scene would make T1 fail.</summary>
-    private static readonly string[] AddedScenes = ["a04_assomme", "a04_perception", "a04_portee", "a04_angle", "a04_bruit", "a04_alerte"];
+    private static readonly string[] AddedScenes = ["a04_assomme", "a04_perception", "a04_portee", "a04_angle", "a04_bruit", "a04_alerte", "a04_poing", "a04_poings_deux", "a04_poings_temoins", "a04_chien", "a04_chien_interrompu"];
 
     private static readonly FieldInfo? StrugglePressed = typeof(PlayerCommands).GetField("StrugglePressed");
 
@@ -274,6 +287,7 @@ public class Action04IdentityTraceTests
         (string name, string reference, Func<ContentDatabase> load) = NormalConfigurations().Single(c => c.Name == configuration);
         ContentDatabase content = load();
         Assert.Empty(content.Diagnostics.Errors);
+        SetAsideTheAskedChanges(content);
         object? level = content.Definitions.GetType().GetProperty("Difficulty")!.GetValue(content.Definitions);
         Assert.NotNull(level);
         Assert.Equal("normal", level!.GetType().GetProperty("Name")!.GetValue(level));

@@ -1,0 +1,4 @@
+One punch taken at contact (21 units), then nothing: seconds until the player is on the floor.
+thug: min 0.458, median 0.458, max 0.458
+guard: min 0.500, median 0.500, max 0.500
+a03e1_rival: min 0.458, median 0.458, max 0.458

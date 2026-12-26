@@ -1,0 +1,8 @@
+{
+  // ACTION-04/E3b R2 (docs/review/action-04-e3b, § 12), merged over the floor rules of the chain. One rule, at every difficulty.
+  "actors": {
+    // Floored, the dog is alive. It dies as soon as somebody is in place astride it: no struggle, no press, no reversal. The
+    // positions beside the body (weapons) and the humans keep their struggle.
+    "dog": { "diesWhenMounted": true }
+  }
+}

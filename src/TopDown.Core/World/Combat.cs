@@ -308,8 +308,24 @@ public sealed class CombatSystem
         if (hit.Source is not null && target.Brain is not null) target.Brain.OnAttacked(hit.Source);
 
         bool immune = target.Definition.KnockdownImmune;
-        // A dazed character goes down from any further hit (configurable).
-        bool knockdown = hit.Knockdown || (target.State == ActorState.Stunned && Rules.Combat.HitOnStunnedKnocksDown);
+        // ACTION-04/E3b: a punch on a standing character with balance left is taken on its feet. Its damage, if any, is
+        // already done; only the fall is spared, and nothing below decides differently once the character does fall.
+        if (_world.Definitions.Punches is { } punches && !immune
+            && hit is { Knockdown: true, Method: HitMethod.Melee, DamageType: StrikeValues.PunchType })
+        {
+            target.BrakeUnderPunch();
+            StrikeValues striker = hit.Source?.Strike ?? StrikeValues.Standard;
+            if (target.TakePunch(striker.Impact, punches.Recovery, _world.Time))
+            {
+                target.Stagger(MathF.Max(hit.StunDuration, target.PunchStagger * striker.Stagger));
+                target.Velocity += hit.Direction * hit.Knockback * punches.Recoil;
+                if (hit.Source is { } source) source.AttackCooldown = MathF.Max(source.AttackCooldown, target.PunchRespite);
+                return;
+            }
+        }
+
+        // A dazed character goes down from any further hit (configurable), except for the stagger of a punch.
+        bool knockdown = hit.Knockdown || (target.State == ActorState.Stunned && !target.IsStaggered && Rules.Combat.HitOnStunnedKnocksDown);
         if (knockdown && !immune && target.State != ActorState.BeingExecuted && !target.IsWounded)
         {
             target.KnockDown(MathF.Max(hit.KnockdownDuration, MinimumKnockdown));
@@ -814,7 +830,7 @@ public sealed class CombatSystem
         if (target.Executioner is not null || !target.IsAlive) return false;
         if (target.Definition.DamageMultipliers.GetValueOrDefault("execution", 1f) <= 0f) return false;
         return target.State is ActorState.KnockedDown or ActorState.GettingUp or ActorState.Wounded
-            || (target.State == ActorState.Stunned && Rules.Execution.AllowOnStunned);
+            || (target.State == ActorState.Stunned && !target.IsStaggered && Rules.Execution.AllowOnStunned);
     }
 
     /// <summary>Scales execution timings: global multiplier, and the player's modifier.</summary>
@@ -861,7 +877,7 @@ public sealed class CombatSystem
                 continue;
             }
 
-            TakePose(actor, victim, dt);
+            bool inPlace = TakePose(actor, victim, dt);
             // ACTION-03/E1: the second of a pair holds or strikes on the struggle's presses, never on its own.
             if (victim.Executioner != actor) continue;
             Vector2 toVictim = ExecutionPose.HeadOf(victim) - actor.Position;
@@ -869,6 +885,14 @@ public sealed class CombatSystem
             ExecutionDefinition execution = weapon.Execution;
             float scale = ExecutionTimeScale(actor);
             if (actor.ExecutionElapsed < actor.NextStrikeAt) continue;
+            // ACTION-04/E3b R2: in place astride a victim that does not survive it: the final blow, now.
+            // (A wind-up shortened by a modifier may end before it got there.)
+            if (_world.Ground?.DiesUnder(actor, victim) == true)
+            {
+                if (inPlace) FinishContested(actor);
+                continue;
+            }
+
             // ACTION-03 rules: a conscious victim resists, the struggle's gauge decides (see GroundSystem).
             if (_world.Ground is { } ground && ground.Contests(actor, victim)) continue;
 
@@ -939,7 +963,7 @@ public sealed class CombatSystem
         actor.LastAttackTime = _world.Time;
     }
 
-    /// <summary>The attacker won the struggle: the final blow, by the usual rules of its weapon (ACTION-03 rules).</summary>
+    /// <summary>The attacker won the struggle, or needs none: the final blow, by the usual rules of its weapon (ACTION-03 rules).</summary>
     internal void FinishContested(Actor actor)
     {
         if (actor.State != ActorState.Executing || actor.ExecutionFinished) return;
@@ -952,15 +976,18 @@ public sealed class CombatSystem
     /// <summary>
     /// The executioner gets into position (astride the body or beside the head, see
     /// <see cref="ExecutionPose"/>) and turns the right way. Walls stop it like any movement.
+    /// True once it is there, or as close as the walls let it.
     /// </summary>
-    private void TakePose(Actor actor, Actor victim, float dt)
+    private bool TakePose(Actor actor, Actor victim, float dt)
     {
         var (position, facing) = _world.Ground?.PlaceOf(actor, victim) ?? ExecutionPose.For(actor, victim, actor.ExecutionAnimation, actor.ExecutionSide);
         actor.Facing = Geo.RotateTowards(actor.Facing, facing, PoseTurnSpeed * dt);
         Vector2 offset = position - actor.Position;
         float distance = offset.Length();
-        if (distance <= 0.5f) return;
+        if (distance <= 0.5f) return true;
         actor.Position += offset / distance * MathF.Min(distance, MountSpeed * dt);
         actor.Velocity = _world.Physics.ResolveStatic(actor, Vector2.Zero);
+        float left = Vector2.Distance(position, actor.Position);
+        return left <= 0.5f || left > distance - 0.1f;
     }
 }

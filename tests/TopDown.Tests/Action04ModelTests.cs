@@ -56,6 +56,14 @@ public class Action04ModelTests
         return packs.Add("p", difficulty).Load("p");
     }
 
+    private static ContentDatabase PunchesOnly(string punches)
+    {
+        using var packs = new Packs();
+        packs.Add("p", null);
+        File.WriteAllText(Path.Combine(packs.Root, "p", ContentLoader.PunchesFile), punches);
+        return packs.Load("p");
+    }
+
     private static List<string> Errors(ContentDatabase content) =>
         content.Diagnostics.Errors.Where(e => e.Source.Contains("difficulty.json", StringComparison.Ordinal)).Select(e => e.Message).ToList();
 
@@ -350,7 +358,7 @@ public class Action04ModelTests
         levels.Remove("hard");
         Assert.Equal(1.5f, copied.Coefficient(DifficultyKeys.PressRate));
         Assert.Same(copied, held.Level("hard"));
-        Assert.Equal(11, DifficultyKeys.Ranges.Count);
+        Assert.Equal(12, DifficultyKeys.Ranges.Count);
         Assert.Equal(4, DifficultyKeys.Frozen.Count);
     }
 
@@ -630,6 +638,83 @@ public class Action04ModelTests
     private static readonly DifficultyLevel Widest = new("extreme", DifficultyKeys.Ranges
         .Where(r => r.Value.Min != r.Value.Max)
         .ToDictionary(r => r.Key, r => r.Value.Max != 1f ? r.Value.Max : r.Value.Min));
+
+    [Theory]
+    [InlineData("easy", "2", 1, 1f)]
+    [InlineData("hard", "4", 1, 1f)]
+    [InlineData("normal", "4", 1, 1f)]
+    [InlineData("hard", "1", 0, 1f)]
+    [InlineData("extreme", "4", 0, 4f)]
+    [InlineData("extreme", "10", 0, 10f)]
+    [InlineData("extreme", "10.1", 1, 1f)]
+    [InlineData("extreme", "0.5", 1, 1f)] // never easier to floor than in Normal
+    public void The_resistance_to_punches_is_a_coefficient_of_Extreme_only(string level, string value, int errors, float used)
+    {
+        ContentDatabase content = One("""{ "levels": { "LEVEL": { "enemies": { "combat.balance": VALUE } } } }""".Replace("LEVEL", level).Replace("VALUE", value));
+        Assert.Equal(errors, content.Diagnostics.Errors.Count());
+        Assert.Equal(used, content.Difficulty!.Level(level)!.Coefficient(DifficultyKeys.Balance));
+    }
+
+    [Theory]
+    [InlineData("""{ "stagger": 0.3, "recovery": 1.5, "actors": { "default": { "impact": 1 }, "thug": { "balance": 2 } } }""", null)]
+    [InlineData("""{ "recovery": 0 }""", "'recovery' must be longer than 'stagger'")]
+    [InlineData("""{ "stagger": 2 }""", "'recovery' must be longer than 'stagger'")]
+    [InlineData("""{ "stagger": 0 }""", "'stagger' must be > 0")]
+    [InlineData("""{ "recoil": -0.1 }""", "'recoil' must be 0 or more")]
+    [InlineData("""{ "speedKept": { "extreme": 1.1 } }""", "'speedKept.extreme' must be between 0 and 1")]
+    [InlineData("""{ "speedKept": { "easy": -0.1 } }""", "'speedKept.easy' must be between 0 and 1")]
+    [InlineData("""{ "speedKept": { "nightmare": 0 } }""", "'speedKept.nightmare': unknown level")]
+    [InlineData("""{ "actors": { "dog": { "balanceAt": { "hard": 0 } } } }""", "'actors.dog.balanceAt.hard' must be > 0")]
+    [InlineData("""{ "actors": { "dog": { "balanceAt": { "normal": 2 } } } }""", "'balance' is the value of Normal")]
+    [InlineData("""{ "actors": { "dog": { "balanceAt": { "nightmare": 2 } } } }""", "'actors.dog.balanceAt.nightmare'")]
+    [InlineData("""{ "actors": { "player": { "stagger": 0 } } }""", "'actors.player.stagger' must be > 0")]
+    [InlineData("""{ "actors": { "player": { "stagger": 1.5 } } }""", "'recovery' must be longer than 'actors.player.stagger'")]
+    [InlineData("""{ "actors": { "player": { "staggerAt": { "easy": -1 } } } }""", "'actors.player.staggerAt.easy' must be > 0")]
+    [InlineData("""{ "actors": { "player": { "staggerAt": { "easy": 2 } } } }""", "'recovery' must be longer than 'actors.player.staggerAt.easy'")]
+    [InlineData("""{ "actors": { "player": { "staggerAt": { "normal": 0.2 } } } }""", "'stagger' is the value of Normal")]
+    [InlineData("""{ "actors": { "player": { "respite": -0.1 } } }""", "'actors.player.respite' must be 0 or more")]
+    [InlineData("""{ "actors": { "player": { "respite": 1.5 } } }""", "'actors.player.respite' must be 0 or more, and shorter than 'recovery'")]
+    [InlineData("""{ "actors": null }""", "'actors' must be an object")]
+    [InlineData("""{ "actors": { "thug": null } }""", "'actors.thug' must be an object")]
+    [InlineData("""{ "actors": { "thug": { "impact": 0 } } }""", "'impact' must be > 0")]
+    [InlineData("""{ "actors": { "thug": { "balance": -1 } } }""", "'balance' must be > 0")]
+    public void The_punches_file_is_validated(string json, string? error)
+    {
+        ContentDatabase content = PunchesOnly(json);
+        if (error is null)
+        {
+            Assert.Empty(content.Diagnostics.Errors);
+            Assert.Equal(2f, content.Definitions.Punches!.ValuesOf("thug").Balance);
+        }
+        else
+        {
+            Assert.Contains(error, Assert.Single(content.Diagnostics.Errors).Message);
+        }
+    }
+
+    [Fact]
+    public void A_balance_per_level_on_the_player_is_reported_since_no_level_changes_it()
+    {
+        ContentDatabase content = PunchesOnly("""{ "actors": { "player": { "balance": 2, "balanceAt": { "hard": 5 } } } }""");
+        Assert.Empty(content.Diagnostics.Errors);
+        Assert.Contains(content.Diagnostics.Items, i => i.Message.Contains("'actors.player.balanceAt' is never read", StringComparison.Ordinal));
+        content = PunchesOnly("""{ "actors": { "player": { "balance": 2 }, "dog": { "balanceAt": { "hard": 5 } } } }""");
+        Assert.DoesNotContain(content.Diagnostics.Items, i => i.Message.Contains("is never read", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_character_listed_with_one_value_keeps_the_default_of_the_other_and_a_missing_default_is_one()
+    {
+        PunchSettings punches = PunchesOnly("""{ "actors": { "default": { "impact": 3, "balance": 2 }, "dog": { "balance": 0.5 }, "thug": { "impact": 4 } } }""").Definitions.Punches!;
+        Assert.Equal(new TopDown.Core.World.StrikeValues(3f, 0.5f, 1f), punches.ValuesOf("dog"));
+        Assert.Equal(new TopDown.Core.World.StrikeValues(4f, 2f, 1f), punches.ValuesOf("thug"));
+        Assert.Equal(new TopDown.Core.World.StrikeValues(3f, 2f, 1f), punches.ValuesOf("guard"));
+        Assert.Equal(TopDown.Core.World.StrikeValues.Standard, PunchesOnly("{}").Definitions.Punches!.ValuesOf("thug"));
+    }
+
+    [Fact]
+    public void A_resistance_without_a_punches_file_is_said_to_have_no_effect() =>
+        Assert.Contains(Warnings(One("""{ "levels": { "extreme": { "enemies": { "combat.balance": 4 } } } }""")), m => m.Contains("'combat.balance' has no effect"));
 
     [Fact]
     public void T2_frozen_values_are_those_without_difficulty_under_every_modifier_whose_effects_stay()
