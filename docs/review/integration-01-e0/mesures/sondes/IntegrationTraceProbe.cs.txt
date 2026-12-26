@@ -1,0 +1,80 @@
+// Sonde jetable INTEGRATION-01/E0 : jamais versionnée. Trace déterministe par niveau et configuration.
+using System.Numerics;
+using System.Reflection;
+using System.Security.Cryptography;
+using System.Text;
+using TopDown.Content;
+using TopDown.Core.World;
+using Xunit;
+
+namespace TopDown.Tests;
+
+public class IntegrationTraceProbe
+{
+    static string Root { get { var d = new DirectoryInfo(AppContext.BaseDirectory); while (!File.Exists(Path.Combine(d!.FullName, "TopDown.slnx"))) d = d.Parent; return d.FullName; } }
+
+    static readonly FieldInfo? Struggle = typeof(PlayerCommands).GetField("StrugglePressed");
+
+    static ContentDatabase Load(string modsRoot, string[] mods) => ContentLoader.Load(new ContentLoadOptions
+    {
+        ContentRoot = Path.Combine(Root, "Content"), ModsRoot = Path.Combine(Root, modsRoot), EnabledMods = mods,
+    });
+
+    static string Trace(ContentDatabase content, string level)
+    {
+        GameWorld world = GameWorld.Create(content.Levels[level], content.Definitions, seed: 7);
+        var sb = new StringBuilder();
+        const float dt = 1f / 60f;
+        for (int i = 0; i < 60 * 30; i++)
+        {
+            float t = i * dt;
+            object boxed = new PlayerCommands
+            {
+                Move = new Vector2(MathF.Cos(t * 0.7f), MathF.Sin(t * 0.5f)),
+                AimTarget = world.Player.Position + new Vector2(MathF.Cos(t), MathF.Sin(t)) * 100f,
+                AttackPressed = i % 24 == 0, AttackHeld = (i / 60) % 2 == 0,
+                InteractPressed = i % 180 == 5, PickupOrThrowPressed = i % 300 == 11, ReloadPressed = i % 400 == 13,
+            };
+            Struggle?.SetValue(boxed, i % 12 == 3);
+            world.Step(dt, (PlayerCommands)boxed);
+            foreach (GameEvent e in world.Events) sb.Append(e.GetType().Name).Append(';');
+            world.ClearEvents();
+            if (i % 30 == 29)
+            {
+                foreach (Actor a in world.Actors)
+                    sb.Append($"|{a.Definition.Id}:{a.Position.X:F3},{a.Position.Y:F3}:{a.Health:F2}:{a.State}:{a.Weapon?.Definition.Id}");
+                sb.Append($"#{world.Outcome}\n");
+            }
+            if (world.Outcome != WorldOutcome.Playing) break;
+        }
+        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(sb.ToString())))[..16] + $"\t{world.Time:F2}s\t{world.Outcome}\tactors={world.Actors.Count()}";
+    }
+
+    [Fact]
+    public void Run()
+    {
+        string? output = Environment.GetEnvironmentVariable("INTEG_OUT");
+        if (output is null) return;
+        var configs = new List<(string, string, string[])>
+        {
+            ("action", "Mods", []), ("noct", "Mods", ["noct_prototype"]), ("signal", "Mods", ["noct_inspired"]),
+        };
+        string P = "tools/Prototypes";
+        if (Directory.Exists(Path.Combine(Root, P, "action02"))) configs.Add(("pack_action02", P, ["action02"]));
+        if (Directory.Exists(Path.Combine(Root, P, "action03e4"))) configs.Add(("pack_sol_e4", P, ["action03", "action03e1", "action03e2", "action03e3", "action03e4"]));
+        if (Directory.Exists(Path.Combine(Root, P, "action02")) && Directory.Exists(Path.Combine(Root, P, "action03e4")))
+            configs.Add(("pack_cam_sol", P, ["action02", "action03", "action03e1", "action03e2", "action03e3", "action03e4"]));
+        var lines = new List<string>();
+        foreach ((string name, string mods, string[] enabled) in configs)
+        {
+            ContentDatabase content = Load(mods, enabled);
+            lines.Add($"{name}\tdiag_errors={content.Diagnostics.Errors.Count()}\tlevels={content.Levels.Count}\textra={string.Join(",", content.Game.ExtraLevels)}");
+            foreach (string level in content.Levels.Keys.Order(StringComparer.Ordinal))
+            {
+                if (content.InvalidLevels.Contains(level)) { lines.Add($"{name}\t{level}\tINVALID"); continue; }
+                lines.Add($"{name}\t{level}\t{Trace(content, level)}");
+            }
+        }
+        File.WriteAllLines(output, lines);
+    }
+}
