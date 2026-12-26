@@ -12,7 +12,7 @@ namespace TopDown.Tests;
 /// <summary>
 /// INTEGRATION-01/E1 (mengpo1/pain#48), T1 to T3: the integration of the camera chain (D) and of the floor chain (E4)
 /// changes nothing that was not asked. A scripted run of every level (30 s, fixed seed and commands) is reduced to a
-/// fingerprint and compared with the one the SOURCE heads give, kept in <c>Snapshots/integration_traces.json</c>:
+/// fingerprint and compared with the one the SOURCE heads give, kept in <c>Snapshots/portable_integration_traces.json</c>:
 /// the shipped profiles without any prototype against main (bdfffd0), the camera pack alone against e66f686, the floor
 /// packs alone under each preset against 8460f8b under the same preset. The code reads the optional parts (floor
 /// rules, presets) by reflection so that the very same file ran unchanged on those heads to write the references
@@ -33,13 +33,10 @@ public class IntegrationTraceTests
     }
 
     /// <summary>
-    /// The versioned references, or those the CI wrote on its own machine from the same heads
-    /// (<c>PAIN_TRACE_REFERENCES</c>, tools/ci/trace_references.py): the 30 s floor runs are chaotic enough to give other
-    /// fingerprints on another machine for the same code, so the comparison is made at equal machine.
+    /// One file for every machine (anomaly #50): the source heads given the portable functions, and nothing else
+    /// (tools/ci/portable_references.py). The older integration_traces.json, tied to one maths library, is kept as it was.
     /// </summary>
-    private static string SnapshotPath => Environment.GetEnvironmentVariable("PAIN_TRACE_REFERENCES") is { Length: > 0 } machine
-        ? machine
-        : Path.Combine(Root, "tests", "TopDown.Tests", "Snapshots", "integration_traces.json");
+    private static string SnapshotPath => Path.Combine(Root, "tests", "TopDown.Tests", "Snapshots", "portable_integration_traces.json");
 
     private static readonly string[] FloorPacks = ["action03", "action03e1", "action03e2", "action03e3", "action03e4"];
 
@@ -87,8 +84,8 @@ public class IntegrationTraceTests
             float t = i * Dt;
             object boxed = new PlayerCommands
             {
-                Move = new Vector2(MathF.Cos(t * 0.7f), MathF.Sin(t * 0.5f)),
-                AimTarget = world.Player.Position + new Vector2(MathF.Cos(t), MathF.Sin(t)) * 100f,
+                Move = new Vector2((float)Math.Cos(t * 0.7f), (float)Math.Sin(t * 0.5f)),
+                AimTarget = world.Player.Position + new Vector2((float)Math.Cos(t), (float)Math.Sin(t)) * 100f,
                 AttackPressed = i % 24 == 0, AttackHeld = (i / 60) % 2 == 0,
                 InteractPressed = i % 180 == 5, PickupOrThrowPressed = i % 300 == 11, ReloadPressed = i % 400 == 13,
             };
