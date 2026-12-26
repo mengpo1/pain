@@ -1,0 +1,20 @@
+diff --git a/src/TopDown.Desktop/GameHost.cs b/src/TopDown.Desktop/GameHost.cs
+index 7f9b36b..40f966d 100644
+--- a/src/TopDown.Desktop/GameHost.cs
++++ b/src/TopDown.Desktop/GameHost.cs
+@@ -388,7 +388,14 @@ public sealed class GameHost : Game
+         Vector2 tremor = Tremor;
+         bool shifted = tremor != Vector2.Zero;
+         _drawnTremor = tremor;
+-        if (shifted) EnsureFrame();
++        if (shifted)
++        {
++            // Anomaly #51: the window is touched before the off-screen image, as in every frame that does not tremble. On the
++            // software OpenGL renderer of macOS (no GPU, e.g. CI), a window first cleared late in the frame could crash.
++            GraphicsDevice.Clear(Color.Black);
++            EnsureFrame();
++        }
++
+         GraphicsDevice.SetRenderTarget(shifted ? _frameTarget : null);
+         GraphicsDevice.Clear(Color.Black);
+         _screen?.Draw(_batch, dt);

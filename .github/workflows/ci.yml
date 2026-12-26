@@ -1,5 +1,8 @@
 name: CI
 
+permissions:
+  contents: read
+
 # Saves Actions minutes: pull requests and pushes to main run Linux and Windows; macOS (whose minutes
 # count ten times more on private repositories) only runs on demand: label a pull request "macos"
 # (the run starts when the label is added, and again on each push while it stays), or start the
@@ -32,8 +35,10 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
           dotnet-version: '10.0.x'
       - run: dotnet build TopDown.slnx -c Release
@@ -58,8 +63,10 @@ jobs:
     if: (github.event_name == 'workflow_dispatch' && inputs.macos) || contains(github.event.pull_request.labels.*.name, 'macos')
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
           dotnet-version: '10.0.x'
       - run: dotnet build TopDown.slnx -c Release
@@ -85,8 +92,10 @@ jobs:
     if: github.event.action != 'labeled' || github.event.label.name == 'macos'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
           dotnet-version: '10.0.x'
       - run: sudo apt-get update && sudo apt-get install -y xvfb libgl1-mesa-dri
@@ -129,7 +138,7 @@ jobs:
         env:
           XDG_CONFIG_HOME: ${{ runner.temp }}/a04e2
         run: bash tools/ci/action04_e3b_smoke.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: screenshots-linux
           path: '*.png'
@@ -140,17 +149,23 @@ jobs:
     if: (github.event_name == 'workflow_dispatch' && inputs.macos) || contains(github.event.pull_request.labels.*.name, 'macos')
     runs-on: macos-latest
     continue-on-error: true
+    # Anomaly #51: the display of the hosted runner is 1024 wide. A larger window is shrunk by macOS, after which Apple's software
+    # OpenGL renderer can clear a window image already freed (segmentation fault). See docs/review/anomalie-51.
+    env:
+      SMOKE_SIZE: 1024x640
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
           dotnet-version: '10.0.x'
       - run: dotnet build src/TopDown.Desktop -c Release
-      - run: dotnet src/TopDown.Desktop/bin/Release/net10.0/TopDown.dll --level first_night --autopilot --mute --frames 300 --size 1280x720 --screenshot first_night.png
-      - run: dotnet src/TopDown.Desktop/bin/Release/net10.0/TopDown.dll --profile noct --level installation --autopilot --mute --frames 600 --size 1280x720 --screenshot installation.png
+      - run: dotnet src/TopDown.Desktop/bin/Release/net10.0/TopDown.dll --level first_night --autopilot --mute --frames 300 --size $SMOKE_SIZE --screenshot first_night.png
+      - run: dotnet src/TopDown.Desktop/bin/Release/net10.0/TopDown.dll --profile noct --level installation --autopilot --mute --frames 600 --size $SMOKE_SIZE --screenshot installation.png
       - name: Combined render, camera D and floor fight (INTEGRATION-01, T7)
         run: |
-          dotnet src/TopDown.Desktop/bin/Release/net10.0/TopDown.dll --profile action --mods tools/Prototypes --mod action02 --mod action03 --mod action03e1 --mod action03e2 --mod action03e3 --mod action03e4 --mod integration01 --level i01_combinee --passive --mash 2 --mute --frames 240 --size 1280x720 --screenshot integration01.png > integration01.log 2>&1 || { cat integration01.log; exit 1; }
+          dotnet src/TopDown.Desktop/bin/Release/net10.0/TopDown.dll --profile action --mods tools/Prototypes --mod action02 --mod action03 --mod action03e1 --mod action03e2 --mod action03e3 --mod action03e4 --mod integration01 --level i01_combinee --passive --mash 2 --mute --frames 240 --size $SMOKE_SIZE --screenshot integration01.png > integration01.log 2>&1 || { cat integration01.log; exit 1; }
           cat integration01.log
           python3 tools/ci/check_render.py integration01.png integration01.log --self-test
       # ACTION-04/E2 (#56, R1): same checks as on Linux, and whether macOS honours XDG_CONFIG_HOME for the settings file
@@ -172,7 +187,7 @@ jobs:
         env:
           XDG_CONFIG_HOME: ${{ runner.temp }}/a04e2
         run: bash tools/ci/action04_e3b_smoke.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: screenshots-macos

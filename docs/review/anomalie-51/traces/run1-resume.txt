@@ -1,0 +1,15 @@
+base 1 exit=0 dotnet_report=0 last: T51 21778 readback done
+base 2 exit=0 dotnet_report=1 last: T51 22161 readback done
+base 3 exit=0 dotnet_report=0 last: T51 21499 readback done
+base 4 exit=0 dotnet_report=1 last: T51 22489 readback done
+base 5 exit=0 dotnet_report=0 last: T51 20439 readback done
+base 6 exit=0 dotnet_report=1 last: T51 19898 readback done
+base 7 exit=139 dotnet_report=0 last: T51 19981 compose
+base 8 exit=0 dotnet_report=1 last: T51 20902 readback done
+base 9 exit=0 dotnet_report=0 last: T51 19262 readback done
+base 10 exit=0 dotnet_report=1 last: T51 19319 readback done
+base 11 exit=0 dotnet_report=0 last: T51 20232 readback done
+base 12 exit=139 dotnet_report=1 last: T51 18457 compose
+base 13 exit=0 dotnet_report=0 last: T51 20498 readback done
+base 14 exit=139 dotnet_report=1 last: T51 14979 compose
+base: 3 stop(s) in 14 launch(es), 344 s
