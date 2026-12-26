@@ -1,5 +1,8 @@
 name: CI
 
+permissions:
+  contents: read
+
 # Saves Actions minutes: pull requests and pushes to main run Linux and Windows; macOS (whose minutes
 # count ten times more on private repositories) only runs on demand: label a pull request "macos"
 # (the run starts when the label is added, and again on each push while it stays), or start the
@@ -32,8 +35,10 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
           dotnet-version: '10.0.x'
       - run: dotnet build TopDown.slnx -c Release
@@ -58,8 +63,10 @@ jobs:
     if: (github.event_name == 'workflow_dispatch' && inputs.macos) || contains(github.event.pull_request.labels.*.name, 'macos')
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
           dotnet-version: '10.0.x'
       - run: dotnet build TopDown.slnx -c Release
@@ -85,8 +92,10 @@ jobs:
     if: github.event.action != 'labeled' || github.event.label.name == 'macos'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
           dotnet-version: '10.0.x'
       - run: sudo apt-get update && sudo apt-get install -y xvfb libgl1-mesa-dri
@@ -124,7 +133,7 @@ jobs:
         env:
           XDG_CONFIG_HOME: ${{ runner.temp }}/a04e2
         run: bash tools/ci/action04_e3a_smoke.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: screenshots-linux
           path: '*.png'
@@ -140,8 +149,10 @@ jobs:
     env:
       SMOKE_SIZE: 1024x640
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
           dotnet-version: '10.0.x'
       - run: dotnet build src/TopDown.Desktop -c Release
@@ -165,7 +176,7 @@ jobs:
         env:
           XDG_CONFIG_HOME: ${{ runner.temp }}/a04e2
         run: bash tools/ci/action04_e3a_smoke.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: screenshots-macos
