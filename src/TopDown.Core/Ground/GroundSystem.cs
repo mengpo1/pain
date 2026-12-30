@@ -20,6 +20,12 @@ public sealed class GroundSystem
     private readonly Random _random;
     private float _playerSwallowUntil = float.NegativeInfinity;
 
+    /// <summary>R4: until then, the key that starts executions waits, so that nobody chains on a neighbour by mashing it.</summary>
+    private float _executeSwallowUntil = float.NegativeInfinity;
+
+    /// <summary>R4: no movement asked since the player's execution began (a key held down from before does not let go).</summary>
+    private bool _moveReleased;
+
     internal GroundSystem(GameWorld world, GroundSettings settings, int seed)
     {
         _world = world;
@@ -253,7 +259,7 @@ public sealed class GroundSystem
     /// </summary>
     internal bool Contests(Actor attacker, Actor victim)
     {
-        if (!Settings.Enabled || !Settings.Struggle.Enabled || DiesUnder(attacker, victim)) return false;
+        if (!Settings.Enabled || !Settings.Struggle.Enabled || DiesUnder(attacker, victim) || attacker.ExecutesAlone) return false;
         if (attacker.ExecutionAnimation == ExecutionAnimation.Shoot && !Settings.Struggle.ContestShots) return false;
         if (victim.IsWounded && !Settings.Struggle.WoundedStruggle) return false;
         return StateOf(victim).Conscious || victim.Tuning is { ContestsKnockedOut: true };
@@ -266,6 +272,28 @@ public sealed class GroundSystem
     /// </summary>
     public bool DiesUnder(Actor attacker, Actor victim) =>
         Settings.Enabled && Settings.DiesWhenMounted(victim.Definition.Id) && PositionOf(attacker.ExecutionAnimation) == GroundSettings.Mounted;
+
+    /// <summary>
+    /// ACTION-04/E3b R4: one press is enough for this execution (<see cref="StruggleSettings.SinglePress"/>): the player on an
+    /// enemy of a listed anatomy, conscious or not, by blows. Not a shot, a wounded victim, nor one that dies when mounted:
+    /// they never needed more. The AI, whoever it holds, is not concerned.
+    /// </summary>
+    public bool MayExecuteAlone(Actor attacker, Actor victim) =>
+        attacker.IsPlayer && !victim.IsPlayer
+        && Settings.Struggle.SinglePress.Contains(_world.Difficulty?.Name ?? Difficulty.DifficultyKeys.Normal)
+        && Settings.Struggle.SinglePressAnatomies.Contains(victim.Definition.Anatomy)
+        && attacker.ExecutionAnimation != ExecutionAnimation.Shoot && !victim.IsWounded && !DiesUnder(attacker, victim);
+
+    /// <summary>
+    /// An execution was just started by a press (or by the AI's decision). Not called for a reversal: there the player was
+    /// defending itself and asked for no execution, so the struggle goes on.
+    /// </summary>
+    internal void OnExecutionStarted(Actor attacker, Actor victim)
+    {
+        if (!MayExecuteAlone(attacker, victim)) return;
+        attacker.ExecutesAlone = true;
+        _moveReleased = false;
+    }
 
     /// <summary>An attacker that let go or was pushed away waits before engaging again.</summary>
     internal bool MayExecute(Actor actor) =>
@@ -295,14 +323,9 @@ public sealed class GroundSystem
 
         if (struggle is not null && struggle.IsAttacker(player))
         {
-            bool moving = commands.Move != Vector2.Zero;
-            if (!moving) struggle.MoveReleased = true;
-            letGo = Settings.Struggle.LetGo switch
-            {
-                LetGoInput.Throw => commands.PickupOrThrowPressed,
-                LetGoInput.Move => moving && struggle.MoveReleased,
-                _ => false,
-            };
+            bool released = struggle.MoveReleased;
+            letGo = AsksToLetGo(commands, ref released);
+            struggle.MoveReleased = released;
             // ACTION-03/E2: just after a reversal, the key the defender was using does not let go of the new victim.
             if (letGo && _world.Time < state.LetGoGuardUntil) letGo = false;
             if (letGo)
@@ -315,6 +338,27 @@ public sealed class GroundSystem
             }
 
             _playerSwallowUntil = _world.Time + Settings.Presses.SwallowAfter;
+            return true;
+        }
+
+        if (player.ExecutesAlone)
+        {
+            // R4. After the final blow, the execution key waits, as long as after a struggle, and a let-go pressed just too late
+            // does not throw the weapon; a click attacks as usual.
+            if (player.ExecutionFinished)
+            {
+                letGo = Settings.Struggle.LetGo == LetGoInput.Throw && commands.PickupOrThrowPressed;
+                return letGo || commands.InteractPressed;
+            }
+
+            _executeSwallowUntil = _world.Time + Settings.Presses.SwallowAfter;
+            letGo = AsksToLetGo(commands, ref _moveReleased);
+            if (letGo)
+            {
+                LetGo(player);
+                _playerSwallowUntil = _world.Time + Settings.Presses.SwallowAfter;
+            }
+
             return true;
         }
 
@@ -341,7 +385,20 @@ public sealed class GroundSystem
         }
 
         // Just after the effort ended: the shared key does not attack or interact yet.
-        return commands.StrugglePressed && _world.Time < _playerSwallowUntil;
+        return (commands.StrugglePressed && _world.Time < _playerSwallowUntil) || (commands.InteractPressed && _world.Time < _executeSwallowUntil);
+    }
+
+    /// <summary>The let-go input of the settings, for a struggle and for an execution of one press alike.</summary>
+    private bool AsksToLetGo(in PlayerCommands commands, ref bool moveReleased)
+    {
+        bool moving = commands.Move != Vector2.Zero;
+        if (!moving) moveReleased = true;
+        return Settings.Struggle.LetGo switch
+        {
+            LetGoInput.Throw => commands.PickupOrThrowPressed,
+            LetGoInput.Move => moving && moveReleased,
+            _ => false,
+        };
     }
 
     /// <summary>One step: consciousness, fatigue, the AI's presses, then every press weighed at once.</summary>
@@ -1084,6 +1141,15 @@ public sealed class GroundSystem
         if (!alone) return;
         Release(defender, 0f, won: false);
         _world.AddEvent(new StruggleEnded(attacker, defender, StruggleOutcome.AttackerLetGo, struggle.Gauge));
+    }
+
+    /// <summary>R4: the player gives up an execution of one press, before its final blow. Same consequences as leaving a struggle.</summary>
+    private void LetGo(Actor player)
+    {
+        Actor? victim = player.ExecutionTarget;
+        player.EndExecution();
+        StateOf(player).NoExecuteUntil = _world.Time + Settings.Struggle.RetryDelay;
+        if (victim is not null) Release(victim, 0f, won: false);
     }
 
     /// <summary>Seconds an AI that let go needs to get half of its endurance back.</summary>

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # ACTION-04/E3b: the resistance to punches in the real game, without a player. Linux (xvfb-run) or macOS.
 # a04_poing at each level: the thug comes, the autopilot punches it without a pause and finishes it off once it is down. At
-# frame 74 the first punch has landed for about 30 frames: in Easy, Normal and Hard (two punches) the thug is on the floor and struggles; in
-# Extreme it is still standing, staggering. At frame 120 it is on the floor and struggles in Extreme too.
+# frame 74 the first punch has landed for about 30 frames: the thug is on the floor in Easy, Normal and Hard (two punches); it struggles in
+# Hard, not in Easy and Normal, where one press executes it (R4). In Extreme it is still standing, staggering. At frame 120 it is on the floor and struggles in Extreme too.
 # a04_chien (R2): the autopilot floors the dog and gets astride it, and nobody presses anything (--mash 0): at frame 90 the dog is
 # dead. Without the rule it would still struggle there.
 # Run from the root of the repository, after a Release build. --difficulty never writes the settings.
@@ -22,7 +22,7 @@ for level in easy normal hard extreme; do
   reject "$level" "[ERROR]"
   if [ $level = extreme ]; then expect "$level" "combat.balance 1 -> 4"; expect "$level" "struggle no"
   elif [ $level = hard ]; then expect "$level" "combat.balance 1 -> 2"; expect "$level" "struggle yes"
-  else reject "$level" "combat.balance"; expect "$level" "struggle yes"; fi
+  else reject "$level" "combat.balance"; expect "$level" "struggle no"; expect "$level" "executing yes"; fi
 done
 run extreme_floor --level a04_poing --mash 3 --difficulty extreme --frames 120
 expect extreme_floor "struggle yes"

@@ -185,6 +185,12 @@ public sealed class Actor
     private float _recoveryLeft;
 
     /// <summary>
+    /// ACTION-04/E3b R4: the press that started this execution carries it through: no struggle, no further press, and the
+    /// player may let go before the final blow (<see cref="Ground.GroundSystem.MayExecuteAlone"/>). Decided once, at that press.
+    /// </summary>
+    public bool ExecutesAlone { get; internal set; }
+
+    /// <summary>
     /// ACTION-03/E1: the other attacker of a two-person execution (both ways), if any. The one the victim names
     /// as its <see cref="Executioner"/> leads; the other one assists. Only the floor rules of a pack set it.
     /// </summary>
@@ -476,6 +482,7 @@ public sealed class Actor
         ReleaseTarget();
         ExecutionWeapon = null;
         ExecutionFinished = false;
+        ExecutesAlone = false;
         SetState(ActorState.Active);
     }
 
@@ -625,6 +632,7 @@ public sealed class Actor
         ReleaseTarget();
         ExecutionWeapon = null;
         ExecutionFinished = false;
+        ExecutesAlone = false;
         MoveIntent = Vector2.Zero;
     }
 }

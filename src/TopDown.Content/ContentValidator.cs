@@ -18,6 +18,13 @@ internal static class ContentValidator
         if (ground.GetUp.Delay < 0f) d.Error(source, "'getUp.delay' must be 0 or more.");
         if (ground.Struggle.AttackerStep <= 0f || ground.Struggle.DefenderStep <= 0f)
             d.Error(source, "'struggle.attackerStep' and 'struggle.defenderStep' must be > 0.");
+        // ACTION-04/E3b R4.
+        if (ground.Struggle.SinglePress is null) { ground.Struggle.SinglePress = new(); d.Error(source, "'struggle.singlePress' must be a list."); }
+        if (ground.Struggle.SinglePressAnatomies is null) { ground.Struggle.SinglePressAnatomies = new(); d.Error(source, "'struggle.singlePressAnatomies' must be a list."); }
+        foreach (string level in ground.Struggle.SinglePress.Where(l => !TopDown.Core.Difficulty.DifficultyKeys.Levels.Contains(l)))
+            d.Error(source, $"'struggle.singlePress': unknown level '{level}'. Known: {string.Join(", ", TopDown.Core.Difficulty.DifficultyKeys.Levels)}.");
+        foreach (string anatomy in ground.Struggle.SinglePressAnatomies.Where(a => !defs.Actors.Values.Any(c => c.Anatomy == a)))
+            d.Warning(source, $"'struggle.singlePressAnatomies': no character has the anatomy '{anatomy}'.");
         if (ground.Fatigue.Floor is < 0f or > 1f) d.Error(source, "'fatigue.floor' must be between 0 and 1.");
         if (ground.Fatigue.PerPress < 0f || ground.Fatigue.Recovery < 0f || ground.Fatigue.RestDelay < 0f)
             d.Error(source, "'fatigue' values must be 0 or more.");

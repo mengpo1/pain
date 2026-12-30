@@ -213,6 +213,16 @@ public sealed class StruggleSettings
 
     /// <summary>Seconds before an attacker that let go, or was pushed away, may engage again.</summary>
     public float RetryDelay { get; set; } = 0.5f;
+
+    /// <summary>
+    /// ACTION-04/E3b R4: the difficulty levels where one press of the player carries an execution through ("easy", "normal"...).
+    /// Without a difficulty, the answer is the one of Normal, like everywhere. Empty: every execution as before.
+    /// See <see cref="GroundSystem.MayExecuteAlone"/>.
+    /// </summary>
+    public List<string> SinglePress { get; set; } = new();
+
+    /// <summary>R4: anatomies of the victims <see cref="SinglePress"/> concerns (a dog keeps its own rules).</summary>
+    public List<string> SinglePressAnatomies { get; set; } = ["human"];
 }
 
 public sealed class PositionSettings

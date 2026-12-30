@@ -1,6 +1,6 @@
 """ACTION-04/E3b mutations (docs/review/action-04-e3b): applies each mutation to a COPY of the branch, rebuilds, runs the
 E3b tests, then those of ACTION-04, then the whole suite as long as none sees it, restores. The copies (one per worker) are made in /tmp.
-Usage: python3 mutations_script.py [M01 M02 ...]   (result in /tmp/mutA4E3b/mutations.txt). M01 to M40: first delivery; M41 to M70: R1 and R2; M71 on: R3."""
+Usage: python3 mutations_script.py [M01 M02 ...]   (result in /tmp/mutA4E3b/mutations.txt). M01 to M40: first delivery; M41 to M70: R1 and R2; M71 to M87: R3; M88 on: R4."""
 import os, re, shutil, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 from queue import Queue
@@ -18,6 +18,8 @@ X = 'src/TopDown.Content/ContentValidator.cs'
 K = 'src/TopDown.Content/ContentLoader.cs'
 P = 'tools/Prototypes/action04/difficulty.json'
 N = 'tools/Prototypes/action04/punches.json'
+F = 'tools/Prototypes/action04/ground.json'
+T = 'src/TopDown.Core/Ground/GroundSettings.cs'
 TAKEN = "            if (target.TakePunch(striker.Impact, punches.Recovery, _world.Time))\n            {\n"
 STANDING = "balance <= 1f || !(TakesPunchesStanding || IsStaggered)"
 M = [
@@ -119,6 +121,39 @@ M = [
 ("R3: a respite as long as the recovery is accepted", [(X, "respite < punches.Recovery)", "respite <= punches.Recovery)")]),
 ("R3: a balance per level on the player goes unnoticed", [(X, "if (actor == \"player\" && values.BalanceAt", "if (actor == \"nobody\" && values.BalanceAt")]),
 ("R3: the run is not stopped dead in Extreme", [(N, '"hard": 0, "extreme": 0 }', '"hard": 0, "extreme": 0.2 }')]),
+# R4: one press executes
+("R4: attacker and defender swapped: the player on the floor is the one that no longer struggles", [(G, "attacker.IsPlayer && !victim.IsPlayer\n", "!attacker.IsPlayer && victim.IsPlayer\n")]),
+("R4: whoever attacks, the player on the floor no longer struggles", [(G, "attacker.IsPlayer && !victim.IsPlayer\n", "true\n")]),
+("R4: the AI between themselves are concerned", [(G, "attacker.IsPlayer && !victim.IsPlayer\n", "!victim.IsPlayer\n")]),
+("R4: the level is not read", [(G, "Settings.Struggle.SinglePress.Contains(_world.Difficulty?.Name ?? Difficulty.DifficultyKeys.Normal)", "Settings.Struggle.SinglePress.Count > 0")]),
+("R4: Hard too in the pack", [(F, '["easy", "normal"]', '["easy", "normal", "hard"]')]),
+("R4: Normal forgotten in the pack", [(F, '["easy", "normal"]', '["easy"]')]),
+("R4: without a difficulty, never", [(G, "Contains(_world.Difficulty?.Name ?? Difficulty.DifficultyKeys.Normal)", "Contains(_world.Difficulty?.Name ?? \"\")")]),
+("R4: active by default, without the pack", [(T, "public List<string> SinglePress { get; set; } = new();", "public List<string> SinglePress { get; set; } = [\"normal\"];")]),
+("R4: the anatomy is not read: the dog beside the player too", [(G, "        && Settings.Struggle.SinglePressAnatomies.Contains(victim.Definition.Anatomy)\n", "")]),
+("R4: astride the dog too", [(G, " && !victim.IsWounded && !DiesUnder(attacker, victim);", " && !victim.IsWounded;"), (G, "        && Settings.Struggle.SinglePressAnatomies.Contains(victim.Definition.Anatomy)\n", "")]),
+("R4: a shot too", [(G, "        && attacker.ExecutionAnimation != ExecutionAnimation.Shoot && !victim.IsWounded", "        && !victim.IsWounded")]),
+("R4: a wounded enemy too", [(G, "ExecutionAnimation.Shoot && !victim.IsWounded &&", "ExecutionAnimation.Shoot &&")]),
+("R4: a conscious enemy still struggles", [(G, " || attacker.ExecutesAlone) return false;", ") return false;")]),
+("R4: each blow of the fists needs a press again", [(B, "execution.StrikeOnInput && !actor.ExecutesAlone;", "execution.StrikeOnInput;")]),
+("R4: no press is needed in any execution, at any level", [(B, "execution.StrikeOnInput && !actor.ExecutesAlone;", "execution.StrikeOnInput && string.Empty.Length > 0;")]),
+("R4: dead as soon as the place is taken", [(B, "if (_world.Ground?.DiesUnder(actor, victim) == true)", "if (_world.Ground?.DiesUnder(actor, victim) == true || actor.ExecutesAlone)")]),
+("R4: a player that turns a struggle over executes without another press", [(B, "animation, strikes, side)) return false;\n        actor.Velocity", "animation, strikes, side)) return false;\n        _world.Ground?.OnExecutionStarted(actor, victim);\n        actor.Velocity")]),
+("R4: no letting go", [(G, "            if (letGo)\n            {\n                LetGo(player);", "            letGo = false;\n            if (letGo)\n            {\n                LetGo(player);")]),
+("R4: letting go picks up or throws as well", [(G, "                LetGo(player);\n                _playerSwallowUntil = _world.Time + Settings.Presses.SwallowAfter;\n", "                LetGo(player);\n                _playerSwallowUntil = _world.Time + Settings.Presses.SwallowAfter;\n                letGo = false;\n")]),
+("R4: a key held down since before the press lets go", [(G, "        _moveReleased = false;\n", "        _moveReleased = true;\n")]),
+("R4: the release of the keys carries over to the next execution", [(G, "        _moveReleased = false;\n", "")]),
+("R4: letting go, then again at once", [(G, "        player.EndExecution();\n        StateOf(player).NoExecuteUntil = _world.Time + Settings.Struggle.RetryDelay;\n", "        player.EndExecution();\n")]),
+("R4: letting go counts as a struggle won by the victim", [(G, "if (victim is not null) Release(victim, 0f, won: false);", "if (victim is not null) Release(victim, 0f, won: true);")]),
+("R4: letting go after the final blow", [(G, "            if (player.ExecutionFinished)\n            {\n                letGo =", "            if (player.ExecutionFinished && string.Empty.Length > 0)\n            {\n                letGo =")]),
+("R4: mashing in the recovery chains a second execution", [(G, "return letGo || commands.InteractPressed;", "return letGo;")]),
+("R4: letting go just too late throws the weapon", [(G, "letGo = Settings.Struggle.LetGo == LetGoInput.Throw && commands.PickupOrThrowPressed;", "letGo = false;")]),
+("R4: mashing right after the recovery chains a second execution", [(G, " || (commands.InteractPressed && _world.Time < _executeSwallowUntil);", ";")]),
+("R4: the presses of the execution are not swallowed (attack)", [(G, "                _playerSwallowUntil = _world.Time + Settings.Presses.SwallowAfter;\n            }\n\n            return true;", "                _playerSwallowUntil = _world.Time + Settings.Presses.SwallowAfter;\n            }\n\n            return false;")]),
+("R4: after letting go, the mashed key attacks", [(G, "                LetGo(player);\n                _playerSwallowUntil = _world.Time + Settings.Presses.SwallowAfter;\n", "                LetGo(player);\n")]),
+("R4: the player stays marked after a normal end", [(A, "        ExecutionFinished = false;\n        ExecutesAlone = false;\n        SetState(ActorState.Active);", "        ExecutionFinished = false;\n        SetState(ActorState.Active);")]),
+("R4: the player stays marked after an interruption", [(A, "        ExecutionFinished = false;\n        ExecutesAlone = false;\n        MoveIntent", "        ExecutionFinished = false;\n        MoveIntent")]),
+("R4: an unknown level goes unnoticed", [(X, "ground.Struggle.SinglePress.Where(l => !", "ground.Struggle.SinglePress.Where(l => l.Length == 0 && !")]),
 ]
 
 

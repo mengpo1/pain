@@ -7,10 +7,10 @@ using TopDown.Core.World;
 namespace TopDown.Tests;
 
 /// <summary>
-/// ACTION-04/E3b R1, R2 and R3: Normal is no longer the base in every run, because the owner asked for it. Each run of T1 (chain and
+/// ACTION-04/E3b R1 to R4: Normal is no longer the base in every run, because the owner asked for it. Each run of T1 (chain and
 /// pack action04, every level and modifier) is played twice side by side, with the asked changes and without. The first step where
 /// anything differs must be one where a change acted. Without them, Action04IdentityTraceTests holds every run to the base.
-/// The same comparison is made at every level between the settings of R2 (2a8d286) and those of R3.
+/// The same comparison is made at every level between the settings of R2 (2a8d286) and those of R3, then between R3 and R4.
 /// </summary>
 public class Action04E3bNormalTests
 {
@@ -54,6 +54,7 @@ public class Action04E3bNormalTests
         {
             a.ClearEvents();
             b.ClearEvents();
+            bool alone = a.Player.ExecutesAlone;
             a.Step(Dt, Script(a, i));
             b.Step(Dt, Script(b, i));
             if (Same(a, b)) continue;
@@ -62,6 +63,7 @@ public class Action04E3bNormalTests
             if (punched.Count > 0) return "enemy punched";
             if (a.Events.OfType<ActorKilled>().Any(k => k.Method == HitMethod.Execution && a.Ground!.Settings.DiesWhenMounted(k.Victim.Definition.Id)
                 && k.Killer is { } by && ExecutionPose.IsAstride(by.ExecutionAnimation))) return "mount";
+            if (alone || a.Player.ExecutesAlone) return "one press";
             return "?";
         }
 
@@ -75,6 +77,7 @@ public class Action04E3bNormalTests
         without.Definitions.Punches!.SpeedKept = null;
         without.Definitions.Punches.Actors.Remove("player");
         without.Definitions.Ground!.Actors["dog"].DiesWhenMounted = null;
+        without.Definitions.Ground.Struggle.SinglePress.Clear();
         string[] levels = [.. Action04Support.Chain(withAction04: false).Levels.Keys.Order(StringComparer.Ordinal)];
         Compare(with, without, levels, 408, "normal_premiers_ecarts", "Normal, the base with the asked changes and without");
     }
@@ -96,7 +99,24 @@ public class Action04E3bNormalTests
         Compare(with, without, levels, levels.Length * (all ? 12 : 2), $"r3_premiers_ecarts_{level}", $"{level}, R3 against R2", all);
     }
 
-    private static void Compare(ContentDatabase with, ContentDatabase without, string[] levels, int expected, string file, string title, bool allModifiers = true)
+    [Theory]
+    [InlineData("easy", true)]
+    [InlineData("normal", true)]
+    [InlineData("hard", false)]
+    [InlineData("extreme", false)]
+    public void From_R3_to_R4_the_first_difference_is_an_execution_of_one_press_and_nothing_differs_above_Normal(string level, bool concerned)
+    {
+        ContentDatabase with = Action04Support.Chain(withAction04: true), without = Action04Support.Chain(withAction04: true);
+        without.Definitions.Ground!.Struggle.SinglePress.Clear();
+        with.Definitions.Difficulty = with.Difficulty!.Level(level);
+        without.Definitions.Difficulty = without.Difficulty!.Level(level);
+        string[] levels = [.. with.Levels.Keys.Order(StringComparer.Ordinal)];
+        bool all = Environment.GetEnvironmentVariable("PAIN_PROBE_OUT") is { Length: > 0 };
+        var found = Compare(with, without, levels, levels.Length * (all ? 12 : 2), $"r4_premiers_ecarts_{level}", $"{level}, R4 against R3", all, some: concerned);
+        Assert.All(found.Values, cause => Assert.Equal("one press", cause));
+    }
+
+    private static ConcurrentDictionary<string, string> Compare(ContentDatabase with, ContentDatabase without, string[] levels, int expected, string file, string title, bool allModifiers = true, bool some = true)
     {
         var modifiers = with.Definitions.Modifiers.Values.Where(_ => allModifiers).Select(m => (m.Id, (ModifierDefinition?)m)).Prepend(("none", null));
         var runs = (from m in modifiers from l in levels from sturdy in new[] { false, true } select (Modifier: m, Level: l, Sturdy: sturdy)).ToList();
@@ -115,7 +135,8 @@ public class Action04E3bNormalTests
                 found.OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => $"{p.Value,-15} {p.Key}").Prepend($"{found.Count} of {runs.Count} runs differ ({title}): {string.Join(", ", found.Values.GroupBy(v => v).Select(g => $"{g.Key} {g.Count()}"))}. First cause, run:"));
         }
 
-        Assert.NotEmpty(found);
+        Assert.Equal(some, !found.IsEmpty);
         Assert.DoesNotContain("?", found.Values);
+        return found;
     }
 }

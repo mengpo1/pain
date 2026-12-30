@@ -752,6 +752,7 @@ public sealed class CombatSystem
         ExecutionAnimation animation = ChooseAnimation(actor, weapon, variant?.Animations is { Count: > 0 } list ? list : execution.Animations);
         int side = ExecutionPose.SideOf(actor, victim);
         if (!actor.BeginExecution(victim, weapon, execution.WindUp * ExecutionTimeScale(actor), animation, strikes, side)) return false;
+        _world.Ground?.OnExecutionStarted(actor, victim);
         actor.Velocity = Vector2.Zero;
         _world.AddEvent(new ExecutionStarted(actor, victim, animation));
         return true;
@@ -896,7 +897,8 @@ public sealed class CombatSystem
             // ACTION-03 rules: a conscious victim resists, the struggle's gauge decides (see GroundSystem).
             if (_world.Ground is { } ground && ground.Contests(actor, victim)) continue;
 
-            bool manual = actor.IsPlayer && execution.StrikeOnInput;
+            // R4: the press that started it stands for all of them: the blows follow at the pace of the weapon.
+            bool manual = actor.IsPlayer && execution.StrikeOnInput && !actor.ExecutesAlone;
             bool idleTooLong = actor.ExecutionElapsed >= MathF.Max(actor.NextStrikeAt, actor.LastStrikeAt + execution.AutoStrikeDelay * scale);
             if (manual && !actor.StrikeRequested && !idleTooLong) continue;
 

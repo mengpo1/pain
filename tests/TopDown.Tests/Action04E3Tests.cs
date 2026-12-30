@@ -73,6 +73,9 @@ public class Action04E3Tests
     private static void Step(GameWorld world, bool press = false, bool letGo = false) =>
         world.Step(Dt, new PlayerCommands { StrugglePressed = press, PickupOrThrowPressed = letGo, AimTarget = world.Player.Position + Vector2.UnitX * 20f });
 
+    /// <summary>E3b R4 gives Easy and Normal executions of one press: put aside to look at a struggle there (Action04E3bSinglePressTests has the rule).</summary>
+    private static void Struggles(GroundSettings floor) => floor.Struggle.SinglePress.Clear();
+
     /// <summary>The player and a knocked-out thug at contact, the player starting to finish it off.</summary>
     private sealed class Scene
     {
@@ -266,6 +269,7 @@ public class Action04E3Tests
         // Conscious, and nobody can win: the steps are nil.
         GameWorld world = Create(Room("none", ("thug", Contact, "none")), level, floor: s =>
         {
+            Struggles(s);
             s.Struggle.AttackerStep = s.Struggle.DefenderStep = 0f;
             s.Ai.Jitter = 0f;
         });
@@ -284,7 +288,7 @@ public class Action04E3Tests
     {
         static float Rise(string? level)
         {
-            GameWorld world = Create(Room("none", ("thug", Contact, "none")), level, floor: s => { s.Ai.Jitter = 0f; s.GetUp.PressesAfterEscape = 4f; });
+            GameWorld world = Create(Room("none", ("thug", Contact, "none")), level, floor: s => { Struggles(s); s.Ai.Jitter = 0f; s.GetUp.PressesAfterEscape = 4f; });
             world.Ground!.PreferOverride = GroundSettings.Mounted;
             Actor thug = world.Actors[1];
             world.Combat.ApplyHit(thug, new Hit(0f, "thrown", true, 2f, Vector2.UnitX, 0f, null, HitMethod.Thrown));
@@ -533,7 +537,7 @@ public class Action04E3Tests
     {
         foreach (string? level in new[] { null, "normal" })
         {
-            var scene = new Scene(level, knockedOut: 0.25f);
+            var scene = new Scene(level, knockedOut: 0.25f, floor: Struggles);
             Struggle struggle = scene.Begin();
             Assert.True(scene.State.Conscious);
             Assert.True(struggle.StartGauge >= 0.3f);
@@ -653,7 +657,7 @@ public class Action04E3Tests
         foreach (bool onPlayer in new[] { true, false })
         {
             var scene = new Scene("hard", knockedOut: 3f, third: ("a03e1_rival", Far, "none"));
-            if (level is null) scene = new Scene(null, knockedOut: 0.1f, third: ("a03e1_rival", Far, "none"));
+            if (level is null) scene = new Scene(null, knockedOut: 0.1f, floor: Struggles, third: ("a03e1_rival", Far, "none"));
             Struggle struggle = scene.Begin();
             float left = scene.State.KnockedOutLeft;
             Actor hit = onPlayer ? scene.World.Player : scene.Enemy;
@@ -995,7 +999,7 @@ public class Action04E3Tests
             var style = new CombatStyle("test-side", new Dictionary<string, float> { [attack ? CombatStyle.Attack : CombatStyle.Escape] = 1.5f });
             (float Attacker, float Defender) Steps(Func<Actor, CombatStyle?>? styles)
             {
-                GameWorld world = Create(Room("none", ("thug", Contact, "none")), "normal", styles: styles);
+                GameWorld world = Create(Room("none", ("thug", Contact, "none")), "normal", floor: Struggles, styles: styles);
                 Actor thug = world.Actors[1];
                 world.Combat.ApplyHit(thug, new Hit(0f, "thrown", true, 2f, Vector2.UnitX, 0f, null, HitMethod.Thrown));
                 world.Step(Dt, new PlayerCommands { InteractPressed = true, AimTarget = thug.Position });

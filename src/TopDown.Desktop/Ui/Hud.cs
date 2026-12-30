@@ -263,7 +263,8 @@ public sealed class Hud
 
         // During an execution that needs blows: show how many are left (none to give when being in place is enough, E3b R2).
         if (player.State == ActorState.Executing && player.ExecutionTarget is { } held && world.Ground?.DiesUnder(player, held) == true) return;
-        if (player.State == ActorState.Executing && !player.ExecutionFinished && player.ExecutionWeapon is { Execution.StrikeOnInput: true } executionWeapon)
+        // Nor for an execution of one press (E3b R4).
+        if (player.State == ActorState.Executing && !player.ExecutionFinished && !player.ExecutesAlone && player.ExecutionWeapon is { Execution.StrikeOnInput: true } executionWeapon)
         {
             int left = Math.Max(1, player.ExecutionStrikesNeeded) - player.ExecutionStrikesDone;
             string strike = $"[{KeyLabel(GameAction.Attack)}] {T.Format("prompt.strike", ("count", left))}";

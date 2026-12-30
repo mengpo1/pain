@@ -88,7 +88,7 @@ public class Action04IdentityTraceTests
     }
 
     /// <summary>
-    /// ACTION-04/E3b R1, R2 and R3 (the player takes two punches): the changes the owner asked in Normal too, switched off here so that everything else is still held to
+    /// ACTION-04/E3b R1, R2, R3 (the player takes two punches) and R4 (one press executes): the changes the owner asked in Normal too, switched off here so that everything else is still held to
     /// the base, run by run. What they change, and nothing else: Action04E3bNormalTests. By reflection: absent on the base.
     /// </summary>
     internal static void SetAsideTheAskedChanges(ContentDatabase content)
@@ -97,7 +97,10 @@ public class Action04IdentityTraceTests
         punches?.GetType().GetProperty("SpeedKept")!.SetValue(punches, null);
         ((System.Collections.IDictionary?)punches?.GetType().GetProperty("Actors")!.GetValue(punches))?.Remove("player");
         if (content.Definitions.Ground is { } ground)
+        {
             foreach (var actor in ground.Actors.Values) actor.GetType().GetProperty("DiesWhenMounted")?.SetValue(actor, null);
+            ((System.Collections.IList?)ground.Struggle.GetType().GetProperty("SinglePress")?.GetValue(ground.Struggle))?.Clear();
+        }
     }
 
     /// <summary>The scenes of tools/Prototypes/action04, listed one by one: any other new scene would make T1 fail.</summary>

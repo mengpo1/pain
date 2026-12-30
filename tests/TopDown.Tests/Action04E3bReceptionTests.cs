@@ -543,7 +543,9 @@ public class Action04E3bReceptionTests
                 Assert.Equal(enemy != "dog", ExecutionPose.IsAstride(world.Player.ExecutionAnimation));
                 for (int i = 0; i < 26; i++) world.Step(Dt, default);
                 Assert.Equal(ActorState.BeingExecuted, victim.State);
-                Assert.Single(world.Events.OfType<StruggleStarted>());
+                // R4: in Easy and Normal, one press executes a human, still blow by blow: nobody dies from the place taken.
+                bool alone = enemy != "dog" && (level is "easy" or "normal");
+                Assert.Equal(alone ? 0 : 1, world.Events.OfType<StruggleStarted>().Count());
             }
 
             (GameWorld blade, Actor dog) = Mounting(level, "dog", "knife"); // astride too: the position decides, not the fists
