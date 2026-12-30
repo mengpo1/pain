@@ -364,10 +364,26 @@ public sealed class GameWorld
         _actors.Add(actor);
         if (isPlayer) Player = actor;
         // Layers of D9: individual → style (nobody has one until ACTION-05) → difficulty (hostiles of the player only).
+        if (Definitions.Punches is { } punches) actor.Strike = punches.ValuesOf(definition.Id);
+        float? balanceAt = Difficulty is null ? null : Definitions.Punches?.BalanceAt(definition.Id, Difficulty.Name);
         if (Definitions.StyleOf?.Invoke(actor) is { } style)
+        {
+            balanceAt *= style.Coefficient(TopDown.Core.Difficulty.CombatStyle.Balance);
             actor.StyledGround = TopDown.Core.Difficulty.DifficultyResolver.Styled(style, actor, Ground?.Settings);
+            if (Definitions.Punches is not null) actor.Strike = TopDown.Core.Difficulty.DifficultyResolver.Styled(style, actor.Strike);
+        }
+
         if (!isPlayer && Difficulty is not null)
-            actor.Tuning = TopDown.Core.Difficulty.DifficultyResolver.Resolve(Difficulty, actor, Player, Modifier, Ground?.Settings, actor.StyledGround);
+            actor.Tuning = TopDown.Core.Difficulty.DifficultyResolver.Resolve(Difficulty, actor, Player, Modifier, Ground?.Settings, actor.StyledGround,
+                Definitions.Punches is null ? null : actor.Strike, balanceAt);
+        if (actor.Tuning is { } tuning)
+            actor.Strike = actor.Strike with { Balance = tuning.Get(TopDown.Core.Difficulty.DifficultyKeys.Balance, actor.Strike.Balance) };
+        // R1, R3: durations and brake, the player's included; without a difficulty file, the values of Normal.
+        string level = Difficulty?.Name ?? TopDown.Core.Difficulty.DifficultyKeys.Normal;
+        if (Definitions.Punches is { } settings) (actor.PunchStagger, actor.PunchRespite) = (settings.StaggerOf(definition.Id, level), settings.RespiteOf(definition.Id));
+        if (Definitions.Punches?.SpeedKept is { } kept && !definition.KnockdownImmune
+            && (isPlayer || TopDown.Core.Difficulty.DifficultyResolver.Concerns(actor, Player)))
+            actor.PunchSpeedKept = kept.GetValueOrDefault(level, 1f);
         return actor;
     }
 

@@ -1,0 +1,227 @@
+M01  KILLED  the balance is active in Normal (every enemy starts with 4)
+    tools/Prototypes/action04/punches.json
+    Failed!  - Failed:    44, Passed:   280, Skipped:     0, Total:   324, Duration: 27 s - TopDown.Tests.dll (net10.0)
+    - Action04ChoiceTests.Normal_chosen_in_the_game_plays_as_the_chain_without_difficulty(commandLine:
+    - Action04E3Tests.Every_fall_knocks_out_the_same_characters_for_the_same_time_at_every_level
+    - Action04E3bTests.A_harder_puncher_neither_hurts_nor_knocks_out_nor_struggles_more
+    - Action04E3bTests.A_modifier_changes_nothing_to_the_number_of_punches
+    - Action04E3bTests.A_pause_lets_the_enemy_strike_back
+    - Action04E3bTests.A_punch_taken_costs_no_health_no_weapon_no_points_and_makes_no_fall
+    ... and 17 more
+M02  KILLED  the balance of Extreme reaches the player
+    src/TopDown.Core/World/GameWorld.cs
+    Failed!  - Failed:     4, Passed:   320, Skipped:     0, Total:   324, Duration: 26 s - TopDown.Tests.dll (net10.0)
+    - Action04E3Tests.Every_fall_knocks_out_the_same_characters_for_the_same_time_at_every_level
+    - Action04E3bTests.A_pause_lets_the_enemy_strike_back
+    - Action04E3bTests.The_player_falls_at_the_first_punch_and_the_brute_never(level:
+    - Action04E3bTests.The_punch_values_go_individual_then_style_then_difficulty_and_the_player_never_gets_the_last
+M03  KILLED  the loader accepts the balance outside Extreme
+    src/TopDown.Content/DifficultyLoader.cs
+    Failed!  - Failed:     2, Passed:   322, Skipped:     0, Total:   324, Duration: 26 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.The_resistance_to_punches_is_a_coefficient_of_Extreme_only(level:
+M04  KILLED  the balance is allowed in Hard (loader and model)
+    src/TopDown.Core/Difficulty/DifficultyLevel.cs
+    Failed!  - Failed:     2, Passed:   322, Skipped:     0, Total:   324, Duration: 27 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bTests.The_model_refuses_the_resistance_outside_Extreme(level:
+    - Action04ModelTests.The_resistance_to_punches_is_a_coefficient_of_Extreme_only(level:
+M05  KILLED  the model accepts the balance outside Extreme
+    src/TopDown.Core/Difficulty/DifficultyLevel.cs
+    Failed!  - Failed:     2, Passed:   322, Skipped:     0, Total:   324, Duration: 25 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bTests.The_model_refuses_the_resistance_outside_Extreme(level:
+M06  KILLED  the dog resists like the others
+    tools/Prototypes/action04/punches.json
+    Failed!  - Failed:     3, Passed:   321, Skipped:     0, Total:   324, Duration: 22 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bTests.Extreme_alone_asks_for_four_punches_and_the_trial_values_are_those_of_R3
+    - Action04E3bTests.Four_punches_in_Extreme_one_everywhere_else(enemy:
+    - Action04E3bTests.The_log_says_who_resists_and_how_much
+M07  KILLED  the brute resists on its balance instead of its immunity
+    src/TopDown.Core/Difficulty/DifficultyResolver.cs, src/TopDown.Core/World/Combat.cs
+    Failed!  - Failed:     2, Passed:   322, Skipped:     0, Total:   324, Duration: 23 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bTests.The_log_says_who_resists_and_how_much
+    - Action04E3bTests.The_player_falls_at_the_first_punch_and_the_brute_never(level:
+M08  KILLED  Extreme asks for three punches
+    tools/Prototypes/action04/difficulty.json
+    Failed!  - Failed:    23, Passed:   301, Skipped:     0, Total:   324, Duration: 25 s - TopDown.Tests.dll (net10.0)
+    - Action04E3Tests.The_pack_brings_the_four_levels_with_exactly_the_matrix_of_R3_and_no_diagnostic
+    - Action04E3bTests.A_modifier_changes_nothing_to_the_number_of_punches
+    - Action04E3bTests.A_punch_taken_costs_no_health_no_weapon_no_points_and_makes_no_fall
+    - Action04E3bTests.A_steady_sequence_holds_the_enemy_until_it_falls(rate:
+    - Action04E3bTests.Against_a_wall_the_sequence_ends_with_the_fall_too
+    - Action04E3bTests.Each_punch_starts_the_wait_again
+    ... and 9 more
+M09  KILLED  one punch too many (falls below the balance, not at it)
+    src/TopDown.Core/World/Actor.cs
+    Failed!  - Failed:    29, Passed:   295, Skipped:     0, Total:   324, Duration: 22 s - TopDown.Tests.dll (net10.0)
+    - Action04E3Tests.Every_fall_knocks_out_the_same_characters_for_the_same_time_at_every_level
+    - Action04E3bTests.A_harder_puncher_neither_hurts_nor_knocks_out_nor_struggles_more
+    - Action04E3bTests.A_modifier_changes_nothing_to_the_number_of_punches
+    - Action04E3bTests.A_punch_taken_costs_no_health_no_weapon_no_points_and_makes_no_fall
+    - Action04E3bTests.A_punch_takes_its_impact_from_the_balance_and_the_target_falls_when_it_is_used_up(balance:
+    - Action04E3bTests.A_steady_sequence_holds_the_enemy_until_it_falls(rate:
+    ... and 9 more
+M10  KILLED  no tolerance for float noise
+    src/TopDown.Core/World/Actor.cs
+    Failed!  - Failed:     1, Passed:   323, Skipped:     0, Total:   324, Duration: 23 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bTests.A_punch_takes_its_impact_from_the_balance_and_the_target_falls_when_it_is_used_up(balance:
+M11  KILLED  every punch counts for one, whatever the impact
+    src/TopDown.Core/World/Actor.cs
+    Failed!  - Failed:     7, Passed:   317, Skipped:     0, Total:   324, Duration: 22 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bTests.A_harder_puncher_neither_hurts_nor_knocks_out_nor_struggles_more
+    - Action04E3bTests.A_punch_takes_its_impact_from_the_balance_and_the_target_falls_when_it_is_used_up(balance:
+M12  KILLED  the strength serves as the impact
+    src/TopDown.Core/World/Combat.cs
+    Failed!  - Failed:     8, Passed:   316, Skipped:     0, Total:   324, Duration: 24 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bTests.A_harder_puncher_neither_hurts_nor_knocks_out_nor_struggles_more
+    - Action04E3bTests.A_punch_takes_its_impact_from_the_balance_and_the_target_falls_when_it_is_used_up(balance:
+    - Action04E3bTests.The_fall_itself_knocks_out_as_in_Normal_and_the_strength_does_not_change_the_number_of_punches(strength:
+M13  KILLED  a punch taken costs health
+    src/TopDown.Core/World/Combat.cs
+    Failed!  - Failed:     3, Passed:   321, Skipped:     0, Total:   324, Duration: 25 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bTests.A_harder_puncher_neither_hurts_nor_knocks_out_nor_struggles_more
+    - Action04E3bTests.A_punch_taken_costs_no_health_no_weapon_no_points_and_makes_no_fall
+    - Action04E3bTests.A_punch_that_hurts_still_does_its_damage_and_can_kill
+M14  KILLED  a punch taken makes the weapon fall
+    src/TopDown.Core/World/Combat.cs
+    Failed!  - Failed:     2, Passed:   322, Skipped:     0, Total:   324, Duration: 22 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bTests.A_punch_taken_costs_no_health_no_weapon_no_points_and_makes_no_fall
+    - Action04E3bTests.The_stagger_lasts_three_tenths_stops_the_swing_and_keeps_the_weapon
+M15  KILLED  the impact of the striker's style also multiplies its strength
+    src/TopDown.Core/Difficulty/DifficultyResolver.cs
+    Failed!  - Failed:     2, Passed:   322, Skipped:     0, Total:   324, Duration: 25 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bTests.A_harder_puncher_neither_hurts_nor_knocks_out_nor_struggles_more
+    - Action04E3bTests.The_punch_values_go_individual_then_style_then_difficulty_and_the_player_never_gets_the_last
+M16  KILLED  the punches wear the knock-out condition: the last one always knocks out
+    src/TopDown.Core/World/Combat.cs
+    Failed!  - Failed:     4, Passed:   320, Skipped:     0, Total:   324, Duration: 27 s - TopDown.Tests.dll (net10.0)
+    - Action04E3Tests.Every_fall_knocks_out_the_same_characters_for_the_same_time_at_every_level
+    - Action04E3bTests.A_harder_puncher_neither_hurts_nor_knocks_out_nor_struggles_more
+    - Action04E3bTests.The_fall_itself_knocks_out_as_in_Normal_and_the_strength_does_not_change_the_number_of_punches(strength:
+M17  KILLED  the stagger opens the enemy to the next hit
+    src/TopDown.Core/World/Combat.cs
+    Failed!  - Failed:     1, Passed:   323, Skipped:     0, Total:   324, Duration: 17 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bTests.The_stagger_of_a_punch_does_not_open_the_enemy_to_a_light_hit
+M18  KILLED  the stagger is not recognised: the second punch floors
+    src/TopDown.Core/World/Actor.cs
+    Failed!  - Failed:    35, Passed:   289, Skipped:     0, Total:   324, Duration: 22 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bTests.A_harder_puncher_neither_hurts_nor_knocks_out_nor_struggles_more
+    - Action04E3bTests.A_modifier_changes_nothing_to_the_number_of_punches
+    - Action04E3bTests.A_punch_interrupts_an_execution_even_without_a_fall
+    - Action04E3bTests.A_punch_taken_costs_no_health_no_weapon_no_points_and_makes_no_fall
+    - Action04E3bTests.A_punch_takes_its_impact_from_the_balance_and_the_target_falls_when_it_is_used_up(balance:
+    - Action04E3bTests.A_punch_that_hurts_still_does_its_damage_and_can_kill
+    ... and 14 more
+M19  KILLED  no stagger at all
+    src/TopDown.Core/World/Combat.cs
+    Failed!  - Failed:    36, Passed:   288, Skipped:     0, Total:   324, Duration: 22 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bTests.A_harder_puncher_neither_hurts_nor_knocks_out_nor_struggles_more
+    - Action04E3bTests.A_modifier_changes_nothing_to_the_number_of_punches
+    - Action04E3bTests.A_pause_lets_the_enemy_strike_back
+    - Action04E3bTests.A_punch_interrupts_an_execution_even_without_a_fall
+    - Action04E3bTests.A_punch_taken_costs_no_health_no_weapon_no_points_and_makes_no_fall
+    - Action04E3bTests.A_punch_takes_its_impact_from_the_balance_and_the_target_falls_when_it_is_used_up(balance:
+    ... and 14 more
+M20  KILLED  the stagger lasts twice as long
+    tools/Prototypes/action04/punches.json
+    Failed!  - Failed:     4, Passed:   320, Skipped:     0, Total:   324, Duration: 26 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bTests.A_pause_lets_the_enemy_strike_back
+    - Action04E3bTests.Extreme_alone_asks_for_four_punches_and_the_trial_values_are_those_of_R3
+    - Action04E3bTests.The_punch_values_go_individual_then_style_then_difficulty_and_the_player_never_gets_the_last
+    - Action04E3bTests.The_stagger_lasts_three_tenths_stops_the_swing_and_keeps_the_weapon
+M21  KILLED  another daze during the stagger keeps the exemption
+    src/TopDown.Core/World/Actor.cs
+    Failed!  - Failed:     3, Passed:   321, Skipped:     0, Total:   324, Duration: 23 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bTests.Dazed_by_something_else_a_punch_floors_as_always
+    - Action04E3bTests.Nobody_finishes_off_a_staggering_enemy_on_its_feet_even_where_the_dazed_can_be
+    - Action04E3bTests.The_stagger_of_a_punch_does_not_open_the_enemy_to_a_light_hit
+M22  KILLED  the stagger ignores the style of the striker
+    src/TopDown.Core/World/Combat.cs
+    Failed!  - Failed:     1, Passed:   323, Skipped:     0, Total:   324, Duration: 21 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bTests.The_punch_values_go_individual_then_style_then_difficulty_and_the_player_never_gets_the_last
+M23  KILLED  the balance never recovers
+    src/TopDown.Core/World/Actor.cs
+    Failed!  - Failed:     1, Passed:   323, Skipped:     0, Total:   324, Duration: 21 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bTests.The_balance_is_whole_again_after_more_than_a_second_and_a_half_without_a_punch(pause:
+M24  KILLED  the balance recovers after one second
+    tools/Prototypes/action04/punches.json
+    Failed!  - Failed:     4, Passed:   320, Skipped:     0, Total:   324, Duration: 24 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bTests.Each_punch_starts_the_wait_again
+    - Action04E3bTests.Extreme_alone_asks_for_four_punches_and_the_trial_values_are_those_of_R3
+    - Action04E3bTests.The_balance_is_whole_again_after_more_than_a_second_and_a_half_without_a_punch(pause:
+M25  KILLED  the wait is counted from the first punch
+    src/TopDown.Core/World/Actor.cs
+    Failed!  - Failed:     1, Passed:   323, Skipped:     0, Total:   324, Duration: 22 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bTests.Each_punch_starts_the_wait_again
+M26  KILLED  the balance is not whole after a fall
+    src/TopDown.Core/World/Actor.cs
+    Failed!  - Failed:     2, Passed:   322, Skipped:     0, Total:   324, Duration: 26 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bTests.Whoever_gets_up_has_its_whole_balance_whatever_floored_it(door:
+M27  KILLED  every knock-down blow in melee is taken on the balance
+    src/TopDown.Core/World/Combat.cs
+    Failed!  - Failed:     3, Passed:   321, Skipped:     0, Total:   324, Duration: 26 s - TopDown.Tests.dll (net10.0)
+    - Action04E3Tests.Every_fall_knocks_out_the_same_characters_for_the_same_time_at_every_level
+    - Action04E3bTests.Everything_but_a_punch_floors_at_once(method:
+M28  KILLED  thrown things are taken on the balance too
+    src/TopDown.Core/World/Combat.cs
+    Failed!  - Failed:     1, Passed:   323, Skipped:     0, Total:   324, Duration: 25 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bTests.Everything_but_a_punch_floors_at_once(method:
+M29  KILLED  a character on the floor or getting up resists
+    src/TopDown.Core/World/Actor.cs
+    Failed!  - Failed:     2, Passed:   322, Skipped:     0, Total:   324, Duration: 26 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bTests.Dazed_by_something_else_a_punch_floors_as_always
+    - Action04E3bTests.On_the_floor_or_getting_up_a_punch_floors_again
+M30  KILLED  dazed by something else, it resists
+    src/TopDown.Core/World/Actor.cs
+    Failed!  - Failed:     1, Passed:   323, Skipped:     0, Total:   324, Duration: 23 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bTests.Dazed_by_something_else_a_punch_floors_as_always
+M31  KILLED  an enemy finishing somebody off does not resist
+    src/TopDown.Core/World/Actor.cs
+    Failed!  - Failed:     2, Passed:   322, Skipped:     0, Total:   324, Duration: 19 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bTests.A_punch_interrupts_an_execution_even_without_a_fall
+    - Action04E3bTests.In_a_pair_whoever_is_punched_lets_go_and_the_other_takes_over(level:
+M32  KILLED  the difficulty ignores the style of the target
+    src/TopDown.Core/Difficulty/DifficultyResolver.cs
+    Failed!  - Failed:     3, Passed:   321, Skipped:     0, Total:   324, Duration: 25 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bTests.Four_punches_in_Extreme_one_everywhere_else(enemy:
+    - Action04E3bTests.The_log_says_who_resists_and_how_much
+    - Action04E3bTests.The_punch_values_go_individual_then_style_then_difficulty_and_the_player_never_gets_the_last
+M33  KILLED  the style is forgotten for the player
+    src/TopDown.Core/World/GameWorld.cs
+    Failed!  - Failed:     8, Passed:   316, Skipped:     0, Total:   324, Duration: 26 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bTests.A_harder_puncher_neither_hurts_nor_knocks_out_nor_struggles_more
+    - Action04E3bTests.A_punch_takes_its_impact_from_the_balance_and_the_target_falls_when_it_is_used_up(balance:
+    - Action04E3bTests.The_punch_values_go_individual_then_style_then_difficulty_and_the_player_never_gets_the_last
+M34  KILLED  a character listed with one value loses the default of the other
+    src/TopDown.Core/Definitions/PunchSettings.cs
+    Failed!  - Failed:     1, Passed:   323, Skipped:     0, Total:   324, Duration: 29 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.A_character_listed_with_one_value_keeps_the_default_of_the_other_and_a_missing_default_is_one
+M35  KILLED  the file is not read
+    src/TopDown.Content/ContentLoader.cs
+    Failed!  - Failed:    51, Passed:   273, Skipped:     0, Total:   324, Duration: 28 s - TopDown.Tests.dll (net10.0)
+    - Action04E3Tests.The_pack_brings_the_four_levels_with_exactly_the_matrix_of_R3_and_no_diagnostic
+    - Action04E3bTests.A_harder_puncher_neither_hurts_nor_knocks_out_nor_struggles_more
+    - Action04E3bTests.A_modifier_changes_nothing_to_the_number_of_punches
+    - Action04E3bTests.A_pause_lets_the_enemy_strike_back
+    - Action04E3bTests.A_punch_interrupts_an_execution_even_without_a_fall
+    - Action04E3bTests.A_punch_taken_costs_no_health_no_weapon_no_points_and_makes_no_fall
+    ... and 22 more
+M36  KILLED  the rule runs without the file
+    src/TopDown.Core/Definitions/DefinitionSet.cs
+    Failed!  - Failed:     2, Passed:   322, Skipped:     0, Total:   324, Duration: 33 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bTests.Extreme_alone_asks_for_four_punches_and_the_trial_values_are_those_of_R3
+    - Action04ModelTests.A_resistance_without_a_punches_file_is_said_to_have_no_effect
+M37  KILLED  a staggering enemy stops a door like a wall
+    src/TopDown.Core/World/DoorSystem.cs
+    Failed!  - Failed:     1, Passed:   323, Skipped:     0, Total:   324, Duration: 28 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bTests.A_real_door_floors_a_staggering_enemy_as_any_other(punched:
+M38  KILLED  a staggering enemy can be finished off standing
+    src/TopDown.Core/World/Combat.cs
+    Failed!  - Failed:     1, Passed:   323, Skipped:     0, Total:   324, Duration: 33 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bTests.Nobody_finishes_off_a_staggering_enemy_on_its_feet_even_where_the_dazed_can_be
+M39  KILLED  a recovery shorter than the stagger is accepted
+    src/TopDown.Content/ContentValidator.cs
+    Failed!  - Failed:     2, Passed:   322, Skipped:     0, Total:   324, Duration: 22 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.The_punches_file_is_validated(json:
+M40  KILLED  a resistance without its file is silent
+    src/TopDown.Content/ContentValidator.cs
+    Failed!  - Failed:     1, Passed:   323, Skipped:     0, Total:   324, Duration: 22 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.A_resistance_without_a_punches_file_is_said_to_have_no_effect

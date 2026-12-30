@@ -1,0 +1,13 @@
+{
+  // ACTION-04/E3b (docs/review/action-04-e3b), merged over the floor rules of the chain.
+  // R4 (§ 14): in these levels, one press on an enemy on the floor carries the execution through, conscious or knocked out: no
+  // struggle, no further press. "letGo" (action03: the pick up / throw key) gives it up before the final blow. The player on the
+  // floor keeps its struggle at every level; Hard and Extreme keep theirs both ways. Remove the line to get R3 back.
+  "struggle": { "singlePress": ["easy", "normal"] },
+  // R2 (§ 12), at every difficulty.
+  "actors": {
+    // Floored, the dog is alive. It dies as soon as somebody is in place astride it: no struggle, no press, no reversal. The
+    // positions beside the body (weapons) and the humans keep their struggle.
+    "dog": { "diesWhenMounted": true }
+  }
+}

@@ -73,6 +73,9 @@ public class Action04E3Tests
     private static void Step(GameWorld world, bool press = false, bool letGo = false) =>
         world.Step(Dt, new PlayerCommands { StrugglePressed = press, PickupOrThrowPressed = letGo, AimTarget = world.Player.Position + Vector2.UnitX * 20f });
 
+    /// <summary>E3b R4 gives Easy and Normal executions of one press: put aside to look at a struggle there (Action04E3bSinglePressTests has the rule).</summary>
+    private static void Struggles(GroundSettings floor) => floor.Struggle.SinglePress.Clear();
+
     /// <summary>The player and a knocked-out thug at contact, the player starting to finish it off.</summary>
     private sealed class Scene
     {
@@ -146,6 +149,7 @@ public class Action04E3Tests
             [DifficultyKeys.LoseTarget] = [1f, 1f, 1f, 1f],
             [DifficultyKeys.Search] = [1f, 1f, 1f, 1f],
             [DifficultyKeys.CloseDetection] = [1f, 1f, 1f, 1f],
+            [DifficultyKeys.Balance] = [1f, 1f, 1f, 4f], // E3b (E3-8)
         };
         Assert.Equal(DifficultyKeys.Ranges.Keys.Order(), matrix.Keys.Order());
         foreach ((string key, float[] row) in matrix)
@@ -160,10 +164,10 @@ public class Action04E3Tests
         Assert.True(Pack.Difficulty.Normal.IsNeutral);
     }
 
-    private static readonly string[] AddedScenes = ["a04_assomme", "a04_perception", "a04_portee", "a04_angle", "a04_bruit", "a04_alerte"];
+    private static readonly string[] AddedScenes = ["a04_assomme", "a04_perception", "a04_portee", "a04_angle", "a04_bruit", "a04_alerte", "a04_poing", "a04_poings_deux", "a04_poings_temoins", "a04_chien", "a04_chien_interrompu"];
 
     [Fact]
-    public void The_pack_adds_six_scenes_to_the_menu_of_the_chain()
+    public void The_pack_adds_eleven_scenes_to_the_menu_of_the_chain()
     {
         ContentDatabase chain = Action04Support.Chain(withAction04: false);
         Assert.Equal([.. chain.Game.ExtraLevels, .. AddedScenes], Pack.Game.ExtraLevels);
@@ -265,13 +269,14 @@ public class Action04E3Tests
         // Conscious, and nobody can win: the steps are nil.
         GameWorld world = Create(Room("none", ("thug", Contact, "none")), level, floor: s =>
         {
+            Struggles(s);
             s.Struggle.AttackerStep = s.Struggle.DefenderStep = 0f;
             s.Ai.Jitter = 0f;
         });
         Actor thug = world.Actors[1];
         world.Combat.ApplyHit(thug, new Hit(0f, "thrown", true, 2f, Vector2.UnitX, 0f, null, HitMethod.Thrown));
         world.Step(Dt, new PlayerCommands { InteractPressed = true, AimTarget = thug.Position });
-        while (world.Ground!.StruggleOf(thug) is null) Step(world);
+        while (world.Ground!.StruggleOf(thug) is null) { Step(world); Assert.True(world.Time < 60f); }
         int before = thug.Ground!.Counted;
         for (int i = 0; i < 120 * 12; i++) Step(world);
         float rate = 2f * level switch { "easy" => 0.75f, "normal" => 1f, _ => 1.25f };
@@ -283,15 +288,15 @@ public class Action04E3Tests
     {
         static float Rise(string? level)
         {
-            GameWorld world = Create(Room("none", ("thug", Contact, "none")), level, floor: s => { s.Ai.Jitter = 0f; s.GetUp.PressesAfterEscape = 4f; });
+            GameWorld world = Create(Room("none", ("thug", Contact, "none")), level, floor: s => { Struggles(s); s.Ai.Jitter = 0f; s.GetUp.PressesAfterEscape = 4f; });
             world.Ground!.PreferOverride = GroundSettings.Mounted;
             Actor thug = world.Actors[1];
             world.Combat.ApplyHit(thug, new Hit(0f, "thrown", true, 2f, Vector2.UnitX, 0f, null, HitMethod.Thrown));
             world.Step(Dt, new PlayerCommands { InteractPressed = true, AimTarget = thug.Position });
-            while (!world.Events.OfType<StruggleEnded>().Any()) Step(world);
+            while (!world.Events.OfType<StruggleEnded>().Any()) { Step(world); Assert.True(world.Time < 60f); }
             Assert.Equal(StruggleOutcome.DefenderBrokeFree, world.Events.OfType<StruggleEnded>().Last().Outcome);
             float won = world.Time;
-            while (!world.Events.OfType<ActorRose>().Any(r => r.Actor == thug)) Step(world);
+            while (!world.Events.OfType<ActorRose>().Any(r => r.Actor == thug)) { Step(world); Assert.True(world.Time < 60f); }
             return world.Time - won;
         }
 
@@ -322,7 +327,9 @@ public class Action04E3Tests
                         GameWorld world = Create(Room("none", ("thug", Contact, "none")), level,
                             floor: s => s.Actors["thug"] = new ActorGroundSettings { Strength = strength, Resistance = resistance });
                         Actor thug = world.Actors[1], victim = author ? world.Player : thug, source = author ? thug : world.Player;
-                        world.Combat.ApplyHit(victim, new Hit(0f, type, true, 1.7f, Vector2.UnitX, 0f, source, method));
+                        // Fall by fall, not blow by blow: whoever is punched takes some first (E3b, R3 § 3.11.5 and 3.14).
+                        int blows = type == "unarmed" && method == HitMethod.Melee ? (int)victim.Strike.Balance : 1;
+                        for (int n = 0; n < blows; n++) world.Combat.ApplyHit(victim, new Hit(0f, type, true, 1.7f, Vector2.UnitX, 0f, source, method));
                         Assert.Equal(ActorState.KnockedDown, victim.State);
                         return world.Ground!.StateOf(victim).KnockedOutLeft;
                     }
@@ -418,7 +425,7 @@ public class Action04E3Tests
             new DifficultyLevel("hard", new Dictionary<string, float>(), contestKnockedOut: true));
         Actor thug = world.Actors[1];
         KnockOut(world, thug, 2.6f);
-        Assert.Empty(thug.Tuning!.Values);
+        Assert.Equal([DifficultyKeys.Balance], thug.Tuning!.Values.Select(v => v.Key)); // from punches.json, not from the level
         Assert.Null(thug.Tuning.Ground);
         Assert.Equal(world.Ground!.OwnValuesOf(thug), world.Ground.ValuesOf(thug));
         Assert.True(world.Ground.Contests(world.Player, thug));
@@ -530,7 +537,7 @@ public class Action04E3Tests
     {
         foreach (string? level in new[] { null, "normal" })
         {
-            var scene = new Scene(level, knockedOut: 0.25f);
+            var scene = new Scene(level, knockedOut: 0.25f, floor: Struggles);
             Struggle struggle = scene.Begin();
             Assert.True(scene.State.Conscious);
             Assert.True(struggle.StartGauge >= 0.3f);
@@ -650,7 +657,7 @@ public class Action04E3Tests
         foreach (bool onPlayer in new[] { true, false })
         {
             var scene = new Scene("hard", knockedOut: 3f, third: ("a03e1_rival", Far, "none"));
-            if (level is null) scene = new Scene(null, knockedOut: 0.1f, third: ("a03e1_rival", Far, "none"));
+            if (level is null) scene = new Scene(null, knockedOut: 0.1f, floor: Struggles, third: ("a03e1_rival", Far, "none"));
             Struggle struggle = scene.Begin();
             float left = scene.State.KnockedOutLeft;
             Actor hit = onPlayer ? scene.World.Player : scene.Enemy;
@@ -915,7 +922,7 @@ public class Action04E3Tests
             world.Combat.ApplyHit(defender, new Hit(0f, "thrown", true, 2f, Vector2.UnitX, 0f, null, HitMethod.Thrown));
             if (playerDefends) Assert.True(world.Combat.TryExecute(thug));
             else world.Step(Dt, new PlayerCommands { InteractPressed = true, AimTarget = thug.Position });
-            while (ground.StruggleOf(defender) is null) world.Step(Dt, default);
+            while (ground.StruggleOf(defender) is null) { world.Step(Dt, default); Assert.True(world.Time < 60f); }
             float start = world.Time, d = 1f, a = 1f;
             while (ground.StruggleOf(defender) is not null && world.Time - start < 30f)
             {
@@ -992,11 +999,11 @@ public class Action04E3Tests
             var style = new CombatStyle("test-side", new Dictionary<string, float> { [attack ? CombatStyle.Attack : CombatStyle.Escape] = 1.5f });
             (float Attacker, float Defender) Steps(Func<Actor, CombatStyle?>? styles)
             {
-                GameWorld world = Create(Room("none", ("thug", Contact, "none")), "normal", styles: styles);
+                GameWorld world = Create(Room("none", ("thug", Contact, "none")), "normal", floor: Struggles, styles: styles);
                 Actor thug = world.Actors[1];
                 world.Combat.ApplyHit(thug, new Hit(0f, "thrown", true, 2f, Vector2.UnitX, 0f, null, HitMethod.Thrown));
                 world.Step(Dt, new PlayerCommands { InteractPressed = true, AimTarget = thug.Position });
-                while (world.Ground!.StruggleOf(thug) is null) world.Step(Dt, default);
+                while (world.Ground!.StruggleOf(thug) is null) { world.Step(Dt, default); Assert.True(world.Time < 60f); }
                 Struggle struggle = world.Ground.StruggleOf(thug)!;
                 return (world.Ground.AttackerStep(struggle), world.Ground.DefenderStep(struggle));
             }
@@ -1010,20 +1017,26 @@ public class Action04E3Tests
     [Fact]
     public void A_neutral_style_leaves_every_step_as_it_is()
     {
-        foreach (string scene in new[] { "i01_combinee", "a03e1_lateral" })
-            foreach (string level in new[] { "normal", "extreme" })
+        foreach (string level in new[] { "normal", "extreme" })
+        {
+            int changed = 0;
+            foreach (string scene in new[] { "i01_combinee", "a03e1_lateral" })
             {
                 string Run(Func<Actor, CombatStyle?>? styles) =>
                     Action04IdentityTraceTests.Trace(Pack, Pack.Levels[scene], null, true, (l, _, seed, _) => Create(l, level, seed, styles: styles));
                 Assert.Equal(Run(null), Run(_ => Neutral));
-                Assert.NotEqual(Run(null), Run(_ => Wrestler));
+                if (Run(null) != Run(_ => Wrestler)) changed++;
             }
+
+            // The scripted player may end a run without any struggle (it takes two punches to floor it).
+            Assert.True(changed > 0, level);
+        }
     }
 
     [Fact]
     public void A_style_refuses_what_is_not_a_positive_number_or_an_unknown_value()
     {
-        Assert.Throws<ArgumentException>(() => new CombatStyle("x", new Dictionary<string, float> { ["combat.impact"] = 2f })); // E3b
+        Assert.Throws<ArgumentException>(() => new CombatStyle("x", new Dictionary<string, float> { ["combat.damage"] = 2f })); // never the damage
         Assert.Throws<ArgumentOutOfRangeException>(() => new CombatStyle("x", new Dictionary<string, float> { [CombatStyle.Strength] = 0f }));
         Assert.Throws<ArgumentOutOfRangeException>(() => new CombatStyle("x", new Dictionary<string, float> { [CombatStyle.Strength] = float.NaN }));
     }

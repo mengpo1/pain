@@ -91,6 +91,10 @@ public sealed class GroundSettings
             Escape: strength);
     }
 
+    /// <summary><see cref="ActorGroundSettings.DiesWhenMounted"/> of one character, completed by "default".</summary>
+    public bool DiesWhenMounted(string actorId) =>
+        Actors.GetValueOrDefault(actorId)?.DiesWhenMounted ?? Actors.GetValueOrDefault(DefaultKey)?.DiesWhenMounted ?? false;
+
     private static readonly PositionSettings FallbackPosition = new();
 }
 
@@ -209,6 +213,16 @@ public sealed class StruggleSettings
 
     /// <summary>Seconds before an attacker that let go, or was pushed away, may engage again.</summary>
     public float RetryDelay { get; set; } = 0.5f;
+
+    /// <summary>
+    /// ACTION-04/E3b R4: the difficulty levels where one press of the player carries an execution through ("easy", "normal"...).
+    /// Without a difficulty, the answer is the one of Normal, like everywhere. Empty: every execution as before.
+    /// See <see cref="GroundSystem.MayExecuteAlone"/>.
+    /// </summary>
+    public List<string> SinglePress { get; set; } = new();
+
+    /// <summary>R4: anatomies of the victims <see cref="SinglePress"/> concerns (a dog keeps its own rules).</summary>
+    public List<string> SinglePressAnatomies { get; set; } = ["human"];
 }
 
 public sealed class PositionSettings
@@ -245,6 +259,12 @@ public sealed class ActorGroundSettings
 
     /// <summary>Seconds before the first press of the AI (after coming to, or when a struggle begins).</summary>
     public float? Reaction { get; set; }
+
+    /// <summary>
+    /// ACTION-04/E3b R2: dies as soon as an attacker is in place astride it: no struggle, no further blow, at every
+    /// difficulty. The other positions are not concerned. Null: the "default" entry's, else false.
+    /// </summary>
+    public bool? DiesWhenMounted { get; set; }
 }
 
 /// <summary>

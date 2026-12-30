@@ -253,6 +253,13 @@ internal sealed class DifficultyLoader
             return null;
         }
 
+        // Normal keeps its own message below.
+        if (level != DifficultyKeys.Normal && asDouble != 1.0 && !DifficultyKeys.MayChange(level, key))
+        {
+            _diagnostics.Error(source, $"Level '{level}': '{key}' is refused, the enemies only resist punches in Extreme (E3-6); ignored.");
+            return null;
+        }
+
         // Checked on the number as written: 1.00000001 would become exactly 1 as a float.
         if (level == DifficultyKeys.Normal && asDouble != 1.0)
         {

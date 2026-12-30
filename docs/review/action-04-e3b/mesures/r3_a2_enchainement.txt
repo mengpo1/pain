@@ -1,0 +1,885 @@
+A2. Real clicks at a steady rate (+-10 %), 40 seeds. won: every enemy floored before the player.
+clean: won without a single blow received. after a blow: won, but at least one blow received.
+clicks / impacts / s: medians of the fights won, from the first click to the fall.
+
+thug x1, normal, first click at 34 units, player never moves
+  R2 (2a8d286)  1.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R2 (2a8d286)  2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R2 (2a8d286)  2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R2 (2a8d286)  3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R2 (2a8d286)  4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R3 (pack)     1.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R3 (pack)     2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R3 (pack)     2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R3 (pack)     3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R3 (pack)     4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+
+thug x1, normal, first click at 28 units, player never moves
+  R2 (2a8d286)  1.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R2 (2a8d286)  2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R2 (2a8d286)  2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R2 (2a8d286)  3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R2 (2a8d286)  4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R3 (pack)     1.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R3 (pack)     2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R3 (pack)     2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R3 (pack)     3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R3 (pack)     4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+
+thug x1, normal, first click at 34 units, player follows its target
+  R2 (2a8d286)  1.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R2 (2a8d286)  2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R2 (2a8d286)  2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R2 (2a8d286)  3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R2 (2a8d286)  4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R3 (pack)     1.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R3 (pack)     2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R3 (pack)     2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R3 (pack)     3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R3 (pack)     4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+
+thug x1, hard, first click at 34 units, player never moves
+  R2 (2a8d286)  1.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R2 (2a8d286)  2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R2 (2a8d286)  2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R2 (2a8d286)  3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R2 (2a8d286)  4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R3 (pack)     1.5/s  won  55.0 %  clean  50.0 %  after a blow   5.0 %  2 clicks, 2 impacts, 0.69 s
+  R3 (pack)     2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.56 s
+  R3 (pack)     2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.46 s
+  R3 (pack)     3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.34 s
+  R3 (pack)     4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.27 s
+  R3, 0.35 s    1.5/s  won  62.5 %  clean   0.0 %  after a blow  62.5 %  2 clicks, 2 impacts, 0.85 s
+  R3, 0.35 s    2.0/s  won 100.0 %  clean  60.0 %  after a blow  40.0 %  2 clicks, 2 impacts, 0.56 s
+  R3, 0.35 s    2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.46 s
+  R3, 0.35 s    3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.34 s
+  R3, 0.35 s    4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.27 s
+  R3, 0.40 s    1.5/s  won  20.0 %  clean   0.0 %  after a blow  20.0 %  2 clicks, 2 impacts, 0.91 s
+  R3, 0.40 s    2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.56 s
+  R3, 0.40 s    2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.46 s
+  R3, 0.40 s    3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.34 s
+  R3, 0.40 s    4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.27 s
+  R3, 0.45 s    1.5/s  won  20.0 %  clean  12.5 %  after a blow   7.5 %  2 clicks, 2 impacts, 0.67 s
+  R3, 0.45 s    2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.56 s
+  R3, 0.45 s    2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.46 s
+  R3, 0.45 s    3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.34 s
+  R3, 0.45 s    4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.27 s
+  R3, 0.50 s    1.5/s  won  55.0 %  clean  50.0 %  after a blow   5.0 %  2 clicks, 2 impacts, 0.69 s
+  R3, 0.50 s    2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.56 s
+  R3, 0.50 s    2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.46 s
+  R3, 0.50 s    3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.34 s
+  R3, 0.50 s    4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.27 s
+  R3, 0.55 s    1.5/s  won  87.5 %  clean  87.5 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.71 s
+  R3, 0.55 s    2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.56 s
+  R3, 0.55 s    2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.46 s
+  R3, 0.55 s    3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.34 s
+  R3, 0.55 s    4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.27 s
+
+thug x1, hard, first click at 28 units, player never moves
+  R2 (2a8d286)  1.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R2 (2a8d286)  2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R2 (2a8d286)  2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R2 (2a8d286)  3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R2 (2a8d286)  4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R3 (pack)     1.5/s  won  55.0 %  clean  50.0 %  after a blow   5.0 %  2 clicks, 2 impacts, 0.69 s
+  R3 (pack)     2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.56 s
+  R3 (pack)     2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.46 s
+  R3 (pack)     3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.34 s
+  R3 (pack)     4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.27 s
+  R3, 0.35 s    1.5/s  won  62.5 %  clean   0.0 %  after a blow  62.5 %  2 clicks, 2 impacts, 0.85 s
+  R3, 0.35 s    2.0/s  won 100.0 %  clean  60.0 %  after a blow  40.0 %  2 clicks, 2 impacts, 0.56 s
+  R3, 0.35 s    2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.46 s
+  R3, 0.35 s    3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.34 s
+  R3, 0.35 s    4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.27 s
+  R3, 0.40 s    1.5/s  won  20.0 %  clean   0.0 %  after a blow  20.0 %  2 clicks, 2 impacts, 0.91 s
+  R3, 0.40 s    2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.56 s
+  R3, 0.40 s    2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.46 s
+  R3, 0.40 s    3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.34 s
+  R3, 0.40 s    4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.27 s
+  R3, 0.45 s    1.5/s  won  20.0 %  clean  12.5 %  after a blow   7.5 %  2 clicks, 2 impacts, 0.67 s
+  R3, 0.45 s    2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.56 s
+  R3, 0.45 s    2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.46 s
+  R3, 0.45 s    3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.34 s
+  R3, 0.45 s    4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.27 s
+  R3, 0.50 s    1.5/s  won  55.0 %  clean  50.0 %  after a blow   5.0 %  2 clicks, 2 impacts, 0.69 s
+  R3, 0.50 s    2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.56 s
+  R3, 0.50 s    2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.46 s
+  R3, 0.50 s    3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.34 s
+  R3, 0.50 s    4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.27 s
+  R3, 0.55 s    1.5/s  won  87.5 %  clean  87.5 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.71 s
+  R3, 0.55 s    2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.56 s
+  R3, 0.55 s    2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.46 s
+  R3, 0.55 s    3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.34 s
+  R3, 0.55 s    4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.27 s
+
+thug x1, hard, first click at 34 units, player follows its target
+  R2 (2a8d286)  1.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R2 (2a8d286)  2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R2 (2a8d286)  2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R2 (2a8d286)  3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R2 (2a8d286)  4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R3 (pack)     1.5/s  won  55.0 %  clean  50.0 %  after a blow   5.0 %  2 clicks, 2 impacts, 0.69 s
+  R3 (pack)     2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.56 s
+  R3 (pack)     2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.46 s
+  R3 (pack)     3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.34 s
+  R3 (pack)     4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.27 s
+  R3, 0.35 s    1.5/s  won  62.5 %  clean   0.0 %  after a blow  62.5 %  2 clicks, 2 impacts, 0.85 s
+  R3, 0.35 s    2.0/s  won 100.0 %  clean  60.0 %  after a blow  40.0 %  2 clicks, 2 impacts, 0.56 s
+  R3, 0.35 s    2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.46 s
+  R3, 0.35 s    3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.34 s
+  R3, 0.35 s    4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.27 s
+  R3, 0.40 s    1.5/s  won  20.0 %  clean   0.0 %  after a blow  20.0 %  2 clicks, 2 impacts, 0.91 s
+  R3, 0.40 s    2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.56 s
+  R3, 0.40 s    2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.46 s
+  R3, 0.40 s    3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.34 s
+  R3, 0.40 s    4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.27 s
+  R3, 0.45 s    1.5/s  won  20.0 %  clean  12.5 %  after a blow   7.5 %  2 clicks, 2 impacts, 0.67 s
+  R3, 0.45 s    2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.56 s
+  R3, 0.45 s    2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.46 s
+  R3, 0.45 s    3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.34 s
+  R3, 0.45 s    4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.27 s
+  R3, 0.50 s    1.5/s  won  55.0 %  clean  50.0 %  after a blow   5.0 %  2 clicks, 2 impacts, 0.69 s
+  R3, 0.50 s    2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.56 s
+  R3, 0.50 s    2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.46 s
+  R3, 0.50 s    3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.34 s
+  R3, 0.50 s    4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.27 s
+  R3, 0.55 s    1.5/s  won  87.5 %  clean  87.5 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.71 s
+  R3, 0.55 s    2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.56 s
+  R3, 0.55 s    2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.46 s
+  R3, 0.55 s    3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.34 s
+  R3, 0.55 s    4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.27 s
+
+thug x1, extreme, first click at 34 units, player never moves
+  R2 (2a8d286)  1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.27 s
+  R2 (2a8d286)  3.5/s  won  30.0 %  clean  30.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 0.95 s
+  R2 (2a8d286)  4.5/s  won  70.0 %  clean  70.0 %  after a blow   0.0 %  5 clicks, 4 impacts, 0.96 s
+  R3 (pack)     1.5/s  won   2.5 %  clean   2.5 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.89 s
+  R3 (pack)     2.0/s  won 100.0 %  clean  95.0 %  after a blow   5.0 %  4 clicks, 4 impacts, 1.58 s
+  R3 (pack)     2.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  5 clicks, 4 impacts, 1.68 s
+  R3 (pack)     3.5/s  won 100.0 %  clean  95.0 %  after a blow   5.0 %  5 clicks, 4 impacts, 1.22 s
+  R3 (pack)     4.5/s  won 100.0 %  clean   5.0 %  after a blow  95.0 %  7 clicks, 4 impacts, 1.41 s
+  R3, 0.35 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.35 s    2.0/s  won  75.0 %  clean  27.5 %  after a blow  47.5 %  5 clicks, 4 impacts, 2.03 s
+  R3, 0.35 s    2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.27 s
+  R3, 0.35 s    3.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  6 clicks, 4 impacts, 1.48 s
+  R3, 0.35 s    4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  5 clicks, 4 impacts, 0.97 s
+  R3, 0.40 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.40 s    2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.57 s
+  R3, 0.40 s    2.5/s  won 100.0 %  clean  32.5 %  after a blow  67.5 %  5 clicks, 4 impacts, 1.62 s
+  R3, 0.40 s    3.5/s  won 100.0 %  clean  37.5 %  after a blow  62.5 %  6 clicks, 4 impacts, 1.48 s
+  R3, 0.40 s    4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  5 clicks, 4 impacts, 0.97 s
+  R3, 0.45 s    1.5/s  won   2.5 %  clean   2.5 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.89 s
+  R3, 0.45 s    2.0/s  won 100.0 %  clean  95.0 %  after a blow   5.0 %  4 clicks, 4 impacts, 1.58 s
+  R3, 0.45 s    2.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  5 clicks, 4 impacts, 1.68 s
+  R3, 0.45 s    3.5/s  won 100.0 %  clean  95.0 %  after a blow   5.0 %  5 clicks, 4 impacts, 1.22 s
+  R3, 0.45 s    4.5/s  won 100.0 %  clean   5.0 %  after a blow  95.0 %  7 clicks, 4 impacts, 1.41 s
+  R3, 0.50 s    1.5/s  won  27.5 %  clean  17.5 %  after a blow  10.0 %  4 clicks, 4 impacts, 1.98 s
+  R3, 0.50 s    2.0/s  won 100.0 %  clean  42.5 %  after a blow  57.5 %  5 clicks, 4 impacts, 1.98 s
+  R3, 0.50 s    2.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  6 clicks, 4 impacts, 1.98 s
+  R3, 0.50 s    3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  5 clicks, 4 impacts, 1.22 s
+  R3, 0.50 s    4.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  7 clicks, 4 impacts, 1.46 s
+  R3, 0.55 s    1.5/s  won  80.0 %  clean  80.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 2.03 s
+  R3, 0.55 s    2.0/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  5 clicks, 4 impacts, 2.08 s
+  R3, 0.55 s    2.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  6 clicks, 4 impacts, 2.03 s
+  R3, 0.55 s    3.5/s  won 100.0 %  clean  47.5 %  after a blow  52.5 %  6 clicks, 4 impacts, 1.58 s
+  R3, 0.55 s    4.5/s  won 100.0 %  clean  97.5 %  after a blow   2.5 %  6 clicks, 4 impacts, 1.19 s
+
+thug x1, extreme, first click at 28 units, player never moves
+  R2 (2a8d286)  1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.27 s
+  R2 (2a8d286)  3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 0.93 s
+  R2 (2a8d286)  4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 0.73 s
+  R3 (pack)     1.5/s  won   2.5 %  clean   2.5 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.89 s
+  R3 (pack)     2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.57 s
+  R3 (pack)     2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.27 s
+  R3 (pack)     3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 0.93 s
+  R3 (pack)     4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 0.73 s
+  R3, 0.35 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.35 s    2.0/s  won  75.0 %  clean  27.5 %  after a blow  47.5 %  5 clicks, 4 impacts, 2.03 s
+  R3, 0.35 s    2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.27 s
+  R3, 0.35 s    3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 0.93 s
+  R3, 0.35 s    4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 0.73 s
+  R3, 0.40 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.40 s    2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.57 s
+  R3, 0.40 s    2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.27 s
+  R3, 0.40 s    3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 0.93 s
+  R3, 0.40 s    4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 0.73 s
+  R3, 0.45 s    1.5/s  won   2.5 %  clean   2.5 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.89 s
+  R3, 0.45 s    2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.57 s
+  R3, 0.45 s    2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.27 s
+  R3, 0.45 s    3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 0.93 s
+  R3, 0.45 s    4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 0.73 s
+  R3, 0.50 s    1.5/s  won  27.5 %  clean  17.5 %  after a blow  10.0 %  4 clicks, 4 impacts, 1.98 s
+  R3, 0.50 s    2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.57 s
+  R3, 0.50 s    2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.27 s
+  R3, 0.50 s    3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 0.93 s
+  R3, 0.50 s    4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 0.73 s
+  R3, 0.55 s    1.5/s  won  80.0 %  clean  80.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 2.03 s
+  R3, 0.55 s    2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.57 s
+  R3, 0.55 s    2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.27 s
+  R3, 0.55 s    3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 0.93 s
+  R3, 0.55 s    4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 0.73 s
+
+thug x1, extreme, first click at 34 units, player follows its target
+  R2 (2a8d286)  1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.27 s
+  R2 (2a8d286)  3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 0.93 s
+  R2 (2a8d286)  4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 0.73 s
+  R3 (pack)     1.5/s  won   2.5 %  clean   2.5 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.89 s
+  R3 (pack)     2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.57 s
+  R3 (pack)     2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.27 s
+  R3 (pack)     3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 0.93 s
+  R3 (pack)     4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 0.73 s
+  R3, 0.35 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.35 s    2.0/s  won  75.0 %  clean  27.5 %  after a blow  47.5 %  5 clicks, 4 impacts, 2.03 s
+  R3, 0.35 s    2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.27 s
+  R3, 0.35 s    3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 0.93 s
+  R3, 0.35 s    4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 0.73 s
+  R3, 0.40 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.40 s    2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.57 s
+  R3, 0.40 s    2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.27 s
+  R3, 0.40 s    3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 0.93 s
+  R3, 0.40 s    4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 0.73 s
+  R3, 0.45 s    1.5/s  won   2.5 %  clean   2.5 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.89 s
+  R3, 0.45 s    2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.57 s
+  R3, 0.45 s    2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.27 s
+  R3, 0.45 s    3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 0.93 s
+  R3, 0.45 s    4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 0.73 s
+  R3, 0.50 s    1.5/s  won  27.5 %  clean  17.5 %  after a blow  10.0 %  4 clicks, 4 impacts, 1.98 s
+  R3, 0.50 s    2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.57 s
+  R3, 0.50 s    2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.27 s
+  R3, 0.50 s    3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 0.93 s
+  R3, 0.50 s    4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 0.73 s
+  R3, 0.55 s    1.5/s  won  80.0 %  clean  80.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 2.03 s
+  R3, 0.55 s    2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.57 s
+  R3, 0.55 s    2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.27 s
+  R3, 0.55 s    3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 0.93 s
+  R3, 0.55 s    4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 0.73 s
+
+guard x1, hard, first click at 34 units, player never moves
+  R2 (2a8d286)  1.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R2 (2a8d286)  2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R2 (2a8d286)  2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R2 (2a8d286)  3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R2 (2a8d286)  4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R3 (pack)     1.5/s  won  80.0 %  clean  80.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.71 s
+  R3 (pack)     2.0/s  won 100.0 %  clean  40.0 %  after a blow  60.0 %  3 clicks, 2 impacts, 1.05 s
+  R3 (pack)     2.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  4 clicks, 2 impacts, 1.25 s
+  R3 (pack)     3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  3 clicks, 2 impacts, 0.62 s
+  R3 (pack)     4.5/s  won 100.0 %  clean  92.5 %  after a blow   7.5 %  4 clicks, 2 impacts, 0.73 s
+
+guard x1, hard, first click at 28 units, player never moves
+  R2 (2a8d286)  1.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R2 (2a8d286)  2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R2 (2a8d286)  2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R2 (2a8d286)  3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R2 (2a8d286)  4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R3 (pack)     1.5/s  won  80.0 %  clean  80.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.71 s
+  R3 (pack)     2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.56 s
+  R3 (pack)     2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.46 s
+  R3 (pack)     3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.34 s
+  R3 (pack)     4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.27 s
+
+guard x1, hard, first click at 34 units, player follows its target
+  R2 (2a8d286)  1.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R2 (2a8d286)  2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R2 (2a8d286)  2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R2 (2a8d286)  3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R2 (2a8d286)  4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  1 clicks, 1 impacts, 0.05 s
+  R3 (pack)     1.5/s  won  80.0 %  clean  80.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.71 s
+  R3 (pack)     2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.56 s
+  R3 (pack)     2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.46 s
+  R3 (pack)     3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.34 s
+  R3 (pack)     4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.27 s
+
+guard x1, extreme, first click at 34 units, player never moves
+  R2 (2a8d286)  1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  2.0/s  won  17.5 %  clean  17.5 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.48 s
+  R2 (2a8d286)  2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.27 s
+  R2 (2a8d286)  3.5/s  won   5.0 %  clean   5.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 0.97 s
+  R2 (2a8d286)  4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  5 clicks, 4 impacts, 0.97 s
+  R3 (pack)     1.5/s  won  12.5 %  clean   5.0 %  after a blow   7.5 %  5 clicks, 4 impacts, 2.56 s
+  R3 (pack)     2.0/s  won 100.0 %  clean  87.5 %  after a blow  12.5 %  4 clicks, 4 impacts, 1.58 s
+  R3 (pack)     2.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  5 clicks, 4 impacts, 1.75 s
+  R3 (pack)     3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  5 clicks, 4 impacts, 1.22 s
+  R3 (pack)     4.5/s  won 100.0 %  clean   2.5 %  after a blow  97.5 %  7 clicks, 4 impacts, 1.45 s
+
+guard x1, extreme, first click at 28 units, player never moves
+  R2 (2a8d286)  1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  2.0/s  won  17.5 %  clean  17.5 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.48 s
+  R2 (2a8d286)  2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.27 s
+  R2 (2a8d286)  3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 0.93 s
+  R2 (2a8d286)  4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 0.73 s
+  R3 (pack)     1.5/s  won  12.5 %  clean   5.0 %  after a blow   7.5 %  5 clicks, 4 impacts, 2.56 s
+  R3 (pack)     2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.57 s
+  R3 (pack)     2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.27 s
+  R3 (pack)     3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 0.93 s
+  R3 (pack)     4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 0.73 s
+
+guard x1, extreme, first click at 34 units, player follows its target
+  R2 (2a8d286)  1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  2.0/s  won  17.5 %  clean  17.5 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.48 s
+  R2 (2a8d286)  2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.27 s
+  R2 (2a8d286)  3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 0.93 s
+  R2 (2a8d286)  4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 0.73 s
+  R3 (pack)     1.5/s  won  12.5 %  clean   5.0 %  after a blow   7.5 %  5 clicks, 4 impacts, 2.56 s
+  R3 (pack)     2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.57 s
+  R3 (pack)     2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.27 s
+  R3 (pack)     3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 0.93 s
+  R3 (pack)     4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 0.73 s
+
+dog x1, hard, first click at 34 units, player never moves
+  R2 (2a8d286)  1.5/s  won  37.5 %  clean  37.5 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.68 s
+  R2 (2a8d286)  2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.56 s
+  R2 (2a8d286)  2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.46 s
+  R2 (2a8d286)  3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.34 s
+  R2 (2a8d286)  4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.27 s
+  R3 (pack)     1.5/s  won  37.5 %  clean  37.5 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.68 s
+  R3 (pack)     2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.56 s
+  R3 (pack)     2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.46 s
+  R3 (pack)     3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.34 s
+  R3 (pack)     4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.27 s
+
+dog x1, hard, first click at 28 units, player never moves
+  R2 (2a8d286)  1.5/s  won  17.5 %  clean  17.5 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.67 s
+  R2 (2a8d286)  2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.56 s
+  R2 (2a8d286)  2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.46 s
+  R2 (2a8d286)  3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.34 s
+  R2 (2a8d286)  4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.27 s
+  R3 (pack)     1.5/s  won  17.5 %  clean  17.5 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.67 s
+  R3 (pack)     2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.56 s
+  R3 (pack)     2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.46 s
+  R3 (pack)     3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.34 s
+  R3 (pack)     4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.27 s
+
+dog x1, hard, first click at 34 units, player follows its target
+  R2 (2a8d286)  1.5/s  won  32.5 %  clean  32.5 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.67 s
+  R2 (2a8d286)  2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.56 s
+  R2 (2a8d286)  2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.46 s
+  R2 (2a8d286)  3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.34 s
+  R2 (2a8d286)  4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.27 s
+  R3 (pack)     1.5/s  won  32.5 %  clean  32.5 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.67 s
+  R3 (pack)     2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.56 s
+  R3 (pack)     2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.46 s
+  R3 (pack)     3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.34 s
+  R3 (pack)     4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.27 s
+
+dog x1, extreme, first click at 34 units, player never moves
+  R2 (2a8d286)  1.5/s  won  37.5 %  clean  37.5 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.68 s
+  R2 (2a8d286)  2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.56 s
+  R2 (2a8d286)  2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.46 s
+  R2 (2a8d286)  3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.34 s
+  R2 (2a8d286)  4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.27 s
+  R3 (pack)     1.5/s  won  37.5 %  clean  37.5 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.68 s
+  R3 (pack)     2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.56 s
+  R3 (pack)     2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.46 s
+  R3 (pack)     3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.34 s
+  R3 (pack)     4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.27 s
+
+dog x1, extreme, first click at 28 units, player never moves
+  R2 (2a8d286)  1.5/s  won  17.5 %  clean  17.5 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.67 s
+  R2 (2a8d286)  2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.56 s
+  R2 (2a8d286)  2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.46 s
+  R2 (2a8d286)  3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.34 s
+  R2 (2a8d286)  4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.27 s
+  R3 (pack)     1.5/s  won  17.5 %  clean  17.5 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.67 s
+  R3 (pack)     2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.56 s
+  R3 (pack)     2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.46 s
+  R3 (pack)     3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.34 s
+  R3 (pack)     4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.27 s
+
+dog x1, extreme, first click at 34 units, player follows its target
+  R2 (2a8d286)  1.5/s  won  32.5 %  clean  32.5 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.67 s
+  R2 (2a8d286)  2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.56 s
+  R2 (2a8d286)  2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.46 s
+  R2 (2a8d286)  3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.34 s
+  R2 (2a8d286)  4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.27 s
+  R3 (pack)     1.5/s  won  32.5 %  clean  32.5 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.67 s
+  R3 (pack)     2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.56 s
+  R3 (pack)     2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.46 s
+  R3 (pack)     3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.34 s
+  R3 (pack)     4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 0.27 s
+
+thug x2, hard, first click at 34 units, player never moves
+  R2 (2a8d286)  1.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 1.07 s
+  R2 (2a8d286)  2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 1.07 s
+  R2 (2a8d286)  2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 1.07 s
+  R2 (2a8d286)  3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 1.07 s
+  R2 (2a8d286)  4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 1.07 s
+  R3 (pack)     1.5/s  won  40.0 %  clean   0.0 %  after a blow  40.0 %  4 clicks, 4 impacts, 2.00 s
+  R3 (pack)     2.0/s  won 100.0 %  clean  87.5 %  after a blow  12.5 %  4 clicks, 4 impacts, 1.58 s
+  R3 (pack)     2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.47 s
+  R3 (pack)     3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.36 s
+  R3 (pack)     4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.29 s
+  R3, 0.35 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.35 s    2.0/s  won  60.0 %  clean  40.0 %  after a blow  20.0 %  4 clicks, 4 impacts, 1.58 s
+  R3, 0.35 s    2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.47 s
+  R3, 0.35 s    3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.36 s
+  R3, 0.35 s    4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.29 s
+  R3, 0.40 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.40 s    2.0/s  won 100.0 %  clean  87.5 %  after a blow  12.5 %  4 clicks, 4 impacts, 1.58 s
+  R3, 0.40 s    2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.47 s
+  R3, 0.40 s    3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.36 s
+  R3, 0.40 s    4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.29 s
+  R3, 0.45 s    1.5/s  won   7.5 %  clean   0.0 %  after a blow   7.5 %  4 clicks, 4 impacts, 1.95 s
+  R3, 0.45 s    2.0/s  won 100.0 %  clean  87.5 %  after a blow  12.5 %  4 clicks, 4 impacts, 1.58 s
+  R3, 0.45 s    2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.47 s
+  R3, 0.45 s    3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.36 s
+  R3, 0.45 s    4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.29 s
+  R3, 0.50 s    1.5/s  won  40.0 %  clean   0.0 %  after a blow  40.0 %  4 clicks, 4 impacts, 2.00 s
+  R3, 0.50 s    2.0/s  won 100.0 %  clean  87.5 %  after a blow  12.5 %  4 clicks, 4 impacts, 1.58 s
+  R3, 0.50 s    2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.47 s
+  R3, 0.50 s    3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.36 s
+  R3, 0.50 s    4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.29 s
+  R3, 0.55 s    1.5/s  won  87.5 %  clean   0.0 %  after a blow  87.5 %  4 clicks, 4 impacts, 2.04 s
+  R3, 0.55 s    2.0/s  won 100.0 %  clean  87.5 %  after a blow  12.5 %  4 clicks, 4 impacts, 1.58 s
+  R3, 0.55 s    2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.47 s
+  R3, 0.55 s    3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.36 s
+  R3, 0.55 s    4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.29 s
+
+thug x2, hard, first click at 28 units, player never moves
+  R2 (2a8d286)  1.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 1.04 s
+  R2 (2a8d286)  2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 1.04 s
+  R2 (2a8d286)  2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 1.04 s
+  R2 (2a8d286)  3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 1.04 s
+  R2 (2a8d286)  4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 1.04 s
+  R3 (pack)     1.5/s  won  37.5 %  clean   0.0 %  after a blow  37.5 %  4 clicks, 4 impacts, 1.99 s
+  R3 (pack)     2.0/s  won 100.0 %  clean  77.5 %  after a blow  22.5 %  4 clicks, 4 impacts, 1.58 s
+  R3 (pack)     2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.44 s
+  R3 (pack)     3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.33 s
+  R3 (pack)     4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.27 s
+  R3, 0.35 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.35 s    2.0/s  won  60.0 %  clean  40.0 %  after a blow  20.0 %  4 clicks, 4 impacts, 1.55 s
+  R3, 0.35 s    2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.44 s
+  R3, 0.35 s    3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.33 s
+  R3, 0.35 s    4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.27 s
+  R3, 0.40 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.40 s    2.0/s  won 100.0 %  clean  77.5 %  after a blow  22.5 %  4 clicks, 4 impacts, 1.58 s
+  R3, 0.40 s    2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.44 s
+  R3, 0.40 s    3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.33 s
+  R3, 0.40 s    4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.27 s
+  R3, 0.45 s    1.5/s  won   5.0 %  clean   0.0 %  after a blow   5.0 %  4 clicks, 4 impacts, 1.95 s
+  R3, 0.45 s    2.0/s  won 100.0 %  clean  77.5 %  after a blow  22.5 %  4 clicks, 4 impacts, 1.58 s
+  R3, 0.45 s    2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.44 s
+  R3, 0.45 s    3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.33 s
+  R3, 0.45 s    4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.27 s
+  R3, 0.50 s    1.5/s  won  37.5 %  clean   0.0 %  after a blow  37.5 %  4 clicks, 4 impacts, 1.99 s
+  R3, 0.50 s    2.0/s  won 100.0 %  clean  77.5 %  after a blow  22.5 %  4 clicks, 4 impacts, 1.58 s
+  R3, 0.50 s    2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.44 s
+  R3, 0.50 s    3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.33 s
+  R3, 0.50 s    4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.27 s
+  R3, 0.55 s    1.5/s  won  87.5 %  clean   0.0 %  after a blow  87.5 %  4 clicks, 4 impacts, 2.04 s
+  R3, 0.55 s    2.0/s  won 100.0 %  clean  77.5 %  after a blow  22.5 %  4 clicks, 4 impacts, 1.58 s
+  R3, 0.55 s    2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.44 s
+  R3, 0.55 s    3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.33 s
+  R3, 0.55 s    4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.27 s
+
+thug x2, hard, first click at 34 units, player follows its target
+  R2 (2a8d286)  1.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 1.02 s
+  R2 (2a8d286)  2.0/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 1.02 s
+  R2 (2a8d286)  2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 1.02 s
+  R2 (2a8d286)  3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 1.02 s
+  R2 (2a8d286)  4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  2 clicks, 2 impacts, 1.02 s
+  R3 (pack)     1.5/s  won  32.5 %  clean   0.0 %  after a blow  32.5 %  4 clicks, 4 impacts, 1.99 s
+  R3 (pack)     2.0/s  won 100.0 %  clean  37.5 %  after a blow  62.5 %  5 clicks, 4 impacts, 2.05 s
+  R3 (pack)     2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.42 s
+  R3 (pack)     3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.32 s
+  R3 (pack)     4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.25 s
+  R3, 0.35 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.35 s    2.0/s  won  52.5 %  clean  27.5 %  after a blow  25.0 %  4 clicks, 4 impacts, 1.53 s
+  R3, 0.35 s    2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.42 s
+  R3, 0.35 s    3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.32 s
+  R3, 0.35 s    4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.25 s
+  R3, 0.40 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.40 s    2.0/s  won 100.0 %  clean  37.5 %  after a blow  62.5 %  5 clicks, 4 impacts, 2.05 s
+  R3, 0.40 s    2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.42 s
+  R3, 0.40 s    3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.32 s
+  R3, 0.40 s    4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.25 s
+  R3, 0.45 s    1.5/s  won   5.0 %  clean   0.0 %  after a blow   5.0 %  4 clicks, 4 impacts, 1.95 s
+  R3, 0.45 s    2.0/s  won 100.0 %  clean  37.5 %  after a blow  62.5 %  5 clicks, 4 impacts, 2.05 s
+  R3, 0.45 s    2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.42 s
+  R3, 0.45 s    3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.32 s
+  R3, 0.45 s    4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.25 s
+  R3, 0.50 s    1.5/s  won  32.5 %  clean   0.0 %  after a blow  32.5 %  4 clicks, 4 impacts, 1.99 s
+  R3, 0.50 s    2.0/s  won 100.0 %  clean  37.5 %  after a blow  62.5 %  5 clicks, 4 impacts, 2.05 s
+  R3, 0.50 s    2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.42 s
+  R3, 0.50 s    3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.32 s
+  R3, 0.50 s    4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.25 s
+  R3, 0.55 s    1.5/s  won  87.5 %  clean   0.0 %  after a blow  87.5 %  4 clicks, 4 impacts, 2.04 s
+  R3, 0.55 s    2.0/s  won 100.0 %  clean  37.5 %  after a blow  62.5 %  5 clicks, 4 impacts, 2.05 s
+  R3, 0.55 s    2.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.42 s
+  R3, 0.55 s    3.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.32 s
+  R3, 0.55 s    4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  4 clicks, 4 impacts, 1.25 s
+
+thug x2, extreme, first click at 34 units, player never moves
+  R2 (2a8d286)  1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  3.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  4.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3 (pack)     1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3 (pack)     2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3 (pack)     2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3 (pack)     3.5/s  won  47.5 %  clean   0.0 %  after a blow  47.5 %  9 clicks, 8 impacts, 2.31 s
+  R3 (pack)     4.5/s  won  10.0 %  clean   0.0 %  after a blow  10.0 %  10 clicks, 8 impacts, 2.13 s
+  R3, 0.35 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.35 s    2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.35 s    2.5/s  won  17.5 %  clean   0.0 %  after a blow  17.5 %  8 clicks, 8 impacts, 2.78 s
+  R3, 0.35 s    3.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.35 s    4.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  10 clicks, 8 impacts, 2.09 s
+  R3, 0.40 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.40 s    2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.40 s    2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.40 s    3.5/s  won  30.0 %  clean   0.0 %  after a blow  30.0 %  9 clicks, 8 impacts, 2.30 s
+  R3, 0.40 s    4.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  10 clicks, 8 impacts, 2.10 s
+  R3, 0.45 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.45 s    2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.45 s    2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.45 s    3.5/s  won  47.5 %  clean   0.0 %  after a blow  47.5 %  9 clicks, 8 impacts, 2.31 s
+  R3, 0.45 s    4.5/s  won  10.0 %  clean   0.0 %  after a blow  10.0 %  10 clicks, 8 impacts, 2.13 s
+  R3, 0.50 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.50 s    2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.50 s    2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.50 s    3.5/s  won  45.0 %  clean   0.0 %  after a blow  45.0 %  9 clicks, 8 impacts, 2.31 s
+  R3, 0.50 s    4.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.55 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.55 s    2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.55 s    2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.55 s    3.5/s  won   5.0 %  clean   0.0 %  after a blow   5.0 %  9 clicks, 8 impacts, 2.33 s
+  R3, 0.55 s    4.5/s  won  82.5 %  clean   0.0 %  after a blow  82.5 %  10 clicks, 8 impacts, 2.18 s
+
+thug x2, extreme, first click at 28 units, player never moves
+  R2 (2a8d286)  1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  3.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  4.5/s  won  90.0 %  clean  90.0 %  after a blow   0.0 %  9 clicks, 8 impacts, 1.94 s
+  R3 (pack)     1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3 (pack)     2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3 (pack)     2.5/s  won   2.5 %  clean   0.0 %  after a blow   2.5 %  8 clicks, 8 impacts, 2.93 s
+  R3 (pack)     3.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  9 clicks, 8 impacts, 2.33 s
+  R3 (pack)     4.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  11 clicks, 8 impacts, 2.40 s
+  R3, 0.35 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.35 s    2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.35 s    2.5/s  won   5.0 %  clean   0.0 %  after a blow   5.0 %  8 clicks, 8 impacts, 2.82 s
+  R3, 0.35 s    3.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  9 clicks, 8 impacts, 2.33 s
+  R3, 0.35 s    4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  9 clicks, 8 impacts, 1.94 s
+  R3, 0.40 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.40 s    2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.40 s    2.5/s  won   2.5 %  clean   0.0 %  after a blow   2.5 %  8 clicks, 8 impacts, 2.93 s
+  R3, 0.40 s    3.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  9 clicks, 8 impacts, 2.33 s
+  R3, 0.40 s    4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  9 clicks, 8 impacts, 1.94 s
+  R3, 0.45 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.45 s    2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.45 s    2.5/s  won   2.5 %  clean   0.0 %  after a blow   2.5 %  8 clicks, 8 impacts, 2.93 s
+  R3, 0.45 s    3.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  9 clicks, 8 impacts, 2.33 s
+  R3, 0.45 s    4.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  11 clicks, 8 impacts, 2.40 s
+  R3, 0.50 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.50 s    2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.50 s    2.5/s  won   2.5 %  clean   0.0 %  after a blow   2.5 %  8 clicks, 8 impacts, 2.93 s
+  R3, 0.50 s    3.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  9 clicks, 8 impacts, 2.33 s
+  R3, 0.50 s    4.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  11 clicks, 8 impacts, 2.45 s
+  R3, 0.55 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.55 s    2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.55 s    2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.55 s    3.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  9 clicks, 8 impacts, 2.33 s
+  R3, 0.55 s    4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  10 clicks, 8 impacts, 2.17 s
+
+thug x2, extreme, first click at 34 units, player follows its target
+  R2 (2a8d286)  1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  3.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  8 clicks, 8 impacts, 1.69 s
+  R3 (pack)     1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3 (pack)     2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3 (pack)     2.5/s  won  10.0 %  clean   0.0 %  after a blow  10.0 %  8 clicks, 8 impacts, 2.93 s
+  R3 (pack)     3.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  8 clicks, 8 impacts, 2.08 s
+  R3 (pack)     4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  8 clicks, 8 impacts, 1.69 s
+  R3, 0.35 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.35 s    2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.35 s    2.5/s  won   2.5 %  clean   0.0 %  after a blow   2.5 %  8 clicks, 8 impacts, 2.82 s
+  R3, 0.35 s    3.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  8 clicks, 8 impacts, 2.08 s
+  R3, 0.35 s    4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  8 clicks, 8 impacts, 1.69 s
+  R3, 0.40 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.40 s    2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.40 s    2.5/s  won   5.0 %  clean   0.0 %  after a blow   5.0 %  8 clicks, 8 impacts, 2.89 s
+  R3, 0.40 s    3.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  8 clicks, 8 impacts, 2.08 s
+  R3, 0.40 s    4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  8 clicks, 8 impacts, 1.69 s
+  R3, 0.45 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.45 s    2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.45 s    2.5/s  won  10.0 %  clean   0.0 %  after a blow  10.0 %  8 clicks, 8 impacts, 2.93 s
+  R3, 0.45 s    3.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  8 clicks, 8 impacts, 2.08 s
+  R3, 0.45 s    4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  8 clicks, 8 impacts, 1.69 s
+  R3, 0.50 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.50 s    2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.50 s    2.5/s  won  10.0 %  clean   0.0 %  after a blow  10.0 %  8 clicks, 8 impacts, 2.93 s
+  R3, 0.50 s    3.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  8 clicks, 8 impacts, 2.08 s
+  R3, 0.50 s    4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  8 clicks, 8 impacts, 1.69 s
+  R3, 0.55 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.55 s    2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.55 s    2.5/s  won  10.0 %  clean   0.0 %  after a blow  10.0 %  8 clicks, 8 impacts, 2.93 s
+  R3, 0.55 s    3.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  8 clicks, 8 impacts, 2.08 s
+  R3, 0.55 s    4.5/s  won 100.0 %  clean 100.0 %  after a blow   0.0 %  8 clicks, 8 impacts, 1.69 s
+
+thug x2 together, normal, first click at 34 units, player never moves
+  R2 (2a8d286)  1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  3.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  4.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3 (pack)     1.5/s  won  62.5 %  clean   0.0 %  after a blow  62.5 %  2 clicks, 2 impacts, 0.69 s
+  R3 (pack)     2.0/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  2 clicks, 2 impacts, 0.56 s
+  R3 (pack)     2.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  2 clicks, 2 impacts, 0.46 s
+  R3 (pack)     3.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  2 clicks, 2 impacts, 0.34 s
+  R3 (pack)     4.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  2 clicks, 2 impacts, 0.33 s
+
+thug x2 together, normal, first click at 28 units, player never moves
+  R2 (2a8d286)  1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  3.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  4.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3 (pack)     1.5/s  won  37.5 %  clean   0.0 %  after a blow  37.5 %  2 clicks, 2 impacts, 0.68 s
+  R3 (pack)     2.0/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  2 clicks, 2 impacts, 0.56 s
+  R3 (pack)     2.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  2 clicks, 2 impacts, 0.46 s
+  R3 (pack)     3.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  2 clicks, 2 impacts, 0.34 s
+  R3 (pack)     4.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  2 clicks, 2 impacts, 0.30 s
+
+thug x2 together, normal, first click at 34 units, player follows its target
+  R2 (2a8d286)  1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  3.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  4.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3 (pack)     1.5/s  won  57.5 %  clean   0.0 %  after a blow  57.5 %  2 clicks, 2 impacts, 0.69 s
+  R3 (pack)     2.0/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  2 clicks, 2 impacts, 0.56 s
+  R3 (pack)     2.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  2 clicks, 2 impacts, 0.46 s
+  R3 (pack)     3.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  2 clicks, 2 impacts, 0.34 s
+  R3 (pack)     4.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  2 clicks, 2 impacts, 0.32 s
+
+thug x2 together, hard, first click at 34 units, player never moves
+  R2 (2a8d286)  1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  3.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  4.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3 (pack)     1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3 (pack)     2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3 (pack)     2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3 (pack)     3.5/s  won  75.0 %  clean   0.0 %  after a blow  75.0 %  4 clicks, 4 impacts, 0.93 s
+  R3 (pack)     4.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.35 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.35 s    2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.35 s    2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.35 s    3.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.35 s    4.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.40 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.40 s    2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.40 s    2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.40 s    3.5/s  won  37.5 %  clean   0.0 %  after a blow  37.5 %  4 clicks, 4 impacts, 0.89 s
+  R3, 0.40 s    4.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  4 clicks, 4 impacts, 0.83 s
+  R3, 0.45 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.45 s    2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.45 s    2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.45 s    3.5/s  won  95.0 %  clean   0.0 %  after a blow  95.0 %  4 clicks, 4 impacts, 0.92 s
+  R3, 0.45 s    4.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  4 clicks, 4 impacts, 0.83 s
+  R3, 0.50 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.50 s    2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.50 s    2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.50 s    3.5/s  won  75.0 %  clean   0.0 %  after a blow  75.0 %  4 clicks, 4 impacts, 0.93 s
+  R3, 0.50 s    4.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.55 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.55 s    2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.55 s    2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.55 s    3.5/s  won  12.5 %  clean   0.0 %  after a blow  12.5 %  4 clicks, 4 impacts, 0.96 s
+  R3, 0.55 s    4.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+
+thug x2 together, hard, first click at 28 units, player never moves
+  R2 (2a8d286)  1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  3.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  4.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3 (pack)     1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3 (pack)     2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3 (pack)     2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3 (pack)     3.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  4 clicks, 4 impacts, 0.93 s
+  R3 (pack)     4.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  4 clicks, 4 impacts, 0.80 s
+  R3, 0.35 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.35 s    2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.35 s    2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.35 s    3.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.35 s    4.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.40 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.40 s    2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.40 s    2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.40 s    3.5/s  won  35.0 %  clean   0.0 %  after a blow  35.0 %  4 clicks, 4 impacts, 0.89 s
+  R3, 0.40 s    4.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  4 clicks, 4 impacts, 0.80 s
+  R3, 0.45 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.45 s    2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.45 s    2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.45 s    3.5/s  won  95.0 %  clean   0.0 %  after a blow  95.0 %  4 clicks, 4 impacts, 0.92 s
+  R3, 0.45 s    4.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  4 clicks, 4 impacts, 0.80 s
+  R3, 0.50 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.50 s    2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.50 s    2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.50 s    3.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  4 clicks, 4 impacts, 0.93 s
+  R3, 0.50 s    4.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  4 clicks, 4 impacts, 0.80 s
+  R3, 0.55 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.55 s    2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.55 s    2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.55 s    3.5/s  won  75.0 %  clean   0.0 %  after a blow  75.0 %  4 clicks, 4 impacts, 0.93 s
+  R3, 0.55 s    4.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+
+thug x2 together, hard, first click at 34 units, player follows its target
+  R2 (2a8d286)  1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  3.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  4.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3 (pack)     1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3 (pack)     2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3 (pack)     2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3 (pack)     3.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  4 clicks, 4 impacts, 0.93 s
+  R3 (pack)     4.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  4 clicks, 4 impacts, 0.82 s
+  R3, 0.35 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.35 s    2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.35 s    2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.35 s    3.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  4 clicks, 4 impacts, 0.93 s
+  R3, 0.35 s    4.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  4 clicks, 4 impacts, 0.82 s
+  R3, 0.40 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.40 s    2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.40 s    2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.40 s    3.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  4 clicks, 4 impacts, 0.93 s
+  R3, 0.40 s    4.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  4 clicks, 4 impacts, 0.82 s
+  R3, 0.45 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.45 s    2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.45 s    2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.45 s    3.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  4 clicks, 4 impacts, 0.93 s
+  R3, 0.45 s    4.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  4 clicks, 4 impacts, 0.82 s
+  R3, 0.50 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.50 s    2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.50 s    2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.50 s    3.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  4 clicks, 4 impacts, 0.93 s
+  R3, 0.50 s    4.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  4 clicks, 4 impacts, 0.82 s
+  R3, 0.55 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.55 s    2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.55 s    2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.55 s    3.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  4 clicks, 4 impacts, 0.93 s
+  R3, 0.55 s    4.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  4 clicks, 4 impacts, 0.82 s
+
+thug x2 together, extreme, first click at 34 units, player never moves
+  R2 (2a8d286)  1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  3.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  4.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3 (pack)     1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3 (pack)     2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3 (pack)     2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3 (pack)     3.5/s  won  85.0 %  clean   0.0 %  after a blow  85.0 %  8 clicks, 8 impacts, 2.05 s
+  R3 (pack)     4.5/s  won   5.0 %  clean   0.0 %  after a blow   5.0 %  9 clicks, 8 impacts, 1.83 s
+  R3, 0.35 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.35 s    2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.35 s    2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.35 s    3.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.35 s    4.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.40 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.40 s    2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.40 s    2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.40 s    3.5/s  won  12.5 %  clean   0.0 %  after a blow  12.5 %  8 clicks, 8 impacts, 1.99 s
+  R3, 0.40 s    4.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  8 clicks, 8 impacts, 1.73 s
+  R3, 0.45 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.45 s    2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.45 s    2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.45 s    3.5/s  won  85.0 %  clean   0.0 %  after a blow  85.0 %  8 clicks, 8 impacts, 2.05 s
+  R3, 0.45 s    4.5/s  won   5.0 %  clean   0.0 %  after a blow   5.0 %  9 clicks, 8 impacts, 1.83 s
+  R3, 0.50 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.50 s    2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.50 s    2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.50 s    3.5/s  won  67.5 %  clean   0.0 %  after a blow  67.5 %  8 clicks, 8 impacts, 2.08 s
+  R3, 0.50 s    4.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.55 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.55 s    2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.55 s    2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.55 s    3.5/s  won  10.0 %  clean   0.0 %  after a blow  10.0 %  8 clicks, 8 impacts, 2.13 s
+  R3, 0.55 s    4.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+
+thug x2 together, extreme, first click at 28 units, player never moves
+  R2 (2a8d286)  1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  3.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  4.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3 (pack)     1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3 (pack)     2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3 (pack)     2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3 (pack)     3.5/s  won  90.0 %  clean   0.0 %  after a blow  90.0 %  8 clicks, 8 impacts, 2.05 s
+  R3 (pack)     4.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.35 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.35 s    2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.35 s    2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.35 s    3.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.35 s    4.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.40 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.40 s    2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.40 s    2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.40 s    3.5/s  won  10.0 %  clean   0.0 %  after a blow  10.0 %  8 clicks, 8 impacts, 1.99 s
+  R3, 0.40 s    4.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  8 clicks, 8 impacts, 1.70 s
+  R3, 0.45 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.45 s    2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.45 s    2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.45 s    3.5/s  won  90.0 %  clean   0.0 %  after a blow  90.0 %  8 clicks, 8 impacts, 2.05 s
+  R3, 0.45 s    4.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.50 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.50 s    2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.50 s    2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.50 s    3.5/s  won  97.5 %  clean   0.0 %  after a blow  97.5 %  8 clicks, 8 impacts, 2.06 s
+  R3, 0.50 s    4.5/s  won 100.0 %  clean   0.0 %  after a blow 100.0 %  8 clicks, 8 impacts, 1.70 s
+  R3, 0.55 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.55 s    2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.55 s    2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.55 s    3.5/s  won  70.0 %  clean   0.0 %  after a blow  70.0 %  8 clicks, 8 impacts, 2.12 s
+  R3, 0.55 s    4.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+
+thug x2 together, extreme, first click at 34 units, player follows its target
+  R2 (2a8d286)  1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  3.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R2 (2a8d286)  4.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3 (pack)     1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3 (pack)     2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3 (pack)     2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3 (pack)     3.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3 (pack)     4.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.35 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.35 s    2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.35 s    2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.35 s    3.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.35 s    4.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.40 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.40 s    2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.40 s    2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.40 s    3.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.40 s    4.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.45 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.45 s    2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.45 s    2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.45 s    3.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.45 s    4.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.50 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.50 s    2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.50 s    2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.50 s    3.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.50 s    4.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.55 s    1.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.55 s    2.0/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.55 s    2.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.55 s    3.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -
+  R3, 0.55 s    4.5/s  won   0.0 %  clean   0.0 %  after a blow   0.0 %  -

@@ -1,0 +1,59 @@
+A6. The enemy (a04_poing) comes and hits a player who does nothing. 40 seeds, medians, seconds from that first impact.
+standing: still on its feet. free: commands back. next: next impact on a passive player. floored: a passive player falls.
+retreat: no second blow within 1 s. punch: its own punch lands before any second blow. By delay between "free" and the answer.
+delays of the answers, columns: 0  0.05  0.10  0.15  0.20  0.25  0.30  0.35  0.40 s (% of 40)
+
+
+thug, easy     R2  standing   0 %  free NaN  next NaN  floored 0.000  | retreat    0    0    0    0    0    0    0    0    0 | punch    0    0    0    0    0    0    0    0    0
+thug, easy     R3 without the respite  standing 100 %  free 0.150  next 0.225  floored 0.225  | retreat  100    0    0    0    0    0    0    0    0 | punch  100    0    0    0    0    0    0    0    0
+thug, easy     R3  standing 100 %  free 0.150  next 0.642  floored 0.642  | retreat  100  100  100  100  100  100  100  100  100 | punch  100  100  100  100  100  100  100  100  100
+
+thug, normal   R2  standing   0 %  free NaN  next NaN  floored 0.000  | retreat    0    0    0    0    0    0    0    0    0 | punch    0    0    0    0    0    0    0    0    0
+thug, normal   R3 without the respite  standing 100 %  free 0.200  next 0.225  floored 0.225  | retreat    0    0    0    0    0    0    0    0    0 | punch    0    0    0    0    0    0    0    0    0
+thug, normal   R3  standing 100 %  free 0.200  next 0.642  floored 0.642  | retreat  100  100  100  100  100  100  100  100    0 | punch  100  100  100  100  100  100  100  100    0
+
+thug, hard     R2  standing   0 %  free NaN  next NaN  floored 0.000  | retreat    0    0    0    0    0    0    0    0    0 | punch    0    0    0    0    0    0    0    0    0
+thug, hard     R3 without the respite  standing 100 %  free NaN  next 0.225  floored 0.225  | retreat    0    0    0    0    0    0    0    0    0 | punch    0    0    0    0    0    0    0    0    0
+thug, hard     R3  standing 100 %  free 0.250  next 0.642  floored 0.642  | retreat  100  100  100  100  100  100  100    0    0 | punch  100  100  100  100  100  100  100    0    0
+
+thug, extreme  R2  standing   0 %  free NaN  next NaN  floored 0.000  | retreat    0    0    0    0    0    0    0    0    0 | punch    0    0    0    0    0    0    0    0    0
+thug, extreme  R3 without the respite  standing 100 %  free NaN  next 0.225  floored 0.225  | retreat    0    0    0    0    0    0    0    0    0 | punch    0    0    0    0    0    0    0    0    0
+thug, extreme  R3  standing 100 %  free 0.250  next 0.642  floored 0.642  | retreat  100  100  100  100  100  100  100    0    0 | punch  100  100  100  100  100  100  100    0    0
+
+guard, easy     R2  standing   0 %  free NaN  next NaN  floored 0.000  | retreat    0    0    0    0    0    0    0    0    0 | punch    0    0    0    0    0    0    0    0    0
+guard, easy     R3 without the respite  standing 100 %  free 0.150  next 0.225  floored 0.225  | retreat  100    0    0    0    0    0    0    0    0 | punch  100    0    0    0    0    0    0    0    0
+guard, easy     R3  standing 100 %  free 0.150  next 0.642  floored 0.642  | retreat  100  100  100  100  100  100  100  100  100 | punch  100  100  100  100  100  100  100  100  100
+
+guard, normal   R2  standing   0 %  free NaN  next NaN  floored 0.000  | retreat    0    0    0    0    0    0    0    0    0 | punch    0    0    0    0    0    0    0    0    0
+guard, normal   R3 without the respite  standing 100 %  free 0.200  next 0.225  floored 0.225  | retreat    0    0    0    0    0    0    0    0    0 | punch    0    0    0    0    0    0    0    0    0
+guard, normal   R3  standing 100 %  free 0.200  next 0.642  floored 0.642  | retreat  100  100  100  100  100  100  100  100    0 | punch  100  100  100  100  100  100  100  100    0
+
+guard, hard     R2  standing   0 %  free NaN  next NaN  floored 0.000  | retreat    0    0    0    0    0    0    0    0    0 | punch    0    0    0    0    0    0    0    0    0
+guard, hard     R3 without the respite  standing 100 %  free NaN  next 0.225  floored 0.225  | retreat    0    0    0    0    0    0    0    0    0 | punch    0    0    0    0    0    0    0    0    0
+guard, hard     R3  standing 100 %  free 0.250  next 0.642  floored 0.642  | retreat  100  100  100  100  100  100  100    0    0 | punch  100  100  100  100  100  100  100    0    0
+
+guard, extreme  R2  standing   0 %  free NaN  next NaN  floored 0.000  | retreat    0    0    0    0    0    0    0    0    0 | punch    0    0    0    0    0    0    0    0    0
+guard, extreme  R3 without the respite  standing 100 %  free NaN  next 0.225  floored 0.225  | retreat    0    0    0    0    0    0    0    0    0 | punch    0    0    0    0    0    0    0    0    0
+guard, extreme  R3  standing 100 %  free 0.250  next 0.642  floored 0.642  | retreat  100  100  100  100  100  100  100    0    0 | punch  100  100  100  100  100  100  100    0    0
+
+Two thugs together, R3
+easy     standing   0 %  free NaN  next 0.000  floored 0.000  | retreat    0    0    0    0    0    0    0    0    0 | punch    0    0    0    0    0    0    0    0    0
+normal   standing   0 %  free NaN  next 0.000  floored 0.000  | retreat    0    0    0    0    0    0    0    0    0 | punch    0    0    0    0    0    0    0    0    0
+hard     standing   0 %  free NaN  next 0.000  floored 0.000  | retreat    0    0    0    0    0    0    0    0    0 | punch    0    0    0    0    0    0    0    0    0
+extreme  standing   0 %  free NaN  next 0.000  floored 0.000  | retreat    0    0    0    0    0    0    0    0    0 | punch    0    0    0    0    0    0    0    0    0
+
+Thug, Extreme, other staggers of the player, without the respite
+0.05 s  standing 100 %  free 0.058  next 0.225  floored 0.225  | retreat  100  100    0    0    0    0    0    0    0 | punch  100  100  100    0    0    0    0    0    0
+0.10 s  standing 100 %  free 0.108  next 0.225  floored 0.225  | retreat  100    0    0    0    0    0    0    0    0 | punch  100  100    0    0    0    0    0    0    0
+0.15 s  standing 100 %  free 0.150  next 0.225  floored 0.225  | retreat  100    0    0    0    0    0    0    0    0 | punch  100    0    0    0    0    0    0    0    0
+0.20 s  standing 100 %  free 0.200  next 0.225  floored 0.225  | retreat    0    0    0    0    0    0    0    0    0 | punch    0    0    0    0    0    0    0    0    0
+0.25 s  standing 100 %  free NaN  next 0.225  floored 0.225  | retreat    0    0    0    0    0    0    0    0    0 | punch    0    0    0    0    0    0    0    0    0
+0.30 s  standing 100 %  free NaN  next 0.225  floored 0.225  | retreat    0    0    0    0    0    0    0    0    0 | punch    0    0    0    0    0    0    0    0    0
+
+Thug, Extreme, stagger 0.25 s, other respites (the pace of the fists is 0.222 s)
+0.30 s  standing 100 %  free 0.250  next 0.342  floored 0.342  | retreat  100    0    0    0    0    0    0    0    0 | punch  100    0    0    0    0    0    0    0    0
+0.40 s  standing 100 %  free 0.250  next 0.442  floored 0.442  | retreat  100  100  100    0    0    0    0    0    0 | punch  100  100  100    0    0    0    0    0    0
+0.50 s  standing 100 %  free 0.250  next 0.542  floored 0.542  | retreat  100  100  100  100  100    0    0    0    0 | punch  100  100  100  100  100    0    0    0    0
+0.60 s  standing 100 %  free 0.250  next 0.642  floored 0.642  | retreat  100  100  100  100  100  100  100    0    0 | punch  100  100  100  100  100  100  100    0    0
+0.70 s  standing 100 %  free 0.250  next 0.742  floored 0.742  | retreat  100  100  100  100  100  100  100  100  100 | punch  100  100  100  100  100  100  100  100  100
+0.80 s  standing 100 %  free 0.250  next 0.842  floored 0.842  | retreat  100  100  100  100  100  100  100  100  100 | punch  100  100  100  100  100  100  100  100  100

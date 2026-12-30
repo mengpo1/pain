@@ -1,4 +1,5 @@
 using System.Collections.Frozen;
+using TopDown.Core.World;
 
 namespace TopDown.Core.Difficulty;
 
@@ -19,6 +20,8 @@ public sealed class DifficultyLevel
             if (DifficultyKeys.Range(key) is not { } range) throw new ArgumentException($"'{key}' is not a difficulty coefficient.", nameof(enemies));
             if (!float.IsFinite(coefficient) || coefficient < range.Min || coefficient > range.Max)
                 throw new ArgumentOutOfRangeException(nameof(enemies), $"'{key}' = {coefficient} is out of [{range.Min}, {range.Max}].");
+            if (coefficient != 1f && !DifficultyKeys.MayChange(name, key))
+                throw new ArgumentException($"'{key}' only exists in Extreme (E3-6), not in '{name}'.", nameof(enemies));
         }
 
         // E4 only (D4, O2): the strict duo cannot be switched on before its own lot.
@@ -125,6 +128,12 @@ public static class DifficultyKeys
     public const string Endurance = "ground.endurance";
 
     /// <summary>
+    /// Punches (E3b, E3-6, punches.json): how much the enemies take before a punch floors them (<see cref="StrikeValues.Balance"/>).
+    /// Extreme only (<see cref="MayChange"/>): everywhere else the first punch floors, by the code of always.
+    /// </summary>
+    public const string Balance = "combat.balance";
+
+    /// <summary>
     /// Admitted coefficient of each configurable key (R1, § 3.5). Vision never above 1 (A5: D reads it). The four levers
     /// held at ×1 for the first experiment (R1-4) are known keys whose only admitted value is 1: they become adjustable by
     /// widening their range here, after an arbitration, and by nothing else.
@@ -142,6 +151,7 @@ public static class DifficultyKeys
         [LoseTarget] = new(1f, 1f),
         [Search] = new(1f, 1f),
         [CloseDetection] = new(1f, 1f),
+        [Balance] = new(1f, 10f),
     }.ToFrozenDictionary(StringComparer.Ordinal);
 
     /// <summary>
@@ -161,6 +171,9 @@ public static class DifficultyKeys
 
     /// <summary>The levels that may switch <see cref="ContestKnockedOut"/> on.</summary>
     public static bool MayContestKnockedOut(string level) => level is Hard or Extreme;
+
+    /// <summary>The level may give this key another coefficient than 1.</summary>
+    public static bool MayChange(string level, string key) => key != Balance || level == Extreme;
 
     public static CoefficientRange? Range(string key) => Ranges.TryGetValue(key, out CoefficientRange range) ? range : null;
 }

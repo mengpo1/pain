@@ -60,6 +60,7 @@ public static class ContentLoader
         JsonObject? fairness = null;
         JsonObject? ground = null;
         JsonObject? impacts = null;
+        JsonObject? punches = null;
         var difficulty = new DifficultyLoader(diagnostics);
 
         foreach (ContentPack pack in packs)
@@ -75,6 +76,8 @@ public static class ContentLoader
                 ContentJson.Merge(ground ??= new JsonObject(ContentJson.NodeOptions), groundNode);
             if (ReadJson(Path.Combine(pack.RootDirectory, ImpactsFile), diagnostics, optional: true) is JsonObject impactsNode)
                 ContentJson.Merge(impacts ??= new JsonObject(ContentJson.NodeOptions), impactsNode);
+            if (ReadJson(Path.Combine(pack.RootDirectory, PunchesFile), diagnostics, optional: true) is JsonObject punchesNode)
+                ContentJson.Merge(punches ??= new JsonObject(ContentJson.NodeOptions), punchesNode);
             difficulty.Add(pack);
         }
 
@@ -93,6 +96,7 @@ public static class ContentLoader
         {
             Fairness = fairnessCatalog?.Settings,
             Ground = groundCatalog?.Settings,
+            Punches = punches is null ? null : TryDeserialize<PunchSettings>(punches, PunchesFile, diagnostics),
             // ACTION-04/E1: Normal (the identity) until a later lot lets the player choose.
             Difficulty = difficultyCatalog?.Normal,
         };
@@ -120,6 +124,9 @@ public static class ContentLoader
 
     /// <summary>Optional file of a pack: experimental framing and engagement settings (ACTION-02).</summary>
     public const string FairnessFile = "fairness.json";
+
+    /// <summary>Optional file of a pack: the resistance to punches (ACTION-04/E3b), merged like ground.json.</summary>
+    public const string PunchesFile = "punches.json";
 
     /// <summary>
     /// The merged <c>fairness.json</c>: the settings, then one full set per entry of its <c>presets</c> object

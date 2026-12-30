@@ -313,7 +313,7 @@ public class Action03E2PackTests
         Assert.Contains(content.Diagnostics.Items, d => d.Severity == Severity.Warning && d.ToString().Contains("sound.nowhere"));
     }
 
-    private static ContentDatabase Load(string groundJson)
+    internal static ContentDatabase Load(string groundJson)
     {
         string root = Path.Combine(Path.GetTempPath(), "pain-a03e2-" + Guid.NewGuid().ToString("N"));
         string pack = Path.Combine(root, "essai");

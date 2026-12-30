@@ -1,0 +1,11 @@
+Traces (script de T1, 30 s, graine 7) de la version R4 comparées à celles du SHA de départ 1d56e3b, à machine égale.
+45 niveaux × 6 modificateurs (aucun compris) × 2 (joueur ordinaire, joueur résistant) = 540 parties par difficulté.
+
+Règle désactivée (singlePress vide)      Règle active (pack livré)
+easy     540 / 540 identiques            452 / 540 identiques, 88 différentes
+normal   540 / 540 identiques            443 / 540 identiques, 97 différentes
+hard     540 / 540 identiques            540 / 540 identiques
+extreme  540 / 540 identiques            540 / 540 identiques
+
+Première divergence de chacune des 88 et 97 parties : une exécution en un appui du joueur (r4_premiers_ecarts_*.txt).
+Essais A2 et A6 rejoués : r3_a2_enchainement.txt et r3_a6_reaction.txt identiques octet pour octet.

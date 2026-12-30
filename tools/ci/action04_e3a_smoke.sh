@@ -32,7 +32,7 @@ for level in easy normal hard extreme; do
   case $level in
     normal) reject "assomme_$level" "Difficulty values"; expect "assomme_$level" "struggle no" ;;
     easy) expect "assomme_$level" "ground.pressRate 2 -> 1.5"; reject "assomme_$level" "contests knocked out"; expect "assomme_$level" "struggle no" ;;
-    *) expect "assomme_$level" "ground.pressRate 2 -> 2.5, contests knocked out."; expect "assomme_$level" "struggle yes" ;;
+    *) expect "assomme_$level" "ground.pressRate 2 -> 2.5,"; expect "assomme_$level" ", contests knocked out."; expect "assomme_$level" "struggle yes" ;;
   esac
 done
 echo "ACTION-04/E3a smoke: all checks passed."

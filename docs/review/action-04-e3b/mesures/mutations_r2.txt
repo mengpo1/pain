@@ -1,0 +1,439 @@
+Mutations de la livraison R1/R2 : 70 jouees, 70 tuees.
+Premier passage : 64 tuees, 6 non. M49, M51, M64 et M68 survivaient : trois tests ajoutes ou renforces. M32 ne s'appliquait plus
+(texte a remplacer present deux fois) : script corrige. M62 et M67 faisaient tourner des tests sans fin et ont ete arretees a la
+main : les boucles de ces tests ont maintenant une limite. Second passage de ces 7 mutations : 7 tuees.
+Les 40 de la premiere livraison, a 5a275f2 : mutations_e3b.txt.
+
+== Resultat final
+M01  KILLED  the balance is active in Normal (every enemy starts with 4)
+    tools/Prototypes/action04/punches.json
+    Failed!  - Failed:    60, Passed:   317, Skipped:     0, Total:   377, Duration: 1 m 21 s - TopDown.Tests.dll (net10.0)
+    - Action04ChoiceTests.Normal_chosen_in_the_game_plays_as_the_chain_without_difficulty(commandLine:
+    - Action04E3Tests.Every_fall_knocks_out_the_same_characters_for_the_same_time_at_every_level
+    - Action04E3bReceptionTests.R1_a_punch_leaves_a_share_of_the_speed_then_adds_its_shove(level:
+    - Action04E3bReceptionTests.R1_only_the_enemies_that_can_fall_are_braked_and_only_by_a_punch
+    - Action04E3bReceptionTests.R1_without_the_setting_the_speed_is_left_alone
+    - Action04E3bReceptionTests.R2_floored_and_left_alone_the_dog_gets_up_again
+    ... and 25 more
+M02  KILLED  the balance of Extreme reaches the player
+    src/TopDown.Core/World/GameWorld.cs
+    Failed!  - Failed:     7, Passed:   370, Skipped:     0, Total:   377, Duration: 1 m 20 s - TopDown.Tests.dll (net10.0)
+    - Action04E3Tests.Every_fall_knocks_out_the_same_characters_for_the_same_time_at_every_level
+    - Action04E3bReceptionTests.R1_only_the_enemies_that_can_fall_are_braked_and_only_by_a_punch
+    - Action04E3bReceptionTests.R2_interrupted_before_the_place_is_taken_the_dog_lives(level:
+    - Action04E3bReceptionTests.R2_the_balance_of_a_level_replaces_the_coefficient_and_a_style_still_multiplies_it
+    - Action04E3bTests.A_pause_lets_the_enemy_strike_back
+    - Action04E3bTests.The_player_falls_at_the_first_punch_and_the_brute_never(level:
+    ... and 1 more
+M03  KILLED  the loader accepts the balance outside Extreme
+    src/TopDown.Content/DifficultyLoader.cs
+    Failed!  - Failed:     2, Passed:   375, Skipped:     0, Total:   377, Duration: 1 m 22 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.The_resistance_to_punches_is_a_coefficient_of_Extreme_only(level:
+M04  KILLED  the balance is allowed in Hard (loader and model)
+    src/TopDown.Core/Difficulty/DifficultyLevel.cs
+    Failed!  - Failed:     2, Passed:   375, Skipped:     0, Total:   377, Duration: 1 m 39 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bTests.The_model_refuses_the_resistance_outside_Extreme(level:
+    - Action04ModelTests.The_resistance_to_punches_is_a_coefficient_of_Extreme_only(level:
+M05  KILLED  the model accepts the balance outside Extreme
+    src/TopDown.Core/Difficulty/DifficultyLevel.cs
+    Failed!  - Failed:     2, Passed:   375, Skipped:     0, Total:   377, Duration: 1 m 37 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bTests.The_model_refuses_the_resistance_outside_Extreme(level:
+M06  KILLED  the dog resists like the others
+    tools/Prototypes/action04/punches.json
+    Failed!  - Failed:    11, Passed:   366, Skipped:     0, Total:   377, Duration: 1 m 42 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bReceptionTests.R2_floored_and_left_alone_the_dog_gets_up_again
+    - Action04E3bReceptionTests.R2_in_the_second_scene_the_thug_can_interrupt_the_mount
+    - Action04E3bReceptionTests.R2_on_its_paws_before_or_after_a_leap_the_dog_staggers_and_gives_the_leap_up(level:
+    - Action04E3bReceptionTests.R2_the_balance_of_a_level_replaces_the_coefficient_and_a_style_still_multiplies_it
+    - Action04E3bReceptionTests.R2_the_dog_falls_at_the_second_punch_in_Hard_and_Extreme(level:
+    - Action04E3bReceptionTests.R2_the_first_punch_is_forgotten_after_a_second_and_a_half(pause:
+    ... and 1 more
+M07  KILLED  the brute resists on its balance instead of its immunity
+    src/TopDown.Core/Difficulty/DifficultyResolver.cs, src/TopDown.Core/World/Combat.cs
+    Failed!  - Failed:     3, Passed:   374, Skipped:     0, Total:   377, Duration: 1 m 51 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bReceptionTests.R2_the_balance_of_a_level_replaces_the_coefficient_and_a_style_still_multiplies_it
+    - Action04E3bTests.The_log_says_who_resists_and_how_much
+    - Action04E3bTests.The_player_falls_at_the_first_punch_and_the_brute_never(level:
+M08  KILLED  Extreme asks for three punches
+    tools/Prototypes/action04/difficulty.json
+    Failed!  - Failed:    24, Passed:   353, Skipped:     0, Total:   377, Duration: 1 m 52 s - TopDown.Tests.dll (net10.0)
+    - Action04E3Tests.The_pack_brings_the_four_levels_with_exactly_the_matrix_of_R3_and_no_diagnostic
+    - Action04E3bReceptionTests.R2_the_balance_of_a_level_replaces_the_coefficient_and_a_style_still_multiplies_it
+    - Action04E3bTests.A_modifier_changes_nothing_to_the_number_of_punches
+    - Action04E3bTests.A_punch_taken_costs_no_health_no_weapon_no_points_and_makes_no_fall
+    - Action04E3bTests.A_steady_sequence_holds_the_enemy_until_it_falls(rate:
+    - Action04E3bTests.Against_a_wall_the_sequence_ends_with_the_fall_too
+    ... and 10 more
+M09  KILLED  one punch too many (falls below the balance, not at it)
+    src/TopDown.Core/World/Actor.cs
+    Failed!  - Failed:    38, Passed:   339, Skipped:     0, Total:   377, Duration: 1 m 49 s - TopDown.Tests.dll (net10.0)
+    - Action04E3Tests.Every_fall_knocks_out_the_same_characters_for_the_same_time_at_every_level
+    - Action04E3bReceptionTests.R2_floored_and_left_alone_the_dog_gets_up_again
+    - Action04E3bReceptionTests.R2_in_the_second_scene_the_thug_can_interrupt_the_mount
+    - Action04E3bReceptionTests.R2_on_its_paws_before_or_after_a_leap_the_dog_staggers_and_gives_the_leap_up(level:
+    - Action04E3bReceptionTests.R2_the_dog_falls_at_the_second_punch_in_Hard_and_Extreme(level:
+    - Action04E3bReceptionTests.R2_the_first_punch_is_forgotten_after_a_second_and_a_half(pause:
+    ... and 14 more
+M10  KILLED  no tolerance for float noise
+    src/TopDown.Core/World/Actor.cs
+    Failed!  - Failed:     1, Passed:   376, Skipped:     0, Total:   377, Duration: 1 m 31 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bTests.A_punch_takes_its_impact_from_the_balance_and_the_target_falls_when_it_is_used_up(balance:
+M11  KILLED  every punch counts for one, whatever the impact
+    src/TopDown.Core/World/Actor.cs
+    Failed!  - Failed:     7, Passed:   370, Skipped:     0, Total:   377, Duration: 1 m 28 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bTests.A_harder_puncher_neither_hurts_nor_knocks_out_nor_struggles_more
+    - Action04E3bTests.A_punch_takes_its_impact_from_the_balance_and_the_target_falls_when_it_is_used_up(balance:
+M12  KILLED  the strength serves as the impact
+    src/TopDown.Core/World/Combat.cs
+    Failed!  - Failed:     8, Passed:   369, Skipped:     0, Total:   377, Duration: 1 m 14 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bTests.A_harder_puncher_neither_hurts_nor_knocks_out_nor_struggles_more
+    - Action04E3bTests.A_punch_takes_its_impact_from_the_balance_and_the_target_falls_when_it_is_used_up(balance:
+    - Action04E3bTests.The_fall_itself_knocks_out_as_in_Normal_and_the_strength_does_not_change_the_number_of_punches(strength:
+M13  KILLED  a punch taken costs health
+    src/TopDown.Core/World/Combat.cs
+    Failed!  - Failed:     5, Passed:   372, Skipped:     0, Total:   377, Duration: 1 m 41 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bReceptionTests.R2_the_dog_falls_at_the_second_punch_in_Hard_and_Extreme(level:
+    - Action04E3bTests.A_harder_puncher_neither_hurts_nor_knocks_out_nor_struggles_more
+    - Action04E3bTests.A_punch_taken_costs_no_health_no_weapon_no_points_and_makes_no_fall
+    - Action04E3bTests.A_punch_that_hurts_still_does_its_damage_and_can_kill
+M14  KILLED  a punch taken makes the weapon fall
+    src/TopDown.Core/World/Combat.cs
+    Failed!  - Failed:     2, Passed:   375, Skipped:     0, Total:   377, Duration: 1 m 41 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bTests.A_punch_taken_costs_no_health_no_weapon_no_points_and_makes_no_fall
+    - Action04E3bTests.The_stagger_lasts_three_tenths_stops_the_swing_and_keeps_the_weapon
+M15  KILLED  the impact of the striker's style also multiplies its strength
+    src/TopDown.Core/Difficulty/DifficultyResolver.cs
+    Failed!  - Failed:     2, Passed:   375, Skipped:     0, Total:   377, Duration: 1 m 14 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bTests.A_harder_puncher_neither_hurts_nor_knocks_out_nor_struggles_more
+    - Action04E3bTests.The_punch_values_go_individual_then_style_then_difficulty_and_the_player_never_gets_the_last
+M16  KILLED  the punches wear the knock-out condition: the last one always knocks out
+    src/TopDown.Core/World/Combat.cs
+    Failed!  - Failed:     4, Passed:   373, Skipped:     0, Total:   377, Duration: 1 m 7 s - TopDown.Tests.dll (net10.0)
+    - Action04E3Tests.Every_fall_knocks_out_the_same_characters_for_the_same_time_at_every_level
+    - Action04E3bTests.A_harder_puncher_neither_hurts_nor_knocks_out_nor_struggles_more
+    - Action04E3bTests.The_fall_itself_knocks_out_as_in_Normal_and_the_strength_does_not_change_the_number_of_punches(strength:
+M17  KILLED  the stagger opens the enemy to the next hit
+    src/TopDown.Core/World/Combat.cs
+    Failed!  - Failed:     1, Passed:   376, Skipped:     0, Total:   377, Duration: 1 m 1 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bTests.The_stagger_of_a_punch_does_not_open_the_enemy_to_a_light_hit
+M18  KILLED  the stagger is not recognised: the second punch floors
+    src/TopDown.Core/World/Actor.cs
+    Failed!  - Failed:    42, Passed:   335, Skipped:     0, Total:   377, Duration: 58 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bReceptionTests.R1_a_punch_leaves_a_share_of_the_speed_then_adds_its_shove(level:
+    - Action04E3bReceptionTests.R1_the_shoves_of_two_punches_add_up_whole
+    - Action04E3bReceptionTests.R2_on_its_paws_before_or_after_a_leap_the_dog_staggers_and_gives_the_leap_up(level:
+    - Action04E3bReceptionTests.R2_the_dog_falls_at_the_second_punch_in_Hard_and_Extreme(level:
+    - Action04E3bReceptionTests.R2_the_first_punch_is_forgotten_after_a_second_and_a_half(pause:
+    - Action04E3bTests.A_harder_puncher_neither_hurts_nor_knocks_out_nor_struggles_more
+    ... and 19 more
+M19  KILLED  no stagger at all
+    src/TopDown.Core/World/Combat.cs
+    Failed!  - Failed:    48, Passed:   329, Skipped:     0, Total:   377, Duration: 1 m 5 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bReceptionTests.R1_a_punch_leaves_a_share_of_the_speed_then_adds_its_shove(level:
+    - Action04E3bReceptionTests.R1_an_enemy_that_runs_in_no_longer_comes_closer_once_punched(enemy:
+    - Action04E3bReceptionTests.R1_the_shove_never_goes_through_a_wall(level:
+    - Action04E3bReceptionTests.R1_the_shoves_of_two_punches_add_up_whole
+    - Action04E3bReceptionTests.R2_in_the_scene_the_dog_can_be_floored_then_mounted_at_every_level
+    - Action04E3bReceptionTests.R2_in_the_second_scene_the_thug_can_interrupt_the_mount
+    ... and 23 more
+M20  KILLED  the stagger lasts twice as long
+    tools/Prototypes/action04/punches.json
+    Failed!  - Failed:     6, Passed:   371, Skipped:     0, Total:   377, Duration: 53 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bReceptionTests.R1_the_trial_values_are_those_of_the_mandate_and_the_shove_is_unchanged
+    - Action04E3bReceptionTests.R2_in_the_second_scene_the_thug_can_interrupt_the_mount
+    - Action04E3bTests.A_pause_lets_the_enemy_strike_back
+    - Action04E3bTests.Extreme_alone_asks_for_four_punches_and_the_trial_values_are_those_of_R3
+    - Action04E3bTests.The_punch_values_go_individual_then_style_then_difficulty_and_the_player_never_gets_the_last
+    - Action04E3bTests.The_stagger_lasts_three_tenths_stops_the_swing_and_keeps_the_weapon
+M21  KILLED  another daze during the stagger keeps the exemption
+    src/TopDown.Core/World/Actor.cs
+    Failed!  - Failed:     3, Passed:   374, Skipped:     0, Total:   377, Duration: 50 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bTests.Dazed_by_something_else_a_punch_floors_as_always
+    - Action04E3bTests.Nobody_finishes_off_a_staggering_enemy_on_its_feet_even_where_the_dazed_can_be
+    - Action04E3bTests.The_stagger_of_a_punch_does_not_open_the_enemy_to_a_light_hit
+M22  KILLED  the stagger ignores the style of the striker
+    src/TopDown.Core/World/Combat.cs
+    Failed!  - Failed:     1, Passed:   376, Skipped:     0, Total:   377, Duration: 1 m 5 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bTests.The_punch_values_go_individual_then_style_then_difficulty_and_the_player_never_gets_the_last
+M23  KILLED  the balance never recovers
+    src/TopDown.Core/World/Actor.cs
+    Failed!  - Failed:     2, Passed:   375, Skipped:     0, Total:   377, Duration: 54 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bReceptionTests.R2_the_first_punch_is_forgotten_after_a_second_and_a_half(pause:
+    - Action04E3bTests.The_balance_is_whole_again_after_more_than_a_second_and_a_half_without_a_punch(pause:
+M24  KILLED  the balance recovers after one second
+    tools/Prototypes/action04/punches.json
+    Failed!  - Failed:     6, Passed:   371, Skipped:     0, Total:   377, Duration: 56 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bReceptionTests.R2_the_first_punch_is_forgotten_after_a_second_and_a_half(pause:
+    - Action04E3bTests.Each_punch_starts_the_wait_again
+    - Action04E3bTests.Extreme_alone_asks_for_four_punches_and_the_trial_values_are_those_of_R3
+    - Action04E3bTests.The_balance_is_whole_again_after_more_than_a_second_and_a_half_without_a_punch(pause:
+M25  KILLED  the wait is counted from the first punch
+    src/TopDown.Core/World/Actor.cs
+    Failed!  - Failed:     1, Passed:   376, Skipped:     0, Total:   377, Duration: 1 m 7 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bTests.Each_punch_starts_the_wait_again
+M26  KILLED  the balance is not whole after a fall
+    src/TopDown.Core/World/Actor.cs
+    Failed!  - Failed:     2, Passed:   375, Skipped:     0, Total:   377, Duration: 48 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bTests.Whoever_gets_up_has_its_whole_balance_whatever_floored_it(door:
+M27  KILLED  every knock-down blow in melee is taken on the balance
+    src/TopDown.Core/World/Combat.cs
+    Failed!  - Failed:     4, Passed:   373, Skipped:     0, Total:   377, Duration: 49 s - TopDown.Tests.dll (net10.0)
+    - Action04E3Tests.Every_fall_knocks_out_the_same_characters_for_the_same_time_at_every_level
+    - Action04E3bReceptionTests.R1_only_the_enemies_that_can_fall_are_braked_and_only_by_a_punch
+    - Action04E3bTests.Everything_but_a_punch_floors_at_once(method:
+M28  KILLED  thrown things are taken on the balance too
+    src/TopDown.Core/World/Combat.cs
+    Failed!  - Failed:     2, Passed:   375, Skipped:     0, Total:   377, Duration: 1 m 6 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bReceptionTests.R1_only_the_enemies_that_can_fall_are_braked_and_only_by_a_punch
+    - Action04E3bTests.Everything_but_a_punch_floors_at_once(method:
+M29  KILLED  a character on the floor or getting up resists
+    src/TopDown.Core/World/Actor.cs
+    Failed!  - Failed:     3, Passed:   374, Skipped:     0, Total:   377, Duration: 57 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bReceptionTests.R2_in_the_air_nothing_changes_the_speed_is_imposed_and_the_first_punch_floors
+    - Action04E3bTests.Dazed_by_something_else_a_punch_floors_as_always
+    - Action04E3bTests.On_the_floor_or_getting_up_a_punch_floors_again
+M30  KILLED  dazed by something else, it resists
+    src/TopDown.Core/World/Actor.cs
+    Failed!  - Failed:     1, Passed:   376, Skipped:     0, Total:   377, Duration: 49 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bTests.Dazed_by_something_else_a_punch_floors_as_always
+M31  KILLED  an enemy finishing somebody off does not resist
+    src/TopDown.Core/World/Actor.cs
+    Failed!  - Failed:     2, Passed:   375, Skipped:     0, Total:   377, Duration: 1 m 1 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bTests.A_punch_interrupts_an_execution_even_without_a_fall
+    - Action04E3bTests.In_a_pair_whoever_is_punched_lets_go_and_the_other_takes_over(level:
+M32  KILLED  the difficulty ignores the style of the target
+    src/TopDown.Core/Difficulty/DifficultyResolver.cs
+    Failed!  - Failed:     1, Passed:   378, Skipped:     0, Total:   379, Duration: 1 m 3 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bTests.The_punch_values_go_individual_then_style_then_difficulty_and_the_player_never_gets_the_last
+M33  KILLED  the style is forgotten for the player
+    src/TopDown.Core/World/GameWorld.cs
+    Failed!  - Failed:     8, Passed:   369, Skipped:     0, Total:   377, Duration: 59 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bTests.A_harder_puncher_neither_hurts_nor_knocks_out_nor_struggles_more
+    - Action04E3bTests.A_punch_takes_its_impact_from_the_balance_and_the_target_falls_when_it_is_used_up(balance:
+    - Action04E3bTests.The_punch_values_go_individual_then_style_then_difficulty_and_the_player_never_gets_the_last
+M34  KILLED  a character listed with one value loses the default of the other
+    src/TopDown.Core/Definitions/PunchSettings.cs
+    Failed!  - Failed:     1, Passed:   376, Skipped:     0, Total:   377, Duration: 49 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.A_character_listed_with_one_value_keeps_the_default_of_the_other_and_a_missing_default_is_one
+M35  KILLED  the file is not read
+    src/TopDown.Content/ContentLoader.cs
+    Failed!  - Failed:    76, Passed:   301, Skipped:     0, Total:   377, Duration: 1 m 1 s - TopDown.Tests.dll (net10.0)
+    - Action04E3Tests.The_pack_brings_the_four_levels_with_exactly_the_matrix_of_R3_and_no_diagnostic
+    - Action04E3bNormalTests.In_Normal_the_first_difference_of_every_run_is_an_asked_change
+    - Action04E3bReceptionTests.R1_a_punch_leaves_a_share_of_the_speed_then_adds_its_shove(level:
+    - Action04E3bReceptionTests.R1_an_enemy_that_runs_in_no_longer_comes_closer_once_punched(enemy:
+    - Action04E3bReceptionTests.R1_only_the_enemies_that_can_fall_are_braked_and_only_by_a_punch
+    - Action04E3bReceptionTests.R1_the_shoves_of_two_punches_add_up_whole
+    ... and 33 more
+M36  KILLED  the rule runs without the file
+    src/TopDown.Core/Definitions/DefinitionSet.cs
+    Failed!  - Failed:     2, Passed:   375, Skipped:     0, Total:   377, Duration: 48 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bTests.Extreme_alone_asks_for_four_punches_and_the_trial_values_are_those_of_R3
+    - Action04ModelTests.A_resistance_without_a_punches_file_is_said_to_have_no_effect
+M37  KILLED  a staggering enemy stops a door like a wall
+    src/TopDown.Core/World/DoorSystem.cs
+    Failed!  - Failed:     1, Passed:   376, Skipped:     0, Total:   377, Duration: 50 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bTests.A_real_door_floors_a_staggering_enemy_as_any_other(punched:
+M38  KILLED  a staggering enemy can be finished off standing
+    src/TopDown.Core/World/Combat.cs
+    Failed!  - Failed:     1, Passed:   376, Skipped:     0, Total:   377, Duration: 1 m 20 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bTests.Nobody_finishes_off_a_staggering_enemy_on_its_feet_even_where_the_dazed_can_be
+M39  KILLED  a recovery shorter than the stagger is accepted
+    src/TopDown.Content/ContentValidator.cs
+    Failed!  - Failed:     2, Passed:   375, Skipped:     0, Total:   377, Duration: 1 m 10 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.The_punches_file_is_validated(json:
+M40  KILLED  a resistance without its file is silent
+    src/TopDown.Content/ContentValidator.cs
+    Failed!  - Failed:     1, Passed:   376, Skipped:     0, Total:   377, Duration: 59 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.A_resistance_without_a_punches_file_is_said_to_have_no_effect
+M41  KILLED  R1: no brake at all
+    src/TopDown.Core/World/Combat.cs
+    Failed!  - Failed:    10, Passed:   367, Skipped:     0, Total:   377, Duration: 1 m 31 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bReceptionTests.R1_a_punch_leaves_a_share_of_the_speed_then_adds_its_shove(level:
+    - Action04E3bReceptionTests.R1_an_enemy_that_runs_in_no_longer_comes_closer_once_punched(enemy:
+    - Action04E3bReceptionTests.R1_the_shoves_of_two_punches_add_up_whole
+    - Action04E3bReceptionTests.R2_the_dog_falls_at_the_second_punch_in_Hard_and_Extreme(level:
+M42  KILLED  R1: the brake comes after the shove
+    src/TopDown.Core/World/Combat.cs
+    Failed!  - Failed:     9, Passed:   368, Skipped:     0, Total:   377, Duration: 1 m 20 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bReceptionTests.R1_a_punch_leaves_a_share_of_the_speed_then_adds_its_shove(level:
+    - Action04E3bReceptionTests.R1_an_enemy_that_runs_in_no_longer_comes_closer_once_punched(enemy:
+    - Action04E3bReceptionTests.R1_the_shoves_of_two_punches_add_up_whole
+    - Action04E3bReceptionTests.R2_the_dog_falls_at_the_second_punch_in_Hard_and_Extreme(level:
+M43  KILLED  R1: only a punch taken standing brakes, not the one that floors
+    src/TopDown.Core/World/Combat.cs
+    Failed!  - Failed:     6, Passed:   371, Skipped:     0, Total:   377, Duration: 1 m 7 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bReceptionTests.R1_a_punch_leaves_a_share_of_the_speed_then_adds_its_shove(level:
+    - Action04E3bReceptionTests.R1_an_enemy_that_runs_in_no_longer_comes_closer_once_punched(enemy:
+    - Action04E3bReceptionTests.R1_the_shoves_of_two_punches_add_up_whole
+M44  KILLED  R1: the second punch brakes the shove of the first
+    src/TopDown.Core/World/Actor.cs
+    Failed!  - Failed:     1, Passed:   376, Skipped:     0, Total:   377, Duration: 1 m 17 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bReceptionTests.R1_the_shoves_of_two_punches_add_up_whole
+M45  KILLED  R1: a body on the floor is braked
+    src/TopDown.Core/World/Actor.cs
+    Failed!  - Failed:     3, Passed:   374, Skipped:     0, Total:   377, Duration: 1 m 8 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bReceptionTests.R1_on_the_floor_or_dazed_by_something_else_there_is_no_run_to_break
+    - Action04E3bReceptionTests.R1_the_shoves_of_two_punches_add_up_whole
+    - Action04E3bReceptionTests.R2_in_the_air_nothing_changes_the_speed_is_imposed_and_the_first_punch_floors
+M46  KILLED  R1: the brake reaches the player
+    src/TopDown.Core/World/GameWorld.cs
+    Failed!  - Failed:     3, Passed:   374, Skipped:     0, Total:   377, Duration: 50 s - TopDown.Tests.dll (net10.0)
+    - Action04ChoiceTests.Normal_chosen_in_the_game_plays_as_the_chain_without_difficulty(commandLine:
+    - Action04E3bReceptionTests.R1_only_the_enemies_that_can_fall_are_braked_and_only_by_a_punch
+M47  KILLED  R1: the brake reaches the brute
+    src/TopDown.Core/World/Combat.cs, src/TopDown.Core/World/GameWorld.cs
+    Failed!  - Failed:     1, Passed:   376, Skipped:     0, Total:   377, Duration: 1 m 14 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bReceptionTests.R1_only_the_enemies_that_can_fall_are_braked_and_only_by_a_punch
+M48  KILLED  R1: the brake of Extreme serves every level
+    src/TopDown.Core/World/GameWorld.cs
+    Failed!  - Failed:     4, Passed:   373, Skipped:     0, Total:   377, Duration: 1 m 12 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bReceptionTests.R1_a_punch_leaves_a_share_of_the_speed_then_adds_its_shove(level:
+M49  KILLED  R1: a level not listed is stopped dead
+    src/TopDown.Core/World/GameWorld.cs
+    Failed!  - Failed:     1, Passed:   378, Skipped:     0, Total:   379, Duration: 59 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bReceptionTests.R1_the_pack_sets_the_shove_and_a_level_it_does_not_list_is_not_braked
+M50  KILLED  R1: Normal keeps some speed
+    tools/Prototypes/action04/punches.json
+    Failed!  - Failed:     3, Passed:   374, Skipped:     0, Total:   377, Duration: 48 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bReceptionTests.R1_a_punch_leaves_a_share_of_the_speed_then_adds_its_shove(level:
+    - Action04E3bReceptionTests.R1_the_trial_values_are_those_of_the_mandate_and_the_shove_is_unchanged
+M51  KILLED  R1: the recoil is not read
+    src/TopDown.Core/World/Combat.cs
+    Failed!  - Failed:     1, Passed:   378, Skipped:     0, Total:   379, Duration: 1 m 2 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bReceptionTests.R1_the_pack_sets_the_shove_and_a_level_it_does_not_list_is_not_braked
+M52  KILLED  R1: a share above 1 is accepted
+    src/TopDown.Content/ContentValidator.cs
+    Failed!  - Failed:     1, Passed:   376, Skipped:     0, Total:   377, Duration: 51 s - TopDown.Tests.dll (net10.0)
+    - Action04ModelTests.The_punches_file_is_validated(json:
+M53  KILLED  R2: the dog falls at the first punch in Hard
+    tools/Prototypes/action04/punches.json
+    Failed!  - Failed:     4, Passed:   373, Skipped:     0, Total:   377, Duration: 54 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bReceptionTests.R2_on_its_paws_before_or_after_a_leap_the_dog_staggers_and_gives_the_leap_up(level:
+    - Action04E3bReceptionTests.R2_the_balance_of_a_level_replaces_the_coefficient_and_a_style_still_multiplies_it
+    - Action04E3bReceptionTests.R2_the_dog_falls_at_the_second_punch_in_Hard_and_Extreme(level:
+    - Action04E3bReceptionTests.R2_the_first_punch_is_forgotten_after_a_second_and_a_half(pause:
+M54  KILLED  R2: the balance of the level is multiplied by the coefficient too
+    src/TopDown.Core/Difficulty/DifficultyResolver.cs
+    Failed!  - Failed:    11, Passed:   366, Skipped:     0, Total:   377, Duration: 51 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bReceptionTests.R2_floored_and_left_alone_the_dog_gets_up_again
+    - Action04E3bReceptionTests.R2_in_the_second_scene_the_thug_can_interrupt_the_mount
+    - Action04E3bReceptionTests.R2_on_its_paws_before_or_after_a_leap_the_dog_staggers_and_gives_the_leap_up(level:
+    - Action04E3bReceptionTests.R2_the_balance_of_a_level_replaces_the_coefficient_and_a_style_still_multiplies_it
+    - Action04E3bReceptionTests.R2_the_dog_falls_at_the_second_punch_in_Hard_and_Extreme(level:
+    - Action04E3bReceptionTests.R2_the_first_punch_is_forgotten_after_a_second_and_a_half(pause:
+    ... and 1 more
+M55  KILLED  R2: the balance of the level forgets the style
+    src/TopDown.Core/World/GameWorld.cs
+    Failed!  - Failed:     1, Passed:   376, Skipped:     0, Total:   377, Duration: 1 m 6 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bReceptionTests.R2_the_balance_of_a_level_replaces_the_coefficient_and_a_style_still_multiplies_it
+M56  KILLED  R2: the balance of the level is lost where the level is neutral
+    src/TopDown.Core/Difficulty/DifficultyResolver.cs
+    Failed!  - Failed:     1, Passed:   376, Skipped:     0, Total:   377, Duration: 1 m 5 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bReceptionTests.R2_the_balance_of_a_level_replaces_the_coefficient_and_a_style_still_multiplies_it
+M57  KILLED  R2: a crouching dog falls at the first punch
+    src/TopDown.Core/World/Actor.cs
+    Failed!  - Failed:     2, Passed:   375, Skipped:     0, Total:   377, Duration: 53 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bReceptionTests.R2_on_its_paws_before_or_after_a_leap_the_dog_staggers_and_gives_the_leap_up(level:
+M58  KILLED  R2: a dog in the air takes the punch standing
+    src/TopDown.Core/World/Actor.cs
+    Failed!  - Failed:     1, Passed:   376, Skipped:     0, Total:   377, Duration: 1 m 14 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bReceptionTests.R2_in_the_air_nothing_changes_the_speed_is_imposed_and_the_first_punch_floors
+M59  KILLED  R2: the punch does not end the leap
+    src/TopDown.Core/World/Actor.cs
+    Failed!  - Failed:     2, Passed:   375, Skipped:     0, Total:   377, Duration: 1 m 8 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bReceptionTests.R2_on_its_paws_before_or_after_a_leap_the_dog_staggers_and_gives_the_leap_up(level:
+M60  KILLED  R2: a punch lets the dog leap again at once
+    src/TopDown.Core/World/Actor.cs
+    Failed!  - Failed:     2, Passed:   375, Skipped:     0, Total:   377, Duration: 1 m 3 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bReceptionTests.R2_on_its_paws_before_or_after_a_leap_the_dog_staggers_and_gives_the_leap_up(level:
+M61  KILLED  R2: the dog struggles
+    src/TopDown.Core/Ground/GroundSystem.cs, src/TopDown.Core/World/Combat.cs
+    Failed!  - Failed:    11, Passed:   366, Skipped:     0, Total:   377, Duration: 1 m 14 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bReceptionTests.R2_astride_the_dog_it_dies_at_the_moment_the_place_is_taken(level:
+    - Action04E3bReceptionTests.R2_from_beside_the_dog_and_astride_a_human_the_struggle_stays
+    - Action04E3bReceptionTests.R2_in_the_scene_the_dog_can_be_floored_then_mounted_at_every_level
+    - Action04E3bReceptionTests.R2_in_the_second_scene_the_thug_can_interrupt_the_mount
+    - Action04E3bReceptionTests.R2_the_dog_dies_only_once_the_player_is_there_even_with_a_shorter_wind_up_or_against_a_wall
+    - Action04E3bReceptionTests.R2_the_rule_is_read_from_the_data_never_from_the_name
+M62  KILLED  R2: it dies before the end of the wind-up
+    src/TopDown.Core/World/Combat.cs
+    Failed!  - Failed:    12, Passed:   367, Skipped:     0, Total:   379, Duration: 1 m 12 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bReceptionTests.R2_astride_the_dog_it_dies_at_the_moment_the_place_is_taken(level:
+    - Action04E3bReceptionTests.R2_in_the_second_scene_the_thug_can_interrupt_the_mount
+    - Action04E3bReceptionTests.R2_interrupted_before_the_place_is_taken_the_dog_lives(level:
+M63  KILLED  R2: it dies before the player is there
+    src/TopDown.Core/World/Combat.cs
+    Failed!  - Failed:     1, Passed:   376, Skipped:     0, Total:   377, Duration: 49 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bReceptionTests.R2_the_dog_dies_only_once_the_player_is_there_even_with_a_shorter_wind_up_or_against_a_wall
+M64  KILLED  R2: a wall keeps the player from ever being there
+    src/TopDown.Core/World/Combat.cs
+    Failed!  - Failed:     1, Passed:   378, Skipped:     0, Total:   379, Duration: 1 m 8 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bReceptionTests.R2_the_dog_dies_only_once_the_player_is_there_even_with_a_shorter_wind_up_or_against_a_wall
+M65  KILLED  R2: it takes the usual blows
+    src/TopDown.Core/World/Combat.cs
+    Failed!  - Failed:    10, Passed:   367, Skipped:     0, Total:   377, Duration: 42 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bNormalTests.In_Normal_the_first_difference_of_every_run_is_an_asked_change
+    - Action04E3bReceptionTests.R2_astride_the_dog_it_dies_at_the_moment_the_place_is_taken(level:
+    - Action04E3bReceptionTests.R2_in_the_second_scene_the_thug_can_interrupt_the_mount
+    - Action04E3bReceptionTests.R2_the_rule_is_read_from_the_data_never_from_the_name
+M66  KILLED  R2: it dies from beside too
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   376, Skipped:     0, Total:   377, Duration: 29 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bReceptionTests.R2_from_beside_the_dog_and_astride_a_human_the_struggle_stays
+M67  KILLED  R2: the rule is for everybody
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:    12, Passed:   367, Skipped:     0, Total:   379, Duration: 22 s - TopDown.Tests.dll (net10.0)
+    - Action04E3Tests.A_knocked_out_enemy_contests_its_execution_in_hard_and_extreme_only(level:
+    - Action04E3Tests.A_neutral_style_leaves_every_step_as_it_is
+    - Action04E3Tests.After_a_won_struggle_a_conscious_enemy_gets_up_as_in_Normal
+    - Action04E3Tests.An_enemy_that_wins_knocked_out_counters_stays_knocked_out_to_the_end_then_gets_up_by_one_press(level:
+    - Action04E3Tests.In_the_door_scene_the_enemy_behind_the_door_is_knocked_out_and_the_level_decides_the_rest(level:
+    - Action04E3bReceptionTests.R2_from_beside_the_dog_and_astride_a_human_the_struggle_stays
+    ... and 3 more
+M68  KILLED  R2: the rule stays with the floor rules off
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:     1, Passed:   378, Skipped:     0, Total:   379, Duration: 44 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bReceptionTests.R2_with_the_floor_rules_switched_off_the_dog_takes_the_usual_blows
+M69  KILLED  R2: the default entry is not read
+    src/TopDown.Core/Ground/GroundSettings.cs
+    Failed!  - Failed:     1, Passed:   376, Skipped:     0, Total:   377, Duration: 28 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bReceptionTests.R2_the_rule_is_read_from_the_data_never_from_the_name
+M70  KILLED  R2: the fall alone kills
+    src/TopDown.Core/World/Combat.cs
+    Failed!  - Failed:    28, Passed:   349, Skipped:     0, Total:   377, Duration: 37 s - TopDown.Tests.dll (net10.0)
+    - Action04E3bNormalTests.In_Normal_the_first_difference_of_every_run_is_an_asked_change
+    - Action04E3bReceptionTests.R2_astride_the_dog_it_dies_at_the_moment_the_place_is_taken(level:
+    - Action04E3bReceptionTests.R2_floored_and_left_alone_the_dog_gets_up_again
+    - Action04E3bReceptionTests.R2_from_beside_the_dog_and_astride_a_human_the_struggle_stays
+    - Action04E3bReceptionTests.R2_in_the_air_nothing_changes_the_speed_is_imposed_and_the_first_punch_floors
+    - Action04E3bReceptionTests.R2_in_the_scene_the_dog_can_be_floored_then_mounted_at_every_level
+    ... and 6 more
+
+== Premier passage, mutations rejouees ensuite
+M32  N/A (found 2 times in src/TopDown.Core/Difficulty/DifficultyResolver.cs)  the difficulty ignores the style of the target
+M49  SURVIVED  R1: a level not listed is stopped dead
+    src/TopDown.Core/World/GameWorld.cs
+    Passed!  - Failed:     0, Passed:  2074, Skipped:     0, Total:  2074, Duration: 1 m 48 s - TopDown.Tests.dll (net10.0)
+M51  SURVIVED  R1: the recoil is not read
+    src/TopDown.Core/World/Combat.cs
+    Passed!  - Failed:     0, Passed:  2074, Skipped:     0, Total:  2074, Duration: 1 m 55 s - TopDown.Tests.dll (net10.0)
+M62  SURVIVED  R2: it dies before the end of the wind-up
+    src/TopDown.Core/World/Combat.cs
+    Passed!  - Failed:     0, Passed:  2031, Skipped:     0, Total:  2031, Duration: 42 s - TopDown.Tests.dll (net10.0)
+M64  SURVIVED  R2: a wall keeps the player from ever being there
+    src/TopDown.Core/World/Combat.cs
+    Passed!  - Failed:     0, Passed:  2074, Skipped:     0, Total:  2074, Duration: 1 m 19 s - TopDown.Tests.dll (net10.0)
+M67  KILLED  R2: the rule is for everybody
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Failed!  - Failed:    11, Passed:   360, Skipped:     0, Total:   371, Duration: 40 s - TopDown.Tests.dll (net10.0)
+    - Action04E3Tests.A_knocked_out_enemy_contests_its_execution_in_hard_and_extreme_only(level:
+    - Action04E3Tests.A_neutral_style_leaves_every_step_as_it_is
+    - Action04E3Tests.An_enemy_that_wins_knocked_out_counters_stays_knocked_out_to_the_end_then_gets_up_by_one_press(level:
+    - Action04E3Tests.In_the_door_scene_the_enemy_behind_the_door_is_knocked_out_and_the_level_decides_the_rest(level:
+    - Action04E3bReceptionTests.R2_from_beside_the_dog_and_astride_a_human_the_struggle_stays
+    - Action04E3bReceptionTests.R2_the_rule_is_read_from_the_data_never_from_the_name
+    ... and 2 more
+M68  SURVIVED  R2: the rule stays with the floor rules off
+    src/TopDown.Core/Ground/GroundSystem.cs
+    Passed!  - Failed:     0, Passed:  2074, Skipped:     0, Total:  2074, Duration: 1 m 3 s - TopDown.Tests.dll (net10.0)

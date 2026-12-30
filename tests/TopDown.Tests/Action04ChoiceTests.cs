@@ -489,6 +489,7 @@ public class Action04ChoiceTests
     {
         ContentDatabase without = Action04Support.Chain(withAction04: false);
         ContentDatabase with = Action04Support.Chain(withAction04: true);
+        Action04IdentityTraceTests.SetAsideTheAskedChanges(with);
         (DifficultySelection selection, _) = Selection(commandLine); // no such level: Normal with a warning
         selection.Load(with.Difficulty, new UserSettings(), "action");
         Assert.Same(with.Difficulty!.Normal, selection.Active);
