@@ -29,4 +29,7 @@ public struct PlayerCommands
     /// read when the experimental ACTION-03 floor rules are loaded.
     /// </summary>
     public bool StrugglePressed;
+
+    /// <summary>Held: guard with bare hands. Only read when the punch settings of a pack enable the guard.</summary>
+    public bool GuardHeld;
 }

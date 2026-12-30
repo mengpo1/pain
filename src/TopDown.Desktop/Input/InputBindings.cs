@@ -26,6 +26,8 @@ public enum GameAction
     MenuRight,
     Confirm,
     Back,
+    /// <summary>Held: bare-handed guard (experimental ACTION-04 punch settings).</summary>
+    Guard,
 }
 
 public enum MouseButton
@@ -91,6 +93,7 @@ public sealed class InputBindings
         [GameAction.MenuRight] = ["Right", "D"],
         [GameAction.Confirm] = ["Enter", "Space"],
         [GameAction.Back] = ["Escape", "Back"],
+        [GameAction.Guard] = ["F"],
     };
 
     /// <summary>Builds bindings from defaults, replacing the actions present in <paramref name="overrides"/>.</summary>

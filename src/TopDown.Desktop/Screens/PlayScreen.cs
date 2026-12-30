@@ -272,6 +272,7 @@ public sealed class PlayScreen : Screen
         _pending.PickupOrThrowPressed |= Input.Pressed(GameAction.PickupThrow);
         _pending.InteractPressed |= Input.Pressed(GameAction.Interact);
         _pending.Run = Input.Held(GameAction.Run);
+        _pending.GuardHeld = Input.Held(GameAction.Guard);
         _pending.ReloadPressed |= Input.Pressed(GameAction.Reload);
         _pending.HealPressed |= Input.Pressed(GameAction.Heal);
         _pending.StrugglePressed |= Input.Pressed(GameAction.Struggle);
