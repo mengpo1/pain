@@ -93,7 +93,7 @@ M = [
 ("R2: a dog in the air takes the punch standing", [(A, " && LeapPhase != LeapPhase.Airborne);", ");")]),
 ("R2: the punch does not end the leap", [(A, "        if (State == ActorState.Leaping) EndLeap(Definition.Ai.Leap?.Cooldown ?? 0f);\n", "")]),
 ("R2: a punch lets the dog leap again at once", [(A, "EndLeap(Definition.Ai.Leap?.Cooldown ?? 0f)", "EndLeap(0f)")]),
-("R2: the dog struggles", [(G, "|| DiesUnder(attacker, victim)) return false;", ") return false;"), (B, "if (_world.Ground?.DiesUnder(actor, victim) == true)", "if (_world.Ground?.DiesUnder(actor, victim) == true && !_world.Ground.Contests(actor, victim))")]),
+("R2: the dog struggles", [(G, "|| DiesUnder(attacker, victim) || attacker.ExecutesAlone) return false;", "|| attacker.ExecutesAlone) return false;"), (B, "if (_world.Ground?.DiesUnder(actor, victim) == true)", "if (_world.Ground?.DiesUnder(actor, victim) == true && !_world.Ground.Contests(actor, victim))")]),
 ("R2: it dies before the end of the wind-up", [(B, "            if (actor.ExecutionElapsed < actor.NextStrikeAt) continue;\n", "            if (actor.ExecutionElapsed < actor.NextStrikeAt && _world.Ground?.DiesUnder(actor, victim) != true) continue;\n")]),
 ("R2: it dies before the player is there", [(B, "if (inPlace) FinishContested(actor);", "FinishContested(actor);")]),
 ("R2: a wall keeps the player from ever being there", [(B, "return left <= 0.5f || left > distance - 0.1f;", "return left <= 0.5f;")]),

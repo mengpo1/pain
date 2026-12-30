@@ -238,7 +238,7 @@ public class Action04E3bSinglePressTests
         // A click in the first 0.2 s belongs to the effort, it does not strike.
         for (int i = 0; i < 18; i++)
         {
-            world.Step(Dt, Space(world) with { AttackPressed = true });
+            world.Step(Dt, Aim(world) with { AttackPressed = true, StrugglePressed = true });
             Assert.Null(world.Player.CurrentAttack);
         }
 

@@ -2,7 +2,9 @@
 
 > Toutes les valeurs sont des **valeurs d'essai**. Aucune fusion, et ni E3c-E0, ni E4, ni E5, ni ACTION-05 ne sont commencés.
 >
-> **Trois livraisons.** Les § 2 à 7 décrivent la première (`5a275f2`, 23 décembre 2026) et gardent ses résultats pour comparaison. Les corrections **R1** (freinage) et **R2** (chien) du 24 décembre sont au [§ 12](#12-corrections-r1-et-r2-24-décembre-2026). Les réglages **R3** du même jour (joueur à deux coups, cadence, Difficile) sont au [§ 13](#13-réglages-r3-24-décembre-2026), **qui l'emporte sur tout ce qui précède**. Le guide macOS du § 8 vaut pour l'ensemble.
+> **Quatre livraisons.** La dernière, **R4** (30 décembre : en Facile et Normal, un seul appui exécute), est au [§ 14](#14-r4-exécution-en-un-appui-30-décembre-2026). **Réception** : l'équilibrage R3 est **réceptionné par le porteur le 30 décembre 2026** et préservé tel quel ; R4 est **à réceptionner**.
+>
+> Les § 2 à 7 décrivent la première (`5a275f2`, 23 décembre 2026) et gardent ses résultats pour comparaison. Les corrections **R1** (freinage) et **R2** (chien) du 24 décembre sont au [§ 12](#12-corrections-r1-et-r2-24-décembre-2026). Les réglages **R3** du même jour (joueur à deux coups, cadence, Difficile) sont au [§ 13](#13-réglages-r3-24-décembre-2026), **qui l'emporte sur ce qui précède**. Le guide macOS du § 8 vaut pour l'ensemble.
 
 ## 1. Mandat et base
 
@@ -139,7 +141,24 @@ jeu() { dotnet "$GAME" --profile action "${CHAIN[@]}" --modifier none "$@"; }
 
 `--difficulty` et `--modifier` ne modifient pas vos réglages.
 
-### 8.2 Essais
+### 8.2 R4 : un seul appui (à réceptionner)
+
+**Commandes par défaut** : clic gauche pour frapper, **Espace** pour exécuter, **clic droit** (touche « ramasser / lancer », clic à deux doigts sur un trackpad) **pour abandonner**, **R** pour recommencer. Si vous avez changé vos touches, c'est toujours votre touche « ramasser / lancer ».
+
+| # | Commande | À faire | À vérifier |
+|---|---|---|---|
+| R4-1 | `jeu --level a04_poing --difficulty normal` | un coup de poing, puis **un seul Espace**, relâché aussitôt ; ne touchez plus à rien | trois coups, il meurt. Ni jauge, ni lutte |
+| R4-2 | idem avec `easy` | idem | idem |
+| R4-3 | idem, `normal` | un coup de poing, puis n'appuyez pas | aucune exécution ; il finit par se relever |
+| R4-4 | idem, `normal` | Espace, puis **clic droit aussitôt** (l'exécution à mains nues dure 0,6 s) | vous lâchez, il est vivant et se relèvera ; rien n'est lancé ni ramassé |
+| R4-5 | `jeu --level a04_assomme --difficulty normal` | ouvrez la porte sur un voyou pour l'assommer, puis **un seul Espace**. Recommencez avec le couteau posé au sol (clic droit pour le prendre) | il meurt sans autre appui ; au couteau, un seul coup très rapide |
+| R4-6 | `jeu --level a04_poings_deux --difficulty normal` | faites tomber un voyou et exécutez-le pendant que l'autre arrive | si l'autre vous touche avant la fin, tout s'arrête et la victime survit |
+| R4-7 | `jeu --level a04_poing --difficulty normal` | **défense** : ne frappez pas, laissez-vous renverser, puis martelez Espace quand il monte sur vous | la lutte est toujours là, avec sa jauge |
+| R4-8 | `jeu --level a04_poing --difficulty hard` | **témoin** : deux coups de poing, puis un seul Espace | il lutte : il faut encore marteler |
+
+**Questions pour vous** : le clic droit pour abandonner vient-il naturellement ? À mains nues, 0,6 s laissent-elles le temps de changer d'avis ? Vous arrive-t-il d'exécuter un voisin sans le vouloir en martelant Espace ?
+
+### 8.3 Essais de R3 (déjà réceptionnés, pour mémoire)
 
 Clic gauche pour frapper, **Espace** pour monter sur un ennemi à terre et l'achever, **R** pour recommencer. Les étapes A et B portent sur les réglages R3 (§ 13) ; C et D vérifient ce qui ne doit pas avoir bougé.
 
@@ -194,7 +213,7 @@ De même, `"respite": 0.6` est l'attente de l'ennemi après vous avoir touché, 
 
 **Questions pour vous** : deux coups par seconde en Extrême, est-ce naturel ? Après un coup reçu, avez-vous le sentiment de pouvoir répondre ? L'attente de l'ennemi paraît-elle artificielle ? Le chancellement se lit-il, le vôtre comme le sien ?
 
-### 8.3 Tests (facultatif)
+### 8.4 Tests (facultatif)
 
 **Base actuelle** (cette branche). Lancés seuls sur votre Mac, trois tests d'identité échouent : c'est l'anomalie #50, pas une régression. Les références doivent d'abord être recalculées sur la même machine, dans un clone temporaire qui laisse votre dépôt intact :
 
@@ -225,11 +244,12 @@ dotnet test tests/TopDown.Tests -c Release --filter "FullyQualifiedName~Action04
 | `enchainement_extreme.png` | jeu réel, pilote automatique : Extrême, le voyou encaisse debout puis tombe au quatrième coup ; en bas à droite, Normal, déjà au sol |
 | `scenes.png` | départ de `a04_poings_deux` et de `a04_poings_temoins` |
 | `chien_r2.png` | R2, jeu réel, pilote automatique, aucun appui de lutte : le chien est mort à la prise, en Normal (haut) et en Extrême (bas) |
+| `r4_normal_un_appui_difficile_lutte.png` | R4, jeu réel, même scène, pilote automatique, un seul appui sur Espace : en Normal l'exécution avance sans jauge (gauche), en Difficile la lutte est ouverte (droite) |
 | `joueur_r3.png` | R3, jeu réel, Normal, une image toutes les 10 : le premier coup laisse le joueur debout, l'ennemi attend, le deuxième le renverse |
 
 ## 11. Arbitrages ouverts
 
-Première livraison : aucun. Après R1 et R2 : § 12.8, tranchés par le mandat R3. Après R3 : § 13.8.
+Première livraison : aucun. Après R1 et R2 : § 12.8, tranchés par le mandat R3. Après R3 : § 13.8, clos par la réception du 30 décembre. Après R4 : § 14.7.
 
 ## 12. Corrections R1 et R2 (24 décembre 2026)
 
@@ -500,3 +520,85 @@ Intégration temporaire locale, jamais poussée, avec #63 (`daed40d`) et #67 (`5
 |---|---|---|
 | R3-a | Chancellement en Extrême : 0,45 ou 0,40 s ? | **garder 0,45 s** ; essayer 0,40 s seulement si l'ennemi vous semble sortir trop souvent de portée |
 | R3-b | Attente de 0,6 s : la garder identique aux quatre niveaux ? | **oui**, à confirmer à l'essai |
+
+## 14. R4 : exécution en un appui (30 décembre 2026)
+
+Mandat E3b-R4 du porteur (30 décembre, 13:16 UTC). SHA de départ : `1d56e3b`. **Statut : livré, à réceptionner.** Les réglages R3 ne changent pas.
+
+### 14.1 La règle
+
+| | Facile, Normal | Difficile, Extrême |
+|---|---|---|
+| Vous exécutez un humain à terre, **conscient ou assommé** | **un appui sur Espace suffit** | lutte de R3, inchangée |
+| Vous êtes à terre et vous défendez | lutte de R3, inchangée | lutte de R3, inchangée |
+| Chien, tir, ennemi blessé qui rampe, IA entre elles | inchangés | inchangés |
+
+- Sans appui, rien ne part. À l'appui, la cible est verrouillée ; relâcher Espace ou bouger n'annule pas.
+- L'animation, les sons, les coups et leurs dégâts sont ceux de l'arme. La mort n'arrive qu'au dernier coup, jamais au placement. Le joueur reste vulnérable.
+- **Abandon** : la touche « ramasser / lancer » (**clic droit** par défaut), comme pour lâcher une lutte, jusqu'au dernier coup. Elle ne ramasse et ne lance rien, même pressée juste trop tard, pendant la fin d'animation. Une nouvelle exécution est possible 0,5 s après, comme en R3. Avec le préréglage `lacher-en-bougeant`, c'est un déplacement, après avoir relâché les touches déjà tenues.
+- **Coup reçu** : l'exécution s'arrête, la victime reprend ses règles de sol. Rien ne reprend plus tard.
+- **Fin** : une mort, une attribution. Espace est ignoré jusqu'à 0,2 s après le dernier coup, la durée déjà utilisée après une lutte ; un clic d'attaque reste pris en compte.
+
+### 14.2 Où est le réglage
+
+Une ligne dans `tools/Prototypes/action04/ground.json` : `"struggle": { "singlePress": ["easy", "normal"] }`. La retirer rend R3. `singlePressAnatomies` vaut `["human"]` par défaut. Sans cette ligne, donc sans le pack, le moteur se comporte comme avant. Un niveau inconnu est signalé au chargement. La règle est dans `ground.json` et non dans `difficulty.json`, où Normal doit rester neutre.
+
+Dans le code : un seul indicateur, `Actor.ExecutesAlone`, décidé à l'appui (`GroundSystem.MayExecuteAlone`). Il coupe la contestation et l'attente d'un appui par coup, rien d'autre.
+
+### 14.3 Temps mesurés (`mesures/r4_durees.txt`)
+
+Secondes après l'appui, en Normal ; identiques conscient ou assommé, à califourchon ou de côté.
+
+| Arme | **R4, un appui** : coups, puis libre | Témoin R3, assommé, un appui à chaque coup | R3, assommé, un seul appui |
+|---|---|---|---|
+| Mains nues | 0,20 / 0,41 / **0,62**, libre à 0,74 | identique | 0,30 / 0,61 / 0,92, libre à 1,04 |
+| Couteau | **0,10**, libre à 0,21 | identique | identique |
+| Tuyau | 0,10 / **0,25**, libre à 0,38 | identique | identique |
+| Batte | **0,17**, libre à 0,31 | identique | identique |
+| Machette | **0,14**, libre à 0,27 | identique | identique |
+
+À mains nues, R3 attendait 0,1 s de plus par coup quand on n'appuyait pas. R4 supprime cette attente involontaire. Contre un ennemi conscient, R3 à 6 appuis/s demandait de 0,67 à 1,33 s de lutte.
+
+### 14.4 Identité (`mesures/r4_identite.txt`)
+
+Comparaison avec le code de `1d56e3b`, 540 parties par niveau (45 niveaux, 6 modificateurs, joueur ordinaire ou résistant) :
+
+| | Règle désactivée | Règle active |
+|---|---|---|
+| Facile | 540 identiques | 88 différentes |
+| Normal | 540 identiques | 97 différentes |
+| Difficile, Extrême | 540 identiques chacun | **540 identiques chacun** |
+
+La première divergence de chacune des 88 et 97 parties est une exécution en un appui du joueur. Les essais A2 (quatre coups en Extrême) et A6 (répondre après un coup) rejoués donnent des fichiers **identiques octet pour octet** à ceux de R3. Les références historiques ne sont pas modifiées.
+
+### 14.5 Tests, mutations et contre-revue
+
+- **2 212 tests verts** en local. Les nouveaux sont dans `Action04E3bSinglePressTests.cs`, nommés T1 à T9 comme dans le mandat ; T10 est couvert par les mesures du § 14.4. Cinq tests antérieurs qui observaient une lutte en Facile ou Normal mettent la règle de côté pour garder leur objet.
+- **Mutations** : 119 jouées, **119 tuées** (`mesures/mutations.txt`), dont 32 nouvelles : attaquant et défenseur inversés, niveaux, chien, tir, blessé, abandon, deuxième appui exigé, mort au placement, enchaînement. Au premier passage complet, une survivait : le test du clic après un abandon a été renforcé. Une mutation de R2 (M61) a été réécrite pour suivre le nouveau code. Résultats R3 conservés dans `mutations_r3.txt`.
+- **Rendu réel (Linux)** : `action04_e3b_smoke.sh` attend une exécution sans lutte en Facile et Normal, et la lutte en Difficile. L'état d'exécution est ajouté à la ligne de journal des captures.
+- **Fusion d'essai locale avec #67** (`5dfcb2b`), jamais poussée : aucun conflit, 2 220 tests verts.
+- **Contre-revue par un agent distinct : aucun point bloquant.**
+
+| Constat | Suite |
+|---|---|
+| Important : un abandon pressé juste après le coup fatal lançait l'arme ou en ramassait une (comportement de R3, plus gênant ici) | **corrigé**, testé à chaque pas de la fin d'animation, avec sa mutation |
+| Marteler Espace enchaîne sur un voisin environ 0,2 s après la mort | conservé : c'est un nouvel appui, plus tardif qu'en R3. Test renommé, signalé § 14.7 |
+| Un test d'interruption n'utilisait pas de vrai ennemi ; un autre n'était pas au pas voisin du coup fatal | ajouté et corrigé |
+| Contrôle du rendu trop faible en Facile et Normal | contrôle positif ajouté |
+
+### 14.6 Décisions techniques mineures (réversibles)
+
+- **Retournement** : si le joueur à terre renverse son agresseur, la lutte R3 continue, même en Normal. Il a appuyé pour se défendre, pas pour exécuter. Sans effet dans les scènes d'essai ordinaires, où le retournement est coupé.
+- **Ennemi blessé qui rampe** : règle antérieure, qui finit déjà en un appui, mais sans abandon possible.
+- **Arme à feu utilisée comme une masse** : suit la règle en un appui.
+
+### 14.7 Limites et question au porteur
+
+**Constaté automatiquement** : appuis, durées, morts, abandon, interruptions, identité. **À juger à la main** : le confort, la lisibilité, la facilité de l'abandon. Les sons n'ont pas été écoutés.
+
+- L'abandon n'est **pas affiché à l'écran** : le mandat exclut toute nouvelle interface.
+- Au couteau, l'abandon n'est possible que pendant 0,1 s.
+
+| # | Question | Recommandation |
+|---|---|---|
+| R4-a | Un nouvel appui sur Espace 0,2 s après une mort exécute un voisin à portée. Allonger ce délai ? | **le garder**, sauf si vous exécutez un voisin sans le vouloir à l'essai R4-6 |

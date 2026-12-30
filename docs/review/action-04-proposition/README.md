@@ -7,6 +7,7 @@ Révision **R2** (22 décembre 2026) : réception d'E2, énoncés complets de T-
 Révision **R3** (22 décembre 2026) : orientation du porteur pour Extrême, **E3-6** (plusieurs coups de poing avant la chute) et **E3-7** (préparer les classes d'ACTION-05). Ajouts : § 3.11, 3.12, 9.5, 9.6 et 13. **La révision la plus récente l'emporte.** **L'implémentation d'E3 attend la validation de R3 par le porteur.** *(Validée ensuite ; E3a est fusionné, E3b est en réception.)*
 Mise à jour du **24 décembre 2026** (mandat E3b R1/R2) : freinage au coup de poing, chien, décisions pour E3c-E0 et ACTION-05. Ajout : **§ 3.13**, qui l'emporte sur le § 3.11 et sur les tableaux en cas d'écart.
 Mise à jour du **24 décembre 2026, 13:03 UTC** (mandat E3b-R3) : joueur à deux coups, Difficile à deux coups, chancellements par niveau, arrêt complet, attente de l'ennemi. Ajout : **§ 3.14**, qui liste les décisions remplacées et **l'emporte sur les § 3.11 et 3.13**.
+Mise à jour du **30 décembre 2026** (mandat E3b-R4) : R3 réceptionné ; en Facile et Normal, un seul appui exécute un humain à terre. Ajout : **§ 3.15**, qui l'emporte sur ce qui précède.
 Statut : **proposition seule.** Aucune ligne du moteur, des packs, des profils, des tests ni de la garde thermique n'est modifiée.
 
 Documents repris :
@@ -339,8 +340,8 @@ Conséquences :
 | Être renversé à coups de poing | deux coups | **deux coups** | deux coups | deux coups (§ 3.14) |
 | Faire tomber un chien à coups de poing | un coup | **un coup** | deux coups | deux coups (§ 3.13) |
 | Achever un chien à terre | mort dès la prise | **mort dès la prise** | mort dès la prise | mort dès la prise (§ 3.13) |
-| Exécuter un ennemi **conscient** | lutte plus facile | lutte | lutte plus dure | proche de Difficile, l'ennemi résiste un peu mieux |
-| Exécuter un ennemi **assommé** | sûr | **sûr** | **il lutte** | **il lutte**, un peu plus résistant |
+| Exécuter un ennemi **conscient** | un appui (§ 3.15) | **un appui** (§ 3.15) | lutte plus dure | proche de Difficile, l'ennemi résiste un peu mieux |
+| Exécuter un ennemi **assommé** | un appui, sûr | **un appui, sûr** | **il lutte** | **il lutte**, un peu plus résistant |
 | Se dégager d'un ennemi seul | plus facile | référence | plus dur | proche de Difficile |
 | Se dégager d'un duo | plus facile | possible dès 3/s | dès 4/s | dès 6/s en E3 ; **impossible en pressant seul** à partir d'E4 |
 | Temps de relèvement, assommements, fatigue | identiques | référence | identiques | identiques |
@@ -569,6 +570,17 @@ Ordre des coefficients : cadence, force, résistance. La dernière variante gard
 **Conséquence.** Normal diffère de la base aussi quand **le joueur** reçoit un coup de poing. Mesures, limites et guide : `docs/review/action-04-e3b/README.md`, § 8 et 13.
 
 E3c-E0, E4, E5 et ACTION-05 ne sont pas commencés ; aucune garde, parade, feinte ou classe n'est ajoutée.
+
+### 3.15 Mandat E3b-R4 (porteur, 30 décembre 2026)
+
+L'équilibrage du § 3.14 est **réceptionné** et préservé. R4 est livré, **à réceptionner**.
+
+| Avant | Où | **Maintenant** |
+|---|---|---|
+| Exécuter un humain **conscient** ouvre une lutte, à tous les niveaux | § 3.9.1 | **Facile et Normal : un seul appui sur Espace** mène l'exécution à son terme, sauf abandon ou interruption. Difficile et Extrême : lutte inchangée |
+| Exécuter un humain **assommé** à mains nues demande un appui par coup (ou une attente) en Facile et Normal | § 3.8 | un seul appui, à la cadence de l'arme |
+
+**Inchangé** : la défense du joueur à terre aux quatre niveaux ; E3-3 (l'assommé lutte en Difficile et Extrême) ; le chien ; tirs, blessés, IA entre elles ; tous les réglages du § 3.14. L'abandon utilise la commande existante de lâcher prise. Conséquence : Normal diffère aussi de la base quand le joueur exécute un humain. Mesures, limites et guide : `docs/review/action-04-e3b/README.md`, § 8 et 14.
 
 ---
 
