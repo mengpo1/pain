@@ -369,7 +369,7 @@ public sealed class Hud
     private static Vector2 GuardPoint(Actor player, Camera2D camera, float along)
     {
         float angle = player.Facing + along * MathF.PI / 3f;
-        var offset = new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * (player.Radius + 5f);
+        var offset = new Vector2((float)Math.Cos(angle), (float)Math.Sin(angle)) * (player.Radius + 5f);
         return camera.WorldToScreen(WorldRenderer.ToXna(player.Position) + offset);
     }
 

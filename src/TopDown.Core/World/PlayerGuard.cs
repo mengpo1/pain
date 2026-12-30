@@ -91,6 +91,8 @@ public sealed class PlayerGuard
     {
         Vector2 toSource = source.Position - target.Position;
         float distance = toSource.Length();
-        return distance > Geo.Epsilon && Vector2.Dot(Geo.FromAngle(target.Facing), toSource) >= (HalfArcCosine - ArcTolerance) * distance;
+        // Use double precision rounded to float for the guard arc on every platform (see #50).
+        var facing = new Vector2((float)Math.Cos(target.Facing), (float)Math.Sin(target.Facing));
+        return distance > Geo.Epsilon && Vector2.Dot(facing, toSource) >= (HalfArcCosine - ArcTolerance) * distance;
     }
 }

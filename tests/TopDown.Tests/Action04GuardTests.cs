@@ -54,7 +54,7 @@ public class Action04GuardTests
         Actor thug = world.Actors[1];
         Vector2 before = thug.Position;
         float angle = degrees * MathF.PI / 180f;
-        var offset = new Vector2(MathF.Cos(angle), MathF.Sin(angle));
+        var offset = new Vector2((float)Math.Cos(angle), (float)Math.Sin(angle));
         thug.Position = world.Player.Position + offset * 40f;
         world.Combat.ApplyHit(world.Player, new Hit(0f, "unarmed", true, 2.2f, -offset, 260f, thug, HitMethod.Melee, Fists));
         thug.Position = before;
