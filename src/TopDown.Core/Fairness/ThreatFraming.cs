@@ -1,5 +1,6 @@
 using System.Numerics;
 using TopDown.Core.Definitions;
+using TopDown.Core.Geometry;
 using TopDown.Core.World;
 
 namespace TopDown.Core.Fairness;
@@ -247,7 +248,7 @@ public sealed class ThreatFraming
         // A goal that changed under a moving view: the view never carries on away from it (a hidden threat must not
         // widen it a little further), it starts again from rest toward the new goal.
         if (_velocity * offset >= 0f) _velocity = 0f;
-        float decay = MathF.Exp(-omega * dt);
+        float decay = Geo.Exp(-omega * dt);
         float temp = (_velocity + omega * offset) * dt;
         _velocity = (_velocity - omega * temp) * decay;
         float next = (offset + temp) * decay;

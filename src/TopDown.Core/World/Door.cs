@@ -61,7 +61,7 @@ public sealed class Door
         }
 
         if (Definition.CloseSpring > 0f) AngularVelocity -= Angle * Definition.CloseSpring * dt;
-        AngularVelocity *= MathF.Exp(-Definition.Damping * dt);
+        AngularVelocity *= Geo.Exp(-Definition.Damping * dt);
         if (MathF.Abs(AngularVelocity) < 0.02f) AngularVelocity = 0f;
 
         Angle += AngularVelocity * dt;

@@ -278,7 +278,7 @@ public sealed class EnemyBrain
         Vector2 away = _self.Position - _world.Player.Position;
         float wanted = away.LengthSquared() > 1f && away.Length() < CrawlFleeDistance ? Geo.ToAngle(away) : _self.Facing;
 
-        float pull = MathF.Max(0f, MathF.Sin(_crawlTime * MathF.Tau / CrawlCycle));
+        float pull = MathF.Max(0f, Geo.Sin(_crawlTime * MathF.Tau / CrawlCycle));
         bool pulling = pull > 0.3f;
         if (_detourTime > 0f)
         {
