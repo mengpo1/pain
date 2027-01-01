@@ -21,6 +21,15 @@ public sealed class PlayerGuard
     /// <summary>Continuous time without guarding or being hit that restores the blocks (seconds).</summary>
     public const float RecoveryDelay = 1f;
 
+    /// <summary>E3c-E2: how long a parried attacker staggers (seconds).</summary>
+    public const float ParryStagger = 0.35f;
+
+    /// <summary>E3c-E2: shortest time between the starts of two parry windows, missed ones included (seconds).</summary>
+    public const float ParryInterval = 0.5f;
+
+    /// <summary>How long a successful parry is shown (seconds).</summary>
+    private const float ParryShown = 0.25f;
+
     /// <summary>Shove of a blocked punch, as a share of its knockback.</summary>
     private const float Recoil = 0.15f;
 
@@ -36,8 +45,26 @@ public sealed class PlayerGuard
     private bool _spent;
     private float _breakLeft;
     private float _rest;
+    private readonly float _parryWindow;
+    private float _parryLeft;
+    private float _parryCooldown;
 
-    internal PlayerGuard(GameWorld world) => _world = world;
+    internal PlayerGuard(GameWorld world)
+    {
+        _world = world;
+        _parryWindow = world.Definitions.Punches?.ParryWindow ?? 0f;
+    }
+
+    /// <summary>World time of the last successful parry (negative infinity before the first).</summary>
+    public float LastParryTime { get; private set; } = float.NegativeInfinity;
+
+    /// <summary>A parry has just succeeded (for the display, whatever the player does next).</summary>
+    public bool JustParried => _world.Time - LastParryTime < ParryShown;
+
+    /// <summary>Closes the parry window (pause). The guard itself and the time before the next window are untouched.</summary>
+    public void CancelParry() => _parryLeft = 0f;
+
+    private static float Countdown(float timer, float dt) => timer - dt <= TimerTolerance ? 0f : timer - dt;
 
     public int BlocksLeft { get; private set; } = MaxBlocks;
 
@@ -47,11 +74,25 @@ public sealed class PlayerGuard
     /// <summary>Just broken: the player is open.</summary>
     public bool IsBroken => _breakLeft > 0f;
 
-    internal void Update(bool held, float dt)
+    internal void Update(bool held, bool pressed, float dt)
     {
+        // A press only counts after a release, and only on its own step: nothing is kept for later.
+        bool freshPress = pressed && held && !_held;
         _held = held;
         if (!held) _mustRelease = false;
-        _breakLeft = _breakLeft - dt <= TimerTolerance ? 0f : _breakLeft - dt;
+        _breakLeft = Countdown(_breakLeft, dt);
+        _parryLeft = Countdown(_parryLeft, dt);
+        _parryCooldown = Countdown(_parryCooldown, dt);
+        if (!IsRaised)
+        {
+            _parryLeft = 0f;
+        }
+        else if (freshPress && _parryWindow > 0f && _parryCooldown <= 0f)
+        {
+            _parryLeft = _parryWindow;
+            _parryCooldown = ParryInterval;
+        }
+
         if (IsRaised)
         {
             _rest = 0f;
@@ -71,6 +112,15 @@ public sealed class PlayerGuard
         _rest = 0f;
         if (!IsRaised || hit is not { Knockdown: true, Method: HitMethod.Melee, DamageType: StrikeValues.PunchType, Source: { Weapon: null } source }) return false;
         if (source.State == ActorState.Leaping || !source.IsHostileTo(target) || !IsInFront(target, source)) return false;
+
+        if (_parryLeft > 0f)
+        {
+            // One parry per window: a second punch of the same step meets the ordinary guard.
+            _parryLeft = 0f;
+            LastParryTime = _world.Time;
+            source.Stagger(ParryStagger);
+            return true;
+        }
 
         target.Velocity += hit.Direction * hit.Knockback * Recoil;
         if (BlocksLeft > 0)

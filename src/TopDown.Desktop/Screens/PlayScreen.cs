@@ -172,6 +172,9 @@ public sealed class PlayScreen : Screen
 
         if (_paused)
         {
+            // ACTION-04/E3c-E2: no parry window survives a pause.
+            _world.Guard?.CancelParry();
+            _pending.ParryPressed = false;
             // ACTION-03/E4 (review of #42): the picture stays still while paused (no tremor offset frozen on it).
             Host.Tremor = Microsoft.Xna.Framework.Vector2.Zero;
             if (_autoResume > 0f && (_autoResume -= dt) <= 0f) _paused = false;
@@ -221,7 +224,7 @@ public sealed class PlayScreen : Screen
         {
             _world.Step(Step, _pending);
             _pending.AttackPressed = _pending.PickupOrThrowPressed = _pending.InteractPressed = false;
-            _pending.ReloadPressed = _pending.HealPressed = _pending.StrugglePressed = false;
+            _pending.ReloadPressed = _pending.HealPressed = _pending.StrugglePressed = _pending.ParryPressed = false;
             HandleEvents();
             _accumulator -= Step;
         }
@@ -273,6 +276,7 @@ public sealed class PlayScreen : Screen
         _pending.InteractPressed |= Input.Pressed(GameAction.Interact);
         _pending.Run = Input.Held(GameAction.Run);
         _pending.GuardHeld = Input.Held(GameAction.Guard);
+        _pending.ParryPressed |= Input.Pressed(GameAction.Guard);
         _pending.ReloadPressed |= Input.Pressed(GameAction.Reload);
         _pending.HealPressed |= Input.Pressed(GameAction.Heal);
         _pending.StrugglePressed |= Input.Pressed(GameAction.Struggle);
@@ -443,6 +447,10 @@ public sealed class PlayScreen : Screen
             if (stress.Beat && _director?.Sound == true && heart.Count > 0)
                 Audio.Play(heart[(stress.Beats - 1) % heart.Count], _world.Player.Position, volume: stress.Settings.Volume * (0.6f + 0.4f * stress.Level));
         }
+
+        // ACTION-04/E3c-E2: called once per step, so a parry sounds once (audio only, no noise of the simulation).
+        if (_world.Guard is { } guard && guard.LastParryTime == _world.Time)
+            Audio.Play(Sounds.Bounce, _world.Player.Position, volume: 0.7f);
 
         _world.ClearEvents();
     }

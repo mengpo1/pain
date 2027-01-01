@@ -172,7 +172,7 @@ public sealed class GameWorld
         _attackBuffer = commands.AttackPressed ? buffer : MathF.Max(0f, _attackBuffer - dt);
         _pickupBuffer = commands.PickupOrThrowPressed ? buffer : MathF.Max(0f, _pickupBuffer - dt);
         _interactBuffer = commands.InteractPressed ? buffer : MathF.Max(0f, _interactBuffer - dt);
-        Guard?.Update(commands.GuardHeld, dt);
+        Guard?.Update(commands.GuardHeld, commands.ParryPressed, dt);
         if (!player.IsAlive || Outcome != WorldOutcome.Playing)
         {
             player.MoveIntent = Vector2.Zero;

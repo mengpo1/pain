@@ -32,4 +32,7 @@ public struct PlayerCommands
 
     /// <summary>Held: guard with bare hands. Only read when the punch settings of a pack enable the guard.</summary>
     public bool GuardHeld;
+
+    /// <summary>The guard key went down: may open a parry window. <see cref="GuardHeld"/> is still needed.</summary>
+    public bool ParryPressed;
 }
