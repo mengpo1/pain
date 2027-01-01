@@ -62,6 +62,284 @@ public class Action04GuardTests
 
     private static int Hits(GameWorld world) => world.Events.OfType<ActorHit>().Count(h => h.Target == world.Player);
 
+    // --- E3c-E2: parry and voluntary riposte ---
+
+    private static bool Parried(GameWorld world) => world.Guard!.LastParryTime > 0f;
+
+    /// <summary>One step with a fresh press of the guard key.</summary>
+    private static void Press(GameWorld world, float dt = Dt, bool attack = false) =>
+        world.Step(dt, new PlayerCommands { AimTarget = world.Player.Position + new Vector2(100f, 0f), GuardHeld = true, ParryPressed = true, AttackPressed = attack });
+
+    private static void Hold(GameWorld world, int steps, float dt)
+    {
+        for (int i = 0; i < steps; i++)
+            world.Step(dt, new PlayerCommands { AimTarget = world.Player.Position + new Vector2(100f, 0f), GuardHeld = true });
+    }
+
+    private static void AssertOrdinaryBlock(GameWorld world)
+    {
+        Punch(world);
+        Assert.False(Parried(world));
+        Assert.False(world.Actors[1].IsStaggered);
+        Assert.Equal((0, 1), (Hits(world), world.Guard!.BlocksLeft));
+    }
+
+    [Theory]
+    [InlineData(60, 0, true)]
+    [InlineData(60, 8, true)]
+    [InlineData(60, 9, false)]
+    [InlineData(120, 0, true)]
+    [InlineData(120, 17, true)]
+    [InlineData(120, 18, false)]
+    public void A_fresh_press_parries_for_150_ms_then_blocks(int rate, int stepsAfter, bool parried)
+    {
+        GameWorld world = Room();
+        Press(world, 1f / rate);
+        Hold(world, stepsAfter, 1f / rate);
+        if (!parried)
+        {
+            AssertOrdinaryBlock(world);
+            return;
+        }
+
+        Punch(world);
+        Assert.True(Parried(world));
+        Assert.True(world.Guard!.JustParried);
+        Assert.True(world.Guard.IsRaised);
+        Assert.True(world.Actors[1].IsStaggered);
+        Assert.Equal(0f, world.Actors[1].AttackCooldown); // no respite added
+        Assert.Equal((0, 2, 0f), (Hits(world), world.Guard.BlocksLeft, world.Player.BalanceLost));
+        Assert.Equal(Vector2.Zero, world.Player.Velocity);
+    }
+
+    [Theory]
+    [InlineData(0.10f, 12)]
+    [InlineData(0.15f, 18)]
+    [InlineData(0.20f, 24)]
+    public void The_window_follows_the_setting(float window, int steps)
+    {
+        ContentDatabase pack = Action04Support.Chain(withAction04: true);
+        pack.Definitions.Punches!.ParryWindow = window;
+        GameWorld inside = Room(pack), outside = Room(pack);
+        Press(inside);
+        Hold(inside, steps - 1, Dt);
+        Punch(inside);
+        Assert.True(Parried(inside));
+        Press(outside);
+        Hold(outside, steps, Dt);
+        AssertOrdinaryBlock(outside);
+    }
+
+    [Fact]
+    public void The_parry_is_off_by_default_and_on_in_the_pack()
+    {
+        Assert.Equal(0f, new PunchSettings().ParryWindow);
+        Assert.Equal(0.15f, Pack.Definitions.Punches!.ParryWindow);
+        ContentDatabase pack = Action04Support.Chain(withAction04: true);
+        pack.Definitions.Punches!.ParryWindow = 0f;
+        GameWorld world = Room(pack);
+        Press(world);
+        AssertOrdinaryBlock(world);
+    }
+
+    [Fact]
+    public void Holding_the_key_never_parries_and_never_opens_a_second_window()
+    {
+        GameWorld world = Room();
+        Run(world, 1, guard: true);
+        AssertOrdinaryBlock(world);
+
+        world = Room();
+        // Even a press flag that never goes down is one press: a release is needed.
+        Run(world, 65, guard: true, new PlayerCommands { ParryPressed = true });
+        AssertOrdinaryBlock(world);
+    }
+
+    [Theory]
+    [InlineData(59, false)]
+    [InlineData(60, true)]
+    public void Two_windows_start_at_least_half_a_second_apart_even_when_missed(int stepsBetween, bool parried)
+    {
+        GameWorld world = Room();
+        Press(world);
+        Run(world, stepsBetween - 1, guard: false);
+        Press(world);
+        if (!parried)
+        {
+            AssertOrdinaryBlock(world);
+            return;
+        }
+
+        Punch(world);
+        Assert.True(Parried(world));
+    }
+
+    [Fact]
+    public void A_release_a_lost_guard_or_a_pause_closes_the_window()
+    {
+        GameWorld released = Room();
+        Press(released);
+        Run(released, 1, guard: false);
+        Run(released, 1, guard: true);
+        AssertOrdinaryBlock(released);
+
+        GameWorld armed = Room();
+        Press(armed);
+        armed.Player.Weapon = new WeaponInstance(Pack.Definitions.Weapon("bat"));
+        Run(armed, 1, guard: true);
+        armed.Player.Weapon = null;
+        Run(armed, 1, guard: true);
+        AssertOrdinaryBlock(armed);
+
+        GameWorld paused = Room();
+        Press(paused);
+        paused.Guard!.CancelParry();
+        Run(paused, 1, guard: true);
+        AssertOrdinaryBlock(paused);
+    }
+
+    [Fact]
+    public void An_attack_does_not_parry_and_a_press_during_it_is_not_kept()
+    {
+        GameWorld world = Room();
+        Press(world, attack: true);
+        Assert.Equal(ActorState.Attacking, world.Player.State);
+        Punch(world);
+        Assert.False(Parried(world));
+        Assert.Equal(1, Hits(world));
+
+        world = Room();
+        Run(world, 1, guard: false, new PlayerCommands { AttackPressed = true });
+        Press(world);
+        for (int i = 0; i < 240 && world.Player.State != ActorState.Active; i++) Run(world, 1, guard: true);
+        Assert.True(world.Guard!.IsRaised);
+        AssertOrdinaryBlock(world);
+    }
+
+    [Fact]
+    public void A_broken_guard_does_not_parry()
+    {
+        GameWorld world = Room();
+        Run(world, 1, guard: true);
+        for (int i = 0; i < 3; i++) Punch(world);
+        Run(world, 45, guard: false);
+        Press(world);
+        Punch(world);
+        Assert.False(Parried(world));
+        Assert.Equal(1, Hits(world));
+    }
+
+    [Theory]
+    [InlineData(61f)]
+    [InlineData(-61f)]
+    [InlineData(180f)]
+    public void A_punch_outside_the_arc_is_not_parried(float degrees)
+    {
+        GameWorld world = Room();
+        Press(world);
+        Punch(world, degrees);
+        Assert.False(Parried(world));
+        Assert.False(world.Actors[1].IsStaggered);
+        Assert.Equal(1, Hits(world));
+    }
+
+    [Fact]
+    public void Only_the_first_of_two_simultaneous_punches_is_parried()
+    {
+        GameWorld world = Room();
+        Press(world);
+        Punch(world);
+        Punch(world);
+        Assert.True(Parried(world));
+        Assert.Equal((0, 1), (Hits(world), world.Guard!.BlocksLeft));
+
+        world = Room();
+        Press(world);
+        Punch(world);
+        Punch(world, 180f);
+        Assert.True(Parried(world));
+        Assert.Equal((1, 2), (Hits(world), world.Guard!.BlocksLeft));
+        Assert.True(world.Player.IsStaggered);
+    }
+
+    /// <summary>Plays the duel until the player parries a real punch of the thug, pressing just before its impact.</summary>
+    private static GameWorld ParriedDuel()
+    {
+        GameWorld world = Create(Duel(), Pack);
+        Actor thug = world.Actors[1];
+        bool held = false;
+        ActorState before = thug.State;
+        for (int step = 0; step < 960 && !Parried(world); step++)
+        {
+            bool due = thug.State == ActorState.Attacking && thug.CurrentAttack is { } attack && attack.HitDelay - thug.AttackElapsed <= 0.05f;
+            before = thug.State;
+            world.Step(Dt, new PlayerCommands { AimTarget = thug.Position, GuardHeld = held || due, ParryPressed = due && !held });
+            held |= due;
+        }
+
+        Assert.True(Parried(world), "The punch of the thug was not parried.");
+        Assert.Equal(ActorState.Attacking, before);
+        Assert.True(thug.IsStaggered);
+        Assert.Null(thug.CurrentAttack);
+        Assert.Equal((0, 2), (Hits(world), world.Guard!.BlocksLeft));
+        return world;
+    }
+
+    [Fact]
+    public void A_parry_staggers_the_attacker_briefly_and_never_strikes_by_itself()
+    {
+        GameWorld world = ParriedDuel();
+        Actor thug = world.Actors[1];
+        int steps = 0;
+        while (thug.IsStaggered && steps < 120)
+        {
+            world.Step(Dt, new PlayerCommands { AimTarget = thug.Position, GuardHeld = true });
+            steps++;
+        }
+
+        Assert.InRange(steps, 41, 43);
+        Assert.Equal(0, world.Player.AttackCount);
+        Assert.DoesNotContain(world.Events.OfType<ActorHit>(), h => h.Target == thug);
+    }
+
+    [Fact]
+    public void A_click_after_a_parry_lands_an_ordinary_punch()
+    {
+        GameWorld world = ParriedDuel();
+        Actor thug = world.Actors[1];
+        for (int i = 0; i < 42; i++)
+            world.Step(Dt, new PlayerCommands { AimTarget = thug.Position, AttackPressed = i == 0 });
+        Assert.Equal(1, world.Player.AttackCount);
+        Assert.Contains(world.Events.OfType<ActorHit>(), h => h.Target == thug && h.Source == world.Player);
+    }
+
+    /// <summary>Measure: does the riposte reach at these distances, standing still or walking in? The reach itself is unchanged.</summary>
+    [Theory]
+    [InlineData(28f)]
+    [InlineData(34f)]
+    public void Measure_the_reach_of_the_riposte(float distance)
+    {
+        bool Riposte(bool walk, out bool expected)
+        {
+            GameWorld world = Room();
+            Actor player = world.Player, thug = world.Actors[1];
+            Press(world);
+            thug.Position = player.Position + new Vector2(distance, 0f);
+            world.Combat.ApplyHit(player, new Hit(0f, "unarmed", true, 2.2f, -Vector2.UnitX, 260f, thug, HitMethod.Melee, Fists));
+            Assert.True(Parried(world));
+            expected = distance <= world.Combat.CurrentWeapon(player).Range + thug.Radius;
+            for (int i = 0; i < 42; i++)
+                world.Step(Dt, new PlayerCommands { AimTarget = thug.Position, AttackPressed = i == 0, Move = walk ? Vector2.UnitX : Vector2.Zero });
+            return world.Events.OfType<ActorHit>().Any(h => h.Target == thug && h.Source == player);
+        }
+
+        bool still = Riposte(walk: false, out bool inReach);
+        bool walking = Riposte(walk: true, out _);
+        Console.WriteLine($"Riposte at {distance}: standing {still}, walking {walking}.");
+        Assert.Equal(inReach, still);
+        Assert.True(walking || !still);
+    }
+
     [Theory]
     [InlineData(0f, true)]
     [InlineData(60f, true)]

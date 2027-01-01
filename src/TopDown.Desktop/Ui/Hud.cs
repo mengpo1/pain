@@ -352,15 +352,17 @@ public sealed class Hud
     /// <summary>ACTION-04/E3c: a thin arc in front of the guarding player; open in the middle while the guard is broken.</summary>
     private void DrawGuard(SpriteBatch batch, GameWorld world, Camera2D camera)
     {
-        if (world.Guard is not { } guard || world.Outcome != WorldOutcome.Playing || !(guard.IsRaised || guard.IsBroken)) return;
+        if (world.Guard is not { } guard || world.Outcome != WorldOutcome.Playing || !(guard.IsRaised || guard.IsBroken || guard.JustParried)) return;
+        // E3c-E2: a parry shows as a thick bright arc for a moment, even when the player already strikes back.
+        bool parried = guard.JustParried && !guard.IsBroken;
         const int segments = 6;
-        Color color = guard.IsBroken ? C.Danger * 0.8f : C.Text * 0.6f;
+        Color color = guard.IsBroken ? C.Danger * 0.8f : parried ? C.Accent : C.Text * 0.6f;
         Vector2 previous = GuardPoint(world.Player, camera, -1f);
         for (int i = 1; i <= segments; i++)
         {
             Vector2 next = GuardPoint(world.Player, camera, i * 2f / segments - 1f);
             bool middle = i is 3 or 4;
-            if (!(guard.IsBroken && middle)) Primitives.Line(batch, _ui.Assets.Pixel, previous, next, color, 2f);
+            if (!(guard.IsBroken && middle)) Primitives.Line(batch, _ui.Assets.Pixel, previous, next, color, parried ? 5f : 2f);
             previous = next;
         }
     }
