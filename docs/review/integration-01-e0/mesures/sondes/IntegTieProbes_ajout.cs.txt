@@ -1,0 +1,41 @@
+// Sonde jetable INTEGRATION-01/E0 (jamais versionnée dans tests/). Construction : copier
+// tests/TopDown.Tests/Probes/Action03E4Probes.cs (SHA 8460f8b) en IntegTieProbes.cs, puis :
+//  - renommer la classe en IntegTieProbes ; variable d'environnement INTEG_TIE_OUT au lieu de PAIN_PROBE_OUT ;
+//  - [Fact] -> [Fact(Skip = "integ")] sur les sondes E4 d'origine ;
+//  - Result : deux champs en plus, PlayerEndurance et AiEndurance (endurance de fin du joueur et du premier attaquant) ;
+//  - Fight : paramètre playerJitter ; à chaque appui du joueur, budget -= 1 + playerJitter * U(-1, 1) (Random(seed * 7919)),
+//    la même irrégularité que l'IA (factor / rate) ;
+//  - ajouter la méthode ci-dessous avant l'accolade finale de la classe.
+// Commande : INTEG_TIE_OUT=/tmp/ties PAIN_PROBE_TAG=e4 dotnet test tests/TopDown.Tests -c Release --filter "FullyQualifiedName~IntegTieProbes.Integ_ties"
+
+    [Fact]
+    public void Integ_ties()
+    {
+        if (Out is null) return;
+        var text = new StringBuilder();
+        text.AppendLine("INTEGRATION-01/E0 - lasting ties at equal cadence (2/s each), 120 s at most, 40 seeds, the player defends.");
+        text.AppendLine("Counterfactual factors applied in this harness only (no pack value changes). End endurance: player / AI (means).");
+        string R(IReadOnlyList<Result> all) => Row(all) + I($"  end endurance P {all.Average(r => r.PlayerEndurance):0.00} / AI {all.Average(r => r.AiEndurance):0.00}");
+        var factors = new (string Name, Action<GroundSettings>? Configure, float PlayerJitter)[]
+        {
+            ("F0 pack as delivered", null, 0f),
+            ("F1 AI regular (jitter 0)", s => s.Ai.Jitter = 0f, 0f),
+            ("F2 player as irregular as the AI (15 %)", null, 0.15f),
+            ("F3 no fatigue (perPress 0)", s => s.Fatigue.PerPress = 0f, 0f),
+            ("F4 no recovery (recovery 0)", s => s.Fatigue.Recovery = 0f, 0f),
+            ("F5 restDelay 0.6 (> 1/2s)", s => s.Fatigue.RestDelay = 0.6f, 0f),
+            ("F6 AI never lets go (letGoBelow 0)", s => s.Ai.LetGoBelowEndurance = 0f, 0f),
+            ("F7 F1 + F3 (regular AI, no fatigue)", s => { s.Ai.Jitter = 0f; s.Fatigue.PerPress = 0f; }, 0f),
+            ("F8 F2 + F6", s => s.Ai.LetGoBelowEndurance = 0f, 0.15f),
+        };
+        foreach (string position in new[] { GroundSettings.Lateral, GroundSettings.Mounted })
+            foreach (string variant in new[] { "e3", "e4-125" })
+            {
+                text.AppendLine();
+                text.AppendLine(I($"{position} {variant}"));
+                foreach (var f in factors)
+                    text.AppendLine(I($"  {f.Name,-42} {R(Many(seed => Fight(Pack(variant, f.Configure), 1, position, 2f, seed, limit: 120f, playerJitter: f.PlayerJitter)))}"));
+            }
+        Save("integ_ties", text.ToString());
+    }
+}

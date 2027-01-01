@@ -1,0 +1,102 @@
+// Sonde jetable INTEGRATION-01/E0 : jamais versionnée. Caméra D (action02) x règles au sol (action03..e4) dans un même monde.
+using System.Numerics;
+using System.Text;
+using TopDown.Content;
+using TopDown.Core.Definitions;
+using TopDown.Core.Fairness;
+using TopDown.Core.World;
+using Xunit;
+using static TopDown.Tests.Action02Support;
+
+namespace TopDown.Tests;
+
+public class IntegrationComboProbe
+{
+    static ContentDatabase LoadBoth() => ContentLoader.Load(new ContentLoadOptions
+    {
+        ContentRoot = Path.Combine(RepositoryRoot, "Content"), ModsRoot = Path.Combine(RepositoryRoot, "tools", "Prototypes"),
+        EnabledMods = ["action02", "action03", "action03e1", "action03e2", "action03e3", "action03e4"],
+    });
+
+    static LevelDefinition HallWith(ContentDatabase c, params (string Id, Vector2 Offset, string Weapon, float Facing, string Behavior)[] guards)
+    {
+        LevelDefinition level = Action02Support.Hall(c, 40);
+        level.Player.Position = new Vector2(19.5f, 19.5f);
+        level.Player.WeaponId = LevelBuilder.NoWeapon;
+        foreach (var g in guards) level.Actors.Add(Guard(g.Id, new Vector2(19.5f, 19.5f) + g.Offset / 32f, g.Facing, g.Weapon, g.Behavior));
+        return level;
+    }
+
+    static GameWorld Make(ContentDatabase c, LevelDefinition level)
+    {
+        GameWorld w = GameWorld.Create(level, c.Definitions, 1);
+        w.Fairness!.Threats.RestHalfSize = new Vector2(320f, 180f);
+        return w;
+    }
+
+    static Actor Find(GameWorld w, string id) => w.Actors.Single(a => a.LevelId == id);
+    static void Floor(GameWorld w, Actor a, string type, HitMethod m) => w.Combat.ApplyHit(a, new Hit(0f, type, true, 2f, Vector2.UnitX, 0f, null, m));
+
+    [Fact]
+    public void Run()
+    {
+        string? output = Environment.GetEnvironmentVariable("INTEG_OUT2");
+        if (output is null) return;
+        var sb = new StringBuilder();
+        ContentDatabase c = LoadBoth();
+        sb.AppendLine($"diag errors={c.Diagnostics.Errors.Count()} variant={c.Definitions.Fairness?.Variant} ground={c.Definitions.Ground?.Enabled}");
+        foreach (var e in c.Diagnostics.Errors) sb.AppendLine("  " + e);
+
+        // S1 : tireur au pistolet visible à 300 u (dos tourné) ; le joueur est mis au sol conscient (objet lancé).
+        {
+            GameWorld w = Make(c, HallWith(c, ("g0", new Vector2(0, -300), "pistol", -90f, "guard")));
+            for (int i = 0; i < 120; i++) Step(w);
+            float before = w.Fairness!.Threats.Scale;
+            Floor(w, w.Player, "thrown", HitMethod.Thrown);
+            float min = 9, max = 0; string states = "";
+            for (int i = 0; i < 240; i++) { Step(w); float s = w.Fairness.Threats.Scale; min = MathF.Min(min, s); max = MathF.Max(max, s); if (i % 60 == 0) states += w.Player.State + "/" + (w.Player.Ground?.ByEffort) + " "; }
+            sb.AppendLine($"S1 joueur au sol, tireur visible 300u : scale avant={before:F3}, au sol min={min:F3} max={max:F3} ; états {states}");
+        }
+
+        // S2/S3 : un tireur à 150 u mis au sol (objet lancé) : garde-t-il son arme, compte-t-il comme menace ?
+        foreach (bool drop in new[] { true, false })
+        {
+            ContentDatabase cc = LoadBoth();
+            cc.Definitions.Rules.DropWeaponOnKnockdown = drop;
+            GameWorld w = Make(cc, HallWith(cc, ("g0", new Vector2(0, 250), "pistol", -90f, "guard")));
+            for (int i = 0; i < 120; i++) Step(w);
+            float before = w.Fairness!.Threats.Scale;
+            Actor g = Find(w, "g0");
+            Floor(w, g, "thrown", HitMethod.Thrown);
+            for (int i = 0; i < 120; i++) Step(w);
+            sb.AppendLine($"S{(drop ? 2 : 3)} dropWeaponOnKnockdown={drop} : scale avant={before:F3} ; tireur au sol état={g.State} parEffort={g.Ground?.ByEffort} arme={g.Weapon?.Definition.Id} menace={w.Fairness.Threats.IsArmedThreat(g)} scale après 1 s={w.Fairness.Threats.Scale:F3}");
+        }
+
+        // S4 : lutte au sol du joueur (agresseur "dummy" mains nues) pendant qu'un tireur dormant au pistolet reste visible à ~370 u.
+        {
+            DefinitionSet set = Action03E1Support.Definitions();
+            DefinitionSet defs = With(set, c.Definitions.Fairness); defs.Ground = set.Ground;
+            var level = new LevelDefinitionBuilder(TestContent.Room(16, 9), new Vector2(2.5f, 4f))
+                .With(TestContent.Enemy("dummy", 2.5f, 3.2f, facing: 90f, weapon: "none"), TestContent.Enemy("heavy", 14f, 4f, weapon: "pistol")).Build();
+            GameWorld w = TestContent.World(level, defs);
+            w.Fairness!.Threats.RestHalfSize = new Vector2(320f, 180f);
+            for (int i = 0; i < 60; i++) w.Step(Dt, default);
+            float before = w.Fairness.Threats.Scale;
+            Actor first = w.Actors[1];
+            w.Combat.ApplyHit(w.Player, new Hit(0f, "thrown", true, 2f, Vector2.UnitX, 0f, null, HitMethod.Thrown));
+            w.Player.Velocity = Vector2.Zero;
+            bool exec = w.Combat.TryExecute(first);
+            int steps = 0; float min = 9f, max = 0f;
+            for (int i = 0; i < 600; i++)
+            {
+                var cmd = new PlayerCommands { StrugglePressed = i % 20 == 0 };
+                if (i % 24 == 0 && w.Ground!.StruggleOf(w.Player) is not null) w.Ground.Press(first);
+                w.Step(Dt, cmd);
+                if (w.Ground!.StruggleOf(w.Player) is not null) { steps++; min = MathF.Min(min, w.Fairness.Threats.Scale); max = MathF.Max(max, w.Fairness.Threats.Scale); }
+                w.ClearEvents();
+            }
+            sb.AppendLine($"S4 lutte avec tireur visible : exécution engagée={exec}, scale avant={before:F3}, lutte {steps} pas ({steps * Dt:F2} s), scale pendant la lutte min={min:F3} max={max:F3} ; fin joueur={w.Player.State}");
+        }
+        File.WriteAllText(output, sb.ToString());
+    }
+}

@@ -1,0 +1,12 @@
+A défense 4/s : clics=6 appuis comptés=6 perdus/refusés=0 coups du joueur pendant la lutte=0 dans les 0,2 s après la fin=0 issue=DefenderBrokeFree en 1.01 s
+B relevé 4/s : clics jusqu'au relevé≈4 appuis vus=4 comptés=3 relevé à 0.76 s ; coups au sol=0 ; premier coup 0.250 s après le relevé
+C achèvement 4/s : lutte=True clics=11 appuis comptés=11 coups hors exécution=0 issue=AttackerWon en 2.51 s
+C achèvement 4/s + clic droit à 0,5 s : lutte=True clics=3 appuis comptés=2 coups hors exécution=0 issue=AttackerLetGo en 0.51 s
+A défense 8/s : clics=5 appuis comptés=4 perdus/refusés=0 coups du joueur pendant la lutte=0 dans les 0,2 s après la fin=0 issue=DefenderBrokeFree en 0.26 s
+B relevé 8/s : clics jusqu'au relevé≈5 appuis vus=5 comptés=3 relevé à 0.51 s ; coups au sol=0 ; premier coup 0.250 s après le relevé
+C achèvement 8/s : lutte=True clics=8 appuis comptés=8 coups hors exécution=0 issue=AttackerWon en 0.88 s
+C achèvement 8/s + clic droit à 0,5 s : lutte=True clics=5 appuis comptés=4 coups hors exécution=0 issue=AttackerLetGo en 0.51 s
+A défense 12/s : clics=6 appuis comptés=4 perdus/refusés=0 coups du joueur pendant la lutte=0 dans les 0,2 s après la fin=0 issue=DefenderBrokeFree en 0.21 s
+B relevé 12/s : clics jusqu'au relevé≈6 appuis vus=8 comptés=3 relevé à 0.46 s ; coups au sol=0 ; premier coup 0.217 s après le relevé
+C achèvement 12/s : lutte=True clics=8 appuis comptés=7 coups hors exécution=0 issue=AttackerWon en 0.61 s
+C achèvement 12/s + clic droit à 0,5 s : lutte=True clics=7 appuis comptés=5 coups hors exécution=0 issue=AttackerLetGo en 0.51 s

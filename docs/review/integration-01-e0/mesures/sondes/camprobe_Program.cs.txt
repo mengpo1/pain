@@ -1,0 +1,30 @@
+// Sonde jetable : où tombe un point du monde à l'écran, par le chemin entier (SceneDestination) et par le chemin
+// zoom quelconque (SceneOrigin), quand l'à-coup E3 (Jolt) est actif. Jamais versionnée.
+using Microsoft.Xna.Framework;
+using TopDown.Content;
+using TopDown.Core.Fairness;
+using TopDown.Desktop.Graphics;
+
+var settings = new CameraSettings();
+foreach (PixelZoomMode mode in new[] { PixelZoomMode.Integer, PixelZoomMode.Sharp })
+foreach (float scale in new[] { 1f, 1.25f, 1.844f })
+{
+    var cam = new Camera2D();
+    cam.SetViewportScaled(1280, 720, settings, 1f, true, scale, mode);
+    cam.SnapTo(new Vector2(500.3f, 400.7f));
+    cam.Jolt(new Vector2(1, 0), 6f);
+    cam.Update(0.0001f, new Vector2(500.3f, 400.7f), new Vector2(500.3f, 400.7f), false, settings, 1f);
+    Vector2 jolt = cam.JoltOffset;
+    // Écran d'un point du monde w : coin de l'image + (w - centre de l'image) * échelle.
+    Vector2 snapped = new(MathF.Floor(cam.Position.X + cam.ShakeOffset.X + jolt.X), MathF.Floor(cam.Position.Y + cam.ShakeOffset.Y + jolt.Y));
+    Vector2 half = new(cam.SceneSize.X / 2, cam.SceneSize.Y / 2);
+    Vector2 w = new(520f, 410f);
+    Vector2 viaDest = new Vector2(cam.SceneDestination.X, cam.SceneDestination.Y) + (w - snapped + half) * cam.SceneScale;
+    Vector2 viaOrigin = cam.SceneOrigin + (w - snapped + half) * cam.SceneScale;
+    Vector2 aim = cam.WorldToScreen(w);
+    // Bande non couverte : l'image (SceneSize * échelle) posée à SceneOrigin couvre-t-elle tout l'écran ?
+    Vector2 o = cam.ContinuousPixels ? cam.SceneOrigin : new Vector2(cam.SceneDestination.X, cam.SceneDestination.Y);
+    Vector2 end = o + new Vector2(cam.SceneSize.X, cam.SceneSize.Y) * cam.SceneScale;
+    Console.WriteLine($"{mode,-8} scale={scale,-6} continu={cam.ContinuousPixels,-5} zoom={cam.Zoom:F3} jolt={jolt.X:F2}u | " +
+        $"écran via entier={viaDest.X:F1} via SceneOrigin={viaOrigin.X:F1} visée(WorldToScreen)={aim.X:F1} | image x∈[{o.X:F1},{end.X:F1}] écran [0,1280]");
+}

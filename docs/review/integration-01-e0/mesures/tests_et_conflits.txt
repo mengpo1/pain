@@ -1,0 +1,18 @@
+# Suite complète par arbre (dotnet test -c Release, conteneur Linux, .NET 10.0.116)
+bdfffd0 Passed!  - Failed:     0, Passed:   714, Skipped:     0, Total:   714, Duration: 24 s - TopDown.Tests.dll (net10.0)
+e66f686 Passed!  - Failed:     0, Passed:   844, Skipped:     0, Total:   844, Duration: 33 s - TopDown.Tests.dll (net10.0)
+8460f8b Passed!  - Failed:     0, Passed:  1280, Skipped:     0, Total:  1280, Duration: 29 s - TopDown.Tests.dll (net10.0)
+57ec3e0 Passed!  - Failed:     0, Passed:   808, Skipped:     0, Total:   808, Duration: 28 s - TopDown.Tests.dll (net10.0)
+assemblage cam+sol (8be47fb local, jetable) Passed!  - Failed:     0, Passed:  1410, Skipped:     0, Total:  1410, Duration: 35 s - TopDown.Tests.dll (net10.0)
+assemblage cam+sol+level04 (local, jetable) Passed!  - Failed:     0, Passed:  1504, Skipped:     0, Total:  1504
+
+# Conflits textuels de git merge e66f686 <- 8460f8b (fichier, blocs)
+src/TopDown.Content/ContentDatabase.cs	1
+src/TopDown.Content/ContentLoader.cs	7
+src/TopDown.Content/ContentValidator.cs	1
+src/TopDown.Core/Definitions/DefinitionSet.cs	1
+src/TopDown.Core/World/GameWorld.cs	1
+src/TopDown.Desktop/GameHost.cs	4
+src/TopDown.Desktop/Graphics/PostProcessor.cs	1
+src/TopDown.Desktop/Program.cs	2
+src/TopDown.Desktop/Screens/PlayScreen.cs	1

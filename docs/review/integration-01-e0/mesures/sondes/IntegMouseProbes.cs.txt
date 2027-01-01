@@ -1,0 +1,110 @@
+// Sonde jetable INTEGRATION-01/E0 (jamais versionnée) : le clic gauche (Attack + Struggle à la fois) au sol, sur le SHA E4.
+using System.Numerics;
+using System.Text;
+using TopDown.Content;
+using TopDown.Core.Definitions;
+using TopDown.Core.Ground;
+using TopDown.Core.World;
+using Xunit;
+
+namespace TopDown.Tests.Probes;
+
+public class IntegMouseProbes
+{
+    const float Dt = 1f / 120f;
+    static ContentDatabase Pack() => Action03E3Support.Load("action03", "action03e1", "action03e2", "action03e3", "action03e4");
+
+    static (GameWorld W, Actor Thug) Scene(ContentDatabase pack, bool withThug = true, string playerWeapon = "none")
+    {
+        LevelDefinition level = BodyWidthTests.Copy(pack.Levels["a03e1_lateral"]);
+        level.Weapons.Clear(); level.Actors.Clear();
+        level.Player.Position = new Vector2(8f, 5f); level.Player.WeaponId = playerWeapon;
+        if (withThug) level.Actors.Add(new LevelActor { Id = "a0", Definition = "thug", Behavior = AiBehavior.Dormant, WeaponId = "none", Position = new Vector2(8.7f, 4.7f) });
+        GameWorld w = GameWorld.Create(level, pack.Definitions, 3);
+        w.Ground!.PreferOverride = GroundSettings.Lateral;
+        return (w, withThug ? w.Actors[1] : null!);
+    }
+
+    /// <summary>A left click: both actions bound to Mouse:Left are pressed on the same step, the button stays down 3 steps.</summary>
+    sealed class Mouse
+    {
+        public int Clicks; int _held; float _budget = 1f;
+        public PlayerCommands Next(float rate, Vector2 aim, bool right = false)
+        {
+            var c = new PlayerCommands { AimTarget = aim, PickupOrThrowPressed = right };
+            if (rate > 0f && _budget >= 1f - 1e-4f) { _budget -= 1f; c.AttackPressed = c.StrugglePressed = true; _held = 3; Clicks++; }
+            if (_held-- > 0) c.AttackHeld = true;
+            _budget += rate * Dt;
+            return c;
+        }
+    }
+
+    static int Swings(GameWorld w) => w.Events.Count(e => e is MeleeSwing m && m.Attacker.IsPlayer || e is ShotFired s && s.Shooter.IsPlayer);
+
+    [Fact]
+    public void Integ_mouse()
+    {
+        string? output = Environment.GetEnvironmentVariable("INTEG_MOUSE_OUT");
+        if (output is null) return;
+        var sb = new StringBuilder();
+        ContentDatabase pack = Pack();
+
+        foreach (float rate in new[] { 4f, 8f, 12f })
+        {
+            // A : le joueur se défend (latéral, voyou à 2/s), clics à rate/s.
+            var (w, thug) = Scene(pack);
+            w.Combat.ApplyHit(w.Player, new Hit(0f, "thrown", true, 2f, Vector2.UnitX, 0f, null, HitMethod.Thrown));
+            w.Player.Velocity = Vector2.Zero;
+            w.Combat.TryExecute(thug);
+            for (int i = 0; i < 240 && w.Ground!.StruggleOf(w.Player) is null; i++) { w.Step(Dt, default); w.ClearEvents(); }
+            var m = new Mouse(); int swings = 0, counted0 = w.Player.Ground!.Counted, lost0 = w.Player.Ground.Lost; float start = w.Time; string end = "";
+            float endAt = float.NaN; int swingsAfter = 0;
+            while (w.Time - start < 15f)
+            {
+                bool inFight = w.Ground!.StruggleOf(w.Player) is not null;
+                w.Step(Dt, m.Next(rate, thug.Position));
+                if (inFight) swings += Swings(w);
+                else if (w.Time - endAt <= 0.2f) swingsAfter += Swings(w);
+                if (w.Events.OfType<StruggleEnded>().FirstOrDefault() is { } se) { end = se.Outcome.ToString(); endAt = w.Time; }
+                w.ClearEvents();
+                if (!inFight && w.Time - endAt > 0.25f) break;
+            }
+            sb.AppendLine($"A défense {rate}/s : clics={m.Clicks} appuis comptés={w.Player.Ground.Counted - counted0} perdus/refusés={w.Player.Ground.Lost - lost0} coups du joueur pendant la lutte={swings} dans les 0,2 s après la fin={swingsAfter} issue={end} en {endAt - start:F2} s");
+
+            // B : relevé par l'effort (objet lancé, personne autour), clics à rate/s.
+            (w, _) = Scene(pack, withThug: false);
+            w.Combat.ApplyHit(w.Player, new Hit(0f, "thrown", true, 2f, Vector2.UnitX, 0f, null, HitMethod.Thrown));
+            m = new Mouse(); int floorSwings = 0, getUp = 0, getUpCounted = 0; float rose = float.NaN, firstSwing = float.NaN;
+            for (int i = 0; i < 600; i++)
+            {
+                w.Step(Dt, m.Next(rate, w.Player.Position + Vector2.UnitX * 40f));
+                foreach (var e in w.Events) { if (e is GetUpPress g && g.Actor.IsPlayer) { getUp++; if (g.Counted) getUpCounted++; } if (e is ActorRose r && r.Actor.IsPlayer) rose = w.Time; }
+                int s = Swings(w);
+                if (float.IsNaN(rose)) floorSwings += s; else if (s > 0 && float.IsNaN(firstSwing)) firstSwing = w.Time;
+                w.ClearEvents();
+            }
+            sb.AppendLine($"B relevé {rate}/s : clics jusqu'au relevé≈{(int)MathF.Ceiling(rose * rate)} appuis vus={getUp} comptés={getUpCounted} relevé à {rose:F2} s ; coups au sol={floorSwings} ; premier coup {firstSwing - rose:F3} s après le relevé");
+
+            // C : le joueur achève (voyou conscient au sol, IA 2/s), clics à rate/s, puis clic droit à mi-chemin.
+            foreach (bool right in new[] { false, true })
+            {
+                (w, thug) = Scene(pack);
+                w.Combat.ApplyHit(thug, new Hit(0f, "thrown", true, 2f, Vector2.UnitX, 0f, null, HitMethod.Thrown));
+                thug.Velocity = Vector2.Zero;
+                w.Step(Dt, new PlayerCommands { InteractPressed = true, AimTarget = thug.Position }); w.ClearEvents();
+                for (int i = 0; i < 240 && w.Ground!.StruggleOf(thug) is null; i++) { w.Step(Dt, new PlayerCommands { AimTarget = thug.Position }); w.ClearEvents(); }
+                bool fought = w.Ground!.StruggleOf(thug) is not null;
+                m = new Mouse(); swings = 0; counted0 = w.Player.Ground?.Counted ?? 0; start = w.Time; end = "";
+                for (int i = 0; i < 1800 && w.Ground.StruggleOf(thug) is not null; i++)
+                {
+                    w.Step(Dt, m.Next(rate, thug.Position, right && i == 60));
+                    swings += Swings(w);
+                    if (w.Events.OfType<StruggleEnded>().FirstOrDefault() is { } se) end = se.Outcome.ToString();
+                    w.ClearEvents();
+                }
+                sb.AppendLine($"C achèvement {rate}/s{(right ? " + clic droit à 0,5 s" : "")} : lutte={fought} clics={m.Clicks} appuis comptés={(w.Player.Ground?.Counted ?? 0) - counted0} coups hors exécution={swings} issue={end} en {w.Time - start:F2} s");
+            }
+        }
+        File.WriteAllText(output, sb.ToString());
+    }
+}
