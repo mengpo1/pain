@@ -1,0 +1,42 @@
+P1. A pair holds the player, who presses NOTHING: under the strict pair of E4 the presses move nothing, so this is the time it leaves.
+Timed from the start of the struggle. w = the player is finished off. 40 seeds, engine of 5a275f2 unchanged.
+
+lateralPair    none   normal   w100%  median 1.27 s (min 1.19, max 1.37)
+lateralPair    none   hard     w100%  median 0.73 s (min 0.67, max 0.76)
+lateralPair    none   extreme  w100%  median 0.73 s (min 0.67, max 0.76)
+lateralPair    bat    normal   w100%  median 0.84 s (min 0.76, max 0.87)
+lateralPair    bat    hard     w100%  median 0.73 s (min 0.67, max 0.76)
+lateralPair    bat    extreme  w100%  median 0.73 s (min 0.67, max 0.76)
+lateralPair    knife  normal   w100%  median 0.84 s (min 0.76, max 0.87)
+lateralPair    knife  hard     w100%  median 0.68 s (min 0.64, max 0.72)
+lateralPair    knife  extreme  w100%  median 0.68 s (min 0.64, max 0.72)
+holdAndStrike  none   normal   w100%  median 1.27 s (min 1.19, max 1.37)
+holdAndStrike  none   hard     w100%  median 0.73 s (min 0.67, max 0.76)
+holdAndStrike  none   extreme  w100%  median 0.73 s (min 0.67, max 0.76)
+holdAndStrike  bat    normal   w100%  median 0.84 s (min 0.76, max 0.87)
+holdAndStrike  bat    hard     w100%  median 0.73 s (min 0.67, max 0.76)
+holdAndStrike  bat    extreme  w100%  median 0.73 s (min 0.67, max 0.76)
+holdAndStrike  knife  normal   w100%  median 0.84 s (min 0.76, max 0.87)
+holdAndStrike  knife  hard     w100%  median 0.68 s (min 0.64, max 0.72)
+holdAndStrike  knife  extreme  w100%  median 0.68 s (min 0.64, max 0.72)
+
+One attacker only, player passive (reference)
+lateral        none   normal   w100%  median 2.32 s (min 2.11, max 2.52)
+lateral        none   hard     w100%  median 1.92 s (min 1.74, max 2.08)
+lateral        none   extreme  w100%  median 1.92 s (min 1.74, max 2.08)
+mounted        none   normal   w100%  median 1.81 s (min 1.66, max 1.97)
+mounted        none   hard     w100%  median 1.51 s (min 1.38, max 1.63)
+mounted        none   extreme  w100%  median 1.51 s (min 1.38, max 1.63)
+
+Strict pair, Extreme, unarmed, the player's style (test hook) on its resistance
+lateralPair resistance x1.00  w100%  median 0.73 s (min 0.67, max 0.76)
+lateralPair resistance x1.10  w100%  median 1.07 s (min 1.01, max 1.16)
+lateralPair resistance x1.25  w100%  median 1.07 s (min 1.01, max 1.16)
+lateralPair resistance x1.50  w100%  median 1.14 s (min 1.02, max 1.22)
+lateralPair resistance x2.00  w100%  median 1.54 s (min 1.44, max 1.64)
+
+Strict pair, Extreme, unarmed, the ENEMIES' style on their attack in a struggle (difficulty multiplied on top)
+lateralPair struggle.attack x1.00  w100%  median 0.73 s (min 0.67, max 0.76)
+lateralPair struggle.attack x1.10  w100%  median 0.73 s (min 0.67, max 0.76)
+lateralPair struggle.attack x1.25  w100%  median 0.73 s (min 0.67, max 0.76)
+lateralPair struggle.attack x1.50  w100%  median 0.68 s (min 0.64, max 0.72)

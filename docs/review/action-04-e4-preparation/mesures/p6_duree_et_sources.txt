@@ -1,0 +1,13 @@
+P6. (a) Time a passive player has against an unarmed pair in Extreme if each press of the pair weighed less (duo.collectiveBonus, 0.25 today: weight (1+bonus)/2). (b) What breaks a pair.
+
+(a) weight 0.625  w100%  median 0.73 s (min 0.67, max 0.76)
+(a) weight 0.500  w100%  median 1.07 s (min 1.01, max 1.16)
+(a) weight 0.400  w100%  median 1.50 s (min 1.41, max 1.59)
+(a) weight 0.300  w100%  median 1.89 s (min 1.78, max 1.96)
+(a) weight 0.250  w100%  median 1.97 s (min 1.85, max 2.08)
+(a) weight 0.200  w100%  median 2.68 s (min 2.54, max 2.78)
+(a) weight 0.150  w100%  median 3.47 s (min 3.31, max 3.57)
+(b) bullet of another enemy: member now Dead, pair whole False
+(b) thrown object: member now KnockedDown, pair whole False
+(b) punch of a third party (Extreme: staggers): member now Stunned, pair whole False
+(b) a member while it holds: CanAct = False (DoorSystem only floors a character that CanAct or staggers)

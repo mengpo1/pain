@@ -1,0 +1,4 @@
+P7. Scene a03e3_interruptions (two thugs, a rival gunman at the back), real AI. The player waits, is floored, and presses nothing while a pair holds it (strict), 6/s otherwise.
+
+normal   pair formed 40/40, broken while the player lives 0/40 (- after it formed), dead 40/40, up again 0/40
+extreme  pair formed 40/40, broken while the player lives 0/40 (- after it formed), dead 40/40, up again 0/40

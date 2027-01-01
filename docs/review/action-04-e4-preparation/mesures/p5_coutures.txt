@@ -1,0 +1,16 @@
+P5. Seams between Extreme (E3b) and techniques or classes to come. Extreme unless said. Direct hits on a standing dormant thug, engine unchanged.
+
+plain punches (type unarmed, knockdown): falls at hit 4
+technique of type unarmed.kick, knockdown: falls at hit 1
+jab that only stuns 0.12 s (no knockdown), then a punch: falls at hit 2
+jabs that only stun 0.12 s, every 0.1 s: falls at hit 2
+punches every 1.6 s, attacker's style combat.stagger x6 (1.8 s): falls at hit -1 (-1 = never in 40)
+normal: attacker's style strength x1: falls at hit 1, knocked out 0.00 s
+normal: attacker's style strength x1.5: falls at hit 1, knocked out 1.20 s
+normal: attacker's style struggle.attack x1.5: falls at hit 1, knocked out 0.00 s
+extreme: attacker's style strength x1: falls at hit 4, knocked out 0.00 s
+extreme: attacker's style strength x1.5: falls at hit 4, knocked out 1.20 s
+extreme: attacker's style struggle.attack x1.5: falls at hit 4, knocked out 0.00 s
+normal: PLAYER's style combat.balance x1: the player falls at punch 1
+normal: PLAYER's style combat.balance x2: the player falls at punch 2
+normal: PLAYER's style combat.balance x4: the player falls at punch 4

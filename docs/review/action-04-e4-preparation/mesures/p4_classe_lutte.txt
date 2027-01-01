@@ -1,0 +1,32 @@
+P4. Lowest rate (by 0.5/s) at which the player breaks free 9 times out of 10, by coefficient of a test style on the player. Steady simulated rate, 40 seeds, 30 s at most.
+escape = struggle.escape alone; both = struggle.escape and resistance.
+
+                                  normal   hard     extreme  
+thug, unarmed, lateral  none        2.5      3.0      3.5      
+thug, unarmed, lateral  escape 1.10 2.0      3.0      3.0      
+thug, unarmed, lateral  escape 1.25 1.5      2.5      2.5      
+thug, unarmed, lateral  escape 1.50 1.5      2.0      2.0      
+thug, unarmed, lateral  both 1.10   1.5      2.5      3.0      
+thug, unarmed, lateral  both 1.25   1.5      2.0      2.0      
+thug, unarmed, lateral  both 1.50   1.0      1.5      1.5      
+thug, knife, astride    none        3.5      4.5      5.0      
+thug, knife, astride    escape 1.10 3.0      4.0      4.5      
+thug, knife, astride    escape 1.25 2.5      3.5      4.0      
+thug, knife, astride    escape 1.50 2.0      3.0      3.0      
+thug, knife, astride    both 1.10   2.5      3.5      4.0      
+thug, knife, astride    both 1.25   2.0      2.5      3.0      
+thug, knife, astride    both 1.50   1.5      1.5      2.0      
+brute, lateral          none        4.5      6.0      7.0      
+brute, lateral          escape 1.10 4.0      5.5      6.0      
+brute, lateral          escape 1.25 3.5      5.0      5.5      
+brute, lateral          escape 1.50 3.0      4.0      4.0      
+brute, lateral          both 1.10   4.0      5.0      5.5      
+brute, lateral          both 1.25   3.0      4.0      4.5      
+brute, lateral          both 1.50   2.0      3.0      3.0      
+pair, unarmed (E3 rule) none        3.0      4.0      4.5      
+pair, unarmed (E3 rule) escape 1.10 3.0      3.5      4.0      
+pair, unarmed (E3 rule) escape 1.25 2.5      3.0      3.5      
+pair, unarmed (E3 rule) escape 1.50 2.0      2.5      3.0      
+pair, unarmed (E3 rule) both 1.10   2.5      3.5      4.0      
+pair, unarmed (E3 rule) both 1.25   1.5      2.5      3.0      
+pair, unarmed (E3 rule) both 1.50   1.5      1.5      1.5      
