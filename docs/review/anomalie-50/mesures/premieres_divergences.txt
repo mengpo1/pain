@@ -1,0 +1,118 @@
+Premier état divergent des 24 parties, entre MathF.Atan2 de glibc 2.39 et le résultat correctement arrondi (même machine).
+Colonnes : première différence discrète (hors nombres flottants), puis écart signé du tueur à l'axe du corps, en pixels, dans les deux variantes.
+
+RUN chain/none/a03e1_ia DIFFERENT first discrete: step 1464 a03e1_rival#2.ExecutionSide=1 | -1; first side flip: 2.861023E-06 | -1.9073486E-06
+RUN chain/none/a03e1_ia/sturdy DIFFERENT first discrete: step 1464 a03e1_rival#2.ExecutionSide=1 | -1; first side flip: 2.861023E-06 | -1.9073486E-06
+RUN chain/none/a03e1_mur DIFFERENT first discrete: step 935 thug#3.ExecutionSide=-1 | 1; first side flip: -2.3841858E-07 | 2.1457672E-06
+RUN chain/none/a03e1_mur/sturdy DIFFERENT first discrete: step 935 thug#3.ExecutionSide=-1 | 1; first side flip: -2.3841858E-07 | 2.1457672E-06
+RUN chain/armored/a03_groupe DIFFERENT first discrete: step 1643 thug#3.ExecutionSide=-1 | 1; first side flip: -2.3841858E-06 | 2.861023E-06
+RUN chain/armored/a03_groupe/sturdy DIFFERENT first discrete: step 1643 thug#3.ExecutionSide=-1 | 1; first side flip: -2.3841858E-06 | 2.861023E-06
+RUN chain/armored/a03e1_double DIFFERENT first discrete: step 348 thug#3.ExecutionSide=1 | -1; first side flip: 1.4305115E-06 | -2.861023E-06
+RUN chain/armored/a03e1_double/sturdy DIFFERENT first discrete: step 348 thug#3.ExecutionSide=1 | -1; first side flip: 1.4305115E-06 | -2.861023E-06
+RUN chain/armored/a03e1_lateral DIFFERENT first discrete: step 348 thug#3.ExecutionSide=1 | -1; first side flip: 1.4305115E-06 | -2.861023E-06
+RUN chain/armored/a03e1_lateral/sturdy DIFFERENT first discrete: step 348 thug#3.ExecutionSide=1 | -1; first side flip: 1.4305115E-06 | -2.861023E-06
+RUN chain/armored/a03e1_mur DIFFERENT first discrete: step 909 thug#2.ExecutionSide=1 | -1; first side flip: 1.4305115E-06 | -4.7683716E-07
+RUN chain/armored/a03e1_mur/sturdy DIFFERENT first discrete: step 909 thug#2.ExecutionSide=1 | -1; first side flip: 1.4305115E-06 | -4.7683716E-07
+RUN chain/brawler/a03e1_ia DIFFERENT first discrete: step 1464 a03e1_rival#2.ExecutionSide=1 | -1; first side flip: 2.861023E-06 | -1.9073486E-06
+RUN chain/brawler/a03e1_ia/sturdy DIFFERENT first discrete: step 1464 a03e1_rival#2.ExecutionSide=1 | -1; first side flip: 2.861023E-06 | -1.9073486E-06
+RUN chain/brawler/a03e1_mur DIFFERENT first discrete: step 935 thug#3.ExecutionSide=-1 | 1; first side flip: -2.3841858E-07 | 2.1457672E-06
+RUN chain/brawler/a03e1_mur/sturdy DIFFERENT first discrete: step 935 thug#3.ExecutionSide=-1 | 1; first side flip: -2.3841858E-07 | 2.1457672E-06
+RUN chain/brawler/demo/sturdy DIFFERENT first discrete: step 1715 thug#6.ExecutionSide=-1 | 1; first side flip: -9.536743E-07 | 0
+RUN chain/gunner/warehouse/sturdy DIFFERENT first discrete: step 505 thug#8.ExecutionSide=-1 | 1; first side flip: -2.861023E-06 | 1.9073486E-06
+RUN chain/swift/a02_opposed/sturdy DIFFERENT first discrete: -; first side flip: -
+RUN chain/swift/a03e1_double DIFFERENT first discrete: step 913 thug#2.ExecutionSide=-1 | 1; first side flip: -1.66893E-06 | 7.1525574E-07
+RUN chain/swift/a03e1_double/sturdy DIFFERENT first discrete: step 913 thug#2.ExecutionSide=-1 | 1; first side flip: -1.66893E-06 | 7.1525574E-07
+RUN chain/swift/a03e1_lateral DIFFERENT first discrete: step 913 thug#2.ExecutionSide=-1 | 1; first side flip: -1.66893E-06 | 7.1525574E-07
+RUN chain/swift/a03e1_lateral/sturdy DIFFERENT first discrete: step 913 thug#2.ExecutionSide=-1 | 1; first side flip: -1.66893E-06 | 7.1525574E-07
+RUN chain/swift/a03e2_armes/sturdy DIFFERENT first discrete: step 920 thug#2.ExecutionSide=-1 | 1; first side flip: -1.9073486E-06 | 7.1525574E-07
+
+Premier pas où un nombre diffère, et premier appel d'atan2f en cause :
+chain/none/a03e1_ia	DIFFERENT	atan2 339/2227	first state step 3	first event step -
+    atan2f(4.9979095, 99.875) = 0.049999937, correctly rounded 0.04999994, from GameWorld.Step < Program.<<Main>$>g__Run|0_3 < Program.<Main>$
+    player#1.Facing=0.049999937/3D4CCCBC  |  0.04999994/3D4CCCBD
+chain/none/a03e1_ia/sturdy	DIFFERENT	atan2 339/2227	first state step 3	first event step -
+    atan2f(4.9979095, 99.875) = 0.049999937, correctly rounded 0.04999994, from GameWorld.Step < Program.<<Main>$>g__Run|0_3 < Program.<Main>$
+    player#1.Facing=0.049999937/3D4CCCBC  |  0.04999994/3D4CCCBD
+--
+chain/none/a03e1_mur	DIFFERENT	atan2 383/2764	first state step 2	first event step -
+    atan2f(3.332718, 99.94444) = 0.033333357, correctly rounded 0.033333354, from GameWorld.Step < Program.<<Main>$>g__Run|0_3 < Program.<Main>$
+    player#1.Facing=0.033333357/3D08888F  |  0.033333354/3D08888E
+chain/none/a03e1_mur/sturdy	DIFFERENT	atan2 383/2764	first state step 2	first event step -
+    atan2f(3.332718, 99.94444) = 0.033333357, correctly rounded 0.033333354, from GameWorld.Step < Program.<<Main>$>g__Run|0_3 < Program.<Main>$
+    player#1.Facing=0.033333357/3D08888F  |  0.033333354/3D08888E
+--
+chain/armored/a03_groupe	DIFFERENT	atan2 520/3545	first state step 2	first event step -
+    atan2f(3.332718, 99.94444) = 0.033333357, correctly rounded 0.033333354, from GameWorld.Step < Program.<<Main>$>g__Run|0_3 < Program.<Main>$
+    player#1.Facing=0.033333357/3D08888F  |  0.033333354/3D08888E
+chain/armored/a03_groupe/sturdy	DIFFERENT	atan2 520/3545	first state step 2	first event step -
+    atan2f(3.332718, 99.94444) = 0.033333357, correctly rounded 0.033333354, from GameWorld.Step < Program.<<Main>$>g__Run|0_3 < Program.<Main>$
+    player#1.Facing=0.033333357/3D08888F  |  0.033333354/3D08888E
+--
+chain/armored/a03e1_double	DIFFERENT	atan2 526/3561	first state step 2	first event step 518
+    atan2f(3.332718, 99.94444) = 0.033333357, correctly rounded 0.033333354, from GameWorld.Step < Program.<<Main>$>g__Run|0_3 < Program.<Main>$
+    player#1.Facing=0.033333357/3D08888F  |  0.033333354/3D08888E
+    thug#3.Facing=-3.0143323/C040EAD2  |  -3.014332/C040EAD1
+chain/armored/a03e1_double/sturdy	DIFFERENT	atan2 526/3561	first state step 2	first event step 518
+    atan2f(3.332718, 99.94444) = 0.033333357, correctly rounded 0.033333354, from GameWorld.Step < Program.<<Main>$>g__Run|0_3 < Program.<Main>$
+    player#1.Facing=0.033333357/3D08888F  |  0.033333354/3D08888E
+    thug#3.Facing=-3.0143323/C040EAD2  |  -3.014332/C040EAD1
+--
+chain/armored/a03e1_lateral	DIFFERENT	atan2 526/3561	first state step 2	first event step 518
+    atan2f(3.332718, 99.94444) = 0.033333357, correctly rounded 0.033333354, from GameWorld.Step < Program.<<Main>$>g__Run|0_3 < Program.<Main>$
+    player#1.Facing=0.033333357/3D08888F  |  0.033333354/3D08888E
+    thug#3.Facing=-3.0143323/C040EAD2  |  -3.014332/C040EAD1
+chain/armored/a03e1_lateral/sturdy	DIFFERENT	atan2 526/3561	first state step 2	first event step 518
+    atan2f(3.332718, 99.94444) = 0.033333357, correctly rounded 0.033333354, from GameWorld.Step < Program.<<Main>$>g__Run|0_3 < Program.<Main>$
+    player#1.Facing=0.033333357/3D08888F  |  0.033333354/3D08888E
+    thug#3.Facing=-3.0143323/C040EAD2  |  -3.014332/C040EAD1
+--
+chain/armored/a03e1_mur	DIFFERENT	atan2 938/3953	first state step 4	first event step 987
+    atan2f(-136.5097, -189.10623) = -2.5163407, correctly rounded -2.5163405, from EnemyBrain.Perceive < EnemyBrain.Think < GameWorld.Step < Program.<<Main>$>g__Run|0_3
+    thug#3.Facing=-2.5072045/C020760A  |  -2.5072043/C0207609
+chain/armored/a03e1_mur/sturdy	DIFFERENT	atan2 938/3953	first state step 4	first event step 987
+    atan2f(-136.5097, -189.10623) = -2.5163407, correctly rounded -2.5163405, from EnemyBrain.Perceive < EnemyBrain.Think < GameWorld.Step < Program.<<Main>$>g__Run|0_3
+    thug#3.Facing=-2.5072045/C020760A  |  -2.5072043/C0207609
+--
+chain/brawler/a03e1_ia	DIFFERENT	atan2 339/2227	first state step 3	first event step -
+    atan2f(4.9979095, 99.875) = 0.049999937, correctly rounded 0.04999994, from GameWorld.Step < Program.<<Main>$>g__Run|0_3 < Program.<Main>$
+    player#1.Facing=0.049999937/3D4CCCBC  |  0.04999994/3D4CCCBD
+chain/brawler/a03e1_ia/sturdy	DIFFERENT	atan2 339/2227	first state step 3	first event step -
+    atan2f(4.9979095, 99.875) = 0.049999937, correctly rounded 0.04999994, from GameWorld.Step < Program.<<Main>$>g__Run|0_3 < Program.<Main>$
+    player#1.Facing=0.049999937/3D4CCCBC  |  0.04999994/3D4CCCBD
+--
+chain/brawler/a03e1_mur	DIFFERENT	atan2 383/2764	first state step 2	first event step -
+    atan2f(3.332718, 99.94444) = 0.033333357, correctly rounded 0.033333354, from GameWorld.Step < Program.<<Main>$>g__Run|0_3 < Program.<Main>$
+    player#1.Facing=0.033333357/3D08888F  |  0.033333354/3D08888E
+chain/brawler/a03e1_mur/sturdy	DIFFERENT	atan2 383/2764	first state step 2	first event step -
+    atan2f(3.332718, 99.94444) = 0.033333357, correctly rounded 0.033333354, from GameWorld.Step < Program.<<Main>$>g__Run|0_3 < Program.<Main>$
+    player#1.Facing=0.033333357/3D08888F  |  0.033333354/3D08888E
+--
+chain/brawler/demo/sturdy	DIFFERENT	atan2 1770/15045	first state step 14	first event step -
+    atan2f(193.5617, 71.91922) = 1.2150476, correctly rounded 1.2150475, from EnemyBrain.Perceive < EnemyBrain.Think < GameWorld.Step < Program.<<Main>$>g__Run|0_3
+    player#1.Facing=0.23333345/3E6EEEF7  |  0.23333347/3E6EEEF8
+--
+chain/gunner/warehouse/sturdy	DIFFERENT	atan2 671/5480	first state step 14	first event step 653
+    atan2f(161.56165, -280.08078) = 2.6183772, correctly rounded 2.618377, from EnemyBrain.Perceive < EnemyBrain.Think < GameWorld.Step < Program.<<Main>$>g__Run|0_3
+    player#1.Facing=0.23333345/3E6EEEF7  |  0.23333347/3E6EEEF8
+--
+chain/swift/a02_opposed/sturdy	DIFFERENT	atan2 1379/9095	first state step 9	first event step -
+    atan2f(0.12686157, 428.7066) = 0.000295917, correctly rounded 0.00029591698, from EnemyBrain.Perceive < EnemyBrain.Think < GameWorld.Step < Program.<<Main>$>g__Run|0_3
+    player#1.Facing=0.15/3E19999A  |  0.14999999/3E199999
+--
+chain/swift/a03e1_double	DIFFERENT	atan2 1002/4485	first state step 2	first event step 987
+    atan2f(3.332718, 99.94444) = 0.033333357, correctly rounded 0.033333354, from GameWorld.Step < Program.<<Main>$>g__Run|0_3 < Program.<Main>$
+    player#1.Facing=0.033333357/3D08888F  |  0.033333354/3D08888E
+chain/swift/a03e1_double/sturdy	DIFFERENT	atan2 1002/4485	first state step 2	first event step 987
+    atan2f(3.332718, 99.94444) = 0.033333357, correctly rounded 0.033333354, from GameWorld.Step < Program.<<Main>$>g__Run|0_3 < Program.<Main>$
+    player#1.Facing=0.033333357/3D08888F  |  0.033333354/3D08888E
+--
+chain/swift/a03e1_lateral	DIFFERENT	atan2 1002/4485	first state step 2	first event step 987
+    atan2f(3.332718, 99.94444) = 0.033333357, correctly rounded 0.033333354, from GameWorld.Step < Program.<<Main>$>g__Run|0_3 < Program.<Main>$
+    player#1.Facing=0.033333357/3D08888F  |  0.033333354/3D08888E
+chain/swift/a03e1_lateral/sturdy	DIFFERENT	atan2 1002/4485	first state step 2	first event step 987
+    atan2f(3.332718, 99.94444) = 0.033333357, correctly rounded 0.033333354, from GameWorld.Step < Program.<<Main>$>g__Run|0_3 < Program.<Main>$
+    player#1.Facing=0.033333357/3D08888F  |  0.033333354/3D08888E
+--
+chain/swift/a03e2_armes/sturdy	DIFFERENT	atan2 285/2243	first state step 1	first event step -
+    atan2f(-63.75154, -348.13348) = -2.9604754, correctly rounded -2.9604757, from EnemyBrain.Perceive < EnemyBrain.Think < GameWorld.Step < Program.<<Main>$>g__Run|0_3
+    thug#3.Facing=-2.9604754/C03D786E  |  -2.9604757/C03D786F

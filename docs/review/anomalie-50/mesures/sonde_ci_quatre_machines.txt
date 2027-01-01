@@ -1,0 +1,98 @@
+Sonde, run CI 51441291319 (branche claude/anomalie-50-sonde) : comparaison des machines deux à deux.
+none = code actuel ; atan2, sincos, script = seules ces fonctions passent par le double arrondi (script = commandes du scénario de test) ; all = toutes.
+fingerprints = empreintes des tests (positions à 2 décimales) ; bit-exact = position, orientation et vie de chaque personnage à chaque pas. 408 parties de la chaîne.
+
+windows-latest # Microsoft Windows 10.0.26100 X64 .NET 10.0.16
+windows-latest Atan2: 7 of 5000000 differ from the double result rounded; MathF 31FE4343327FD4DA, Math rounded 295213FFC3ADCCDB
+windows-latest Sin: 6479 of 5000000 differ from the double result rounded; MathF 06B7837543F112C5, Math rounded F5D9455D942B5B00
+windows-latest Cos: 6499 of 5000000 differ from the double result rounded; MathF B729B8217F82B26D, Math rounded A1861C778D06FA4C
+windows-latest Asin: 318510 of 5000000 differ from the double result rounded; MathF D42F81815AF70461, Math rounded 385872113C0154DF
+windows-latest Exp: 435 of 5000000 differ from the double result rounded; MathF 2FC972528581D61E, Math rounded 39EAD3B62055E509
+windows-latest Sqrt: 0 of 5000000 differ from the double result rounded; MathF 356EBABABF27422F, Math rounded 356EBABABF27422F
+windows-latest Vector2.Length: 0 of 5000000 differ from the double result rounded; MathF 84AF5B5729862ECC, Math rounded 84AF5B5729862ECC
+windows-latest Vector2.Dot: 0 of 5000000 differ from the double result rounded; MathF D3356A63DC027E8C, Math rounded D3356A63DC027E8C
+windows-latest Vector2.Normalize: 0 of 5000000 differ from the double result rounded; MathF 9C2C02A4607BAEC1, Math rounded 9C2C02A4607BAEC1
+windows-latest Vector2.Lerp: 1218291 of 5000000 differ from the double result rounded; MathF 976352008DBF37B5, Math rounded 94FD5EAC159A73AC
+windows-latest # Microsoft Windows 10.0.26100 X64 .NET 10.0.16
+windows-latest # Microsoft Windows 10.0.26100 X64 .NET 10.0.16
+ubuntu-latest # Ubuntu 26.04.1 LTS X64 .NET 10.0.16
+ubuntu-latest Atan2: 0 of 5000000 differ from the double result rounded; MathF 295213FFC3ADCCDB, Math rounded 295213FFC3ADCCDB
+ubuntu-latest Sin: 64237 of 5000000 differ from the double result rounded; MathF 82BB784A3E50EC13, Math rounded F5D9455D942B5B00
+ubuntu-latest Cos: 64834 of 5000000 differ from the double result rounded; MathF 9DEF6B6034753A66, Math rounded A1861C778D06FA4C
+ubuntu-latest Asin: 0 of 5000000 differ from the double result rounded; MathF 385872113C0154DF, Math rounded 385872113C0154DF
+ubuntu-latest Exp: 3130 of 5000000 differ from the double result rounded; MathF 684F6508DF70A8EF, Math rounded 39EAD3B62055E509
+ubuntu-latest Sqrt: 0 of 5000000 differ from the double result rounded; MathF 356EBABABF27422F, Math rounded 356EBABABF27422F
+ubuntu-latest Vector2.Length: 0 of 5000000 differ from the double result rounded; MathF 84AF5B5729862ECC, Math rounded 84AF5B5729862ECC
+ubuntu-latest Vector2.Dot: 0 of 5000000 differ from the double result rounded; MathF D3356A63DC027E8C, Math rounded D3356A63DC027E8C
+ubuntu-latest Vector2.Normalize: 0 of 5000000 differ from the double result rounded; MathF 9C2C02A4607BAEC1, Math rounded 9C2C02A4607BAEC1
+ubuntu-latest Vector2.Lerp: 1218291 of 5000000 differ from the double result rounded; MathF 976352008DBF37B5, Math rounded 94FD5EAC159A73AC
+ubuntu-latest # Ubuntu 26.04.1 LTS X64 .NET 10.0.16
+ubuntu-latest # Ubuntu 26.04.1 LTS X64 .NET 10.0.16
+macos-latest # macOS 26.7.3 Arm64 .NET 10.0.16
+macos-latest Atan2: 290356 of 5000000 differ from the double result rounded; MathF 373DB52FB72B4C37, Math rounded 295213FFC3ADCCDB
+macos-latest Sin: 65177 of 5000000 differ from the double result rounded; MathF 74627B76A66AD3E1, Math rounded F5D9455D942B5B00
+macos-latest Cos: 65792 of 5000000 differ from the double result rounded; MathF C9DAF154110425AE, Math rounded A1861C778D06FA4C
+macos-latest Asin: 77763 of 5000000 differ from the double result rounded; MathF D47D1F8A7AC0A39A, Math rounded 385872113C0154DF
+macos-latest Exp: 31317 of 5000000 differ from the double result rounded; MathF C210155A5EE85532, Math rounded 39EAD3B62055E509
+macos-latest Sqrt: 0 of 5000000 differ from the double result rounded; MathF 356EBABABF27422F, Math rounded 356EBABABF27422F
+macos-latest Vector2.Length: 0 of 5000000 differ from the double result rounded; MathF 84AF5B5729862ECC, Math rounded 84AF5B5729862ECC
+macos-latest Vector2.Dot: 0 of 5000000 differ from the double result rounded; MathF D3356A63DC027E8C, Math rounded D3356A63DC027E8C
+macos-latest Vector2.Normalize: 0 of 5000000 differ from the double result rounded; MathF 9C2C02A4607BAEC1, Math rounded 9C2C02A4607BAEC1
+macos-latest Vector2.Lerp: 1218291 of 5000000 differ from the double result rounded; MathF 976352008DBF37B5, Math rounded 94FD5EAC159A73AC
+macos-latest # macOS 26.7.3 Arm64 .NET 10.0.16
+macos-latest # macOS 26.7.3 Arm64 .NET 10.0.16
+ubuntu-24.04 # Ubuntu 24.04.5 LTS X64 .NET 10.0.16
+ubuntu-24.04 Atan2: 806585 of 5000000 differ from the double result rounded; MathF 57D9EECD4382CC6E, Math rounded 295213FFC3ADCCDB
+ubuntu-24.04 Sin: 64237 of 5000000 differ from the double result rounded; MathF 82BB784A3E50EC13, Math rounded F5D9455D942B5B00
+ubuntu-24.04 Cos: 64834 of 5000000 differ from the double result rounded; MathF 9DEF6B6034753A66, Math rounded A1861C778D06FA4C
+ubuntu-24.04 Asin: 368504 of 5000000 differ from the double result rounded; MathF E600DB4BD2FE882D, Math rounded 385872113C0154DF
+ubuntu-24.04 Exp: 3130 of 5000000 differ from the double result rounded; MathF 684F6508DF70A8EF, Math rounded 39EAD3B62055E509
+ubuntu-24.04 Sqrt: 0 of 5000000 differ from the double result rounded; MathF 356EBABABF27422F, Math rounded 356EBABABF27422F
+ubuntu-24.04 Vector2.Length: 0 of 5000000 differ from the double result rounded; MathF 84AF5B5729862ECC, Math rounded 84AF5B5729862ECC
+ubuntu-24.04 Vector2.Dot: 0 of 5000000 differ from the double result rounded; MathF D3356A63DC027E8C, Math rounded D3356A63DC027E8C
+ubuntu-24.04 Vector2.Normalize: 0 of 5000000 differ from the double result rounded; MathF 9C2C02A4607BAEC1, Math rounded 9C2C02A4607BAEC1
+ubuntu-24.04 Vector2.Lerp: 1218291 of 5000000 differ from the double result rounded; MathF 976352008DBF37B5, Math rounded 94FD5EAC159A73AC
+ubuntu-24.04 # Ubuntu 24.04.5 LTS X64 .NET 10.0.16
+ubuntu-24.04 # Ubuntu 24.04.5 LTS X64 .NET 10.0.16
+none                   macos-latest   / ubuntu-24.04   fingerprints  25  bit-exact 408 of 408
+none                   macos-latest   / ubuntu-latest  fingerprints   5  bit-exact 408 of 408
+none                   macos-latest   / windows-latest fingerprints   5  bit-exact 408 of 408
+none                   ubuntu-24.04   / ubuntu-latest  fingerprints  24  bit-exact 408 of 408
+none                   ubuntu-24.04   / windows-latest fingerprints  24  bit-exact 408 of 408
+none                   ubuntu-latest  / windows-latest fingerprints   0  bit-exact 373 of 408
+atan2                  macos-latest   / ubuntu-24.04   fingerprints   0  bit-exact 165 of 408
+atan2                  macos-latest   / ubuntu-latest  fingerprints   0  bit-exact 165 of 408
+atan2                  macos-latest   / windows-latest fingerprints   0  bit-exact 373 of 408
+atan2                  ubuntu-24.04   / ubuntu-latest  fingerprints   0  bit-exact   0 of 408
+atan2                  ubuntu-24.04   / windows-latest fingerprints   0  bit-exact 373 of 408
+atan2                  ubuntu-latest  / windows-latest fingerprints   0  bit-exact 373 of 408
+sincos                 macos-latest   / ubuntu-24.04   fingerprints  25  bit-exact 408 of 408
+sincos                 macos-latest   / ubuntu-latest  fingerprints   5  bit-exact 408 of 408
+sincos                 macos-latest   / windows-latest fingerprints   5  bit-exact 408 of 408
+sincos                 ubuntu-24.04   / ubuntu-latest  fingerprints  24  bit-exact 408 of 408
+sincos                 ubuntu-24.04   / windows-latest fingerprints  24  bit-exact 408 of 408
+sincos                 ubuntu-latest  / windows-latest fingerprints   0  bit-exact 373 of 408
+script                 macos-latest   / ubuntu-24.04   fingerprints  25  bit-exact 408 of 408
+script                 macos-latest   / ubuntu-latest  fingerprints   5  bit-exact 408 of 408
+script                 macos-latest   / windows-latest fingerprints   5  bit-exact 408 of 408
+script                 ubuntu-24.04   / ubuntu-latest  fingerprints  24  bit-exact 408 of 408
+script                 ubuntu-24.04   / windows-latest fingerprints  24  bit-exact 408 of 408
+script                 ubuntu-latest  / windows-latest fingerprints   0  bit-exact   3 of 408
+sincos+script          macos-latest   / ubuntu-24.04   fingerprints  25  bit-exact 408 of 408
+sincos+script          macos-latest   / ubuntu-latest  fingerprints   5  bit-exact 408 of 408
+sincos+script          macos-latest   / windows-latest fingerprints   5  bit-exact 408 of 408
+sincos+script          ubuntu-24.04   / ubuntu-latest  fingerprints  24  bit-exact 408 of 408
+sincos+script          ubuntu-24.04   / windows-latest fingerprints  24  bit-exact 408 of 408
+sincos+script          ubuntu-latest  / windows-latest fingerprints   0  bit-exact   2 of 408
+atan2+sincos+script    macos-latest   / ubuntu-24.04   fingerprints   0  bit-exact   0 of 408
+atan2+sincos+script    macos-latest   / ubuntu-latest  fingerprints   0  bit-exact   0 of 408
+atan2+sincos+script    macos-latest   / windows-latest fingerprints   0  bit-exact   0 of 408
+atan2+sincos+script    ubuntu-24.04   / ubuntu-latest  fingerprints   0  bit-exact   0 of 408
+atan2+sincos+script    ubuntu-24.04   / windows-latest fingerprints   0  bit-exact   0 of 408
+atan2+sincos+script    ubuntu-latest  / windows-latest fingerprints   0  bit-exact   0 of 408
+all                    macos-latest   / ubuntu-24.04   fingerprints   0  bit-exact   0 of 408
+all                    macos-latest   / ubuntu-latest  fingerprints   0  bit-exact   0 of 408
+all                    macos-latest   / windows-latest fingerprints   0  bit-exact   0 of 408
+all                    ubuntu-24.04   / ubuntu-latest  fingerprints   0  bit-exact   0 of 408
+all                    ubuntu-24.04   / windows-latest fingerprints   0  bit-exact   0 of 408
+all                    ubuntu-latest  / windows-latest fingerprints   0  bit-exact   0 of 408
