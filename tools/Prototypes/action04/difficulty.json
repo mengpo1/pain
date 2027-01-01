@@ -35,7 +35,7 @@
       "enemies": {
         "ground.pressRate": 1.25,
         "ground.strength": 1.1,
-        "ground.resistance": 1.1,
+        "ground.resistance": 1.05,
         "ai.alertAlliesRadius": 1.5,
         "ai.hearingMultiplier": 1.3,
         "ai.visionAngleDegrees": 1.2,

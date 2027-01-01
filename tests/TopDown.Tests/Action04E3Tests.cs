@@ -140,7 +140,7 @@ public class Action04E3Tests
             // Easy, Normal, Hard, Extreme (R3 § 3.4, E3-10 for Extreme).
             [DifficultyKeys.PressRate] = [0.75f, 1f, 1.25f, 1.25f],
             [DifficultyKeys.Strength] = [0.9f, 1f, 1.1f, 1.1f],
-            [DifficultyKeys.Resistance] = [0.9f, 1f, 1f, 1.1f],
+            [DifficultyKeys.Resistance] = [0.9f, 1f, 1f, 1.05f],
             [DifficultyKeys.AlertAllies] = [0.75f, 1f, 1.25f, 1.5f],
             [DifficultyKeys.Hearing] = [0.8f, 1f, 1.15f, 1.3f],
             [DifficultyKeys.VisionRange] = [0.85f, 1f, 1f, 1f],
@@ -231,9 +231,9 @@ public class Action04E3Tests
             Assert.Equal(settings.ValuesOf(world.Actors[actor].Definition.Id).Endurance, values.Endurance);
         }
 
-        Check(1, [1.5f, 2f, 2.5f, 2.5f], [0.9f, 1f, 1.1f, 1.1f], [0.9f, 1f, 1f, 1.1f]);
-        Check(2, [2.25f, 3f, 3.75f, 3.75f], [0.72f, 0.8f, 0.88f, 0.88f], [0.72f, 0.8f, 0.8f, 0.88f]);
-        Check(3, [1.5f, 2f, 2.5f, 2.5f], [1.125f, 1.25f, 1.375f, 1.375f], [1.125f, 1.25f, 1.25f, 1.375f]);
+        Check(1, [1.5f, 2f, 2.5f, 2.5f], [0.9f, 1f, 1.1f, 1.1f], [0.9f, 1f, 1f, 1.05f]);
+        Check(2, [2.25f, 3f, 3.75f, 3.75f], [0.72f, 0.8f, 0.88f, 0.88f], [0.72f, 0.8f, 0.8f, 0.84f]);
+        Check(3, [1.5f, 2f, 2.5f, 2.5f], [1.125f, 1.25f, 1.375f, 1.375f], [1.125f, 1.25f, 1.25f, 1.3125f]);
     }
 
     // ---------------- T14 (E3-1): getting up ----------------
@@ -914,7 +914,7 @@ public class Action04E3Tests
         static (StruggleOutcome Outcome, float Seconds) Duel(bool playerDefends, float defenderRate)
         {
             GameWorld world = Create(Room("none", ("thug", Contact, "none")), "extreme", floor: s =>
-                s.Actors["thug"] = new ActorGroundSettings { Strength = 1f / 1.1f, Resistance = 1f / 1.1f, PressRate = 0f });
+                s.Actors["thug"] = new ActorGroundSettings { Strength = 1f / 1.1f, Resistance = 1f / 1.05f, PressRate = 0f });
             GroundSystem ground = world.Ground!;
             ground.PreferOverride = GroundSettings.Lateral;
             Actor thug = world.Actors[1], defender = playerDefends ? world.Player : thug, attacker = playerDefends ? thug : world.Player;
