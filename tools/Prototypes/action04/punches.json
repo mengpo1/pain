@@ -11,6 +11,8 @@
   "speedKept": { "easy": 0, "normal": 0, "hard": 0, "extreme": 0 },
   // Shove of a punch taken standing, as a share of the knockback of the fists (260 units/s). A fall takes it whole.
   "recoil": 0.5,
+  // E3c: the player may guard with bare hands (F held): two punches blocked from the front, the third breaks the guard.
+  "guard": true,
   "actors": {
     // "...At": by level, "easy", "hard" or "extreme"; the value without "At" is the one of Normal and of the levels not listed.
     // R3: an ordinary enemy takes two punches in Hard; four in Extreme, from "combat.balance".

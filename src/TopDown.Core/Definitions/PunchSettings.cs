@@ -26,6 +26,9 @@ public sealed class PunchSettings
     /// </summary>
     public float Recoil { get; set; } = 0.5f;
 
+    /// <summary>E3c: the player may guard against punches with bare hands (<see cref="PlayerGuard"/>). Off by default.</summary>
+    public bool Guard { get; set; }
+
     /// <summary>
     /// R1: per difficulty level, the share of its own speed the player or an enemy of the player keeps when a punch reaches it on
     /// its feet (0 = stopped dead), before the shove is added. Null or a level not listed: the speed is not touched.

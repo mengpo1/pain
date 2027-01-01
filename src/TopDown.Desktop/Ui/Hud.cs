@@ -349,9 +349,34 @@ public sealed class Hud
 
     private const float PointsColorStep = 0.08f;
 
+    /// <summary>ACTION-04/E3c: a thin arc in front of the guarding player; open in the middle while the guard is broken.</summary>
+    private void DrawGuard(SpriteBatch batch, GameWorld world, Camera2D camera)
+    {
+        if (world.Guard is not { } guard || world.Outcome != WorldOutcome.Playing || !(guard.IsRaised || guard.IsBroken)) return;
+        const int segments = 6;
+        Color color = guard.IsBroken ? C.Danger * 0.8f : C.Text * 0.6f;
+        Vector2 previous = GuardPoint(world.Player, camera, -1f);
+        for (int i = 1; i <= segments; i++)
+        {
+            Vector2 next = GuardPoint(world.Player, camera, i * 2f / segments - 1f);
+            bool middle = i is 3 or 4;
+            if (!(guard.IsBroken && middle)) Primitives.Line(batch, _ui.Assets.Pixel, previous, next, color, 2f);
+            previous = next;
+        }
+    }
+
+    /// <summary>Screen position on the guard arc, from -1 (one end, 60 degrees off the aim) to 1 (the other end).</summary>
+    private static Vector2 GuardPoint(Actor player, Camera2D camera, float along)
+    {
+        float angle = player.Facing + along * MathF.PI / 3f;
+        var offset = new Vector2((float)Math.Cos(angle), (float)Math.Sin(angle)) * (player.Radius + 5f);
+        return camera.WorldToScreen(WorldRenderer.ToXna(player.Position) + offset);
+    }
+
     public void DrawMarkers(SpriteBatch batch, GameWorld world, Camera2D camera, Rectangle screen, Func<Actor, bool> isVisible, float time)
     {
         DrawPoints(batch, camera);
+        DrawGuard(batch, world, camera);
         if (!Surveillance || world.Outcome != WorldOutcome.Playing) return;
         Texture2D pixel = _ui.Assets.Pixel;
         Actor player = world.Player;

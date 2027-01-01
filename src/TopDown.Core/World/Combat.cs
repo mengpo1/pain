@@ -286,6 +286,8 @@ public sealed class CombatSystem
     public void ApplyHit(Actor target, in Hit hit)
     {
         if (!target.IsAlive) return;
+        // ACTION-04/E3c: a blocked punch is no hit at all: no event, damage, balance loss or respite.
+        if (_world.Guard is { } guard && guard.TryBlock(target, hit)) return;
         float multiplier = target.Definition.DamageMultipliers.GetValueOrDefault(hit.DamageType, 1f);
         if (target.IsPlayer) multiplier *= _world.Modifier.DamageTaken;
         float damage = hit.Damage * multiplier;

@@ -53,6 +53,7 @@ public sealed class GameWorld
         Triggers = new TriggerSystem(level.Triggers);
         Ground = definitions.Ground is { Enabled: true } ground ? new GroundSystem(this, ground, seed) : null;
         Difficulty = definitions.Difficulty;
+        Guard = definitions.Punches is { Guard: true } ? new PlayerGuard(this) : null;
         Player = null!;
     }
 
@@ -76,6 +77,9 @@ public sealed class GameWorld
     public Fairness.FairnessRuntime? Fairness { get; internal set; }
     /// <summary>Experimental ACTION-03 floor rules; null unless the definitions bring them, enabled.</summary>
     public GroundSystem? Ground { get; }
+
+    /// <summary>ACTION-04/E3c: the player's guard; null unless the punch settings enable it.</summary>
+    public PlayerGuard? Guard { get; }
 
     /// <summary>
     /// ACTION-04/E1: the difficulty level this world was created with (null without a difficulty.json). Taken once from
@@ -168,6 +172,7 @@ public sealed class GameWorld
         _attackBuffer = commands.AttackPressed ? buffer : MathF.Max(0f, _attackBuffer - dt);
         _pickupBuffer = commands.PickupOrThrowPressed ? buffer : MathF.Max(0f, _pickupBuffer - dt);
         _interactBuffer = commands.InteractPressed ? buffer : MathF.Max(0f, _interactBuffer - dt);
+        Guard?.Update(commands.GuardHeld, dt);
         if (!player.IsAlive || Outcome != WorldOutcome.Playing)
         {
             player.MoveIntent = Vector2.Zero;
@@ -197,7 +202,9 @@ public sealed class GameWorld
         }
 
         player.MoveIntent = move;
-        player.MoveSpeed = UpdateRunning(player, commands.Run && move != Vector2.Zero, dt);
+        bool guarding = Guard is { IsRaised: true };
+        player.MoveSpeed = UpdateRunning(player, commands.Run && move != Vector2.Zero && !guarding, dt);
+        if (guarding) player.MoveSpeed *= PlayerGuard.MoveFactor;
 
         Vector2 aim = commands.AimTarget - player.Position;
         if (player.CanAct && aim.LengthSquared() > 1f) player.Facing = Geo.ToAngle(aim);
