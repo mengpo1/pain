@@ -1,0 +1,16 @@
+T5, one alert then the AI alone, r=9 (dog), 40 trials: reached 27, held 13, other 0
+Doors (14,13), (24,13), (28,13), both ways, 3 states, r=9: 18 replays: reached 12, held 6, other 0
+Offices bench, navigation, r=9, 60 chases: reached 52, held 8, other 0
+Offices bench, real (pairs in view within 300 units), r=9, 2 chases: reached 2, held 0, other 0
+T5, one alert then the AI alone, r=10 (thug), 40 trials: reached 34, held 5, other 1
+Doors (14,13), (24,13), (28,13), both ways, 3 states, r=10: 18 replays: reached 12, held 6, other 0
+Offices bench, navigation, r=10, 60 chases: reached 54, held 6, other 0
+Offices bench, real (pairs in view within 300 units), r=10, 4 chases: reached 4, held 0, other 0
+T5, one alert then the AI alone, r=14 (brute), 40 trials: reached 15, held 15, other 10
+Doors (14,13), (24,13), (28,13), both ways, 3 states, r=14: 18 replays: reached 12, held 6, other 0
+Offices bench, navigation, r=14, 60 chases: reached 56, held 4, other 0
+Offices bench, real (pairs in view within 300 units), r=14, 10 chases: reached 10, held 0, other 0
+E0 move of offices, navigation, r=9 (dog) (29,15) -> (27,11): Trapped 3.49 s held from 0.49 s by the leaf of <27.5, 13> and the table <28.5, 11>
+E0 move of offices, real, r=9 (dog) (29,15) -> (27,11): Other 10.00 s max 0.0 tiles from its start
+E0 move of offices, navigation, r=10 (thug) (29,15) -> (27,11): Trapped 3.58 s held from 0.58 s by the leaf of <27.5, 13> and the table <28.5, 11>
+E0 move of offices, real, r=10 (thug) (29,15) -> (27,11): Other 10.00 s max 0.0 tiles from its start

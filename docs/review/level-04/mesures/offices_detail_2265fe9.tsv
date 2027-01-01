@@ -1,0 +1,375 @@
+series	radius	case	from	to	outcome	time	end	detail
+T5	9	0	32,17	23,12	Reached	1.183	23.88,12.48	
+T5	9	1	33,20	26,12	Reached	1.392	26.87,11.46	
+T5	9	2	32,18	31,12	Reached	1.125	29.98,12.13	
+T5	9	3	23,15	19,12	Reached	1.000	19.97,11.84	
+T5	9	4	28,18	18,12	Reached	1.592	18.96,11.87	
+T5	9	5	11,18	11,12	Reached	1.200	11.97,11.68	
+T5	9	6	33,14	16,12	Reached	2.158	16.98,11.90	
+T5	9	7	10,17	23,12	Reached	1.700	21.97,12.02	
+T5	9	8	31,15	29,12	Reached	0.625	28.13,12.44	
+T5	9	9	21,16	27,12	Reached	1.292	26.03,12.12	
+T5	9	10	30,17	31,12	Reached	0.925	30.02,12.07	
+T5	9	11	17,18	15,12	Reached	0.992	14.12,12.53	
+T5	9	12	21,17	17,12	Reached	1.325	15.98,12.13	
+T5	9	13	26,14	13,12	Reached	1.708	14.02,11.93	
+T5	9	14	27,16	30,12	Reached	0.617	29.04,12.31	
+T5	9	15	27,17	23,12	Reached	0.725	23.88,12.49	
+T5	9	16	29,18	30,12	Reached	1.092	29.04,12.13	
+T5	9	17	24,15	10,12	Reached	1.967	10.98,11.95	
+T5	9	18	33,14	11,12	Reached	2.708	11.97,11.94	
+T5	9	19	16,20	18,12	Reached	1.342	16.98,12.01	
+T5	9	20	30,19	32,12	Reached	1.250	30.98,12.07	
+T5	9	21	22,17	32,12	Reached	1.292	31.00,12.04	
+T5	9	22	21,17	16,12	Reached	1.217	15.01,12.20	
+T5	9	23	19,16	16,12	Reached	0.983	15.06,12.19	
+T5	9	24	25,20	32,12	Reached	1.333	30.98,12.12	
+T5	9	25	33,14	29,12	Reached	0.825	28.15,12.50	
+T5	9	26	24,14	21,12	Reached	0.658	21.96,11.71	
+T5	9	27	30,16	32,12	Reached	0.933	31.00,12.10	
+T5	9	28	32,15	23,12	Reached	1.142	23.88,12.49	
+T5	9	29	26,20	27,12	Reached	0.975	27.88,12.49	
+T5	9	30	26,17	22,12	Reached	0.933	22.86,11.58	
+T5	9	31	16,19	17,12	Reached	1.142	16.00,12.01	
+T5	9	32	13,14	20,12	Reached	0.917	19.02,12.03	
+T5	9	33	32,16	14,12	Reached	2.275	15.00,11.92	
+T5	9	34	21,20	10,12	Reached	1.742	10.95,11.79	
+T5	9	35	14,19	20,12	Reached	1.417	19.01,12.03	
+T5	9	36	21,14	26,12	Reached	1.400	25.00,12.20	
+T5	9	37	12,19	23,12	Reached	1.750	22.04,12.05	
+T5	9	38	26,19	30,12	Reached	0.967	29.04,12.31	
+T5	9	39	20,19	12,12	Reached	1.383	12.86,11.47	
+door	9	(14,13) north, closed	14,15	11,12	Reached	0.767	11.96,11.71	
+door	9	(14,13) north, open north	14,15	11,12	Reached	0.700	11.93,11.73	
+door	9	(14,13) north, open south	14,15	11,12	Reached	0.583	11.96,12.05	
+door	9	(14,13) south, closed	11,12	14,15	Reached	0.642	14.05,13.98	
+door	9	(14,13) south, open north	11,12	14,15	Reached	0.608	14.01,14.03	
+door	9	(14,13) south, open south	11,12	14,15	Reached	0.583	14.00,13.98	
+door	9	(24,13) north, closed	24,15	21,12	Reached	0.767	21.96,11.71	
+door	9	(24,13) north, open north	24,15	21,12	Reached	0.700	21.93,11.73	
+door	9	(24,13) north, open south	24,15	21,12	Reached	0.583	21.96,12.05	
+door	9	(24,13) south, closed	21,12	24,15	Reached	0.642	24.05,13.98	
+door	9	(24,13) south, open north	21,12	24,15	Reached	0.608	24.01,14.03	
+door	9	(24,13) south, open south	21,12	24,15	Reached	0.583	24.00,13.98	
+door	9	(28,13) north, closed	28,15	25,12	Reached	0.767	25.96,11.70	
+door	9	(28,13) north, open north	28,15	25,12	Reached	0.700	25.93,11.73	
+door	9	(28,13) north, open south	28,15	25,12	Reached	0.583	25.96,12.05	
+door	9	(28,13) south, closed	25,12	28,15	Reached	0.642	28.05,13.98	
+door	9	(28,13) south, open north	25,12	28,15	Reached	0.608	28.01,14.03	
+door	9	(28,13) south, open south	25,12	28,15	Reached	0.583	28.00,13.98	
+bench navigation	9	0	12,25	36,25	Reached	2.658	35.00,25.00	
+bench navigation	9	1	10,2	1,27	Reached	3.042	1.31,26.07	
+bench navigation	9	2	32,22	27,9	Reached	2.025	26.90,9.98	
+bench navigation	9	3	38,28	12,19	Reached	3.267	12.97,19.00	
+bench navigation	9	4	4,24	8,10	Reached	1.550	7.72,10.98	
+bench navigation	9	5	25,19	22,6	Reached	1.683	21.94,6.99	
+bench navigation	9	6	16,8	16,12	Reached	0.392	16.00,11.04	
+bench real	9	6	16,8	16,12	Reached	0.392	16.00,11.04	
+bench navigation	9	7	40,7	26,5	Reached	1.642	26.96,5.04	
+bench navigation	9	8	5,1	22,17	Reached	2.792	21.11,16.63	
+bench navigation	9	9	32,28	5,1	Reached	4.683	5.50,1.90	
+bench navigation	9	10	1,26	42,11	Reached	5.258	41.03,11.16	
+bench navigation	9	11	41,15	4,16	Reached	4.933	4.49,16.86	
+bench navigation	9	12	37,17	19,15	Reached	2.175	19.57,15.78	
+bench navigation	9	13	5,13	31,25	Reached	3.575	30.05,24.88	
+bench navigation	9	14	25,7	23,20	Reached	1.467	23.14,19.02	
+bench navigation	9	15	20,20	3,7	Reached	3.008	3.93,6.67	
+bench navigation	9	16	2,2	30,8	Reached	3.233	29.02,7.98	
+bench navigation	9	17	4,28	12,15	Reached	2.592	12.65,15.74	
+bench navigation	9	18	33,24	16,1	Reached	3.425	16.38,1.90	
+bench navigation	9	19	31,4	30,25	Reached	2.550	29.56,24.12	
+bench navigation	9	20	24,12	15,14	Reached	1.375	14.15,13.50	
+bench navigation	9	21	6,26	36,10	Reached	4.267	35.29,10.70	
+bench navigation	9	22	30,18	8,8	Reached	3.475	8.01,7.00	
+bench navigation	9	23	37,21	27,17	Reached	1.400	27.35,16.03	
+bench navigation	9	24	4,19	37,14	Reached	4.283	36.64,14.89	
+bench navigation	9	25	39,26	11,2	Reached	4.533	11.51,2.85	
+bench navigation	9	26	41,6	20,14	Reached	3.142	20.05,14.96	
+bench navigation	9	27	32,10	6,16	Reached	3.958	6.19,15.00	
+bench navigation	9	28	40,9	1,8	Reached	4.450	1.91,7.67	
+bench navigation	9	29	3,26	18,4	Reached	3.442	16.98,4.11	
+bench navigation	9	30	3,12	13,4	Reached	1.458	12.06,4.29	
+bench navigation	9	31	28,19	31,12	Reached	1.083	30.01,12.19	
+bench navigation	9	32	22,5	27,28	Reached	2.825	27.15,27.01	
+bench navigation	9	33	1,14	40,22	Reached	4.842	39.17,22.51	
+bench navigation	9	34	1,10	33,28	Reached	4.325	32.02,27.76	
+bench navigation	9	35	7,13	15,4	Reached	1.633	14.03,4.17	
+bench navigation	9	36	13,26	1,25	Reached	1.592	1.93,24.63	
+bench navigation	9	37	19,28	25,2	Reached	3.642	24.98,3.02	
+bench navigation	9	38	4,19	41,6	Reached	4.992	40.04,6.05	
+bench navigation	9	39	37,25	27,5	Reached	2.825	26.97,5.96	
+bench navigation	9	40	6,5	39,19	Reached	4.167	38.05,18.64	
+bench navigation	9	41	17,2	26,6	Reached	1.067	25.12,5.52	
+bench navigation	9	42	18,9	33,28	Reached	2.808	32.42,27.20	
+bench navigation	9	43	21,2	25,15	Reached	1.575	24.60,14.11	
+bench navigation	9	44	27,4	16,9	Reached	1.292	16.91,8.69	
+bench navigation	9	45	11,20	39,25	Reached	3.358	38.02,24.98	
+bench navigation	9	46	15,19	42,8	Reached	3.433	41.10,8.34	
+bench navigation	9	47	38,23	26,14	Reached	1.733	26.90,14.38	
+bench navigation	9	48	5,6	4,19	Reached	1.383	4.08,17.99	
+bench navigation	9	49	19,24	38,27	Reached	2.167	37.09,26.56	
+bench navigation	9	50	21,7	14,19	Reached	1.683	13.98,18.00	
+bench navigation	9	51	41,1	36,23	Reached	3.642	35.77,22.05	
+bench navigation	9	52	8,5	27,11	Reached	2.242	26.15,10.54	
+bench navigation	9	53	2,15	1,9	Reached	0.617	1.17,9.99	
+bench real	9	53	2,15	1,9	Reached	0.617	1.17,9.99	
+bench navigation	9	54	8,26	42,3	Reached	5.092	41.18,3.51	
+bench navigation	9	55	21,11	5,21	Reached	3.333	5.95,21.30	
+bench navigation	9	56	12,28	6,22	Reached	1.108	6.96,21.96	
+bench navigation	9	57	28,2	2,14	Reached	3.450	2.61,13.17	
+bench navigation	9	58	3,4	30,5	Reached	3.000	29.02,5.00	
+bench navigation	9	59	7,27	20,27	Reached	1.983	19.12,26.60	
+T5	10	0	23,14	30,12	Reached	1.150	29.01,12.34	
+T5	10	1	32,18	31,12	Reached	1.442	30.01,12.22	
+T5	10	2	10,15	28,12	Reached	2.975	26.97,12.04	
+T5	10	3	27,18	31,12	Reached	1.258	29.97,12.22	
+T5	10	4	25,19	27,12	Reached	1.208	27.91,12.51	
+T5	10	5	13,16	30,12	Reached	3.058	28.95,12.04	
+T5	10	6	18,19	32,12	Reached	2.525	31.00,12.16	
+T5	10	7	31,19	31,12	Reached	1.508	30.00,12.22	
+T5	10	8	11,20	14,12	Reached	1.275	13.90,13.04	
+T5	10	9	11,16	15,12	Reached	0.808	14.21,12.66	
+T5	10	10	21,17	33,12	Reached	2.117	31.99,12.13	
+T5	10	11	33,18	16,12	Reached	3.100	17.03,11.94	
+T5	10	12	33,18	30,12	Reached	1.400	29.04,12.33	
+T5	10	13	20,16	32,12	Reached	2.150	30.97,12.16	
+T5	10	14	24,16	32,12	Reached	1.408	30.97,12.16	
+T5	10	15	19,19	12,12	Reached	1.725	12.98,11.73	
+T5	10	16	24,20	24,12	Reached	1.192	24.05,13.02	
+T5	10	17	14,14	31,12	Reached	2.867	29.99,12.03	
+T5	10	18	19,14	26,12	Reached	1.817	25.02,12.34	
+T5	10	19	13,16	25,12	Reached	2.242	23.97,12.05	
+T5	10	20	26,18	24,12	Reached	0.900	24.16,13.05	
+T5	10	21	11,18	15,12	Reached	1.067	14.22,12.65	
+T5	10	22	20,16	29,12	Reached	1.683	28.21,12.67	
+T5	10	23	32,19	32,12	Reached	1.742	30.97,12.16	
+T5	10	24	14,18	19,12	Reached	1.558	17.98,12.13	
+T5	10	25	15,17	27,12	Reached	2.575	25.99,12.22	
+T5	10	26	28,18	13,12	Other	20.000	27.84,17.97	max 14.7 tiles from its start
+T5	10	27	18,16	12,12	Reached	1.242	12.98,11.73	
+T5	10	28	32,14	20,12	Reached	2.117	21.05,11.88	
+T5	10	29	18,15	16,12	Reached	1.008	15.04,12.33	
+T5	10	30	33,16	27,12	Reached	1.100	27.91,12.50	
+T5	10	31	23,17	30,12	Reached	1.308	29.02,12.35	
+T5	10	32	25,20	14,12	Reached	2.242	14.19,13.04	
+T5	10	33	18,20	14,12	Reached	1.433	14.16,13.05	
+T5	10	34	20,20	32,12	Reached	2.408	30.97,12.16	
+T5	10	35	28,19	14,12	Reached	3.583	13.93,13.02	
+T5	10	36	13,20	25,12	Reached	2.533	24.22,12.65	
+T5	10	37	31,17	31,12	Reached	1.217	30.00,12.22	
+T5	10	38	29,16	21,12	Reached	1.542	22.04,11.83	
+T5	10	39	16,20	31,12	Reached	2.725	29.98,12.22	
+door	10	(14,13) north, closed	14,15	11,12	Reached	0.892	12.03,11.83	
+door	10	(14,13) north, open north	14,15	11,12	Reached	0.875	12.00,11.84	
+door	10	(14,13) north, open south	14,15	11,12	Reached	0.725	11.99,12.22	
+door	10	(14,13) south, closed	11,12	14,15	Reached	0.767	13.95,13.98	
+door	10	(14,13) south, open north	11,12	14,15	Reached	0.767	13.95,13.95	
+door	10	(14,13) south, open south	11,12	14,15	Reached	0.742	13.95,13.94	
+door	10	(24,13) north, closed	24,15	21,12	Reached	0.892	22.03,11.83	
+door	10	(24,13) north, open north	24,15	21,12	Reached	0.875	22.00,11.84	
+door	10	(24,13) north, open south	24,15	21,12	Reached	0.725	21.99,12.22	
+door	10	(24,13) south, closed	21,12	24,15	Reached	0.767	23.95,13.98	
+door	10	(24,13) south, open north	21,12	24,15	Reached	0.767	23.95,13.95	
+door	10	(24,13) south, open south	21,12	24,15	Reached	0.742	23.95,13.95	
+door	10	(28,13) north, closed	28,15	25,12	Reached	0.892	26.03,11.83	
+door	10	(28,13) north, open north	28,15	25,12	Reached	0.875	26.00,11.84	
+door	10	(28,13) north, open south	28,15	25,12	Reached	0.725	25.99,12.22	
+door	10	(28,13) south, closed	25,12	28,15	Reached	0.767	27.95,13.98	
+door	10	(28,13) south, open north	25,12	28,15	Reached	0.767	27.95,13.95	
+door	10	(28,13) south, open south	25,12	28,15	Reached	0.742	27.95,13.95	
+bench navigation	10	0	15,11	24,5	Reached	1.617	23.12,5.59	
+bench navigation	10	1	22,22	30,4	Reached	3.908	29.98,5.02	
+bench navigation	10	2	20,6	8,6	Reached	1.917	8.65,5.19	
+bench navigation	10	3	1,14	39,4	Reached	6.767	37.97,4.04	
+bench navigation	10	4	11,27	6,21	Reached	1.300	6.95,21.45	
+bench navigation	10	5	37,11	30,28	Reached	3.992	29.71,27.02	
+bench navigation	10	6	40,27	6,27	Reached	6.017	6.50,26.09	
+bench navigation	10	7	35,27	35,23	Reached	0.500	35.00,24.05	
+bench real	10	7	35,27	35,23	Reached	0.500	35.00,24.05	
+bench navigation	10	8	34,12	7,6	Reached	4.608	7.93,5.57	
+bench navigation	10	9	21,1	41,11	Reached	3.625	40.26,10.29	
+bench navigation	10	10	19,1	8,19	Reached	4.017	8.04,17.97	
+bench navigation	10	11	20,20	31,25	Reached	2.508	30.38,24.17	
+bench navigation	10	12	18,20	36,4	Reached	4.042	35.13,4.54	
+bench navigation	10	13	1,9	12,15	Reached	3.450	12.97,14.63	
+bench navigation	10	14	3,16	15,15	Reached	3.500	15.07,16.01	
+bench navigation	10	15	20,2	15,15	Reached	2.342	14.57,14.06	
+bench navigation	10	16	28,13	15,9	Reached	2.158	15.74,9.72	
+bench navigation	10	17	18,9	17,16	Reached	1.475	16.23,15.27	
+bench navigation	10	18	36,19	29,20	Reached	1.267	29.91,19.47	
+bench navigation	10	19	13,9	7,13	Reached	2.167	7.21,11.98	
+bench navigation	10	20	37,25	23,9	Reached	3.633	23.96,9.42	
+bench navigation	10	21	28,28	14,17	Reached	2.892	14.58,17.88	
+bench navigation	10	22	24,12	17,7	Reached	1.317	17.27,7.97	
+bench real	10	22	24,12	17,7	Reached	1.317	17.27,7.97	
+bench navigation	10	23	42,27	25,8	Reached	4.167	25.59,8.84	
+bench navigation	10	24	15,24	6,21	Reached	1.408	6.94,21.45	
+bench navigation	10	25	28,22	5,27	Reached	4.050	5.63,26.18	
+bench navigation	10	26	16,19	36,7	Reached	3.775	35.14,7.60	
+bench navigation	10	27	36,12	14,22	Reached	4.283	14.98,22.27	
+bench navigation	10	28	3,15	33,25	Reached	5.350	31.98,24.87	
+bench navigation	10	29	8,14	29,2	Reached	4.800	27.99,2.03	
+bench navigation	10	30	18,26	32,27	Reached	2.150	30.97,26.93	
+bench navigation	10	31	32,18	6,13	Reached	5.725	6.19,14.03	
+bench navigation	10	32	28,19	14,26	Reached	2.750	14.98,25.74	
+bench navigation	10	33	31,16	19,19	Reached	1.942	19.86,18.44	
+bench navigation	10	34	24,18	28,12	Reached	1.067	27.90,13.03	
+bench navigation	10	35	28,4	6,22	Reached	5.358	7.01,22.04	
+bench navigation	10	36	5,26	27,17	Reached	4.058	25.95,17.03	
+bench navigation	10	37	37,15	32,20	Reached	1.058	32.54,19.09	
+bench navigation	10	38	23,19	12,4	Reached	3.408	12.85,4.58	
+bench navigation	10	39	15,14	2,14	Reached	3.650	2.62,13.18	
+bench navigation	10	40	34,5	20,1	Reached	2.300	21.01,1.13	
+bench navigation	10	41	6,20	6,24	Reached	0.500	6.00,22.95	
+bench real	10	41	6,20	6,24	Reached	0.500	6.00,22.95	
+bench navigation	10	42	19,22	25,4	Reached	4.008	24.97,5.02	
+bench navigation	10	43	7,25	2,6	Reached	3.067	2.27,7.02	
+bench navigation	10	44	1,26	22,17	Reached	3.775	21.10,17.56	
+bench navigation	10	45	14,2	26,23	Reached	4.408	26.98,22.63	
+bench navigation	10	46	25,7	20,7	Reached	0.825	20.97,7.33	
+bench real	10	46	25,7	20,7	Reached	0.825	20.97,7.33	
+bench navigation	10	47	24,16	5,27	Reached	3.875	5.62,26.18	
+bench navigation	10	48	30,20	35,16	Reached	0.933	34.50,16.91	
+bench navigation	10	49	33,26	1,16	Reached	5.508	1.78,16.67	
+bench navigation	10	50	28,20	18,9	Reached	2.458	18.95,9.42	
+bench navigation	10	51	39,19	6,12	Reached	7.150	6.17,13.02	
+bench navigation	10	52	26,17	24,1	Reached	2.625	24.54,1.91	
+bench navigation	10	53	1,2	28,2	Reached	4.492	26.98,2.03	
+bench navigation	10	54	15,22	4,22	Reached	1.675	5.03,22.00	
+bench navigation	10	55	8,3	1,11	Reached	1.592	1.68,10.23	
+bench navigation	10	56	26,12	6,1	Reached	3.825	6.42,1.95	
+bench navigation	10	57	3,26	42,25	Reached	6.508	40.95,24.99	
+bench navigation	10	58	23,8	10,24	Reached	4.217	11.01,23.71	
+bench navigation	10	59	28,20	7,16	Reached	4.542	7.11,17.03	
+T5	14	0	13,15	10,12	Reached	1.733	11.17,11.82	
+T5	14	1	21,17	28,12	Reached	2.217	28.01,13.16	
+T5	14	2	26,20	16,12	Reached	4.017	17.18,11.92	
+T5	14	3	14,17	31,12	Other	20.000	14.13,17.09	max 9.4 tiles from its start
+T5	14	4	10,16	14,12	Reached	1.367	14.01,13.16	
+T5	14	5	28,15	33,12	Reached	1.642	31.83,12.11	
+T5	14	6	23,17	10,12	Other	20.000	22.85,17.00	max 9.5 tiles from its start
+T5	14	7	23,18	19,12	Reached	2.708	20.17,11.86	
+T5	14	8	30,17	26,12	Reached	1.833	27.08,11.59	
+T5	14	9	29,16	28,12	Reached	0.825	28.06,13.18	
+T5	14	10	14,14	33,12	Reached	4.967	31.84,12.03	
+T5	14	11	25,16	25,12	Reached	0.925	24.04,12.69	
+T5	14	12	26,14	20,12	Reached	1.858	21.17,11.82	
+T5	14	13	24,19	19,12	Reached	2.925	20.17,11.86	
+T5	14	14	18,17	13,12	Reached	1.717	14.03,12.56	
+T5	14	15	26,15	14,12	Reached	3.458	15.16,11.93	
+T5	14	16	31,17	26,12	Reached	1.967	27.08,11.59	
+T5	14	17	32,16	11,12	Other	20.000	31.87,15.91	max 8.8 tiles from its start
+T5	14	18	24,16	19,12	Reached	2.158	20.17,11.86	
+T5	14	19	10,14	32,12	Other	20.000	10.15,13.98	max 8.7 tiles from its start
+T5	14	20	13,19	27,12	Other	20.000	13.16,18.97	max 9.8 tiles from its start
+T5	14	21	11,20	26,12	Other	20.000	11.15,19.96	max 9.8 tiles from its start
+T5	14	22	14,17	17,12	Reached	1.642	15.84,12.20	
+T5	14	23	19,15	10,12	Reached	2.658	11.14,11.82	
+T5	14	24	31,20	32,12	Reached	2.858	30.84,12.14	
+T5	14	25	23,20	22,12	Reached	2.467	23.08,11.59	
+T5	14	26	12,18	33,12	Other	20.000	12.15,18.00	max 9.6 tiles from its start
+T5	14	27	10,15	14,12	Reached	1.275	14.01,13.16	
+T5	14	28	21,18	30,12	Reached	5.617	28.86,12.31	
+T5	14	29	26,18	22,12	Reached	2.033	23.08,11.59	
+T5	14	30	19,17	11,12	Reached	2.608	12.16,11.75	
+T5	14	31	29,16	13,12	Reached	4.525	14.15,11.94	
+T5	14	32	25,20	12,12	Other	20.000	24.89,19.88	max 9.3 tiles from its start
+T5	14	33	31,16	29,12	Reached	1.258	28.04,12.69	
+T5	14	34	16,18	23,12	Other	20.000	16.15,17.99	max 8.4 tiles from its start
+T5	14	35	10,14	13,12	Reached	1.375	14.03,12.58	
+T5	14	36	28,18	21,12	Reached	2.625	22.13,11.75	
+T5	14	37	14,14	17,12	Reached	0.875	15.84,12.20	
+T5	14	38	16,15	28,12	Other	20.000	16.13,15.06	max 9.2 tiles from its start
+T5	14	39	25,15	28,12	Reached	1.025	28.01,13.16	
+door	14	(14,13) north, closed	14,15	11,12	Reached	1.408	12.15,11.75	
+door	14	(14,13) north, open north	14,15	11,12	Reached	1.383	12.15,11.75	
+door	14	(14,13) north, open south	14,15	11,12	Reached	1.125	12.15,12.20	
+door	14	(14,13) south, closed	11,12	14,15	Reached	1.233	14.03,13.85	
+door	14	(14,13) south, open north	11,12	14,15	Reached	1.217	14.03,13.82	
+door	14	(14,13) south, open south	11,12	14,15	Reached	1.200	14.03,13.83	
+door	14	(24,13) north, closed	24,15	21,12	Reached	1.408	22.14,11.75	
+door	14	(24,13) north, open north	24,15	21,12	Reached	1.383	22.15,11.75	
+door	14	(24,13) north, open south	24,15	21,12	Reached	1.125	22.15,12.20	
+door	14	(24,13) south, closed	21,12	24,15	Reached	1.225	24.03,13.81	
+door	14	(24,13) south, open north	21,12	24,15	Reached	1.217	24.03,13.83	
+door	14	(24,13) south, open south	21,12	24,15	Reached	1.200	24.03,13.84	
+door	14	(28,13) north, closed	28,15	25,12	Reached	1.408	26.14,11.75	
+door	14	(28,13) north, open north	28,15	25,12	Reached	1.383	26.15,11.75	
+door	14	(28,13) north, open south	28,15	25,12	Reached	1.125	26.15,12.20	
+door	14	(28,13) south, closed	25,12	28,15	Reached	1.225	28.03,13.81	
+door	14	(28,13) south, open north	25,12	28,15	Reached	1.217	28.03,13.83	
+door	14	(28,13) south, open south	25,12	28,15	Reached	1.200	28.03,13.84	
+bench navigation	14	0	26,14	8,10	Reached	6.525	8.11,8.82	
+bench navigation	14	1	26,16	31,28	Reached	3.067	30.53,26.92	
+bench navigation	14	2	15,1	25,20	Reached	5.575	24.84,18.83	
+bench navigation	14	3	8,7	3,5	Reached	1.092	4.10,5.44	
+bench real	14	3	8,7	3,5	Reached	1.092	4.10,5.44	
+bench navigation	14	4	35,12	42,5	Reached	2.300	41.33,5.96	
+bench navigation	14	5	1,10	5,4	Reached	1.567	4.36,4.96	
+bench real	14	5	1,10	5,4	Reached	1.567	4.36,4.96	
+bench navigation	14	6	1,21	11,1	Reached	5.783	10.85,2.17	
+bench navigation	14	7	30,22	40,8	Reached	6.042	38.98,8.60	
+bench navigation	14	8	42,3	6,20	Reached	11.342	6.76,20.88	
+bench navigation	14	9	21,4	20,27	Reached	6.833	19.34,26.04	
+bench navigation	14	10	32,16	29,18	Reached	0.683	30.16,17.84	
+bench real	14	10	32,16	29,18	Reached	0.683	30.16,17.84	
+bench navigation	14	11	41,10	15,8	Reached	6.400	16.18,8.07	
+bench navigation	14	12	41,2	7,21	Reached	10.967	7.70,21.94	
+bench navigation	14	13	12,22	11,28	Reached	1.275	11.19,26.85	
+bench real	14	13	12,22	11,28	Reached	1.275	11.19,26.85	
+bench navigation	14	14	38,18	16,21	Reached	5.858	16.32,19.86	
+bench navigation	14	15	16,16	32,16	Reached	3.875	30.84,16.02	
+bench navigation	14	16	14,2	19,12	Reached	2.892	17.91,11.61	
+bench navigation	14	17	18,28	30,12	Reached	5.700	28.87,12.31	
+bench navigation	14	18	35,28	3,21	Reached	8.717	4.16,21.24	
+bench navigation	14	19	29,27	39,12	Reached	6.342	37.83,12.05	
+bench navigation	14	20	21,8	25,1	Reached	1.942	24.97,2.17	
+bench real	14	20	21,8	25,1	Reached	1.942	24.97,2.17	
+bench navigation	14	21	6,16	41,22	Reached	9.967	39.96,22.54	
+bench navigation	14	22	27,9	6,10	Reached	6.100	6.54,8.95	
+bench navigation	14	23	22,6	17,7	Reached	1.133	17.64,6.00	
+bench real	14	23	22,6	17,7	Reached	1.133	17.64,6.00	
+bench navigation	14	24	30,6	5,22	Reached	8.767	6.16,22.02	
+bench navigation	14	25	37,16	30,2	Reached	5.608	29.99,3.16	
+bench navigation	14	26	42,6	4,25	Reached	11.617	4.98,24.39	
+bench navigation	14	27	22,28	18,8	Reached	5.908	17.25,8.88	
+bench navigation	14	28	31,26	3,9	Reached	9.283	3.40,10.12	
+bench navigation	14	29	37,27	11,8	Reached	8.892	12.07,8.46	
+bench navigation	14	30	5,16	4,21	Reached	1.025	4.23,19.86	
+bench real	14	30	5,16	4,21	Reached	1.025	4.23,19.86	
+bench navigation	14	31	26,19	26,23	Reached	1.367	27.12,22.67	
+bench navigation	14	32	24,2	2,9	Reached	5.842	3.00,8.41	
+bench navigation	14	33	2,9	8,2	Reached	2.075	7.23,2.90	
+bench real	14	33	2,9	8,2	Reached	2.075	7.23,2.90	
+bench navigation	14	34	23,9	18,20	Reached	3.792	18.93,19.27	
+bench navigation	14	35	15,20	26,12	Reached	3.708	24.87,12.31	
+bench navigation	14	36	33,28	13,4	Reached	8.117	13.86,4.78	
+bench navigation	14	37	8,10	5,10	Reached	0.483	6.18,10.00	
+bench real	14	37	8,10	5,10	Reached	0.483	6.18,10.00	
+bench navigation	14	38	21,22	19,9	Reached	5.042	17.90,9.38	
+bench navigation	14	39	42,11	1,12	Reached	11.233	1.87,11.21	
+bench navigation	14	40	39,22	31,11	Reached	4.517	29.98,11.55	
+bench navigation	14	41	21,15	1,24	Reached	6.083	2.12,23.72	
+bench navigation	14	42	38,28	25,28	Reached	3.475	26.10,27.63	
+bench navigation	14	43	36,5	23,25	Reached	6.692	24.04,24.45	
+bench navigation	14	44	3,22	39,20	Reached	9.633	38.31,20.93	
+bench navigation	14	45	31,15	28,20	Reached	1.233	28.75,19.10	
+bench real	14	45	31,15	28,20	Reached	1.233	28.75,19.10	
+bench navigation	14	46	31,22	16,20	Reached	4.050	16.06,21.16	
+bench navigation	14	47	25,26	10,17	Reached	4.433	11.08,17.48	
+bench navigation	14	48	3,11	11,22	Reached	3.558	9.81,22.03	
+bench navigation	14	49	38,20	27,1	Reached	6.342	27.01,2.16	
+bench navigation	14	50	5,2	16,5	Reached	2.842	14.82,5.01	
+bench navigation	14	51	2,27	13,16	Reached	5.475	13.73,16.92	
+bench navigation	14	52	10,2	30,4	Reached	5.017	28.84,3.99	
+bench navigation	14	53	39,2	3,4	Reached	9.167	4.13,4.24	
+bench navigation	14	54	24,15	10,19	Reached	3.642	11.16,18.84	
+bench navigation	14	55	10,16	5,18	Reached	5.517	5.65,18.96	
+bench navigation	14	56	26,26	6,17	Reached	5.867	6.36,18.13	
+bench navigation	14	57	26,15	33,4	Reached	3.283	32.53,5.09	
+bench navigation	14	58	25,6	7,25	Reached	8.008	7.54,23.98	
+bench navigation	14	59	30,23	40,2	Reached	7.025	39.95,3.15	
+E0 navigation	9	table	29,15	27,11	Reached	0.508	27.81,11.61	
+E0 real	9	table	29,15	27,11	Other	10.000	29.00,15.00	max 0.0 tiles from its start
+E0 navigation	10	table	29,15	27,11	Reached	0.592	27.77,11.69	
+E0 real	10	table	29,15	27,11	Other	10.000	29.00,15.00	max 0.0 tiles from its start

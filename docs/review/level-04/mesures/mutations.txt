@@ -1,0 +1,102 @@
+# Mutations sur la branche (commit 2265fe9), une à la fois, puis restauration.
+# Chaque ligne : la mutation, le résultat de dotnet test --filter "OfficesDoorTableTests|ThermalProfileTests" (156 tests,
+# 154 avec m5 qui retire un couple), et les tests en échec (nom, nombre de cas). Attendu : au moins un échec par mutation.
+
+m1 — offices.json : les six tables en y = 10,75 au lieu de 10,5 (24 unités entre battant et table)
+    Failed!  - Failed:    66, Passed:    90, Skipped:     0, Total:   156
+    échec : OfficesDoorTableTests.An_open_leaf_ends_32_units_below_its_table x3
+    échec : OfficesDoorTableTests.Circulation_and_objectives_are_kept x3
+    échec : OfficesDoorTableTests.No_moved_table_overlaps_anything x1
+    échec : OfficesDoorTableTests.T5_each_door_under_a_table_lets_an_enemy_by_both_ways_in_every_state x6
+    échec : OfficesDoorTableTests.T5_one_alert_then_the_AI_alone_no_enemy_is_held_between_a_leaf_and_a_table x1
+    échec : OfficesDoorTableTests.The_offices_bench_has_no_chase_held_by_a_leaf_and_a_table x3
+    échec : OfficesDoorTableTests.The_six_tables_of_row_11_stand_half_a_tile_higher_and_are_otherwise_unchanged x1
+    échec : OfficesDoorTableTests.Witness_with_the_tables_back_the_replay_holds_the_enemy x3
+    échec : ThermalProfileTests.The_guard_catches_any_of_the_15_demo_props_shifted x30
+    échec : ThermalProfileTests.The_guard_catches_any_of_the_6_offices_tables_shifted x12
+    échec : ThermalProfileTests.The_guard_catches_any_other_change x2
+    échec : ThermalProfileTests.The_thermal_profiles_load_exactly_what_they_loaded_before_the_calibration x1
+
+m2 — offices.json : la table (23.5) laissée en y = 11, les cinq autres déplacées
+    Failed!  - Failed:    59, Passed:    97, Skipped:     0, Total:   156
+    échec : OfficesDoorTableTests.An_open_leaf_ends_32_units_below_its_table x1
+    échec : OfficesDoorTableTests.Circulation_and_objectives_are_kept x3
+    échec : OfficesDoorTableTests.T5_each_door_under_a_table_lets_an_enemy_by_both_ways_in_every_state x6
+    échec : OfficesDoorTableTests.T5_one_alert_then_the_AI_alone_no_enemy_is_held_between_a_leaf_and_a_table x3
+    échec : OfficesDoorTableTests.The_offices_bench_has_no_chase_held_by_a_leaf_and_a_table x3
+    échec : OfficesDoorTableTests.The_player_crosses_each_door_northward_and_turns_west_under_the_tables x1
+    échec : OfficesDoorTableTests.The_six_tables_of_row_11_stand_half_a_tile_higher_and_are_otherwise_unchanged x1
+    échec : ThermalProfileTests.The_guard_catches_any_of_the_15_demo_props_shifted x30
+    échec : ThermalProfileTests.The_guard_catches_any_of_the_6_offices_tables_shifted x8
+    échec : ThermalProfileTests.The_guard_catches_any_other_change x2
+    échec : ThermalProfileTests.The_thermal_profiles_load_exactly_what_they_loaded_before_the_calibration x1
+
+m3 — offices.json : la table (28.5, 10.5) décalée en x à 28,6
+    Failed!  - Failed:    51, Passed:   105, Skipped:     0, Total:   156
+    échec : OfficesDoorTableTests.An_open_leaf_ends_32_units_below_its_table x3
+    échec : OfficesDoorTableTests.Circulation_and_objectives_are_kept x3
+    échec : OfficesDoorTableTests.No_moved_table_overlaps_anything x1
+    échec : OfficesDoorTableTests.The_offices_bench_has_no_chase_held_by_a_leaf_and_a_table x3
+    échec : OfficesDoorTableTests.The_six_tables_of_row_11_stand_half_a_tile_higher_and_are_otherwise_unchanged x1
+    échec : OfficesDoorTableTests.Witness_with_the_tables_back_the_replay_holds_the_enemy x3
+    échec : ThermalProfileTests.The_guard_catches_any_of_the_15_demo_props_shifted x30
+    échec : ThermalProfileTests.The_guard_catches_any_of_the_6_offices_tables_shifted x6
+    échec : ThermalProfileTests.The_thermal_profiles_load_exactly_what_they_loaded_before_the_calibration x1
+
+m4 — offices.json : la table (13.5) en y = 10,4
+    Failed!  - Failed:    57, Passed:    99, Skipped:     0, Total:   156
+    échec : OfficesDoorTableTests.An_open_leaf_ends_32_units_below_its_table x3
+    échec : OfficesDoorTableTests.Circulation_and_objectives_are_kept x3
+    échec : OfficesDoorTableTests.No_moved_table_overlaps_anything x1
+    échec : OfficesDoorTableTests.The_offices_bench_has_no_chase_held_by_a_leaf_and_a_table x3
+    échec : OfficesDoorTableTests.The_six_tables_of_row_11_stand_half_a_tile_higher_and_are_otherwise_unchanged x1
+    échec : OfficesDoorTableTests.Witness_with_the_tables_back_the_replay_holds_the_enemy x3
+    échec : ThermalProfileTests.The_guard_catches_any_of_the_15_demo_props_shifted x30
+    échec : ThermalProfileTests.The_guard_catches_any_of_the_6_offices_tables_shifted x12
+    échec : ThermalProfileTests.The_thermal_profiles_load_exactly_what_they_loaded_before_the_calibration x1
+
+m5 — ThermalProfileTests : le couple de la table (33.5) retiré de MovedOfficesTables
+    Failed!  - Failed:    41, Passed:   113, Skipped:     0, Total:   154
+    échec : ThermalProfileTests.The_guard_catches_any_of_the_15_demo_props_shifted x30
+    échec : ThermalProfileTests.The_guard_catches_any_of_the_6_offices_tables_shifted x10
+    échec : ThermalProfileTests.The_thermal_profiles_load_exactly_what_they_loaded_before_the_calibration x1
+
+m6 — offices.json : la table (38.5, 10.5) de taille 2 × 0,9
+    Failed!  - Failed:    32, Passed:   124, Skipped:     0, Total:   156
+    échec : OfficesDoorTableTests.The_six_tables_of_row_11_stand_half_a_tile_higher_and_are_otherwise_unchanged x1
+    échec : ThermalProfileTests.The_guard_catches_any_of_the_15_demo_props_shifted x30
+    échec : ThermalProfileTests.The_thermal_profiles_load_exactly_what_they_loaded_before_the_calibration x1
+
+m7 — Détecteur : un battant ne compte comme ouvert qu'au-delà de 100° (jamais)
+    Failed!  - Failed:     3, Passed:   153, Skipped:     0, Total:   156
+    échec : OfficesDoorTableTests.Witness_with_the_tables_back_the_replay_holds_the_enemy x3
+
+m8 — Détecteur : immobilité exigée pendant 30 s au lieu de 3 s
+    Failed!  - Failed:     3, Passed:   153, Skipped:     0, Total:   156
+    échec : OfficesDoorTableTests.Witness_with_the_tables_back_the_replay_holds_the_enemy x3
+
+m9 — offices.json : la table (18.5, 10.5) devient prop.desk
+    Failed!  - Failed:    55, Passed:   101, Skipped:     0, Total:   156
+    échec : OfficesDoorTableTests.An_open_leaf_ends_32_units_below_its_table x3
+    échec : OfficesDoorTableTests.Circulation_and_objectives_are_kept x3
+    échec : OfficesDoorTableTests.No_moved_table_overlaps_anything x1
+    échec : OfficesDoorTableTests.The_offices_bench_has_no_chase_held_by_a_leaf_and_a_table x3
+    échec : OfficesDoorTableTests.The_six_tables_of_row_11_stand_half_a_tile_higher_and_are_otherwise_unchanged x1
+    échec : OfficesDoorTableTests.Witness_with_the_tables_back_the_replay_holds_the_enemy x3
+    échec : ThermalProfileTests.The_guard_catches_any_of_the_15_demo_props_shifted x30
+    échec : ThermalProfileTests.The_guard_catches_any_of_the_6_offices_tables_shifted x10
+    échec : ThermalProfileTests.The_thermal_profiles_load_exactly_what_they_loaded_before_the_calibration x1
+
+m10 — offices.json : une table de la rangée 7, (18.5, 7), en y = 6,9
+    Failed!  - Failed:    32, Passed:   124, Skipped:     0, Total:   156
+    échec : OfficesDoorTableTests.The_six_tables_of_row_11_stand_half_a_tile_higher_and_are_otherwise_unchanged x1
+    échec : ThermalProfileTests.The_guard_catches_any_of_the_15_demo_props_shifted x30
+    échec : ThermalProfileTests.The_thermal_profiles_load_exactly_what_they_loaded_before_the_calibration x1
+
+m11 — offices.json : la table (33.5, 10.5) tournée de 90°
+    Failed!  - Failed:    32, Passed:   124, Skipped:     0, Total:   156
+    échec : OfficesDoorTableTests.The_six_tables_of_row_11_stand_half_a_tile_higher_and_are_otherwise_unchanged x1
+    échec : ThermalProfileTests.The_guard_catches_any_of_the_15_demo_props_shifted x30
+    échec : ThermalProfileTests.The_thermal_profiles_load_exactly_what_they_loaded_before_the_calibration x1
+
+Détectées : 11 sur 11.

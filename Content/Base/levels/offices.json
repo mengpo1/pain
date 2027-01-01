@@ -212,32 +212,32 @@
     },
     {
       "sprite": "prop.table",
-      "position": [13.5, 11],
+      "position": [13.5, 10.5],
       "size": [2, 1]
     },
     {
       "sprite": "prop.table",
-      "position": [18.5, 11],
+      "position": [18.5, 10.5],
       "size": [2, 1]
     },
     {
       "sprite": "prop.table",
-      "position": [23.5, 11],
+      "position": [23.5, 10.5],
       "size": [2, 1]
     },
     {
       "sprite": "prop.table",
-      "position": [28.5, 11],
+      "position": [28.5, 10.5],
       "size": [2, 1]
     },
     {
       "sprite": "prop.table",
-      "position": [33.5, 11],
+      "position": [33.5, 10.5],
       "size": [2, 1]
     },
     {
       "sprite": "prop.table",
-      "position": [38.5, 11],
+      "position": [38.5, 10.5],
       "size": [2, 1]
     },
     {

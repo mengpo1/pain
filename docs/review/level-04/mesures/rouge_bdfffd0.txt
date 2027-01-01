@@ -1,0 +1,280 @@
+# Tests de LEVEL-04 joués sur main bdfffd0593d6b52e19259ca2750d394ad36bf53e (tables en y = 11),
+# avec OfficesDoorTableTests.cs, Probes/OfficesDoorTableProbes.cs et ThermalProfileTests.cs de la branche (2265fe9).
+# dotnet test tests/TopDown.Tests -c Release (Linux). Un bloc par test en échec : nom, puis message.
+
+Total tests: 808
+Passed: 729
+Failed: 79
+
+FAILED OfficesDoorTableTests.An_open_leaf_ends_32_units_below_its_table(x: 14)
+    Assert.Equal() Failure: Values are not within 3 decimal places
+    Expected: 32 (rounded from 32)
+    Actual:   16 (rounded from 16)
+FAILED OfficesDoorTableTests.An_open_leaf_ends_32_units_below_its_table(x: 24)
+    Assert.Equal() Failure: Values are not within 3 decimal places
+    Expected: 32 (rounded from 32)
+    Actual:   16 (rounded from 16)
+FAILED OfficesDoorTableTests.An_open_leaf_ends_32_units_below_its_table(x: 28)
+    Assert.Equal() Failure: Values are not within 3 decimal places
+    Expected: 32 (rounded from 32)
+    Actual:   16 (rounded from 16)
+FAILED OfficesDoorTableTests.Circulation_and_objectives_are_kept(r: 10)
+    Assert.Equal() Failure: Collections differ
+    ↓ (pos 310)
+    Expected: [···, Tuple (13, 8), Tuple (13, 9), Tuple (13, 12), Tuple (13, 14), Tuple (13, 15), ···]
+    Actual:   [···, Tuple (13, 8), Tuple (13, 9), Tuple (13, 10), Tuple (13, 12), Tuple (13, 14), ···]
+    ↑ (pos 310)
+FAILED OfficesDoorTableTests.Circulation_and_objectives_are_kept(r: 14)
+    Assert.Equal() Failure: Collections differ
+    ↓ (pos 310)
+    Expected: [···, Tuple (13, 8), Tuple (13, 9), Tuple (13, 12), Tuple (13, 14), Tuple (13, 15), ···]
+    Actual:   [···, Tuple (13, 8), Tuple (13, 9), Tuple (13, 10), Tuple (13, 12), Tuple (13, 14), ···]
+    ↑ (pos 310)
+FAILED OfficesDoorTableTests.Circulation_and_objectives_are_kept(r: 9)
+    Assert.Equal() Failure: Collections differ
+    ↓ (pos 310)
+    Expected: [···, Tuple (13, 8), Tuple (13, 9), Tuple (13, 12), Tuple (13, 14), Tuple (13, 15), ···]
+    Actual:   [···, Tuple (13, 8), Tuple (13, 9), Tuple (13, 10), Tuple (13, 12), Tuple (13, 14), ···]
+    ↑ (pos 310)
+FAILED OfficesDoorTableTests.T5_each_door_under_a_table_lets_an_enemy_by_both_ways_in_every_state(x: 14, way: "north", state: "closed", r: 10)
+    door 14 north, closed, r=10: Trapped at <13.860281, 11.812285> held from 0.55 s by the leaf of <13.5, 13> and the table <13.5, 11>
+FAILED OfficesDoorTableTests.T5_each_door_under_a_table_lets_an_enemy_by_both_ways_in_every_state(x: 14, way: "north", state: "closed", r: 14)
+    door 14 north, closed, r=14: Trapped at <14.02756, 11.9375> held from 0.81 s by the leaf of <13.5, 13> and the table <13.5, 11>
+FAILED OfficesDoorTableTests.T5_each_door_under_a_table_lets_an_enemy_by_both_ways_in_every_state(x: 14, way: "north", state: "closed", r: 9)
+    door 14 north, closed, r=9: Trapped at <13.804359, 11.780933> held from 0.48 s by the leaf of <13.5, 13> and the table <13.5, 11>
+FAILED OfficesDoorTableTests.T5_each_door_under_a_table_lets_an_enemy_by_both_ways_in_every_state(x: 14, way: "north", state: "open north", r: 10)
+    door 14 north, open north, r=10: Trapped at <13.860281, 11.812285> held from 0.54 s by the leaf of <13.5, 13> and the table <13.5, 11>
+FAILED OfficesDoorTableTests.T5_each_door_under_a_table_lets_an_enemy_by_both_ways_in_every_state(x: 14, way: "north", state: "open north", r: 14)
+    door 14 north, open north, r=14: Trapped at <14.02756, 11.9375> held from 0.78 s by the leaf of <13.5, 13> and the table <13.5, 11>
+FAILED OfficesDoorTableTests.T5_each_door_under_a_table_lets_an_enemy_by_both_ways_in_every_state(x: 14, way: "north", state: "open north", r: 9)
+    door 14 north, open north, r=9: Trapped at <13.804359, 11.780933> held from 0.42 s by the leaf of <13.5, 13> and the table <13.5, 11>
+FAILED OfficesDoorTableTests.T5_each_door_under_a_table_lets_an_enemy_by_both_ways_in_every_state(x: 24, way: "north", state: "closed", r: 10)
+    door 24 north, closed, r=10: Trapped at <23.860281, 11.812285> held from 0.55 s by the leaf of <23.5, 13> and the table <23.5, 11>
+FAILED OfficesDoorTableTests.T5_each_door_under_a_table_lets_an_enemy_by_both_ways_in_every_state(x: 24, way: "north", state: "closed", r: 14)
+    door 24 north, closed, r=14: Trapped at <24.027561, 11.9375> held from 0.81 s by the leaf of <23.5, 13> and the table <23.5, 11>
+FAILED OfficesDoorTableTests.T5_each_door_under_a_table_lets_an_enemy_by_both_ways_in_every_state(x: 24, way: "north", state: "closed", r: 9)
+    door 24 north, closed, r=9: Trapped at <23.80436, 11.780933> held from 0.48 s by the leaf of <23.5, 13> and the table <23.5, 11>
+FAILED OfficesDoorTableTests.T5_each_door_under_a_table_lets_an_enemy_by_both_ways_in_every_state(x: 24, way: "north", state: "open north", r: 10)
+    door 24 north, open north, r=10: Trapped at <23.860281, 11.812285> held from 0.54 s by the leaf of <23.5, 13> and the table <23.5, 11>
+FAILED OfficesDoorTableTests.T5_each_door_under_a_table_lets_an_enemy_by_both_ways_in_every_state(x: 24, way: "north", state: "open north", r: 14)
+    door 24 north, open north, r=14: Trapped at <24.027561, 11.9375> held from 0.78 s by the leaf of <23.5, 13> and the table <23.5, 11>
+FAILED OfficesDoorTableTests.T5_each_door_under_a_table_lets_an_enemy_by_both_ways_in_every_state(x: 24, way: "north", state: "open north", r: 9)
+    door 24 north, open north, r=9: Trapped at <23.80436, 11.780933> held from 0.42 s by the leaf of <23.5, 13> and the table <23.5, 11>
+FAILED OfficesDoorTableTests.T5_each_door_under_a_table_lets_an_enemy_by_both_ways_in_every_state(x: 28, way: "north", state: "closed", r: 10)
+    door 28 north, closed, r=10: Trapped at <27.860281, 11.812285> held from 0.55 s by the leaf of <27.5, 13> and the table <28.5, 11>
+FAILED OfficesDoorTableTests.T5_each_door_under_a_table_lets_an_enemy_by_both_ways_in_every_state(x: 28, way: "north", state: "closed", r: 14)
+    door 28 north, closed, r=14: Trapped at <28.027561, 11.9375> held from 0.81 s by the leaf of <27.5, 13> and the table <28.5, 11>
+FAILED OfficesDoorTableTests.T5_each_door_under_a_table_lets_an_enemy_by_both_ways_in_every_state(x: 28, way: "north", state: "closed", r: 9)
+    door 28 north, closed, r=9: Trapped at <27.80436, 11.780933> held from 0.48 s by the leaf of <27.5, 13> and the table <28.5, 11>
+FAILED OfficesDoorTableTests.T5_each_door_under_a_table_lets_an_enemy_by_both_ways_in_every_state(x: 28, way: "north", state: "open north", r: 10)
+    door 28 north, open north, r=10: Trapped at <27.860281, 11.812285> held from 0.54 s by the leaf of <27.5, 13> and the table <28.5, 11>
+FAILED OfficesDoorTableTests.T5_each_door_under_a_table_lets_an_enemy_by_both_ways_in_every_state(x: 28, way: "north", state: "open north", r: 14)
+    door 28 north, open north, r=14: Trapped at <28.027561, 11.9375> held from 0.78 s by the leaf of <27.5, 13> and the table <28.5, 11>
+FAILED OfficesDoorTableTests.T5_each_door_under_a_table_lets_an_enemy_by_both_ways_in_every_state(x: 28, way: "north", state: "open north", r: 9)
+    door 28 north, open north, r=9: Trapped at <27.80436, 11.780933> held from 0.42 s by the leaf of <27.5, 13> and the table <28.5, 11>
+FAILED OfficesDoorTableTests.T5_one_alert_then_the_AI_alone_no_enemy_is_held_between_a_leaf_and_a_table(r: 10)
+    r=10 (thug): 5/40 held, 34 reached: <33, 18>-><16, 12>: held from 1.94 s by the leaf of <23.5, 13> and the table <23.5, 11>; <19, 19>-><12, 12>: held from 1.55 s by the leaf of <13.5, 13> and the table <13.5, 11>; <18, 16>-><12, 12>: held from 1.07 s by the leaf of <13.5, 13> and the table <13.5, 11>; <32, 14>-><20, 12>: held from 1.62 s by the leaf of <23.5, 13> and the table <23.5, 11>; <29, 16>-><21, 12>: held from 1.22 s by the leaf of <23.5, 13> and the table <23.5, 11>
+FAILED OfficesDoorTableTests.T5_one_alert_then_the_AI_alone_no_enemy_is_held_between_a_leaf_and_a_table(r: 14)
+    r=14 (brute): 15/40 held, 15 reached: <13, 15>-><10, 12>: held from 0.88 s by the leaf of <13.5, 13> and the table <13.5, 11>; <26, 20>-><16, 12>: held from 2.16 s by the leaf of <23.5, 13> and the table <23.5, 11>; <23, 18>-><19, 12>: held from 1.61 s by the leaf of <23.5, 13> and the table <23.5, 11>; <30, 17>-><26, 12>: held from 1.47 s by the leaf of <27.5, 13> and the table <28.5, 11>; <26, 14>-><20, 12>: held from 1.02 s by the leaf of <23.5, 13> and the table <23.5, 11>
+FAILED OfficesDoorTableTests.T5_one_alert_then_the_AI_alone_no_enemy_is_held_between_a_leaf_and_a_table(r: 9)
+    r=9 (dog): 13/40 held, 27 reached: <33, 20>-><26, 12>: held from 1.23 s by the leaf of <27.5, 13> and the table <28.5, 11>; <23, 15>-><19, 12>: held from 0.51 s by the leaf of <23.5, 13> and the table <23.5, 11>; <28, 18>-><18, 12>: held from 0.99 s by the leaf of <23.5, 13> and the table <23.5, 11>; <11, 18>-><11, 12>: held from 0.92 s by the leaf of <13.5, 13> and the table <13.5, 11>; <33, 14>-><16, 12>: held from 1.36 s by the leaf of <23.5, 13> and the table <23.5, 11>
+FAILED OfficesDoorTableTests.The_offices_bench_has_no_chase_held_by_a_leaf_and_a_table(r: 10)
+    r=10: 6/60 held: <37, 25>-><23, 9>: held from 2.88 s by the leaf of <27.5, 13> and the table <28.5, 11>; <42, 27>-><25, 8>: held from 3.54 s by the leaf of <27.5, 13> and the table <28.5, 11>; <23, 19>-><12, 4>: held from 1.23 s by the leaf of <23.5, 13> and the table <23.5, 11>; <15, 14>-><2, 14>: held from 0.46 s by the leaf of <13.5, 13> and the table <13.5, 11>; <28, 20>-><18, 9>: held from 1.54 s by the leaf of <23.5, 13> and the table <23.5, 11>
+FAILED OfficesDoorTableTests.The_offices_bench_has_no_chase_held_by_a_leaf_and_a_table(r: 14)
+    r=14: 4/60 held: <26, 14>-><8, 10>: held from 1.01 s by the leaf of <23.5, 13> and the table <23.5, 11>; <37, 27>-><11, 8>: held from 5.49 s by the leaf of <23.5, 13> and the table <23.5, 11>; <33, 28>-><13, 4>: held from 4.83 s by the leaf of <23.5, 13> and the table <23.5, 11>; <38, 20>-><27, 1>: held from 3.54 s by the leaf of <27.5, 13> and the table <28.5, 11>
+FAILED OfficesDoorTableTests.The_offices_bench_has_no_chase_held_by_a_leaf_and_a_table(r: 9)
+    r=9: 8/60 held: <32, 22>-><27, 9>: held from 1.73 s by the leaf of <27.5, 13> and the table <28.5, 11>; <25, 19>-><22, 6>: held from 0.93 s by the leaf of <23.5, 13> and the table <23.5, 11>; <32, 28>-><5, 1>: held from 2.21 s by the leaf of <23.5, 13> and the table <23.5, 11>; <20, 20>-><3, 7>: held from 1.28 s by the leaf of <13.5, 13> and the table <13.5, 11>; <33, 24>-><16, 1>: held from 1.93 s by the leaf of <23.5, 13> and the table <23.5, 11>
+FAILED OfficesDoorTableTests.The_player_crosses_each_door_northward_and_turns_west_under_the_tables(x: 14)
+    door 14: the player stopped at <13.860183, 11.812097>, the leaf at <13.5, 13>
+FAILED OfficesDoorTableTests.The_player_crosses_each_door_northward_and_turns_west_under_the_tables(x: 24)
+    door 24: the player stopped at <23.860182, 11.812097>, the leaf at <23.5, 13>
+FAILED OfficesDoorTableTests.The_player_crosses_each_door_northward_and_turns_west_under_the_tables(x: 28)
+    door 28: the player stopped at <27.860182, 11.812097>, the leaf at <27.5, 13>
+FAILED OfficesDoorTableTests.The_six_tables_of_row_11_stand_half_a_tile_higher_and_are_otherwise_unchanged
+    Assert.All() Failure: 6 out of 6 items in the collection did not pass.
+    [0]: Item:  LevelProp { BlocksMovement = True, BlocksProjectiles = False, BlocksVision = False, Position = <13.5, 11>, RotationDegrees = 0, ··· }
+    Error: Assert.Equal() Failure: Values differ
+    Expected: 10.5
+    Actual:   11
+    [1]: Item:  LevelProp { BlocksMovement = True, BlocksProjectiles = False, BlocksVision = False, Position = <18.5, 11>, RotationDegrees = 0, ··· }
+FAILED ThermalProfileTests.The_guard_catches_any_of_the_15_demo_props_shifted(profile: "noct", index: 0)
+    Assert.Equal() Failure: Collections differ
+    Expected: ["noct: level:demo: 0 prop.plant at its approved pla"···]
+    Actual:   ["noct: level:demo: 0 prop.plant at its approved pla"···, "noct: level:offices: 0 prop.table at its approved "···]
+    ↑ (pos 1)
+FAILED ThermalProfileTests.The_guard_catches_any_of_the_15_demo_props_shifted(profile: "noct", index: 1)
+    Assert.Equal() Failure: Collections differ
+    Expected: ["noct: level:demo: 0 prop.counter at its approved p"···]
+    Actual:   ["noct: level:demo: 0 prop.counter at its approved p"···, "noct: level:offices: 0 prop.table at its approved "···]
+    ↑ (pos 1)
+FAILED ThermalProfileTests.The_guard_catches_any_of_the_15_demo_props_shifted(profile: "noct", index: 10)
+    Assert.Equal() Failure: Collections differ
+    Expected: ["noct: level:demo: 0 prop.plant at its approved pla"···]
+    Actual:   ["noct: level:demo: 0 prop.plant at its approved pla"···, "noct: level:offices: 0 prop.table at its approved "···]
+    ↑ (pos 1)
+FAILED ThermalProfileTests.The_guard_catches_any_of_the_15_demo_props_shifted(profile: "noct", index: 11)
+    Assert.Equal() Failure: Collections differ
+    Expected: ["noct: level:demo: 0 prop.plant at its approved pla"···]
+    Actual:   ["noct: level:demo: 0 prop.plant at its approved pla"···, "noct: level:offices: 0 prop.table at its approved "···]
+    ↑ (pos 1)
+FAILED ThermalProfileTests.The_guard_catches_any_of_the_15_demo_props_shifted(profile: "noct", index: 12)
+    Assert.Equal() Failure: Collections differ
+    Expected: ["noct: level:demo: 0 prop.bathtub at its approved p"···]
+    Actual:   ["noct: level:demo: 0 prop.bathtub at its approved p"···, "noct: level:offices: 0 prop.table at its approved "···]
+    ↑ (pos 1)
+FAILED ThermalProfileTests.The_guard_catches_any_of_the_15_demo_props_shifted(profile: "noct", index: 13)
+    Assert.Equal() Failure: Collections differ
+    Expected: ["noct: level:demo: 0 prop.plant at its approved pla"···]
+    Actual:   ["noct: level:demo: 0 prop.plant at its approved pla"···, "noct: level:offices: 0 prop.table at its approved "···]
+    ↑ (pos 1)
+FAILED ThermalProfileTests.The_guard_catches_any_of_the_15_demo_props_shifted(profile: "noct", index: 14)
+    Assert.Equal() Failure: Collections differ
+    Expected: ["noct: level:demo: 0 prop.dumpster at its approved "···]
+    Actual:   ["noct: level:demo: 0 prop.dumpster at its approved "···, "noct: level:offices: 0 prop.table at its approved "···]
+    ↑ (pos 1)
+FAILED ThermalProfileTests.The_guard_catches_any_of_the_15_demo_props_shifted(profile: "noct", index: 2)
+    Assert.Equal() Failure: Collections differ
+    Expected: ["noct: level:demo: 0 prop.stove at its approved pla"···]
+    Actual:   ["noct: level:demo: 0 prop.stove at its approved pla"···, "noct: level:offices: 0 prop.table at its approved "···]
+    ↑ (pos 1)
+FAILED ThermalProfileTests.The_guard_catches_any_of_the_15_demo_props_shifted(profile: "noct", index: 3)
+    Assert.Equal() Failure: Collections differ
+    Expected: ["noct: level:demo: 0 prop.fridge at its approved pl"···]
+    Actual:   ["noct: level:demo: 0 prop.fridge at its approved pl"···, "noct: level:offices: 0 prop.table at its approved "···]
+    ↑ (pos 1)
+FAILED ThermalProfileTests.The_guard_catches_any_of_the_15_demo_props_shifted(profile: "noct", index: 4)
+    Assert.Equal() Failure: Collections differ
+    Expected: ["noct: level:demo: 0 prop.chair at its approved pla"···]
+    Actual:   ["noct: level:demo: 0 prop.chair at its approved pla"···, "noct: level:offices: 0 prop.table at its approved "···]
+    ↑ (pos 1)
+FAILED ThermalProfileTests.The_guard_catches_any_of_the_15_demo_props_shifted(profile: "noct", index: 5)
+    Assert.Equal() Failure: Collections differ
+    Expected: ["noct: level:demo: 0 prop.chair at its approved pla"···]
+    Actual:   ["noct: level:demo: 0 prop.chair at its approved pla"···, "noct: level:offices: 0 prop.table at its approved "···]
+    ↑ (pos 1)
+FAILED ThermalProfileTests.The_guard_catches_any_of_the_15_demo_props_shifted(profile: "noct", index: 6)
+    Assert.Equal() Failure: Collections differ
+    Expected: ["noct: level:demo: 0 prop.bar at its approved place"···]
+    Actual:   ["noct: level:demo: 0 prop.bar at its approved place"···, "noct: level:offices: 0 prop.table at its approved "···]
+    ↑ (pos 1)
+FAILED ThermalProfileTests.The_guard_catches_any_of_the_15_demo_props_shifted(profile: "noct", index: 7)
+    Assert.Equal() Failure: Collections differ
+    Expected: ["noct: level:demo: 0 prop.arcade at its approved pl"···]
+    Actual:   ["noct: level:demo: 0 prop.arcade at its approved pl"···, "noct: level:offices: 0 prop.table at its approved "···]
+    ↑ (pos 1)
+FAILED ThermalProfileTests.The_guard_catches_any_of_the_15_demo_props_shifted(profile: "noct", index: 8)
+    Assert.Equal() Failure: Collections differ
+    Expected: ["noct: level:demo: 0 prop.arcade at its approved pl"···]
+    Actual:   ["noct: level:demo: 0 prop.arcade at its approved pl"···, "noct: level:offices: 0 prop.table at its approved "···]
+    ↑ (pos 1)
+FAILED ThermalProfileTests.The_guard_catches_any_of_the_15_demo_props_shifted(profile: "noct", index: 9)
+    Assert.Equal() Failure: Collections differ
+    Expected: ["noct: level:demo: 0 prop.plant at its approved pla"···]
+    Actual:   ["noct: level:demo: 0 prop.plant at its approved pla"···, "noct: level:offices: 0 prop.table at its approved "···]
+    ↑ (pos 1)
+FAILED ThermalProfileTests.The_guard_catches_any_of_the_15_demo_props_shifted(profile: "signal", index: 0)
+    Assert.Equal() Failure: Collections differ
+    Expected: ["signal: level:demo: 0 prop.plant at its approved p"···]
+    Actual:   ["signal: level:demo: 0 prop.plant at its approved p"···, "signal: level:offices: 0 prop.table at its approve"···]
+    ↑ (pos 1)
+FAILED ThermalProfileTests.The_guard_catches_any_of_the_15_demo_props_shifted(profile: "signal", index: 1)
+    Assert.Equal() Failure: Collections differ
+    Expected: ["signal: level:demo: 0 prop.counter at its approved"···]
+    Actual:   ["signal: level:demo: 0 prop.counter at its approved"···, "signal: level:offices: 0 prop.table at its approve"···]
+    ↑ (pos 1)
+FAILED ThermalProfileTests.The_guard_catches_any_of_the_15_demo_props_shifted(profile: "signal", index: 10)
+    Assert.Equal() Failure: Collections differ
+    Expected: ["signal: level:demo: 0 prop.plant at its approved p"···]
+    Actual:   ["signal: level:demo: 0 prop.plant at its approved p"···, "signal: level:offices: 0 prop.table at its approve"···]
+    ↑ (pos 1)
+FAILED ThermalProfileTests.The_guard_catches_any_of_the_15_demo_props_shifted(profile: "signal", index: 11)
+    Assert.Equal() Failure: Collections differ
+    Expected: ["signal: level:demo: 0 prop.plant at its approved p"···]
+    Actual:   ["signal: level:demo: 0 prop.plant at its approved p"···, "signal: level:offices: 0 prop.table at its approve"···]
+    ↑ (pos 1)
+FAILED ThermalProfileTests.The_guard_catches_any_of_the_15_demo_props_shifted(profile: "signal", index: 12)
+    Assert.Equal() Failure: Collections differ
+    Expected: ["signal: level:demo: 0 prop.bathtub at its approved"···]
+    Actual:   ["signal: level:demo: 0 prop.bathtub at its approved"···, "signal: level:offices: 0 prop.table at its approve"···]
+    ↑ (pos 1)
+FAILED ThermalProfileTests.The_guard_catches_any_of_the_15_demo_props_shifted(profile: "signal", index: 13)
+    Assert.Equal() Failure: Collections differ
+    Expected: ["signal: level:demo: 0 prop.plant at its approved p"···]
+    Actual:   ["signal: level:demo: 0 prop.plant at its approved p"···, "signal: level:offices: 0 prop.table at its approve"···]
+    ↑ (pos 1)
+FAILED ThermalProfileTests.The_guard_catches_any_of_the_15_demo_props_shifted(profile: "signal", index: 14)
+    Assert.Equal() Failure: Collections differ
+    Expected: ["signal: level:demo: 0 prop.dumpster at its approve"···]
+    Actual:   ["signal: level:demo: 0 prop.dumpster at its approve"···, "signal: level:offices: 0 prop.table at its approve"···]
+    ↑ (pos 1)
+FAILED ThermalProfileTests.The_guard_catches_any_of_the_15_demo_props_shifted(profile: "signal", index: 2)
+    Assert.Equal() Failure: Collections differ
+    Expected: ["signal: level:demo: 0 prop.stove at its approved p"···]
+    Actual:   ["signal: level:demo: 0 prop.stove at its approved p"···, "signal: level:offices: 0 prop.table at its approve"···]
+    ↑ (pos 1)
+FAILED ThermalProfileTests.The_guard_catches_any_of_the_15_demo_props_shifted(profile: "signal", index: 3)
+    Assert.Equal() Failure: Collections differ
+    Expected: ["signal: level:demo: 0 prop.fridge at its approved "···]
+    Actual:   ["signal: level:demo: 0 prop.fridge at its approved "···, "signal: level:offices: 0 prop.table at its approve"···]
+    ↑ (pos 1)
+FAILED ThermalProfileTests.The_guard_catches_any_of_the_15_demo_props_shifted(profile: "signal", index: 4)
+    Assert.Equal() Failure: Collections differ
+    Expected: ["signal: level:demo: 0 prop.chair at its approved p"···]
+    Actual:   ["signal: level:demo: 0 prop.chair at its approved p"···, "signal: level:offices: 0 prop.table at its approve"···]
+    ↑ (pos 1)
+FAILED ThermalProfileTests.The_guard_catches_any_of_the_15_demo_props_shifted(profile: "signal", index: 5)
+    Assert.Equal() Failure: Collections differ
+    Expected: ["signal: level:demo: 0 prop.chair at its approved p"···]
+    Actual:   ["signal: level:demo: 0 prop.chair at its approved p"···, "signal: level:offices: 0 prop.table at its approve"···]
+    ↑ (pos 1)
+FAILED ThermalProfileTests.The_guard_catches_any_of_the_15_demo_props_shifted(profile: "signal", index: 6)
+    Assert.Equal() Failure: Collections differ
+    Expected: ["signal: level:demo: 0 prop.bar at its approved pla"···]
+    Actual:   ["signal: level:demo: 0 prop.bar at its approved pla"···, "signal: level:offices: 0 prop.table at its approve"···]
+    ↑ (pos 1)
+FAILED ThermalProfileTests.The_guard_catches_any_of_the_15_demo_props_shifted(profile: "signal", index: 7)
+    Assert.Equal() Failure: Collections differ
+    Expected: ["signal: level:demo: 0 prop.arcade at its approved "···]
+    Actual:   ["signal: level:demo: 0 prop.arcade at its approved "···, "signal: level:offices: 0 prop.table at its approve"···]
+    ↑ (pos 1)
+FAILED ThermalProfileTests.The_guard_catches_any_of_the_15_demo_props_shifted(profile: "signal", index: 8)
+    Assert.Equal() Failure: Collections differ
+    Expected: ["signal: level:demo: 0 prop.arcade at its approved "···]
+    Actual:   ["signal: level:demo: 0 prop.arcade at its approved "···, "signal: level:offices: 0 prop.table at its approve"···]
+    ↑ (pos 1)
+FAILED ThermalProfileTests.The_guard_catches_any_of_the_15_demo_props_shifted(profile: "signal", index: 9)
+    Assert.Equal() Failure: Collections differ
+    Expected: ["signal: level:demo: 0 prop.plant at its approved p"···]
+    Actual:   ["signal: level:demo: 0 prop.plant at its approved p"···, "signal: level:offices: 0 prop.table at its approve"···]
+    ↑ (pos 1)
+FAILED ThermalProfileTests.The_guard_catches_any_of_the_6_offices_tables_shifted(profile: "noct", index: 0)
+    System.InvalidOperationException : Sequence contains no matching element
+FAILED ThermalProfileTests.The_guard_catches_any_of_the_6_offices_tables_shifted(profile: "noct", index: 1)
+    System.InvalidOperationException : Sequence contains no matching element
+FAILED ThermalProfileTests.The_guard_catches_any_of_the_6_offices_tables_shifted(profile: "noct", index: 2)
+    System.InvalidOperationException : Sequence contains no matching element
+FAILED ThermalProfileTests.The_guard_catches_any_of_the_6_offices_tables_shifted(profile: "noct", index: 3)
+    System.InvalidOperationException : Sequence contains no matching element
+FAILED ThermalProfileTests.The_guard_catches_any_of_the_6_offices_tables_shifted(profile: "noct", index: 4)
+    System.InvalidOperationException : Sequence contains no matching element
+FAILED ThermalProfileTests.The_guard_catches_any_of_the_6_offices_tables_shifted(profile: "noct", index: 5)
+    System.InvalidOperationException : Sequence contains no matching element
+FAILED ThermalProfileTests.The_guard_catches_any_of_the_6_offices_tables_shifted(profile: "signal", index: 0)
+    System.InvalidOperationException : Sequence contains no matching element
+FAILED ThermalProfileTests.The_guard_catches_any_of_the_6_offices_tables_shifted(profile: "signal", index: 1)
+    System.InvalidOperationException : Sequence contains no matching element
+FAILED ThermalProfileTests.The_guard_catches_any_of_the_6_offices_tables_shifted(profile: "signal", index: 2)
+    System.InvalidOperationException : Sequence contains no matching element
+FAILED ThermalProfileTests.The_guard_catches_any_of_the_6_offices_tables_shifted(profile: "signal", index: 3)
+    System.InvalidOperationException : Sequence contains no matching element
+FAILED ThermalProfileTests.The_guard_catches_any_of_the_6_offices_tables_shifted(profile: "signal", index: 4)
+    System.InvalidOperationException : Sequence contains no matching element
+FAILED ThermalProfileTests.The_guard_catches_any_of_the_6_offices_tables_shifted(profile: "signal", index: 5)
+    System.InvalidOperationException : Sequence contains no matching element
+FAILED ThermalProfileTests.The_guard_catches_any_other_change(profile: "noct", change: "a moved offices table is resized", entries: ["level:offices"])
+    System.InvalidOperationException : Sequence contains no matching element
+FAILED ThermalProfileTests.The_guard_catches_any_other_change(profile: "signal", change: "a moved offices table is resized", entries: ["level:offices"])
+    System.InvalidOperationException : Sequence contains no matching element
+FAILED ThermalProfileTests.The_thermal_profiles_load_exactly_what_they_loaded_before_the_calibration
+    noct: level:offices: 0 prop.table at its approved place <13.5, 10.5>
+    signal: level:offices: 0 prop.table at its approved place <13.5, 10.5>

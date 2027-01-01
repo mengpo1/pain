@@ -1,0 +1,18 @@
+# Test de fumée de la CI (.github/workflows/ci.yml, job smoke-linux) rejoué localement sous xvfb, 1280x720,
+# sur main bdfffd0 et sur la branche (2265fe9). 6 lancements : first_night, warehouse, offices (--autopilot
+# --frames 300), outpost et tunnels (--profile signal, --frames 300), installation (--profile noct, --frames 4200).
+# Comparaison des captures au pixel près (PIL), plusieurs exécutions de chaque côté.
+
+Lancements : 6/6 terminés avec le code 0 sur bdfffd0, 6/6 sur la branche (deux séries).
+
+first_night   identique au pixel près
+warehouse     identique au pixel près
+installation  identique au pixel près
+outpost       identique, sauf un coin de 17 x 13 pixels en haut à droite (1263,0 à 1280,13) qui varie d'une
+              exécution à l'autre du même binaire : 4 exécutions sur bdfffd0 donnent deux images différentes dans
+              ce coin, de même sur la branche ; le niveau n'est pas touché par ce lot
+tunnels       non comparable : deux exécutions du même binaire diffèrent déjà (zone 385,489 à 782,720),
+              sur bdfffd0 comme sur la branche ; le niveau n'est pas touché par ce lot
+offices       chaque côté se reproduit au pixel près (deux exécutions identiques de chaque côté) ; entre bdfffd0
+              et la branche, seule la zone (533,46) à (625,280) diffère : la position d'un ennemi en haut du
+              cadre, venu par l'open space. Le reste de l'image, le joueur, le score et l'interface sont identiques.
