@@ -5,22 +5,28 @@ The frame must be taken with the view widened by D (zoom not a whole number, "sh
 (drawn off screen first, then put down shifted): the case that gave a black screen before the fix S1. The game writes
 what the frame was taken of to its log ("Screenshot state: ..."); this script checks that line, then the picture:
 
+  - state (#52): the level is i01_combinee, in a struggle, drawn off screen, and D itself widens the view (threat scale
+    above 1). A zoom that is not whole is not enough: the framing of the variants B and C gives one too, at scale 1;
   - not black: mean brightness and share of lit pixels;
   - content: the wooden floor of the scene fills a good part of the picture;
   - HUD: the status banners at the top (light text) and the struggle gauge (saturated pink and red) are drawn.
 
-Negative witness: --self-test takes the same real frame and makes it fail on purpose (blackened, HUD wiped, a log
-without tremor) and checks that every one of those is rejected, so that a check that passes everything cannot go
-unnoticed. Standard library only (PNG decoded with zlib).
+Negative witness: --self-test takes the same real frame and its log and breaks one thing at a time, one witness per
+check; each must be rejected for that reason and no other, so that a check that passes everything cannot go unnoticed.
+Standard library only (PNG decoded with zlib).
 
 --view-at-rest (ACTION-04/E3a, Easy: the gunman of the scene stands beyond the reach D admits): the same picture and the
-same struggle, but the view must NOT be widened.
+same struggle, but the view must NOT be widened, by D or by another framing.
 
-Usage: check_render.py FRAME.png LOG.txt [--self-test | --view-at-rest]
+Usage: check_render.py FRAME.png LOG.txt [--self-test] [--view-at-rest]
 """
+import re
 import struct
 import sys
 import zlib
+
+LEVEL = "i01_combinee"
+OPTIONS = {"--self-test", "--view-at-rest"}
 
 
 def read_png(path):
@@ -86,27 +92,34 @@ def is_gauge(p):
 
 
 def check_log(log, at_rest=False):
-    """The frame must show D widened (zoom not whole, sharp) during a struggle, drawn off screen (tremor)."""
+    """The frame must show the combined scene during a struggle, drawn off screen (tremor), and D widened (or at rest)."""
     line = next((l for l in log.splitlines() if "Screenshot state:" in l), None)
     if line is None:
         return ["log: no 'Screenshot state' line"]
     errors = []
+    if f"level {LEVEL};" not in line:
+        errors.append(f"log: the level is not {LEVEL}")
     if "drawn off screen: yes" not in line:
         errors.append("log: the frame was not drawn off screen (no tremor)")
     if "struggle yes" not in line:
         errors.append("log: no struggle on the frame")
+    view = re.search(r"zoom x(\d+\.\d+) (\w+); threat scale (\d+\.\d+);", line)
+    if view is None:
+        return errors + ["log: no zoom or no threat scale"]
+    zoom, mode, scale = float(view[1]), view[2], float(view[3])
+    whole = abs(zoom - round(zoom)) < 0.01
     if at_rest:
-        if "threat scale 1.000;" not in line:
-            errors.append("log: the view is widened, expected at rest")
+        if scale != 1:
+            errors.append(f"log: threat scale {scale}, D widens the view, expected at rest")
+        if not whole or mode != "integer":
+            errors.append(f"log: zoom x{zoom} {mode}, the view is not at rest")
         return errors
-    if " sharp" not in line:
+    if scale <= 1:
+        errors.append(f"log: threat scale {scale}, D does not widen the view")
+    if mode != "sharp":
         errors.append("log: pixel zoom mode is not 'sharp'")
-    try:
-        zoom = float(line.split("zoom x", 1)[1].split()[0])
-        if abs(zoom - round(zoom)) < 0.01:
-            errors.append(f"log: zoom x{zoom} is a whole number, not the widened view of D")
-    except (IndexError, ValueError):
-        errors.append("log: no zoom")
+    if whole:
+        errors.append(f"log: zoom x{zoom} is a whole number, not the widened view of D")
     return errors
 
 
@@ -130,8 +143,35 @@ def check_picture(width, height, rows):
     return errors, measures
 
 
+def witnesses(width, height, rows, log, at_rest):
+    """The same frame or log with one thing broken: (name, errors found, the reason expected)."""
+    def picture(change):
+        return check_picture(width, height, [[change(x, y, p) for x, p in enumerate(row)] for y, row in enumerate(rows)])[0]
+
+    def state(pattern, value):
+        broken, count = re.subn(pattern, value, log)
+        return check_log(broken, at_rest) if count else ["witness: nothing to break in the log"]
+
+    grey = (60, 60, 60)  # lit, but neither floor, nor text, nor gauge
+    yield "black frame (what S1 reverted gives)", picture(lambda x, y, p: (0, 0, 0)), "black"
+    yield "frame without its floor", picture(lambda x, y, p: grey if is_wood(p) else p), "floor"
+    yield "frame without banners", picture(lambda x, y, p: grey if y < height // 18 and is_text(p) else p), "banner"
+    yield "frame without gauge", picture(lambda x, y, p: grey if y >= height // 2 and is_gauge(p) else p), "gauge"
+    yield "log of another level", state(rf"level {LEVEL};", "level a03_agresseur;"), "level"
+    yield "log without tremor", state("drawn off screen: yes", "drawn off screen: no"), "off screen"
+    yield "log without struggle", state("struggle yes", "struggle no"), "struggle"
+    if at_rest:
+        yield "log with D widened", state(r"threat scale [\d.]+", "threat scale 1.310"), "D widens"
+        yield "log at another framing's zoom", state(r"zoom x[\d.]+", "zoom x1.171"), "not at rest"
+        yield "log in 'sharp' mode", state(r"(zoom x[\d.]+) \w+", r"\1 sharp"), "not at rest"
+    else:
+        yield "log of another framing (variants B and C)", state(r"threat scale [\d.]+", "threat scale 1.000"), "D does not widen"
+        yield "log at a whole zoom", state(r"zoom x[\d.]+", "zoom x2.000"), "whole number"
+        yield "log in 'integer' mode", state(r"(zoom x[\d.]+) \w+", r"\1 integer"), "'sharp'"
+
+
 def main(argv):
-    if len(argv) < 3:
+    if len(argv) < 3 or not set(argv[3:]) <= OPTIONS:
         print(__doc__)
         return 2
     width, height, rows = read_png(argv[1])
@@ -150,27 +190,14 @@ def main(argv):
     if "--self-test" not in argv:
         return 0
 
-    # Negative witness: the same frame, broken three ways, must be rejected each time.
-    black = [[(0, 0, 0)] * width for _ in range(height)]
-    no_hud = [list(row) for row in rows]
-    for y in range(height):
-        if y < height // 18 or y >= height // 2:
-            no_hud[y] = [(150, 95, 55)] * width  # floor-coloured: only the HUD is gone
-    still = log.replace("drawn off screen: yes", "drawn off screen: no")
-    whole = log.replace("zoom x", "zoom x2.000 was x", 1)
-    cases = [
-        ("black frame (what S1 reverted gives)", check_picture(width, height, black)[0], "black"),
-        ("frame without HUD", check_picture(width, height, no_hud)[0], "banner"),
-        ("log without tremor", check_log(still), "off screen"),
-        ("log at a whole zoom", check_log(whole), "whole number"),
-    ]
     failed = False
-    for name, case_errors, reason in cases:
-        rejected = any(reason in e for e in case_errors)
-        print(f"witness {name}: {'rejected' if rejected else 'ACCEPTED'} {case_errors}")
+    for name, case_errors, reason in witnesses(width, height, rows, log, at_rest):
+        # A black frame has nothing left: it fails every check of the picture. The others break one thing only.
+        rejected = any(reason in e for e in case_errors) and (len(case_errors) == 1 or reason == "black")
+        print(f"witness {name}: {'rejected' if rejected else 'NOT REJECTED AS EXPECTED'} {case_errors}")
         failed |= not rejected
     if failed:
-        print("FAIL the check accepts a broken frame")
+        print("FAIL a broken frame is accepted, or rejected for another reason")
         return 1
     print("OK: every broken frame is rejected.")
     return 0

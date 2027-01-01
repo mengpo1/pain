@@ -20,7 +20,7 @@ reject() { if grep -qF -- "$2" "a04e3a_$1.log"; then echo "::error::$1: unexpect
 for level in easy normal hard extreme; do
   echo "== $level"
   mash=2; view=()
-  if [ $level = easy ]; then mash=1; view=(--view-at-rest); fi
+  if [ $level = easy ]; then mash=1; view=(--view-at-rest --self-test); fi
   run "combinee_$level" --level i01_combinee --difficulty $level --passive --mash $mash --frames 240
   expect "combinee_$level" "attempt 1: difficulty $level."
   reject "combinee_$level" "[ERROR]"
